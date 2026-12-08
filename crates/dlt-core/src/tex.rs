@@ -177,6 +177,12 @@ const SIZES: [&str; 15] = [
 pub struct Atom {
     /// Where the symbol is written, without its subscripts and superscripts.
     pub span: Range<usize>,
+    /// Where it is written together with its subscripts, superscripts and primes.
+    pub extent: Range<usize>,
+    /// The symbol is the whole of a script written without braces, as `i` is in `x_i`.
+    pub bare_script: bool,
+    /// The symbol directly follows a command and may be its argument, as `a` is in `\frac a b`.
+    pub after_command: bool,
     /// The spelling it was recognised under, or its plainest spelling when it is unknown.
     pub key: String,
     pub known: bool,
@@ -355,6 +361,10 @@ impl Scanner {
                     }
                 }
                 let span = self.tokens[i].span.start..self.tokens[ident.next - 1].span.end;
+                let extent = span.start..self.tokens[j - 1].span.end;
+                let before = i.checked_sub(1).map(|b| &self.tokens[b].tok);
+                let bare_script = matches!(before, Some(Tok::Sub | Tok::Sup));
+                let after_command = matches!(before, Some(Tok::Cmd(name)) if name.chars().all(|c| c.is_ascii_alphabetic()));
                 let with_sub = |key: &str| sub.clone().map(|range| format!("{key}_{{{}}}", self.spelling(range)));
                 // From the most specific reading to the plainest.
                 let mut readings: Vec<(String, bool)> = Vec::new();
@@ -370,11 +380,17 @@ impl Scanner {
                     out.push(match hit {
                         Some((key, _)) => Atom {
                             span,
+                            extent,
+                            bare_script,
+                            after_command,
                             key: key.clone(),
                             known: true,
                         },
                         None => Atom {
                             span,
+                            extent,
+                            bare_script,
+                            after_command,
                             key: ident.key.clone(),
                             known: false,
                         },
@@ -446,6 +462,17 @@ pub fn atoms(tex: &str, known: &dyn Fn(&str) -> bool) -> Vec<Atom> {
     let mut out = Vec::new();
     scanner.walk(0..scanner.tokens.len(), known, &mut out, false);
     out
+}
+
+/// The names of the commands a formula uses, without their backslashes.
+pub fn commands(tex: &str) -> Vec<String> {
+    lex(tex)
+        .into_iter()
+        .filter_map(|token| match token.tok {
+            Tok::Cmd(name) => Some(name),
+            _ => None,
+        })
+        .collect()
 }
 
 /// The symbol that a formula introduces when it stands in a notation list: its first symbol,
@@ -587,6 +614,16 @@ mod tests {
         let found = atoms(tex, &|_| true);
         let written: Vec<&str> = found.iter().map(|a| &tex[a.span.clone()]).collect();
         assert_eq!(written, [r"\hat{\beta}", "x"]);
+
+        // The extent takes the scripts and primes along; a bare script is marked as one.
+        let tex = r"f'_i(x^2) + \frac a b";
+        let found = atoms(tex, &|_| false);
+        let extents: Vec<&str> = found.iter().map(|a| &tex[a.extent.clone()]).collect();
+        assert_eq!(extents, ["f'_i", "i", "x^2", "a", "b"]);
+        let bare: Vec<bool> = found.iter().map(|a| a.bare_script).collect();
+        assert_eq!(bare, [false, true, false, false, false]);
+        let risky: Vec<bool> = found.iter().map(|a| a.after_command).collect();
+        assert_eq!(risky, [false, false, false, true, false]);
     }
 
     #[test]

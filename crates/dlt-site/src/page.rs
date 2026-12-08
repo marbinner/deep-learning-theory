@@ -3,11 +3,11 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
-use dlt_core::analyze::Analysis;
+use dlt_core::analyze::{Analysis, Wanted};
 use dlt_core::config::Config;
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
-use dlt_core::render::{TocEntry, esc, note_href, render_inline, wanted_href};
+use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
 use dlt_core::vault::{Note, Vault, display_author};
 
 pub struct Ctx<'a> {
@@ -528,6 +528,103 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, "Wanted pages", description, main)
+}
+
+// ---- Cards --------------------------------------------------------------------------------
+// A card is the preview that a link or a symbol shows on hover. Each is a small file of its
+// own, fetched when it is first needed. Its links are written relative to the site root, and
+// the script that shows the card completes them for the page it is shown on.
+
+/// The preview of a note: what it is, its summary, and for a statement the statement itself.
+pub fn note_card(ctx: &Ctx, i: usize) -> String {
+    let note = &ctx.vault.notes[i];
+    let kind = if note.kind.is_statement() {
+        note.statement_label()
+    } else {
+        note.kind.label()
+    };
+    let source = note.linked("source").first().and_then(|l| ctx.vault.resolve(&l.target));
+    let review = note.review.as_deref().and_then(|r| value_label(&REVIEW_VALUES, r));
+    let status = match note.kind {
+        NoteType::Conjecture => note.status.as_deref().and_then(|s| value_label(&CONJECTURE_STATUS_VALUES, s)),
+        _ => note.status.as_deref().and_then(|s| value_label(&STATUS_VALUES, s)),
+    };
+    html! {
+        div.card {
+            div.card-kind {
+                (kind)
+                @if let Some(paper) = source {
+                    " · " (ctx.vault.notes[paper].cite)
+                    @if let Some(locator) = &note.locator { ", " (locator) }
+                }
+                @if let Some(status) = status { " · " (status) }
+            }
+            a.card-title href=(ctx.href(i)) { (note.title) }
+            @if note.kind.is_statement() {
+                div.card-body { (PreEscaped(render_statement(ctx.vault, i, ctx.prefix, &ctx.an.notation))) }
+            } @else if note.kind == NoteType::Paper {
+                p.card-line {
+                    (note.authors.iter().take(4).map(|a| display_author(a)).collect::<Vec<_>>().join(", "))
+                    @if note.authors.len() > 4 { " et al." }
+                    @if let Some(year) = note.year { " (" (year) ")" }
+                    @if let Some(venue) = &note.venue { ". " em { (venue) } }
+                    "."
+                }
+                p.card-summary { (note.summary) }
+            } @else {
+                p.card-summary { (note.summary) }
+            }
+            @if note.is_original() || review.is_some() {
+                div.card-foot {
+                    @if note.is_original() { "Original, not peer reviewed. " }
+                    @if let Some(review) = review { (review) "." }
+                }
+            }
+        }
+    }
+    .into_string()
+}
+
+/// The preview of a symbol: what it stands for and where that is declared.
+pub fn symbol_card(ctx: &Ctx, e: usize) -> String {
+    let notation = &ctx.an.notation;
+    let entry = &notation.entries[e];
+    let symbol = dlt_core::math::render(&entry.tex, false).unwrap_or_else(|_| format!("<code>{}</code>", esc(&entry.tex)));
+    html! {
+        div.card.card-symbol {
+            div.card-kind { @if entry.global { "Symbol of the whole wiki" } @else { "Symbol" } }
+            p.card-meaning {
+                span.card-sym { (PreEscaped(symbol)) }
+                " — "
+                (PreEscaped(render_inline(ctx.vault, entry.note, &entry.meaning, ctx.prefix, notation)))
+            }
+            div.card-foot { "Declared in " (ctx.note_link(entry.note)) "." }
+        }
+    }
+    .into_string()
+}
+
+/// The preview of a page that is planned but not written.
+pub fn wanted_card(ctx: &Ctx, wanted: &Wanted) -> String {
+    html! {
+        div.card.card-wanted {
+            div.card-kind { "Planned page, not written yet" }
+            div.card-title { (wanted.name) }
+            @if let Some(gloss) = &wanted.gloss { p.card-summary { (gloss) } }
+            div.card-foot {
+                @if !wanted.listed_on.is_empty() {
+                    "Listed on "
+                    @for (k, &hub) in wanted.listed_on.iter().enumerate() {
+                        @if k > 0 { ", " }
+                        (ctx.note_link(hub))
+                    }
+                    ". "
+                }
+                "You can write it: see " (ctx.target_link("Contributing")) "."
+            }
+        }
+    }
+    .into_string()
 }
 
 /// Every declared symbol in one table: the wiki-wide ones, then those of single notes.

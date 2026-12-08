@@ -11,6 +11,7 @@ use pulldown_cmark::{CodeBlockKind, Event, LinkType, Options, Parser, Tag, TagEn
 use crate::math;
 use crate::model::{Diagnostic, NoteType};
 use crate::notation::Notation;
+use crate::tex;
 use crate::vault::{Note, Vault, slugify};
 
 pub struct TocEntry {
@@ -246,6 +247,25 @@ pub fn render_inline(vault: &Vault, idx: usize, text: &str, prefix: &str, notati
         .and_then(|inner| inner.strip_suffix("</p>"))
         .unwrap_or(html)
         .to_string()
+}
+
+/// The statement of the statement note `idx` alone, without its frame.
+pub fn render_statement(vault: &Vault, idx: usize, prefix: &str, notation: &Notation) -> String {
+    let env = Env {
+        vault,
+        prefix,
+        notation: Some(notation),
+    };
+    let note = &vault.notes[idx];
+    let mut scratch = Rendered::default();
+    render_source(
+        &mut scratch,
+        env,
+        idx,
+        note.statement_parts().statement,
+        note.body_line,
+        Mode::Embedded,
+    )
 }
 
 /// The box that shows the statement of note `idx` inside another page.
@@ -725,8 +745,8 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     tex: tex.to_string(),
                     line,
                 });
-                if env.notation.is_some() {
-                    out.push(math_event(&tex, display, path, line, &mut r.diagnostics));
+                if let Some(notation) = env.notation {
+                    out.push(math_event(&tex, display, path, line, &mut r.diagnostics, notation, idx));
                 }
             }
             Event::Html(raw) | Event::InlineHtml(raw) => {
@@ -798,8 +818,29 @@ fn mark_cited(stack: &mut [Frame]) {
     }
 }
 
-fn math_event(tex: &str, display: bool, path: &str, line: usize, diags: &mut Vec<Diagnostic>) -> Event<'static> {
-    match math::render(tex, display) {
+/// A formula of note `idx` as markup, with every symbol that has a meaning there marked.
+fn math_event(
+    tex: &str,
+    display: bool,
+    path: &str,
+    line: usize,
+    diags: &mut Vec<Diagnostic>,
+    notation: &Notation,
+    idx: usize,
+) -> Event<'static> {
+    let marks: Vec<math::Mark> = tex::atoms(tex, &|key| notation.resolve(idx, key).is_some())
+        .into_iter()
+        .filter(|atom| atom.known)
+        .filter_map(|atom| {
+            notation.resolve(idx, &atom.key).map(|id| math::Mark {
+                extent: atom.extent,
+                id,
+                braced: atom.bare_script,
+                risky: atom.after_command,
+            })
+        })
+        .collect();
+    match math::render_marked(tex, display, &marks) {
         Ok(markup) => Event::InlineHtml(markup.into()),
         Err(message) => {
             diags.push(Diagnostic::error(

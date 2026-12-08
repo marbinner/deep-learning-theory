@@ -66,6 +66,28 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<(
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
+
+    // Cards: the previews shown on hover, one small file each, with links from the site root.
+    let from_root = Ctx {
+        cfg,
+        vault,
+        an,
+        prefix: "",
+    };
+    for (i, note) in vault.notes.iter().enumerate() {
+        if note.kind != NoteType::Home {
+            write(&format!("cards/n/{}.html", note.slug), page::note_card(&from_root, i).as_bytes())?;
+        }
+    }
+    for e in 0..an.notation.entries.len() {
+        write(&format!("cards/s/{e}.html"), page::symbol_card(&from_root, e).as_bytes())?;
+    }
+    for wanted in an.wanted.values() {
+        write(
+            &format!("cards/w/{}.html", wanted.slug),
+            page::wanted_card(&from_root, wanted).as_bytes(),
+        )?;
+    }
     // The 404 page is served at any depth, so its links must be absolute.
     let base = cfg.base_path();
     write(

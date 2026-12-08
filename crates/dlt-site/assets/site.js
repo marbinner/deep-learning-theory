@@ -95,3 +95,137 @@
     if (!input.form.contains(event.target)) close();
   });
 })();
+
+// Cards: a preview for every link to a page and for every symbol in a formula. Each card is
+// a small file that is fetched the first time it is needed.
+(() => {
+  const prefix = document.body.dataset.prefix || "";
+  const cache = new Map();
+  const pop = document.createElement("div");
+  pop.className = "card-pop";
+  pop.id = "card-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.hidden = true;
+  document.body.append(pop);
+
+  let anchor = null; // the element whose card is shown or about to be
+  let showTimer = 0;
+  let hideTimer = 0;
+
+  // The address of the card for an element, or null if it has none.
+  const cardFor = (el) => {
+    if (el.dataset.sym !== undefined) return "cards/s/" + el.dataset.sym + ".html";
+    const href = el.getAttribute("href") || "";
+    const wanted = href.match(/(?:^|\/)wanted\/#(.+)$/);
+    if (wanted) return "cards/w/" + wanted[1] + ".html";
+    const note = href.match(/(?:^|\/)wiki\/([^\/#]+)\/(?:#.*)?$/);
+    if (note && el.pathname !== window.location.pathname) return "cards/n/" + note[1] + ".html";
+    return null;
+  };
+
+  const target = (node) => {
+    if (!(node instanceof Element) || node.closest(".card-pop")) return null;
+    const el = node.closest("[data-sym], a.wikilink");
+    return el && cardFor(el) ? el : null;
+  };
+
+  const load = (address) => {
+    if (!cache.has(address)) {
+      cache.set(
+        address,
+        fetch(prefix + address)
+          .then((response) => (response.ok ? response.text() : ""))
+          .catch(() => ""),
+      );
+    }
+    return cache.get(address);
+  };
+
+  const place = (el, x) => {
+    // A link that wraps has one box per line; take the one under the pointer.
+    const boxes = [...el.getClientRects()];
+    const box = boxes.find((b) => x >= b.left && x <= b.right) || boxes[0] || el.getBoundingClientRect();
+    const margin = 8;
+    const width = pop.offsetWidth;
+    const height = pop.offsetHeight;
+    const left = Math.max(margin, Math.min((x ?? box.left) - 24, window.innerWidth - width - margin));
+    const below = box.bottom + 6;
+    const above = box.top - 6 - height;
+    const top = below + height > window.innerHeight - margin && above > margin ? above : below;
+    pop.style.left = left + window.scrollX + "px";
+    pop.style.top = top + window.scrollY + "px";
+  };
+
+  const hide = () => {
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    if (anchor) anchor.removeAttribute("aria-describedby");
+    anchor = null;
+    pop.hidden = true;
+  };
+
+  const show = (el, x) => {
+    clearTimeout(hideTimer);
+    anchor = el;
+    load(cardFor(el)).then((html) => {
+      if (anchor !== el || !html) return;
+      pop.innerHTML = html;
+      // Cards are written with links from the site root.
+      pop.querySelectorAll("a[href]").forEach((a) => {
+        const href = a.getAttribute("href");
+        if (!/^([a-z]+:|#|\/)/i.test(href)) a.setAttribute("href", prefix + href);
+      });
+      // The browser's own tooltip would cover the card.
+      if (el.title) {
+        el.dataset.title = el.title;
+        el.removeAttribute("title");
+      }
+      pop.hidden = false;
+      place(el, x);
+      el.setAttribute("aria-describedby", pop.id);
+    });
+  };
+
+  const later = (fn, ms) => setTimeout(fn, ms);
+
+  document.addEventListener("mouseover", (event) => {
+    if (pop.contains(event.target)) return clearTimeout(hideTimer);
+    const el = target(event.target);
+    if (!el) return;
+    clearTimeout(hideTimer);
+    if (el === anchor) return;
+    clearTimeout(showTimer);
+    load(cardFor(el)); // start fetching while the pointer rests
+    const x = event.clientX;
+    showTimer = later(() => show(el, x), 280);
+  });
+  document.addEventListener("mouseout", (event) => {
+    const to = event.relatedTarget;
+    if (to instanceof Node && (pop.contains(to) || (anchor && anchor.contains(to)))) return;
+    clearTimeout(showTimer);
+    hideTimer = later(hide, 220);
+  });
+  // Keyboard: a link shows its card while it has the focus.
+  document.addEventListener("focusin", (event) => {
+    const el = target(event.target);
+    if (el) show(el);
+  });
+  document.addEventListener("focusout", (event) => {
+    if (anchor && !pop.contains(event.relatedTarget)) hideTimer = later(hide, 150);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hide();
+  });
+  // Touch: a symbol is not a link, so a tap can show its card. A tap elsewhere closes it.
+  document.addEventListener("click", (event) => {
+    if (pop.contains(event.target)) return;
+    const el = target(event.target);
+    if (el && el.dataset.sym !== undefined) {
+      clearTimeout(showTimer);
+      show(el, event.clientX);
+    } else if (!pop.hidden) {
+      hide();
+    }
+  });
+  window.addEventListener("resize", hide);
+})();

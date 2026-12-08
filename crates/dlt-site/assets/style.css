@@ -237,6 +237,23 @@ details.callout > summary { cursor: pointer; }
 .statement-result.rigor-heuristic, .statement-conjecture { --tone: var(--warn); }
 .statement.original { border-style: dashed; border-left-style: solid; }
 .statement:target { background: var(--mark); }
+/* ---- Cards: previews on hover ----------------------------------------------------- */
+
+.card-pop { position: absolute; z-index: 30; width: min(27rem, calc(100vw - 16px)); max-height: min(26rem, 80vh); overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); font-size: 0.9rem; line-height: 1.5; }
+.card { padding: 0.65rem 0.85rem 0.6rem; }
+.card-kind { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.card-title { display: block; margin: 0.1rem 0 0.25rem; color: var(--fg); font-family: var(--serif); font-size: 1.15rem; line-height: 1.3; }
+a.card-title:hover { color: var(--link); }
+.card p { margin: 0.3rem 0; }
+.card-line { color: var(--muted); }
+.card-body > :first-child { margin-top: 0.2rem; }
+.card-body .katex-display { margin: 0.5rem 0; overflow-x: auto; overflow-y: hidden; }
+.card-sym { font-size: 1.1rem; }
+.card-foot { margin-top: 0.45rem; padding-top: 0.35rem; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: 0.8rem; }
+.card-wanted .card-title { color: var(--link-new); }
+/* A symbol says what it stands for on hover; only the innermost one under the pointer lights up. */
+.katex [data-sym]:hover:not(:has([data-sym]:hover)) { border-radius: 2px; background: var(--mark); cursor: help; }
+
 .callout-notation { --tone: var(--muted); font-size: 0.95rem; }
 .callout-notation ul { margin: 0.2rem 0 0.4rem; padding-left: 0; list-style: none; }
 .callout-notation li { margin: 0.15rem 0; }
