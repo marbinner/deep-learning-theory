@@ -1,0 +1,28 @@
+---
+type: result
+summary: "The learning algorithm that a trained in-context learner matches depends on its depth, from one gradient step in one layer to ordinary least squares in eight or more."
+rigor: empirical
+provenance: published
+source: "[[akyurek2023what]]"
+locator: "Section 4.3 and Figure 3"
+uses: ["[[Trained in-context learners match least squares and Bayes-optimal ridge regression]]"]
+models: ["[[Linear regression]]"]
+review: draft
+---
+
+Vary the depth of an in-context learner trained on noiseless linear regression prompts in 8 dimensions, with hidden size and number of heads chosen for each depth. The algorithm that best matches the learner changes with depth:
+
+- one layer is best matched by a single step of gradient descent, although the fit is not good in absolute terms;
+- two to four layers are best matched by ridge regression;
+- eight layers or more are best matched by ordinary least squares.
+
+A similar progression appears when the hidden size is varied in a 16-dimensional problem: the learner becomes close to a ridge-regression solution from 16 hidden units in 8 dimensions and from 32 hidden units in 16 dimensions.
+
+## Method
+
+Empirical. [[akyurek2023what]] compare each trained learner with the candidate algorithms by the squared prediction difference, averaged over the underdetermined region of the problem (Section 4.1 and Figure 3).
+
+## Remarks
+
+- The paper calls the changes *algorithmic phase transitions*. The boundaries depend on the problem dimension and on the other hyperparameters, so they are not a fixed schedule in depth alone.
+- The candidate algorithms are compared by their predictions. A learner that matches least squares in prediction need not implement the least squares computation.
