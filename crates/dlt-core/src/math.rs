@@ -6,8 +6,11 @@ use std::ops::Range;
 
 use crate::tex;
 
+/// Rendered formulas by (display mode, marks allowed, source).
+type Cache = HashMap<(bool, bool, String), Result<String, String>>;
+
 thread_local! {
-    static CACHE: RefCell<HashMap<(bool, bool, String), Result<String, String>>> = RefCell::new(HashMap::new());
+    static CACHE: RefCell<Cache> = RefCell::new(HashMap::new());
 }
 
 /// Commands that put links, styles or attributes into the page. Formulas do not need them,
