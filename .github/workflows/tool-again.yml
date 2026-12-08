@@ -2,8 +2,9 @@ name: Tool, again
 
 # GitHub does not always have a macOS machine. A job that gets none within a quarter of an hour
 # is cancelled ("The job was not acquired by Runner of type hosted even after multiple
-# attempts"), and the run of "Tool" then fails with nothing published. Three of its first five
-# runs ended so. This starts such a run again, up to three times, so that nobody has to.
+# attempts"). The release of "Tool" then carries over the program for that machine from the
+# release before. This starts such a run again, up to three times, so that the program is
+# replaced by one of this commit as soon as there is a machine, and nobody has to see to it.
 
 on:
   workflow_run:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   again:
     name: Run it again if a machine was missing
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    if: github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.run_attempt < 4
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
