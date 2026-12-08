@@ -5,5 +5,7 @@ pub mod analyze;
 pub mod config;
 pub mod math;
 pub mod model;
+pub mod notation;
 pub mod render;
+pub mod tex;
 pub mod vault;

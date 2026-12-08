@@ -24,6 +24,7 @@ The wiki has two layers. **Statements** are notes that hold exactly one definiti
 | `result` | `results/` | Statement: one theorem, heuristic result or empirical finding. |
 | `conjecture` | `conjectures/` | Statement: one conjecture or hypothesis. |
 | `paper` | `papers/` | One publication: its bibliographic data and what it shows. |
+| `notation` | `notation/` | A list of symbols that mean the same thing on every page. |
 | `path` | `paths/` | A guided route through several notes. |
 | `hub` | `hubs/` | A curated list of articles on one question or facet. |
 | `meta` | `meta/` | A page about the wiki itself. |
@@ -174,10 +175,29 @@ Callouts are Obsidian's boxed blocks. Articles use them for everything that is n
 | `open` | An open question. |
 | `proof` | A proof sketch inside an article. Write `[!proof]-` to fold it by default. |
 | `question` | A check-your-understanding question. Write `[!question]-` and put the answer in the body. |
+| `notation` | The symbols the note declares. It holds nothing but entries of the form `- $symbol$ — what it stands for.` See below. |
 
 ## Mathematics
 
-Inline mathematics goes between single dollar signs and displayed mathematics between double dollar signs. Formulas are compiled when the site is built, and a formula that does not compile fails the check. Use standard LaTeX only, with no custom macros, so that the same source renders in Obsidian. Symbols follow the [[Notation]]; when a source uses other symbols, translate them.
+Inline mathematics goes between single dollar signs and displayed mathematics between double dollar signs. Formulas are compiled when the site is built, and a formula that does not compile fails the check. Use standard LaTeX only, with no custom macros, so that the same source renders in Obsidian.
+
+### Symbols
+
+Every symbol in a formula must have a declared meaning. The rules, and how a formula is read, are on the [[Notation]] page. In short:
+
+- The notes in `notation/` declare the symbols of the whole wiki. Use them for what they stand for and for nothing else: a note cannot redeclare one.
+- Any other symbol is declared in the note that introduces it, in a notation block:
+
+```markdown
+> [!notation]
+> - $r$ — the signal strength: the norm $\lVert \beta \rVert$ of the coefficient vector.
+```
+
+- A note inherits the symbols declared by the statements it embeds and by the statements it depends on, so declare a symbol once, in the definition or assumption where it first appears.
+- In a statement note, put the block directly after the statement. Articles that embed the statement show it without the block.
+- When a source uses other symbols, translate them, and say so in the `Remarks` when a reader of the source could be confused.
+
+The notes in `notation/` also list spellings the wiki does not use, such as `^T` for the transpose, which is written `^\top`.
 
 ## Figures
 

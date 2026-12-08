@@ -1,4 +1,4 @@
-//! Statement notes end to end: a small vault on disk, loaded and analysed.
+//! Statement notes and notation end to end: a small vault on disk, loaded and analysed.
 
 use std::fs;
 use std::path::PathBuf;
@@ -239,4 +239,126 @@ fn dependencies_between_statements_must_not_loop() {
         .map(|d| d.code)
         .collect();
     assert_eq!(errors, vec!["dependency-cycle"]);
+}
+
+/// The fixture with a notation note, and with formulas in its statements: the definition
+/// declares a symbol, and the lemma, the theorem and the article use it without declaring it.
+fn with_notation(name: &str) -> Fixture {
+    let fixture = Fixture::new(name);
+    fixture.write("Home.md", "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]] and [[Symbols]].\n");
+    fixture.write(
+        "notation/Symbols.md",
+        "---\ntype: notation\nsummary: Symbols.\n---\n## Sizes\n\n- $n$ — the number of samples.\n- $R$ — the risk.\n\n## Spellings\n\n- `^T` → `^\\top` — the transpose.\n",
+    );
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss.\n\n> [!notation]\n> - $h$ — a predictor.\n",
+    );
+    fixture.write(
+        "results/Key lemma.md",
+        &(RESULT.replace("rigor: proved\n", "rigor: proved\nkind: lemma\n") + "The [[risk]] of $h$ is bounded.\n"),
+    );
+    fixture.write(
+        "results/Main theorem.md",
+        &format!("{RESULT}With [[Gaussian inputs]], the [[risk]] of $h$ is at most $c / n$.\n\n> [!notation]\n> - $c$ — a constant.\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}The bound on $h$ falls as $n$ grows.\n\n![[Main theorem]]\n"),
+    );
+    fixture
+}
+
+#[test]
+fn symbols_are_declared_once_and_inherited() {
+    let fixture = with_notation("notation");
+    let (vault, an) = fixture.analyze();
+    let problems: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(problems.is_empty(), "{problems:#?}");
+
+    let entry = |note: &str, key: &str| an.notation.resolve(index(&vault, note), key).map(|e| &an.notation.entries[e]);
+    // Wiki-wide.
+    assert!(entry("Article", "n").unwrap().global);
+    // Declared by the definition; reaches the lemma through its link, and the article through
+    // the theorem it embeds.
+    for note in ["Risk", "Key lemma", "Main theorem", "Article"] {
+        let h = entry(note, "h").unwrap_or_else(|| panic!("h has no meaning in {note}"));
+        assert_eq!(vault.notes[h.note].name, "Risk");
+        assert_eq!(h.meaning, "a predictor.");
+    }
+    assert_eq!(vault.notes[entry("Article", "c").unwrap().note].name, "Main theorem");
+    assert!(entry("Key lemma", "c").is_none());
+
+    let h = an.notation.entries.iter().position(|e| e.key == "h").unwrap();
+    let users: Vec<&str> = an.notation.used_by[h].iter().map(|&i| vault.notes[i].name.as_str()).collect();
+    assert_eq!(users, ["Article", "Risk", "Key lemma", "Main theorem"]);
+
+    // The theorem's own page lists its symbols; the article that embeds it does not.
+    assert!(an.rendered[index(&vault, "Main theorem")].html.contains("a constant."));
+    assert!(!an.rendered[index(&vault, "Article")].html.contains("a constant."));
+}
+
+#[test]
+fn every_symbol_needs_a_meaning() {
+    let fixture = with_notation("undeclared");
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}With $q$ and $\\hat{{h}}$ and $h_n$.\n\n![[Main theorem]]\n"),
+    );
+    // The accented and the indexed letter have a meaning through `h`; `q` has none.
+    let (_, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].contains("undeclared-symbol") && found[0].contains("`$q$`"), "{found:#?}");
+}
+
+#[test]
+fn wiki_wide_symbols_cannot_be_redefined() {
+    let fixture = with_notation("reserved");
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe $n$ inputs are standard normal.\n\n> [!notation]\n> - $n$ — the dimension.\n",
+    );
+    assert_eq!(fixture.codes(), vec!["reserved-symbol"]);
+}
+
+#[test]
+fn one_symbol_has_one_meaning_on_a_page() {
+    let fixture = with_notation("clash");
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are normal with bandwidth $h$.\n\n> [!notation]\n> - $h$ — the bandwidth.\n",
+    );
+    // The theorem builds on both declarations, and the article embeds the theorem.
+    let (_, an) = fixture.analyze();
+    let clashes: Vec<(&str, &str)> = an.diagnostics.iter().map(|d| (d.code, d.path.as_str())).collect();
+    assert_eq!(
+        clashes,
+        vec![
+            ("notation-clash", "wiki/concepts/Article.md"),
+            ("notation-clash", "wiki/results/Main theorem.md")
+        ]
+    );
+}
+
+#[test]
+fn spellings_and_entries_are_checked() {
+    let fixture = with_notation("spelling");
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}Then $n^T$ and $n^\\top$.\n\n![[Main theorem]]\n"),
+    );
+    // The transpose is misspelt, and read as written it is a power of an undeclared `T`.
+    assert_eq!(fixture.codes(), vec!["unwanted-spelling", "undeclared-symbol"]);
+
+    let fixture = with_notation("entry");
+    fixture.write(
+        "results/Main theorem.md",
+        &format!("{RESULT}With [[Gaussian inputs]], the [[risk]] of $h$ is small.\n\n> [!notation]\n> - $c$ - a constant.\n> A remark.\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    // The malformed entry declares nothing, so its symbol is undeclared as well.
+    assert_eq!(
+        fixture.codes(),
+        vec!["bad-notation-entry", "undeclared-symbol", "bad-notation-entry"]
+    );
 }

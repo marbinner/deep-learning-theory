@@ -11,11 +11,11 @@ models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Start gradient descent on the least squares loss from $\beta^{(0)} = 0$ and iterate
+Start gradient descent on the least squares loss from $b^{(0)} = 0$ and iterate
 
-$$\beta^{(k)} = \beta^{(k-1)} + \eta \, X^\top \left( y - X \beta^{(k-1)} \right), \qquad k = 1, 2, 3, \dots,$$
+$$b^{(k)} = b^{(k-1)} + \eta \, X^\top \left( y - X b^{(k-1)} \right), \qquad k = 1, 2, 3, \dots,$$
 
-with a learning rate $0 < \eta \le 1 / \lVert X \rVert^2$, where $\lVert X \rVert^2$ is the largest eigenvalue of $X^\top X$. Then $\beta^{(k)}$ converges to the [[minimum-norm least squares estimator]] as $k \to \infty$.
+with a learning rate $0 < \eta \le 1 / \lVert X \rVert^2$, where $\lVert X \rVert^2$ is the largest eigenvalue of $X^\top X$. Then $b^{(k)}$ converges to the [[minimum-norm least squares estimator]] as $k \to \infty$.
 
 ## Proof
 

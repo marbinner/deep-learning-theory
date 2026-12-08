@@ -17,7 +17,10 @@ Take the [[Random features model (definition)|random features model]] with ReLU 
 - the label-noise and initialization variances diverge at the interpolation threshold $N = n$ and decrease beyond it;
 - the bias and the sampling variance stay finite, show a kink at the threshold, and are constant beyond it.
 
-The peak and the second descent therefore come entirely from the label-noise and initialization variances. Averaging the outputs of $K$ models that are trained on the same data with independent first-layer weights suppresses these two variances, and as $K \to \infty$ the test error is constant beyond the threshold.
+The peak and the second descent therefore come entirely from the label-noise and initialization variances. Averaging the outputs of $m$ models that are trained on the same data with independent first-layer weights suppresses these two variances, and as $m \to \infty$ the test error is constant beyond the threshold.
+
+> [!notation]
+> - $m$ — the number of models whose outputs are averaged.
 
 ## Derivation
 

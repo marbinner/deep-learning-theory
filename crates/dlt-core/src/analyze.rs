@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::config::Config;
 use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, link_prop};
+use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
 
@@ -47,6 +48,8 @@ pub struct Analysis {
     pub embeds: Vec<Vec<usize>>,
     /// For each statement, the notes that embed it.
     pub embedded_in: Vec<Vec<usize>>,
+    /// Every declared symbol, and what each symbol means in each note.
+    pub notation: Notation,
     /// Sidebar sections with their items resolved to notes.
     pub nav: Vec<(String, Vec<usize>)>,
     pub diagnostics: Vec<Diagnostic>,
@@ -90,10 +93,8 @@ pub fn prefix_for(note: &Note) -> &'static str {
 pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     let n = vault.notes.len();
     let mut diags = vault.diagnostics.clone();
-    let mut rendered: Vec<Rendered> = (0..n).map(|i| render(vault, i, prefix_for(&vault.notes[i]))).collect();
-    for r in &mut rendered {
-        diags.append(&mut r.diagnostics);
-    }
+    // First pass: read every note for its links, embeds and formulas.
+    let mut rendered: Vec<Rendered> = (0..n).map(|i| render(vault, i, prefix_for(&vault.notes[i]), None)).collect();
 
     let mut backlinks: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
     let mut cites: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
@@ -307,6 +308,40 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         }
     }
 
+    // Notation. A note may use the symbols declared by the statements it embeds and by
+    // everything those rest on, so that a symbol is declared once, where it is introduced.
+    let mut notation = notation::load(vault, &mut diags);
+    let dependency_props: Vec<usize> = DEPENDENCY_PROPS.iter().map(|key| link_prop(key)).collect();
+    let mut reach: Vec<Vec<usize>> = embeds.clone();
+    for r in relations.iter().filter(|r| dependency_props.contains(&r.prop)) {
+        reach[r.from].push(r.to);
+    }
+    let builds_on: Vec<Vec<usize>> = (0..n)
+        .map(|start| {
+            let mut seen = BTreeSet::from([start]);
+            let mut order = Vec::new();
+            let mut queue = reach[start].clone();
+            while let Some(next) = queue.pop() {
+                if seen.insert(next) {
+                    order.push(next);
+                    queue.extend(reach[next].iter().copied());
+                }
+            }
+            order.sort_unstable();
+            order
+        })
+        .collect();
+    let formulas: Vec<Vec<crate::render::Formula>> = rendered.iter_mut().map(|r| std::mem::take(&mut r.formulas)).collect();
+    notation::check(vault, &mut notation, &builds_on, &formulas, &mut diags);
+
+    // Second pass: write the pages, now that every symbol has its meaning.
+    let mut rendered: Vec<Rendered> = (0..n)
+        .map(|i| render(vault, i, prefix_for(&vault.notes[i]), Some(&notation)))
+        .collect();
+    for r in &mut rendered {
+        diags.append(&mut r.diagnostics);
+    }
+
     // Sidebar.
     let mut nav = Vec::new();
     let mut in_nav = BTreeSet::new();
@@ -372,6 +407,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         relations,
         embeds,
         embedded_in: embedded_in.into_iter().map(|s| s.into_iter().collect()).collect(),
+        notation,
         nav,
         diagnostics: diags,
     }

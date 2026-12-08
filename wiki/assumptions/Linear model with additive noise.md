@@ -14,6 +14,9 @@ $$y_i = x_i^\top \beta + \varepsilon_i ,$$
 
 where $\beta \in \mathbb{R}^p$ is fixed and the noise $\varepsilon_i$ is independent of $x_i$, with mean zero and variance $\sigma^2$.
 
+> [!notation]
+> - $\beta$ — the coefficient vector of the linear model.
+
 ## Remarks
 
 The model is *well specified*: the target is linear in the features that the learner uses. A result that needs a particular input distribution, such as [[isotropic features with independent entries]], states it as a further assumption.

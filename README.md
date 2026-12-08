@@ -39,6 +39,7 @@ wiki/                  the vault
   open-problems/ paths/                              articles
   definitions/ assumptions/ results/ conjectures/    statements, one per note
   papers/                                            the bibliography, one note per paper
+  notation/                                          the symbols of the whole wiki
   meta/                contributing guide, schema, style guide, notation, templates
   assets/              images
 crates/

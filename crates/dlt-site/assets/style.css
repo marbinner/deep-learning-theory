@@ -237,6 +237,15 @@ details.callout > summary { cursor: pointer; }
 .statement-result.rigor-heuristic, .statement-conjecture { --tone: var(--warn); }
 .statement.original { border-style: dashed; border-left-style: solid; }
 .statement:target { background: var(--mark); }
+.callout-notation { --tone: var(--muted); font-size: 0.95rem; }
+.callout-notation ul { margin: 0.2rem 0 0.4rem; padding-left: 0; list-style: none; }
+.callout-notation li { margin: 0.15rem 0; }
+.body table.symbol-table { display: table; width: 100%; }
+.symbol-table th, .symbol-table td { padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: baseline; }
+.symbol-table thead th { border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.symbol-table tr.group th { padding-top: 0.9rem; background: none; font-size: 0.9rem; font-weight: 600; }
+.symbol-table td.sym { width: 11rem; white-space: nowrap; }
+.symbol-table td.num { width: 5.5rem; color: var(--muted); font-size: 0.85rem; text-align: right; white-space: nowrap; }
 .kind-tag { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
 .listing { clear: both; }
 

@@ -20,6 +20,10 @@ $$R_X(\hat\beta; \beta) \to \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \t
 
 For $\gamma > 1$ the first term is the limit of the squared bias and the second is the limit of the variance. For $\gamma < 1$ there is no bias.
 
+> [!notation]
+> - $r$ — the signal strength: the norm $\lVert \beta \rVert$ of the coefficient vector.
+> - $\mathrm{SNR}$ — the signal-to-noise ratio, $r^2 / \sigma^2$.
+
 ## Proof
 
 In the source. The case $\gamma > 1$ is Theorem 1 of [[hastie2022surprises]], proved in their Appendix C.2; they note that it also follows from their more general Theorem 3 for correlated features. The case $\gamma < 1$ is their Proposition 2, which they describe as a known result of random matrix theory and which needs only a finite fourth moment.

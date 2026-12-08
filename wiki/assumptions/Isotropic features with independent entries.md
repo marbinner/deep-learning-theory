@@ -9,6 +9,9 @@ review: draft
 
 Each input $x \in \mathbb{R}^p$ has independent, identically distributed entries with mean zero, variance one, and a finite moment of order $4 + \delta$ for some $\delta > 0$.
 
+> [!notation]
+> - $\delta$ — any positive number; it says how far beyond the fourth the moments must be finite.
+
 ## Remarks
 
 The covariance of the inputs is the identity, which is what *isotropic* means. The entries need not be Gaussian.

@@ -14,6 +14,9 @@ $$\frac{p}{n} \to \gamma \in (0, \infty).$$
 
 When the model has more than one size, such as an input dimension $d$ and a number of features $N$, every ratio converges: $N/d \to \psi_1$ and $n/d \to \psi_2$, with $\psi_1, \psi_2 \in (0, \infty)$.
 
+> [!notation]
+> - $\psi_1$, $\psi_2$ — the limits of $N/d$ and of $n/d$.
+
 ## Remarks
 
 - The case $\gamma < 1$ is called underparameterized and the case $\gamma > 1$ overparameterized.

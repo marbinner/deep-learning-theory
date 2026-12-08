@@ -10,7 +10,7 @@ about: ["[[Double descent]]"]
 review: draft
 ---
 
-For any natural data distribution $\mathcal{D}$, any training procedure $\mathcal{T}$ based on neural networks, and small $\epsilon > 0$, consider predicting labels from $n$ samples of $\mathcal{D}$, and write $\mathrm{EMC}$ for the [[effective model complexity]] $\mathrm{EMC}_{\mathcal{D}, \epsilon}(\mathcal{T})$.
+For any natural data distribution $\mathcal{D}$, any training procedure $\mathcal{T}$ based on neural networks, and small $\tau > 0$, consider predicting labels from $n$ samples of $\mathcal{D}$, and write $\mathrm{EMC}$ for the [[effective model complexity]] $\mathrm{EMC}_{\mathcal{D}, \tau}(\mathcal{T})$.
 
 - **Underparameterized regime.** If $\mathrm{EMC}$ is sufficiently smaller than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity decreases the test error.
 - **Overparameterized regime.** If $\mathrm{EMC}$ is sufficiently larger than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity decreases the test error.

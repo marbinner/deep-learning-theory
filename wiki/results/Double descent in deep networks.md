@@ -18,7 +18,11 @@ For convolutional networks and ResNets trained on CIFAR-10 and CIFAR-100, and fo
 
 ## Method
 
-The networks are ResNet18s and five-layer convolutional networks whose layer widths are $k, 2k, 4k, 8k$ for varying $k$, and six-layer encoder-decoder transformers whose embedding dimension is varied. The convolutional and residual networks are trained with cross-entropy loss, either with Adam for 4,000 epochs or with SGD for 500,000 steps. Label noise with probability $q$ means that each training label is replaced, once and for the whole of training, by a uniformly random incorrect label with probability $q$.
+The networks are ResNet18s and five-layer convolutional networks whose layer widths are $c, 2c, 4c, 8c$ for varying $c$, and six-layer encoder-decoder transformers whose embedding dimension is varied. The convolutional and residual networks are trained with cross-entropy loss, either with Adam for 4,000 epochs or with SGD for 500,000 steps. Label noise with probability $q$ means that each training label is replaced, once and for the whole of training, by a uniformly random incorrect label with probability $q$.
+
+> [!notation]
+> - $c$ — the width parameter of the convolutional networks.
+> - $q$ — the probability with which a training label is replaced.
 
 ## Remarks
 

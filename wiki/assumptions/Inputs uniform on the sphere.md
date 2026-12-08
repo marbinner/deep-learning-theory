@@ -6,7 +6,7 @@ locator: "Section 1"
 review: draft
 ---
 
-The inputs are independent draws from the uniform distribution on the sphere of radius $\sqrt{d}$ in $\mathbb{R}^d$, $x \sim \mathrm{Unif}\left(\mathbb{S}^{d-1}(\sqrt{d})\right)$.
+The inputs are independent draws from the uniform distribution on the sphere of radius $\sqrt{d}$ in $\mathbb{R}^d$, $x \sim \operatorname{Unif}\left(\mathbb{S}^{d-1}(\sqrt{d})\right)$.
 
 ## Remarks
 

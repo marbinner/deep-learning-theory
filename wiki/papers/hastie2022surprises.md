@@ -14,6 +14,9 @@ review: draft
 
 - Studies minimum $\ell_2$-norm ("ridgeless") interpolation in high-dimensional least squares, in the limit where the number of features and the number of samples grow in proportion.
 - Treats two feature models: a linear one, $x_i = \Sigma^{1/2} z_i$ with $z_i$ having independent entries, and a non-linear one, $x_i = \varphi(W z_i)$ with $W$ a random matrix, which is a [[random features model]].
+
+> [!notation]
+> - $z_i$ — a random vector with independent entries, from which input $i$ is built.
 - Recovers, in a precise quantitative way, the [[double descent]] of the prediction risk and the potential benefits of [[overparameterization]].
 
 ## Limits

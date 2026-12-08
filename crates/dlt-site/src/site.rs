@@ -65,6 +65,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<(
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
+    write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     // The 404 page is served at any depth, so its links must be absolute.
     let base = cfg.base_path();
     write(
@@ -269,12 +270,37 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
             })
         })
         .collect();
+    let names = |notes: &std::collections::BTreeSet<usize>| -> Vec<&str> { notes.iter().map(|&i| vault.notes[i].name.as_str()).collect() };
+    let symbols: Vec<Value> = an
+        .notation
+        .entries
+        .iter()
+        .enumerate()
+        .map(|(e, entry)| {
+            json!({
+                "symbol": entry.tex,
+                "key": entry.key,
+                "meaning": entry.meaning,
+                "declared_in": vault.notes[entry.note].name,
+                "wiki_wide": entry.global,
+                "used_by": names(&an.notation.used_by[e]),
+            })
+        })
+        .collect();
+    let spellings: Vec<Value> = an
+        .notation
+        .spellings
+        .iter()
+        .map(|s| json!({ "unwanted": s.bad, "wanted": s.good, "reason": s.reason, "declared_in": vault.notes[s.note].name }))
+        .collect();
     json!({
-        "about": "Notes of the deep learning theory wiki and the typed links between them. Link lists hold note names. `link_properties` defines each typed link. `relations` lists every typed link between notes that exist; `derived` marks one read off the text of a statement and not declared in its front matter. `wanted` lists pages that are planned but not written.",
-        "schema_version": 2,
+        "about": "Notes of the deep learning theory wiki and the typed links between them. Link lists hold note names. `link_properties` defines each typed link. `relations` lists every typed link between notes that exist; `derived` marks one read off the text of a statement and not declared in its front matter. `symbols` lists every declared symbol as LaTeX, with the note that declares it and the notes whose formulas use it; a symbol that is `wiki_wide` means the same on every page, any other holds for its note and the notes that build on it. `spellings` lists LaTeX spellings the wiki does not use. `wanted` lists pages that are planned but not written.",
+        "schema_version": 3,
         "link_properties": properties,
         "notes": notes,
         "relations": relations,
+        "symbols": symbols,
+        "spellings": spellings,
         "wanted": wanted,
     })
 }
@@ -289,11 +315,13 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          Definitions, assumptions, results and conjectures are notes of their own, one statement each, \
          with their source and their relations to other statements in the front matter. \
          The `review` property says how far a page has been checked: stub, draft (unverified), source-checked, \
-         independently-checked or expert-reviewed. `provenance: original` marks work first published here, which is not peer reviewed.\n\n",
+         independently-checked or expert-reviewed. `provenance: original` marks work first published here, which is not peer reviewed. \
+         Formulas are standard LaTeX. Every symbol is declared: wiki-wide symbols in the notation notes, the others in a \
+         `[!notation]` block of the note that introduces them.\n\n",
     );
     out.push_str("## Machine-readable data\n\n");
     out.push_str(&format!(
-        "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, and the list of planned pages\n"
+        "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, every declared symbol, and the list of planned pages\n"
     ));
     if !cfg.repo_url.is_empty() {
         out.push_str(&format!(

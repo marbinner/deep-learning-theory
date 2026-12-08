@@ -16,8 +16,11 @@ where $x_0$ is a new input, drawn from the distribution of the training inputs a
 
 ## Remarks
 
-The risk splits into a squared bias and a variance, $R_X = B_X + V_X$, with
+The risk splits into a squared bias and a variance, $R_X = \mathcal{B}_X + \mathcal{V}_X$, with
 
-$$B_X(\hat\beta; \beta) = \left\lVert \mathbb{E}(\hat\beta \mid X) - \beta \right\rVert_\Sigma^2, \qquad V_X(\hat\beta; \beta) = \operatorname{tr}\left[ \operatorname{Cov}(\hat\beta \mid X)\, \Sigma \right],$$
+$$\mathcal{B}_X(\hat\beta; \beta) = \left\lVert \mathbb{E}(\hat\beta \mid X) - \beta \right\rVert_\Sigma^2, \qquad \mathcal{V}_X(\hat\beta; \beta) = \operatorname{tr}\left[ \operatorname{Cov}(\hat\beta \mid X)\, \Sigma \right],$$
 
 where $\Sigma$ is the covariance of the inputs and $\lVert v \rVert_\Sigma^2 = v^\top \Sigma v$.
+
+> [!notation]
+> - $v$ — any vector in $\mathbb{R}^p$.

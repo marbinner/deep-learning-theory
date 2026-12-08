@@ -10,6 +10,7 @@ use pulldown_cmark::{CodeBlockKind, Event, LinkType, Options, Parser, Tag, TagEn
 
 use crate::math;
 use crate::model::{Diagnostic, NoteType};
+use crate::notation::Notation;
 use crate::vault::{Note, Vault, slugify};
 
 pub struct TocEntry {
@@ -52,13 +53,32 @@ pub struct Embed {
     pub line: usize,
 }
 
+/// A formula as written in the note.
+pub struct Formula {
+    pub tex: String,
+    pub line: usize,
+}
+
 #[derive(Default)]
 pub struct Rendered {
     pub html: String,
     pub toc: Vec<TocEntry>,
     pub links: Vec<OutLink>,
     pub embeds: Vec<Embed>,
+    /// The note's own formulas, without those of the statements it embeds.
+    pub formulas: Vec<Formula>,
     pub diagnostics: Vec<Diagnostic>,
+}
+
+/// What a rendering pass works with.
+#[derive(Clone, Copy)]
+struct Env<'a> {
+    vault: &'a Vault,
+    /// Path from the page being written back to the site root.
+    prefix: &'a str,
+    /// The meaning of every symbol, once it is known. Without it the pass only reads the
+    /// note (links, embeds, formulas) and compiles no mathematics.
+    notation: Option<&'a Notation>,
 }
 
 /// What is being rendered, which decides what is allowed in it.
@@ -122,6 +142,7 @@ fn callout_label(kind: &str) -> String {
         "intuition" => "Intuition",
         "example" => "Example",
         "question" => "Check your understanding",
+        "notation" => "Notation",
         "warning" => "Caution",
         "note" => "Note",
         other => {
@@ -190,36 +211,57 @@ fn is_image(file: &str) -> bool {
 }
 
 /// Render the note `idx` for a page whose path back to the site root is `prefix`.
-pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
+///
+/// Rendering takes two passes over the vault, because what a symbol means in a note depends
+/// on the notes it builds on, which is only known once every note has been read. The first
+/// pass, without `notation`, collects links, embeds and formulas. The second writes the page.
+pub fn render(vault: &Vault, idx: usize, prefix: &str, notation: Option<&Notation>) -> Rendered {
+    let env = Env { vault, prefix, notation };
     let note = &vault.notes[idx];
     let mut r = Rendered::default();
     if note.kind.is_statement() {
         let parts = note.statement_parts();
-        let statement = render_source(&mut r, vault, idx, parts.statement, note.body_line, prefix, Mode::Statement);
-        let rest = render_source(&mut r, vault, idx, parts.rest, parts.rest_line, prefix, Mode::Rest);
+        let statement = render_source(&mut r, env, idx, parts.statement, note.body_line, Mode::Statement);
+        let rest = render_source(&mut r, env, idx, parts.rest, parts.rest_line, Mode::Rest);
         r.html = statement_box(vault, idx, prefix, &statement, false);
         r.html.push_str(&rest);
     } else {
-        r.html = render_source(&mut r, vault, idx, &note.body, note.body_line, prefix, Mode::Article);
+        r.html = render_source(&mut r, env, idx, &note.body, note.body_line, Mode::Article);
     }
     r
 }
 
+/// A line of Markdown that belongs to note `idx`, such as the meaning of a symbol it declares,
+/// as HTML without a surrounding paragraph.
+pub fn render_inline(vault: &Vault, idx: usize, text: &str, prefix: &str, notation: &Notation) -> String {
+    let env = Env {
+        vault,
+        prefix,
+        notation: Some(notation),
+    };
+    let mut scratch = Rendered::default();
+    let html = render_source(&mut scratch, env, idx, text, 0, Mode::Embedded);
+    let html = html.trim();
+    html.strip_prefix("<p>")
+        .and_then(|inner| inner.strip_suffix("</p>"))
+        .unwrap_or(html)
+        .to_string()
+}
+
 /// The box that shows the statement of note `idx` inside another page.
-fn render_embed(vault: &Vault, idx: usize, prefix: &str) -> String {
-    let note = &vault.notes[idx];
+fn render_embed(env: Env, idx: usize) -> String {
+    let note = &env.vault.notes[idx];
     // What is wrong inside the statement is reported where the statement lives, not here.
     let mut scratch = Rendered::default();
     let inner = render_source(
         &mut scratch,
-        vault,
+        env,
         idx,
         note.statement_parts().statement,
         note.body_line,
-        prefix,
         Mode::Embedded,
     );
-    statement_box(vault, idx, prefix, &inner, true)
+    statement_box(env.vault, idx, env.prefix, &inner, true)
 }
 
 /// A statement in its frame: what kind of statement it is, its name, where it comes from.
@@ -308,7 +350,8 @@ fn sole_embed(events: &[(Event, Range<usize>)], i: usize) -> Option<(String, usi
 
 /// Render `src`, a part of the body of note `idx` that starts on line `first_line` of its file.
 /// Links, embeds, headings and diagnostics are added to `r`; the HTML is returned.
-fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_line: usize, prefix: &str, mode: Mode) -> String {
+fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: usize, mode: Mode) -> String {
+    let (vault, prefix) = (env.vault, env.prefix);
     let note = &vault.notes[idx];
     let line_at = |offset: usize| first_line + src.as_bytes()[..offset.min(src.len())].iter().filter(|b| **b == b'\n').count();
     let path = note.display_path.as_str();
@@ -332,6 +375,7 @@ fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_l
     // Set while the title line of a callout is being written.
     let mut title_open = false;
     let mut heading_ids: HashMap<String, usize> = HashMap::new();
+    let mut in_comment = false;
 
     let mut i = 0;
     while i < events.len() {
@@ -347,6 +391,23 @@ fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_l
                     _ => None,
                 };
                 match head {
+                    // An embedded statement is shown without its list of symbols: the
+                    // statement's own page has it, and so does every symbol on hover.
+                    Some((kind, _, _)) if kind == "notation" && mode == Mode::Embedded => {
+                        let mut depth = 0;
+                        while i < events.len() {
+                            match events[i].0 {
+                                Event::Start(Tag::BlockQuote(_)) => depth += 1,
+                                Event::End(TagEnd::BlockQuote(_)) => depth -= 1,
+                                _ => {}
+                            }
+                            i += 1;
+                            if depth == 0 {
+                                break;
+                            }
+                        }
+                        continue;
+                    }
                     Some((kind, fold, rest)) => {
                         if let Some((_, folder)) = STATEMENT_CALLOUTS.iter().find(|(k, _)| *k == kind) {
                             r.diagnostics.push(Diagnostic::error(
@@ -573,7 +634,7 @@ fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_l
                     Some(n) if vault.notes[n].kind.is_statement() => {
                         if mode == Mode::Article {
                             r.embeds.push(Embed { to: n, line });
-                            out.push(Event::Html(render_embed(vault, n, prefix).into()));
+                            out.push(Event::Html(render_embed(env, n).into()));
                         } else {
                             r.diagnostics.push(Diagnostic::error(
                                 "nested-embed",
@@ -658,10 +719,21 @@ fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_l
                 Some(replacement) => out.push(Event::Text(replacement.into())),
                 None => out.push(Event::Text(text)),
             },
-            Event::InlineMath(tex) => out.push(math_event(&tex, false, path, line, &mut r.diagnostics)),
-            Event::DisplayMath(tex) => out.push(math_event(&tex, true, path, line, &mut r.diagnostics)),
+            Event::InlineMath(tex) | Event::DisplayMath(tex) => {
+                let display = matches!(events[i].0, Event::DisplayMath(_));
+                r.formulas.push(Formula {
+                    tex: tex.to_string(),
+                    line,
+                });
+                if env.notation.is_some() {
+                    out.push(math_event(&tex, display, path, line, &mut r.diagnostics));
+                }
+            }
             Event::Html(raw) | Event::InlineHtml(raw) => {
-                if !raw.trim_start().starts_with("<!--") {
+                // A comment is dropped. One that spans several lines arrives line by line.
+                if in_comment || raw.trim_start().starts_with("<!--") {
+                    in_comment = !raw.contains("-->");
+                } else {
                     r.diagnostics.push(Diagnostic::error(
                         "raw-html",
                         path,

@@ -18,6 +18,10 @@ $$\hat a = \arg\min_a \; \frac{1}{n} \sum_{i=1}^{n} \bigl(y_i - f(x_i; a)\bigr)^
 
 and the limit $\lambda \to 0$ gives the least squares fit of minimum norm.
 
+> [!notation]
+> - $w_j$ — the weight vector of feature $j$: random, and not trained.
+> - $a$ — the trainable coefficients, one for each feature; $\hat a$ is their fitted value.
+
 ## Remarks
 
 Papers normalize the model differently, and the form above is this wiki's. [[mei2022generalization]] omit the factor $1/\sqrt{N}$, scale the argument of the activation by $1/\sqrt{d}$ with weights of norm $\sqrt{d}$, and write the penalty as $(N\lambda/d) \lVert a \rVert^2$. The models are the same up to a rescaling of the coefficients and of the penalty.

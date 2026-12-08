@@ -14,6 +14,10 @@ $$\hat\beta = \arg\min \left\{ \lVert b \rVert : b \text{ minimizes } \lVert y -
 
 where $(X^\top X)^{+}$ is the pseudoinverse of $X^\top X$.
 
+> [!notation]
+> - $\hat\beta$ — the minimum-norm least squares estimator.
+> - $b$ — a candidate coefficient vector.
+
 ## Remarks
 
 - When $X$ has full column rank, which requires $p \le n$, it is the ordinary least squares estimator $(X^\top X)^{-1} X^\top y$.

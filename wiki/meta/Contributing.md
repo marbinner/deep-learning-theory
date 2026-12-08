@@ -23,7 +23,7 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 - **Never cite a paper you have not opened.** Never write an identifier, a venue, a year, an author list or a theorem number from memory. Fabricated references are the most damaging error this wiki can contain; a pull request that contains one is rejected whole.
 - **Say how each result is known.** A result is `proved`, `heuristic` or `empirical`, and what is only conjectured is a conjecture. Do not strengthen a claim beyond its source.
 - **State the assumptions of every result** as links to assumption notes, and say in which model it holds. A result about linear regression is not a result about deep networks.
-- **Use this wiki's notation.** When a paper uses other symbols, translate them and say so.
+- **Use this wiki's notation.** Every symbol in a formula is either one of the wiki's (see [[Notation]]) or declared in a notation block of the note that introduces it. When a paper uses other symbols, translate them and say so.
 - **Report disagreement.** Where the literature is divided, present both sides, link the results with `contradicts`, and set `status: contested` on the article.
 
 ## Original research
@@ -64,7 +64,8 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Paper notes have authors, year, title, and an arXiv identifier, DOI or address.
 - A published result or conjecture names its source. An original statement has an author, a date, the articles it is about, and its proof, derivation or method.
 - Definitions and results are not written inline in articles, and articles do not embed original statements.
-- Every formula compiles.
+- Every formula compiles, every symbol in it has a declared meaning, and none of the unwanted spellings is used.
+- No note redeclares a symbol of the whole wiki, and no symbol has two meanings on one page (a warning).
 - Notes are listed on their home hub and are linked from somewhere.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 

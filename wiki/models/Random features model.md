@@ -40,7 +40,7 @@ The limiting formula reproduces the double descent curve. The authors describe t
 
 ## What it reproduces
 
-- **[[Double descent]].** The trainable parameters are the $N$ readout coefficients, so the interpolation threshold is at $N = n$, and the asymptotic formula of [[mei2022generalization]] has its peak there when the penalty is small. [[hastie2022surprises]] obtain the same behaviour for features $\varphi(Wz)$ in their non-linear model.
+- **[[Double descent]].** The trainable parameters are the $N$ readout coefficients, so the interpolation threshold is at $N = n$, and the asymptotic formula of [[mei2022generalization]] has its peak there when the penalty is small. [[hastie2022surprises]] obtain the same behaviour for the random features of their non-linear model.
 - **The sources of the peak.** A replica calculation decomposes the test error of this model into a bias and the variances due to data sampling, label noise and initialization, and shows which of them produce the peak.
 
 ![[Variances behind the double descent peak]]

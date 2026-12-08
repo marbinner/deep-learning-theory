@@ -6,7 +6,8 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 use dlt_core::analyze::Analysis;
 use dlt_core::config::Config;
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
-use dlt_core::render::{TocEntry, note_href, wanted_href};
+use dlt_core::notation::Entry;
+use dlt_core::render::{TocEntry, esc, note_href, render_inline, wanted_href};
 use dlt_core::vault::{Note, Vault, display_author};
 
 pub struct Ctx<'a> {
@@ -122,6 +123,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                             ul {
                                 li { a href={ (pre) "all/" } { "All pages" } }
                                 li { a href={ (pre) "wanted/" } { "Wanted pages" } }
+                                li { a href={ (pre) "symbols/" } { "Symbol index" } }
                                 li { a href={ (pre) "research/" } { "Original research" } }
                                 li { a href={ (pre) "graph.json" } { "Graph data (JSON)" } }
                                 li { a href={ (pre) "llms.txt" } { "llms.txt" } }
@@ -526,6 +528,99 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, "Wanted pages", description, main)
+}
+
+/// Every declared symbol in one table: the wiki-wide ones, then those of single notes.
+pub fn symbols(ctx: &Ctx) -> String {
+    let notation = &ctx.an.notation;
+    let formula = |tex: &str| PreEscaped(dlt_core::math::render(tex, false).unwrap_or_else(|_| format!("<code>{}</code>", esc(tex))));
+    let meaning = |entry: &Entry| PreEscaped(render_inline(ctx.vault, entry.note, &entry.meaning, ctx.prefix, notation));
+    let row = |e: usize, entry: &Entry| {
+        let pages = notation.used_by[e].len();
+        html! {
+            tr {
+                td.sym { (formula(&entry.tex)) }
+                td { (meaning(entry)) }
+                td.num { (pages) @if pages == 1 { " page" } @else { " pages" } }
+            }
+        }
+    };
+    // Wiki-wide symbols, under the note and the heading that declare them.
+    let mut groups: Vec<(usize, &str, Vec<usize>)> = Vec::new();
+    for (e, entry) in notation.global_entries() {
+        match groups.last_mut() {
+            Some((note, section, list)) if *note == entry.note && *section == entry.section => list.push(e),
+            _ => groups.push((entry.note, &entry.section, vec![e])),
+        }
+    }
+    // Symbols of single notes, by note.
+    let mut locals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
+    locals.sort_by_key(|&i| ctx.vault.notes[i].title.to_lowercase());
+
+    let description = "Every symbol the wiki uses, what it stands for, where it is declared and how many pages use it.";
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Symbol index" }
+                p.page-summary { (description) }
+            }
+            div.body {
+                p {
+                    "Every symbol in every formula of the wiki is declared, and the linter checks it. The rules are on "
+                    (ctx.target_link("Notation")) "."
+                }
+                h2 id="wiki-wide" { "Symbols of the whole wiki" }
+                p { "These mean the same thing on every page." }
+                table.symbol-table {
+                    thead { tr { th { "Symbol" } th { "Meaning" } th { "Used on" } } }
+                    tbody {
+                        @for (note, section, list) in &groups {
+                            tr.group { th colspan="3" {
+                                (ctx.note_link(*note))
+                                @if !section.is_empty() { " · " (section) }
+                            } }
+                            @for &e in list { (row(e, &notation.entries[e])) }
+                        }
+                    }
+                }
+                h2 id="single-notes" { "Symbols of single notes" }
+                p {
+                    "Each is declared by the note named above it, and holds for that note and for the notes that build on it."
+                }
+                @if locals.is_empty() {
+                    p { "No note declares a symbol of its own yet." }
+                } @else {
+                    table.symbol-table {
+                        thead { tr { th { "Symbol" } th { "Meaning" } th { "Used on" } } }
+                        tbody {
+                            @for &i in &locals {
+                                tr.group { th colspan="3" {
+                                    (ctx.note_link(i))
+                                    span.kind-tag { " " (ctx.vault.notes[i].statement_label()) }
+                                } }
+                                @for &e in &notation.local[i] { (row(e, &notation.entries[e])) }
+                            }
+                        }
+                    }
+                }
+                h2 id="spellings" { "Spellings" }
+                p { "Where LaTeX offers several ways to write the same thing, the wiki uses one. The linter rejects the others." }
+                table.symbol-table {
+                    thead { tr { th { "Not used" } th { "Written as" } th { "Why" } } }
+                    tbody {
+                        @for spelling in &notation.spellings {
+                            tr {
+                                td.sym { code { (spelling.bad) } }
+                                td { (PreEscaped(render_inline(ctx.vault, spelling.note, &spelling.good, ctx.prefix, notation))) }
+                                td { (spelling.reason) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    layout(ctx, "Symbol index", description, main)
 }
 
 /// Every original contribution, newest first.

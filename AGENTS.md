@@ -22,7 +22,7 @@ The full rules are in the vault. Read them once per session:
 - `wiki/meta/Contributing.md`: workflow and the quality bar.
 - `wiki/meta/Note types and properties.md`: note types, front matter, statements and their relations, links, callouts.
 - `wiki/meta/Style guide.md`: how an article is structured and written.
-- `wiki/meta/Notation.md`: the symbols to use.
+- `wiki/meta/Notation.md`: how symbols are declared and how a formula is read. The symbols themselves are in `wiki/notation/`.
 
 The rules that matter most:
 
@@ -33,7 +33,8 @@ The rules that matter most:
 5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. Never present original work as published, and never embed it in an article.
 6. **Link only to notes that exist or that a hub lists as planned.** To plan a new page, add `- [[Name]] — one-sentence description.` to the right hub in `wiki/hubs/`.
 7. **Check before creating.** Search the vault (file names and `aliases`) for the concept under other names; add an alias instead of a duplicate page.
-8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros, and the symbols of `wiki/meta/Notation.md`; translate a paper's symbols into them. No raw HTML.
+8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros. No raw HTML.
+9. **Every symbol has a declared meaning.** The notes in `wiki/notation/` fix the symbols of the whole wiki (`$n$` samples, `$d$` input dimension, `$\eta$` learning rate, ...): use them for that and nothing else, and translate a paper's symbols into them. Declare any other symbol once, in the note that introduces it, as `- $symbol$ — what it stands for.` inside a `> [!notation]` block. Notes that embed or depend on that note inherit it. The linter reports each undeclared symbol.
 
 Before you finish: `cargo run -- check` reports 0 errors, and each remaining warning is either fixed or explained in the pull request.
 
@@ -47,7 +48,7 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 
 The tool is plain Rust in three crates under `crates/`.
 
-- `dlt-core` treats the wiki as data: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `analyze.rs` (link graph and cross-note checks). It writes no files.
+- `dlt-core` treats the wiki as data: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `tex.rs` (reads the symbols out of a formula), `notation.rs` (symbol declarations and their checks), `analyze.rs` (link graph and cross-note checks). It writes no files.
 - `dlt-site` is the website: `page.rs` (HTML templates), `site.rs` (output files), `serve.rs` (preview server), and the stylesheet and script in `assets/`.
 - `dlt` is the command-line program.
 

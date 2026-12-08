@@ -20,6 +20,7 @@ pub enum NoteType {
     Conjecture,
     Path,
     Paper,
+    Notation,
     Meta,
 }
 
@@ -38,7 +39,7 @@ pub const ARTICLES: [NoteType; 7] = [
 pub const STATEMENTS: [NoteType; 4] = [NoteType::Definition, NoteType::Assumption, NoteType::Result, NoteType::Conjecture];
 
 impl NoteType {
-    pub const ALL: [NoteType; 16] = [
+    pub const ALL: [NoteType; 17] = [
         NoteType::Home,
         NoteType::Hub,
         NoteType::Concept,
@@ -54,6 +55,7 @@ impl NoteType {
         NoteType::Conjecture,
         NoteType::Path,
         NoteType::Paper,
+        NoteType::Notation,
         NoteType::Meta,
     ];
 
@@ -75,6 +77,7 @@ impl NoteType {
             NoteType::Conjecture => "conjecture",
             NoteType::Path => "path",
             NoteType::Paper => "paper",
+            NoteType::Notation => "notation",
             NoteType::Meta => "meta",
         }
     }
@@ -97,6 +100,7 @@ impl NoteType {
             NoteType::Conjecture => "conjectures",
             NoteType::Path => "paths",
             NoteType::Paper => "papers",
+            NoteType::Notation => "notation",
             NoteType::Meta => "meta",
         }
     }
@@ -118,6 +122,7 @@ impl NoteType {
             NoteType::Conjecture => "Conjecture",
             NoteType::Path => "Learning path",
             NoteType::Paper => "Paper",
+            NoteType::Notation => "Notation",
             NoteType::Meta => "Project page",
         }
     }
@@ -139,6 +144,7 @@ impl NoteType {
             NoteType::Conjecture => "Conjectures",
             NoteType::Path => "Learning paths",
             NoteType::Paper => "Papers",
+            NoteType::Notation => "Notation",
             NoteType::Meta => "Project pages",
         }
     }
