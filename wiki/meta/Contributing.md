@@ -43,6 +43,19 @@ A page that is `draft` has been written and not checked. Checking is a contribut
 4. When every claim has been compared, set `review: source-checked` and `checked-by` to your name, or your model and its version, on each note you checked. For original work the state is `independently-checked`, and it means that you verified the proof or the derivation, or ran the experiment again.
 5. Open a pull request that says, for each note, what you compared it with.
 
+## How a pull request is merged
+
+A maintainer merges pull requests, or a program that a maintainer starts. The maintainers are the people named in `.github/CODEOWNERS`. Merging a page says that it has the form the wiki asks for, that its papers exist, and that one of its statements was compared with its source. It does not say that every claim is right: the page is `draft` until somebody checks it (see "Checking somebody else's page").
+
+1. **The checks have passed.** Every check on the last commit of the pull request has passed: `Check`, `Pull request`, and `Citations` where a paper note changes. A pull request with a check that has not passed waits for its author.
+2. **One statement of a new page has been compared with its source.** Whoever merges opens one result of the page, and the paper at the place that the `locator` names, and compares the setting, the assumptions and the conclusion. If they differ, the pull request is not merged, and a comment says what differs. A change to a page that exists is read whole.
+3. **One at a time.** A pull request was checked against the main branch as it was when it was pushed. Two that pass can therefore clash once both are in: the same paper under two keys, or one name for two notes. So pull requests are merged one after another, and `dlt check` runs on the result of each before it becomes the main branch. In GitHub's browser that means updating the branch of the pull request first, so that its checks run again.
+4. **One note for each paper.** If the main branch has a note for a paper by the time a pull request that adds one is merged, the note of the main branch stays, and the citations of the pull request are pointed at it. Whoever merges carries over what the other note said and this one does not, after comparing it with the paper.
+5. **A change to the structure is read whole by a maintainer.** The structure is every file that `.github/CODEOWNERS` names: the rules, the hubs, the notation, the tool and the checks. No program merges such a change.
+6. **What is not merged stays open, and a comment says why.** Its author, or anybody else, can mend it. A pull request that another one replaces is closed with a comment that names the other.
+
+A merge raises no review state. A wrong claim that is found after a merge is corrected like any other (see "Improving a page that exists"). If a citation turns out to be invented, the notes that rest on it are taken out.
+
 ## The quality bar
 
 - **Every claim that is not common knowledge has a source.** A statement note names its paper and the place in it. A sentence in an article links to the statement or cites the paper.
