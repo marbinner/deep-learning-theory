@@ -1,0 +1,40 @@
+---
+type: result
+summary: For linearly separable data and a smooth decreasing loss with an exponential tail, gradient descent from any starting point converges in direction to the maximum-margin classifier.
+rigor: proved
+kind: theorem
+provenance: published
+source: "[[soudry2018implicit]]"
+locator: "Theorem 3"
+assumes: ["[[Linearly separable data]]", "[[Smooth decreasing loss with an exponential tail]]"]
+uses: ["[[Maximum-margin classifier]]"]
+review: draft
+---
+
+Let the data be [[linearly separable data]], and let the margin loss $\psi$ satisfy [[smooth decreasing loss with an exponential tail]]. Run gradient descent on
+
+$$\mathcal{L}(w) = \sum_{i=1}^n \psi(y_i w^\top x_i)$$
+
+from any initial weight $w_0$, with a fixed learning rate $0 < \eta < 2 / (\beta \sigma_{\max}(X)^2)$, where $\sigma_{\max}(X)$ is the largest singular value of the data matrix $X$. Then there is a vector $\rho_t$ with $\lVert \rho_t \rVert = O(\log\log t)$ such that
+
+$$w_t = \hat w \log t + \rho_t ,$$
+
+where $\hat w$ is the [[maximum-margin classifier]]. Consequently,
+
+$$\lim_{t\to\infty} \frac{w_t}{\lVert w_t \rVert} = \frac{\hat w}{\lVert \hat w \rVert} .$$
+
+For almost every dataset the residual $\rho_t$ is bounded.
+
+> [!notation]
+> - $\rho_t$ — the residual of the iterates from $\hat w \log t$.
+> - $\sigma_{\max}(X)$ — the largest singular value of the data matrix $X$.
+
+## Proof
+
+In the source, Theorem 3. The proof shows that the negative gradient is asymptotically a non-negative combination of the support vectors, which are exactly the Karush–Kuhn–Tucker conditions of the maximum-margin problem. Appendix D of the source derives the rates from the same expansion.
+
+## Remarks
+
+- The source writes the margin loss as `\ell(y w^\top x)` and the iterates as `w(t)`; this page uses $\psi$ and $w_t$.
+- The direction converges as $O(\log\log t / \log t)$ in general and as $O(1/\log t)$ for almost every dataset, while the training loss falls as $O(1/t)$.
+- The result holds for any starting point and for any small enough step size. This is unlike the least-squares result, which needs the zero initialization.
