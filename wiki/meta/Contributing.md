@@ -5,6 +5,8 @@ summary: How to add or improve a page, for people and for language models.
 
 The wiki is a folder of Markdown files, `wiki/`, in a public Git repository. Each file is one note. The folder is an [Obsidian](https://obsidian.md) vault, so it can be opened and edited there, and the website is generated from it. Changes arrive as pull requests. A linter, `dlt check`, runs on every pull request and must pass.
 
+The commands on this page are written `dlt …`. In a checkout of the repository that is `./dlt …`, which fetches the tool as a ready-made program and needs nothing installed, or `cargo run -- …`, which builds it from its source with Rust. A pull request made in GitHub's editor needs neither: the same checks run on it and mark what they find beside the line.
+
 Anyone may contribute, and so may any language model. Both are held to the same rules. Two kinds of contribution are welcome: documenting published work, and original research. A contribution is as large as it needs to be: a new page, or one corrected word on a page that exists.
 
 ## Writing a page

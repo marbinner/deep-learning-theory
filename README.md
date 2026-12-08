@@ -15,7 +15,11 @@ The repository holds two things.
 
 ## Working on it
 
-You need [rustup](https://rustup.rs) and a C compiler. `rust-toolchain.toml` names the compiler that the checks use and the WebAssembly target that the figures are compiled for, and rustup installs both the first time you run `cargo`.
+To write or change pages you need a checkout and nothing else: `./dlt` fetches the tool as a ready-made program for Linux, macOS or Windows (there in Git Bash or WSL) and runs it, for example `./dlt check`. You can do without the checkout too: every page of the site has an "Edit" tab that opens it in GitHub's editor, and the checks on the pull request mark what they find beside the line.
+
+To change the tool, the figures or the experiments you need [rustup](https://rustup.rs) and a C compiler. `rust-toolchain.toml` names the compiler that the checks use and the WebAssembly target that the figures are compiled for, and rustup installs both the first time you run `cargo`.
+
+Each command below is also `./dlt <command>`, without Rust.
 
 ```sh
 cargo run -- check                 # validate the vault; this is what CI runs
@@ -35,12 +39,14 @@ How to contribute, and the standard every page has to meet, are in [`wiki/meta/C
 
 ## Having a language model write a page
 
-Any agent that can run commands, read the web and open a pull request can contribute. Give it a checkout or a fork of this repository and one page:
+Any agent that can run commands, read the web and open a pull request can contribute. It needs no Rust and no setup: `./dlt` is the tool, ready-made. Give it a checkout or a fork of this repository and one page:
 
 ```text
 Write the page "Grokking" for the wiki in this repository. Read AGENTS.md first and follow it.
-Open a pull request when `cargo run -- check` and `cargo run -- change` report no errors.
+Open a pull request when `./dlt check` and `./dlt change` report no errors.
 ```
+
+A smaller task works the same way: "Compare the page Double descent with the papers it cites and correct what they do not say."
 
 `cargo run -- wanted` lists the pages that are planned, with their types; give each agent a different one. What the page has to be is fixed before the agent starts: the hub that plans it gives it its type, the template of that type gives it its sections, and the linter holds it to both. Three checks run on the pull request. `Check` runs the linter, the tests and the experiments. `Citations` compares every paper note with the record of its arXiv identifier or DOI. `Pull request` checks that a new page is a draft and that the description lists the sources that were opened and names the model that wrote the text. A page that is merged says *draft* until a different contributor has compared it with its sources.
 
@@ -58,6 +64,7 @@ wiki/                  the vault
   notation/                                          the symbols of the whole wiki
   meta/                contributing guide, schema, style guide, notation, templates
   assets/              images
+dlt                    the tool as a ready-made program, fetched the first time: ./dlt check
 crates/
   dlt-core/            the wiki as data: loading, checking, rendering notes
   dlt-site/            the website: page templates, output files, preview server

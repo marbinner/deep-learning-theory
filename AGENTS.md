@@ -6,6 +6,8 @@ This repository is a wiki on deep learning theory (`wiki/`, an Obsidian vault of
 
 Run from the repository root.
 
+**No Rust on the machine?** Write `./dlt` wherever this file says `cargo run --`: `./dlt check`, `./dlt new "<Name>"`, `./dlt change --description <file>`. It is the same program, built by this repository's checks for Linux, macOS and Windows. `./dlt` fetches the one for your machine the first time (it needs `curl` or `wget`), compares it with the published checksum and keeps it in `.dlt/`. Writing and changing pages needs nothing else. Changing the tool, a figure or an experiment needs Rust.
+
 ```sh
 cargo run -- check                 # validate the vault; must report 0 errors before you finish
 cargo run -- wanted                # planned pages nobody has written, most linked first, each with its type (--json for data, --type to narrow)
@@ -31,7 +33,7 @@ A pull request has one topic. Most write one page, with the statements and the p
 4. Write each definition, assumption, result and conjecture as a note of its own, then the article, which embeds them.
 5. `cargo run -- check` until it reports 0 errors. Each error names the file, the line and what to do.
 6. Write the description of the pull request into a file, with the four headings of `.github/pull_request_template.md`, and run `cargo run -- change --description <file>` until it reports 0 errors.
-7. Push a branch named after the page and open the pull request with that description and the page's name as its title. Three checks run on it (`Check`, `Citations`, `Pull request`); read the log of one that fails, fix the cause and push again.
+7. Push a branch named after the page and open the pull request with that description and the page's name as its title. Three checks run on it (`Check`, `Citations`, `Pull request`). What a check finds is in its log, and also in its annotations, which anybody can read without a token: `https://api.github.com/repos/marbinner/deep-learning-theory/commits/<commit>/check-runs` lists the checks of a commit, and each names the address of its annotations (GitHub keeps the first ten errors of a check). Fix the cause and push again.
 
 ## A small change
 
@@ -90,6 +92,8 @@ The tool is plain Rust in seven crates under `crates/`.
 - `dlt` is the command-line program: `main.rs` (the commands), `change.rs` (a change compared with the main branch, and the description of its pull request), `verify.rs` (paper notes compared with the records of their identifiers), `wasm.rs` (compiling `dlt-web`).
 
 `rust-toolchain.toml` names the compiler that CI uses, and rustup installs it the first time you run `cargo`, with `rustfmt`, `clippy` and the target `wasm32-unknown-unknown`. `build` and `serve` compile `dlt-web` for that target. Without it, `serve` shows the figures without their controls and the graph without dragging, and `build` needs `--no-wasm`. `check` and the tests do not need it.
+
+When the tool changes on the main branch, `.github/workflows/tool.yml` builds it for five kinds of machine, tries each program there with `./dlt check`, and publishes them as the release that the script `dlt` at the root fetches. A branch whose name begins with `tool-` is built and tried in the same way and not published: use one for a change to that script or to that workflow.
 
 Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before finishing. A change to what the linter accepts must be reflected in `wiki/meta/Note types and properties.md` and `wiki/meta/Contributing.md`.
 
