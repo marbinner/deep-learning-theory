@@ -614,7 +614,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
         out.push_str(&format!(
             "\n## Contributing\n\n\
              The wiki is written by people and by language models, through pull requests. An agent that can run commands, \
-             read papers and open a pull request can write a page.\n\n\
+             read papers and open a pull request can write a page, or correct one: a contribution may be one word long. \
+             Nothing has to be installed for it. In a checkout, `./dlt check` fetches the tool as a ready-made program \
+             and checks the wiki, and what the checks on a pull request find can be read without a token.\n\n\
              - [Repository]({repo}): the vault under `{vault}/`, and the `dlt` tool that checks it and builds this site\n\
              - [AGENTS.md]({raw}/{branch}/AGENTS.md): the rules for agents, and one contribution from start to pull request\n\
              - [Wanted pages]({base}wanted/): the pages that are planned and not written, each with its type; \

@@ -570,6 +570,8 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     assert!(site.dir.join("out/assets/card.png").is_file() && site.dir.join("out/assets/icon-180.png").is_file());
     let index = site.page("llms.txt");
     assert!(index.contains("https://example.org/dlt/llms-full.txt") && index.contains("## Contributing") && index.contains("AGENTS.md"));
+    // An agent is told that it needs no Rust, and that a contribution may be small.
+    assert!(index.contains("`./dlt check`") && index.contains("one word long"));
     let whole = site.page("llms-full.txt");
     assert!(whole.contains("# Article\n\nPage: https://example.org/dlt/wiki/article/\nMarkdown: https://example.org/dlt/wiki/article.md"));
     assert!(whole.contains("Introduction.") && whole.contains("The **margin** is a distance."));
