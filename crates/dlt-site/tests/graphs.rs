@@ -434,12 +434,12 @@ fn the_site_says_what_changed_last() {
     assert!(recent.contains("<span class=\"change-by\">Ann Smith</span>"));
     assert!(recent.contains("href=\"https://example.org/repo/commit/"));
     let newest = &recent[second..first];
-    let edited = part(newest, "change-kind change-edited", "</p>");
+    let edited = part(newest, "change-kind change-edited", "</div>");
     assert!(
         edited.contains("href=\"../wiki/article/\"") && !edited.contains("wiki/width/"),
         "{edited}"
     );
-    let added = part(newest, "change-kind change-new", "</p>");
+    let added = part(newest, "change-kind change-new", "</div>");
     assert!(
         added.contains("href=\"../wiki/width/\"") && !added.contains("wiki/article/"),
         "{added}"
@@ -449,6 +449,9 @@ fn the_site_says_what_changed_last() {
     assert!(oldest.contains("change-kind change-new") && !oldest.contains("change-kind change-edited"));
     assert!(oldest.contains("<span class=\"hub-symbol link-symbol\"") && oldest.contains(">Smith 2020<"));
     assert!(oldest.contains("href=\"../\">Front page</a>"));
+    // A list of pages is no paragraph, since a long one folds its end away and a paragraph
+    // cannot hold a fold.
+    assert!(recent.contains("<div class=\"change-pages\">") && !recent.contains("<p class=\"change-pages\">"));
 
     // A page says when it was last changed, and a page of the first commit says that.
     let article = site.page("wiki/article/index.html");

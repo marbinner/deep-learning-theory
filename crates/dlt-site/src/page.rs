@@ -836,7 +836,8 @@ pub fn recent(ctx: &Ctx) -> String {
                                 }
                                 @for (label, class, items) in &kinds {
                                     @if !items.is_empty() {
-                                        p.change-pages {
+                                        // Not a paragraph: a paragraph cannot hold the fold of a long list.
+                                        div.change-pages {
                                             span class={ "change-kind change-" (class) } { (label) }
                                             " "
                                             (listed(items))

@@ -180,8 +180,10 @@ article::after { content: ""; display: block; clear: both; }
 .change-new { color: var(--ok); }
 .change-removed { color: var(--bad); }
 .change-gone { color: var(--muted); }
-.change-more { display: inline; }
-.change-more summary { display: inline; margin-left: 0.4rem; color: var(--link); cursor: pointer; }
+.change-more { margin-top: 0.1rem; }
+.change-more summary { display: inline-block; margin-left: 4.2rem; padding-left: 0.3em; color: var(--link); cursor: pointer; }
+.change-more summary:hover { text-decoration: underline; }
+.change-more[open] { margin-left: 4.2rem; padding-left: 0.3em; }
 .change-more[open] summary { display: none; }
 .change-all { margin-top: 1.5rem; font-size: 0.9rem; }
 
