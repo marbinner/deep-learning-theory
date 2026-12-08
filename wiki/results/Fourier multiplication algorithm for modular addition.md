@@ -1,0 +1,35 @@
+---
+type: result
+summary: A one-layer transformer that has generalized on modular addition represents numbers by sines and cosines at a few frequencies and adds them with trigonometric identities.
+rigor: empirical
+provenance: published
+source: "[[nanda2023progress]]"
+locator: "Sections 3.1 and 4"
+about: ["[[Grokking]]"]
+review: draft
+---
+
+Consider a one-layer ReLU transformer trained on a [[Modular addition task]] with $P = 113$, 30% of the input pairs, full-batch AdamW with learning rate $10^{-3}$, weight decay $1$ and a budget of 40,000 epochs, after it has reached near-perfect test accuracy. It then implements the following algorithm, which the paper calls **Fourier multiplication**.
+
+- The embedding maps the residues $a$ and $s$ to $\sin(\omega_k a)$, $\cos(\omega_k a)$, $\sin(\omega_k s)$ and $\cos(\omega_k s)$ at a small set $J$ of key frequencies.
+- The attention and MLP layers compute $\cos(\omega_k(a+s))$ and $\sin(\omega_k(a+s))$ from these with the trigonometric addition formulas.
+- For each output symbol $c$, the unembedding computes a logit proportional to $\cos(\omega_k(a+s-c))$ and sums these over $k \in J$. Each term is largest at $c = a+s \bmod P$, and the sum makes the logit at that symbol much larger than at any other.
+
+> [!notation]
+> - $J$ — the set of key frequencies of a trained model.
+> - $\omega_k$ — the angular frequency of index $k$, $\omega_k = 2\pi k/P$.
+
+## Method
+
+The mainline model has one layer, embedding width 128, four attention heads of dimension 32, 512 MLP units and learned positional embeddings, and no LayerNorm. It is trained on 30% of the $113^2$ pairs for 40,000 epochs with full-batch AdamW, learning rate $10^{-3}$ and weight decay $1$.
+
+The algorithm is established by four kinds of evidence, all on this trained model.
+
+- **Periodicity.** The embedding matrix, the attention patterns, the MLP activations and the logits are periodic in the input symbols. The embedding is sparse in the Fourier basis, with five frequencies used in later parts of the model.
+- **Composition of weights.** The neuron-to-logit map is well approximated by the ten directions given by the sine and cosine of the five key frequencies; the residual has Frobenius norm below 0.55% of the norm of the map. Projecting the MLP activations on those directions gives approximate multiples of $\cos(\omega_k(a+s))$ and $\sin(\omega_k(a+s))$, with more than 90% of the variance explained.
+- **Approximation of the logits.** A sum of five terms $\cos(\omega_k(a+s-c))$ fitted by least squares explains 95% of the variance of the logits.
+- **Ablations.** Setting the key frequencies in the logits to zero reduces performance to chance, while setting the other 95% of frequencies to zero slightly improves it.
+
+## Remarks
+
+The paper repeats the analysis for four other random seeds, for two-layer transformers and for other primes, and finds a version of the same algorithm in every model that generalizes with weight decay. The key frequencies differ between runs; the other seeds have three or four key frequencies rather than the five of the mainline model. The result says what algorithm the trained network implements, not why that algorithm is the one training selects.
