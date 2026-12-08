@@ -1,0 +1,266 @@
+//! Writing the static site: one page per note, the special pages, and the machine-readable
+//! files (raw Markdown, graph.json, llms.txt, search index).
+
+use std::fs;
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use include_dir::{Dir, include_dir};
+use serde_json::{Value, json};
+
+use crate::analyze::{Analysis, prefix_for};
+use crate::config::Config;
+use crate::model::NoteType;
+use crate::page::{self, Ctx};
+use crate::vault::{LinkRef, Note, Vault};
+
+static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
+const STYLE: &str = include_str!("../assets/style.css");
+const SCRIPT: &str = include_str!("../assets/site.js");
+
+/// Marks a directory as ours, so that a rebuild never deletes anything else.
+const MARKER: &str = ".dlt-site";
+
+pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<()> {
+    prepare(out)?;
+    let write = |rel: &str, content: &[u8]| -> Result<()> {
+        let path = out.join(rel);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&path, content).with_context(|| format!("cannot write {}", path.display()))
+    };
+
+    write(MARKER, b"")?;
+    write(".nojekyll", b"")?;
+    write("assets/style.css", STYLE.as_bytes())?;
+    write("assets/site.js", SCRIPT.as_bytes())?;
+    fs::create_dir_all(out.join("assets/katex"))?;
+    KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
+    copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;
+
+    for (i, note) in vault.notes.iter().enumerate() {
+        let ctx = Ctx {
+            cfg,
+            vault,
+            an,
+            prefix: prefix_for(note),
+        };
+        let html = page::article(&ctx, i);
+        if note.kind == NoteType::Home {
+            write("index.html", html.as_bytes())?;
+            write("home.md", note.raw.as_bytes())?;
+        } else {
+            write(&format!("wiki/{}/index.html", note.slug), html.as_bytes())?;
+            write(&format!("wiki/{}.md", note.slug), note.raw.as_bytes())?;
+        }
+    }
+
+    let one_up = Ctx {
+        cfg,
+        vault,
+        an,
+        prefix: "../",
+    };
+    write("all/index.html", page::all_pages(&one_up).as_bytes())?;
+    write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
+    // The 404 page is served at any depth, so its links must be absolute.
+    let base = cfg.base_path();
+    write(
+        "404.html",
+        page::not_found(&Ctx {
+            cfg,
+            vault,
+            an,
+            prefix: &base,
+        })
+        .as_bytes(),
+    )?;
+
+    write("search.json", serde_json::to_string(&search_index(vault, an))?.as_bytes())?;
+    write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
+    write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
+    Ok(())
+}
+
+fn prepare(out: &Path) -> Result<()> {
+    if out.exists() {
+        let empty = fs::read_dir(out)?.next().is_none();
+        if !empty && !out.join(MARKER).exists() {
+            bail!(
+                "refusing to overwrite {}: it is not empty and was not created by dlt",
+                out.display()
+            );
+        }
+        fs::remove_dir_all(out)?;
+    }
+    fs::create_dir_all(out)?;
+    Ok(())
+}
+
+fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+    if !from.is_dir() {
+        return Ok(());
+    }
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name.to_string_lossy().starts_with('.') {
+            continue;
+        }
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &to.join(&name))?;
+        } else {
+            fs::copy(entry.path(), to.join(&name))?;
+        }
+    }
+    Ok(())
+}
+
+fn page_path(note: &Note) -> String {
+    match note.kind {
+        NoteType::Home => String::new(),
+        _ => format!("wiki/{}/", note.slug),
+    }
+}
+
+fn markdown_path(note: &Note) -> String {
+    match note.kind {
+        NoteType::Home => "home.md".to_string(),
+        _ => format!("wiki/{}.md", note.slug),
+    }
+}
+
+fn search_index(vault: &Vault, an: &Analysis) -> Value {
+    let mut entries: Vec<Value> = vault
+        .notes
+        .iter()
+        .filter(|note| note.kind != NoteType::Home)
+        .map(|note| {
+            let title = if note.kind == NoteType::Paper {
+                format!("{}: {}", note.cite, note.title)
+            } else {
+                note.title.clone()
+            };
+            json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": note.kind.label() })
+        })
+        .collect();
+    entries.extend(an.wanted.values().filter(|w| !w.listed_on.is_empty()).map(|w| {
+        json!({ "t": w.name, "a": [], "s": w.gloss.clone().unwrap_or_default(), "u": format!("wanted/#{}", w.slug), "k": "Not written yet" })
+    }));
+    Value::Array(entries)
+}
+
+/// The whole wiki as a typed graph, for tools and language models.
+pub fn graph(vault: &Vault, an: &Analysis) -> Value {
+    let targets = |links: &[LinkRef]| -> Vec<String> {
+        links
+            .iter()
+            .map(|l| match vault.resolve(&l.target) {
+                Some(i) => vault.notes[i].name.clone(),
+                None => l.target.clone(),
+            })
+            .collect()
+    };
+    let names = |ids: &[usize]| -> Vec<&str> { ids.iter().map(|&i| vault.notes[i].name.as_str()).collect() };
+    let notes: Vec<Value> = vault
+        .notes
+        .iter()
+        .enumerate()
+        .map(|(i, note)| {
+            let mut entry = json!({
+                "name": note.name,
+                "title": note.title,
+                "type": note.kind.key(),
+                "summary": note.summary,
+                "aliases": note.aliases,
+                "file": note.display_path,
+                "page": page_path(note),
+                "markdown": markdown_path(note),
+                "links": names(&an.links[i]),
+                "wanted_links": an.wanted_links[i],
+                "linked_from": names(&an.backlinks[i]),
+            });
+            let fields = entry.as_object_mut().expect("object literal");
+            if let Some(status) = &note.status {
+                fields.insert("status".into(), json!(status));
+            }
+            if let Some(review) = &note.review {
+                fields.insert("review".into(), json!(review));
+            }
+            if note.kind.is_knowledge() {
+                fields.insert("home".into(), json!(targets(&note.home)));
+                fields.insert("prerequisites".into(), json!(targets(&note.prerequisites)));
+                fields.insert("frameworks".into(), json!(targets(&note.frameworks)));
+                fields.insert("models".into(), json!(targets(&note.models)));
+                fields.insert("architectures".into(), json!(targets(&note.architectures)));
+                fields.insert("explains".into(), json!(targets(&note.explains)));
+                fields.insert("cites".into(), json!(names(&an.cites[i])));
+            }
+            if note.kind == NoteType::Paper {
+                fields.insert("authors".into(), json!(note.authors));
+                fields.insert("year".into(), json!(note.year));
+                fields.insert("venue".into(), json!(note.venue));
+                fields.insert("arxiv".into(), json!(note.arxiv));
+                fields.insert("doi".into(), json!(note.doi));
+                fields.insert("url".into(), json!(note.url));
+            }
+            entry
+        })
+        .collect();
+    let wanted: Vec<Value> = an
+        .wanted
+        .values()
+        .map(|w| {
+            json!({
+                "name": w.name,
+                "description": w.gloss,
+                "listed_on": names(&w.listed_on),
+                "linked_from": names(&w.linked_from),
+            })
+        })
+        .collect();
+    json!({
+        "about": "Notes of the deep learning theory wiki and the typed links between them. `links`, `home`, `prerequisites` and the other link lists hold note names; `wanted` lists pages that are planned but not written.",
+        "notes": notes,
+        "wanted": wanted,
+    })
+}
+
+/// Index for language models, following the llms.txt convention.
+fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
+    let base = &cfg.base_url;
+    let mut out = format!("# {}\n\n> {}\n\n", cfg.title, cfg.tagline);
+    out.push_str(
+        "Every page is available as Markdown with YAML front matter at the addresses below. \
+         Wikilinks such as [[Double descent]] name other pages by file name. \
+         The `review` property says how far a page has been checked: stub, draft (unverified), source-checked or expert-reviewed.\n\n",
+    );
+    out.push_str("## Machine-readable data\n\n");
+    out.push_str(&format!(
+        "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, plus the list of planned pages\n"
+    ));
+    if !cfg.repo_url.is_empty() {
+        out.push_str(&format!(
+            "- [Repository]({}): the vault under `{}/`, the contribution rules in AGENTS.md, and the `dlt check` linter\n",
+            cfg.repo_url, cfg.vault
+        ));
+    }
+    for kind in NoteType::ALL {
+        let mut notes: Vec<&Note> = vault.notes.iter().filter(|note| note.kind == kind).collect();
+        if notes.is_empty() {
+            continue;
+        }
+        notes.sort_by_key(|note| note.title.to_lowercase());
+        out.push_str(&format!("\n## {}\n\n", kind.plural()));
+        for note in notes {
+            out.push_str(&format!("- [{}]({base}{}): {}\n", note.title, markdown_path(note), note.summary));
+        }
+    }
+    let planned = an.wanted.values().filter(|w| !w.listed_on.is_empty()).count();
+    out.push_str(&format!(
+        "\n## Planned pages\n\n{planned} pages are planned but not written; see `wanted` in graph.json.\n"
+    ));
+    out
+}

@@ -1,0 +1,47 @@
+---
+type: hub
+summary: Why does gradient-based training reach low loss on a non-convex objective, and what makes a network trainable at all?
+---
+
+Training minimizes a non-convex loss in millions of dimensions with a first-order method, and it works. This hub covers the shape of the loss landscape, the settings in which convergence can be guaranteed, how signals propagate through very deep networks, and what the choice of optimizer changes. Where the trajectory leads once training does work is the subject of [[Training dynamics]].
+
+## Loss landscape
+
+- [[Loss landscape]] — the geometry of the training objective as a function of the weights.
+- [[Critical points and saddle points]] — in high dimension most critical points are saddles, and gradient methods escape them.
+- [[Spurious local minima]] — when bad local minima provably exist and when they provably do not.
+- [[Spin-glass models of loss landscapes]] — random-function models from statistical physics used to count and rank critical points.
+- [[Hessian spectrum]] — the curvature of the loss has a bulk of eigenvalues near zero and a few large outliers.
+- [[Sharpness]] — measures of curvature at a solution, chiefly the largest eigenvalue of the Hessian.
+- [[Symmetries of the loss landscape]] — permutation and rescaling symmetries, and the degenerate directions they create.
+- [[Mode connectivity]] — independently trained solutions are joined by simple paths of low loss.
+- [[Linear mode connectivity]] — solutions joined by a straight line of low loss, after early training or after permuting units.
+- [[Jamming transition in neural networks]] — the point where a network first fits all of its data, viewed as a constraint-satisfaction transition.
+
+## Convergence guarantees
+
+- [[Global convergence in the kernel regime]] — gradient descent on a sufficiently wide network reaches zero training loss at a linear rate.
+- [[Polyak-Lojasiewicz condition]] — a condition weaker than convexity that overparameterized models satisfy and that still gives linear convergence.
+- [[Global convergence in the mean-field regime]] — convergence of infinitely wide two-layer networks, viewed as a gradient flow over distributions of neurons.
+- [[Benign landscapes in matrix factorization]] — non-convex factorization problems in which every local minimum is global.
+
+## Trainability and signal propagation
+
+- [[Vanishing and exploding gradients]] — gradients shrink or blow up exponentially with depth unless the network is conditioned to prevent it.
+- [[Initialization schemes]] — choosing weight variances so that signals keep their scale from layer to layer.
+- [[Signal propagation at initialization]] — a mean-field theory of how activations and gradients evolve through a random deep network.
+- [[Edge of chaos]] — the boundary between ordered and chaotic signal propagation, where information travels deepest.
+- [[Dynamical isometry]] — initializations whose input-output Jacobian has all singular values close to one.
+- [[Normalization layers]] — what batch and layer normalization do to conditioning, scale invariance and trainable depth.
+- [[Residual connections]] — why skip connections make very deep networks trainable.
+
+## Optimizers
+
+- [[Gradient descent]] — the basic iteration, its stability threshold and its convergence on smooth objectives.
+- [[Stochastic gradient descent]] — gradient descent with gradients estimated on minibatches.
+- [[Momentum]] — heavy-ball and Nesterov acceleration, and what momentum does and does not buy in deep learning.
+- [[Adaptive gradient methods]] — Adam and its relatives: per-coordinate step sizes, sign-descent behaviour, and why they dominate for transformers.
+- [[Learning rate schedules and warmup]] — why starting with small steps and decaying them later helps.
+- [[Weight decay]] — with normalization and adaptive methods it acts on the effective learning rate more than as a norm penalty.
+- [[Gradient clipping]] — why clipping helps when the smoothness of the loss varies along the trajectory.
+- [[Second-order and natural gradient methods]] — curvature-aware updates and their practical approximations.

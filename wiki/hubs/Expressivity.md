@@ -1,0 +1,41 @@
+---
+type: hub
+summary: What functions can a neural network represent, and what does it cost in width, depth and parameters?
+---
+
+Expressivity asks what a network *can* compute, leaving aside whether training finds it. The classical answer, universal approximation, says that almost any function is representable. The questions that remain are about cost (how many units, how deep), about which structure in a target makes it cheap, and about the gap between what is representable and what is learnable.
+
+## Universality and approximation rates
+
+- [[Universal approximation theorem]] — a single hidden layer with a non-polynomial activation can approximate any continuous function on a compact set.
+- [[Width-bounded universal approximation]] — deep networks of fixed, small width are also universal, and the minimal width depends on the input dimension.
+- [[Approximation rates]] — how fast the error falls with network size for targets of a given smoothness.
+- [[Curse of dimensionality]] — without structural assumptions, the size needed for a given accuracy grows exponentially with the input dimension.
+- [[Barron space]] — a class of functions that two-layer networks approximate at a rate independent of dimension.
+- [[Kolmogorov-Arnold representation]] — every continuous multivariate function is a composition of sums and univariate functions, and what this does and does not imply for networks.
+
+## The role of depth
+
+- [[Depth separation]] — functions that a deep network computes compactly but a shallower one needs exponentially many units to approximate.
+- [[Linear regions of ReLU networks]] — a ReLU network is piecewise linear, and the number of pieces grows very differently in the worst case and in the typical case.
+- [[Compositional functions]] — targets built as hierarchies of low-dimensional functions, which deep networks approximate without the curse of dimensionality.
+
+## Capacity and memorization
+
+- [[Memorization capacity]] — how many arbitrary input-label pairs a network of a given size can fit exactly.
+- [[VC dimension of neural networks]] — tight bounds on the classical capacity measure in terms of the number of weights and layers.
+- [[Storage capacity of the perceptron]] — the number of random patterns a single unit can store, from Cover's counting argument to Gardner's calculation.
+
+## Structured architectures
+
+- [[Expressivity of transformers]] — universality for sequence-to-sequence maps, and the limits set by depth, precision and circuit complexity.
+- [[RASP]] — a programming language whose programs correspond to transformer computations, used to reason about what attention can express.
+- [[Chain-of-thought expressivity]] — how emitting intermediate tokens enlarges the class of problems a fixed-depth transformer can solve.
+- [[Expressivity of graph neural networks]] — message passing distinguishes graphs no better than the Weisfeiler-Leman test.
+- [[Universality of invariant and equivariant networks]] — which symmetric functions an architecture that respects a symmetry can represent.
+- [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
+
+## From representable to learnable
+
+- [[Representation cost]] — the smallest parameter norm needed to represent a function, which turns weight decay into a penalty in function space.
+- [[Hardness of learning neural networks]] — functions that small networks represent but that no efficient algorithm, or no gradient-based one, can learn.

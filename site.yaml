@@ -1,0 +1,32 @@
+# Site configuration, read by `dlt`.
+title: Deep Learning Theory
+tagline: An open reference on why neural networks work, written to be read by people and by language models.
+base_url: https://marbinner.github.io/deep-learning-theory/
+repo_url: https://github.com/marbinner/deep-learning-theory
+branch: main
+vault: wiki
+
+# Sidebar. Items are note names, resolved like wikilinks.
+nav:
+  - title: Questions
+    items:
+      - Expressivity
+      - Optimization
+      - Training dynamics
+      - Generalization
+      - Feature learning
+      - Scale and emergence
+  - title: Browse
+    items:
+      - Phenomena
+      - Frameworks
+      - Model systems
+      - Architectures
+      - Foundations
+      - Open problems
+  - title: Contribute
+    items:
+      - Contributing
+      - Note types and properties
+      - Style guide
+      - Notation

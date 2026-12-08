@@ -1,0 +1,6 @@
+/target
+/dist
+# Obsidian keeps per-user window state here.
+wiki/.obsidian/workspace*.json
+wiki/.obsidian/cache
+wiki/.trash/

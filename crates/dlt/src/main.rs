@@ -1,0 +1,201 @@
+//! `dlt`: linter and static-site generator for the deep learning theory wiki.
+
+mod analyze;
+mod config;
+mod math;
+mod model;
+mod page;
+mod render;
+mod serve;
+mod site;
+mod vault;
+
+use std::fs;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, Subcommand};
+use serde_json::json;
+
+use crate::analyze::{Analysis, analyze};
+use crate::config::Config;
+use crate::model::{NoteType, Severity};
+use crate::vault::Vault;
+
+#[derive(Parser)]
+#[command(
+    name = "dlt",
+    version,
+    about = "Linter and static-site generator for the deep learning theory wiki"
+)]
+struct Cli {
+    /// Site configuration file.
+    #[arg(long, global = true, default_value = "site.yaml")]
+    config: PathBuf,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Validate the vault: schema, links, citations, maths. Exits non-zero on errors.
+    Check,
+    /// Build the static site.
+    Build {
+        /// Output directory. It is deleted and recreated.
+        #[arg(long, default_value = "dist")]
+        out: PathBuf,
+        /// Build even if the vault has errors.
+        #[arg(long)]
+        allow_errors: bool,
+    },
+    /// Build, serve locally, and rebuild when the vault changes.
+    Serve {
+        #[arg(long, default_value = "dist")]
+        out: PathBuf,
+        #[arg(long, default_value = "127.0.0.1")]
+        host: String,
+        #[arg(long, default_value_t = 8000)]
+        port: u16,
+    },
+    /// List pages that hubs plan but nobody has written, most linked first.
+    Wanted {
+        #[arg(long)]
+        json: bool,
+        /// Show at most this many.
+        #[arg(long)]
+        limit: Option<usize>,
+    },
+    /// Create a note from its template, for example: dlt new concept "Neural tangent kernel".
+    New {
+        /// Note type: concept, phenomenon, framework, model, architecture, foundation, open-problem, paper, path.
+        kind: String,
+        /// File name of the note (for papers, the citation key).
+        name: Vec<String>,
+    },
+    /// Print the note graph as JSON.
+    Graph,
+}
+
+fn main() -> ExitCode {
+    match run(Cli::parse()) {
+        Ok(code) => code,
+        Err(e) => {
+            eprintln!("error: {e:#}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn load(cli: &Cli) -> Result<(Config, Vault, Analysis)> {
+    let cfg = Config::load(&cli.config)?;
+    let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
+    let an = analyze(&cfg, &vault);
+    Ok((cfg, vault, an))
+}
+
+fn report(vault: &Vault, an: &Analysis) {
+    for d in &an.diagnostics {
+        println!("{d}");
+    }
+    let planned = an.wanted.values().filter(|w| !w.listed_on.is_empty()).count();
+    println!(
+        "{} notes, {} planned pages: {} errors, {} warnings",
+        vault.notes.len(),
+        planned,
+        an.errors(),
+        an.warnings()
+    );
+}
+
+fn run(cli: Cli) -> Result<ExitCode> {
+    match &cli.command {
+        Command::Check => {
+            let (_, vault, an) = load(&cli)?;
+            report(&vault, &an);
+            Ok(if an.errors() > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
+        }
+        Command::Build { out, allow_errors } => {
+            let (cfg, vault, an) = load(&cli)?;
+            if an.errors() > 0 && !allow_errors {
+                for d in an.diagnostics.iter().filter(|d| d.severity == Severity::Error) {
+                    println!("{d}");
+                }
+                bail!("the vault has {} errors; fix them or pass --allow-errors", an.errors());
+            }
+            site::build(&cfg, &vault, &an, out)?;
+            println!("wrote {} pages to {}", vault.notes.len() + 3, out.display());
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Serve { out, host, port } => {
+            serve::serve(&cli.config, out, host, *port)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Wanted { json, limit } => {
+            let (_, vault, an) = load(&cli)?;
+            let mut wanted: Vec<_> = an.wanted.values().filter(|w| !w.listed_on.is_empty()).collect();
+            wanted.sort_by(|a, b| {
+                (b.listed_on.len() + b.linked_from.len())
+                    .cmp(&(a.listed_on.len() + a.linked_from.len()))
+                    .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            });
+            wanted.truncate(limit.unwrap_or(usize::MAX));
+            if *json {
+                let list: Vec<_> = wanted
+                    .iter()
+                    .map(|w| {
+                        json!({
+                            "name": w.name,
+                            "description": w.gloss,
+                            "listed_on": w.listed_on.iter().map(|&i| vault.notes[i].name.as_str()).collect::<Vec<_>>(),
+                            "linked_from": w.linked_from.iter().map(|&i| vault.notes[i].name.as_str()).collect::<Vec<_>>(),
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&list)?);
+            } else {
+                for w in wanted {
+                    let hubs: Vec<&str> = w.listed_on.iter().map(|&i| vault.notes[i].name.as_str()).collect();
+                    println!(
+                        "{} [{}; {} links] {}",
+                        w.name,
+                        hubs.join(", "),
+                        w.listed_on.len() + w.linked_from.len(),
+                        w.gloss.as_deref().unwrap_or("")
+                    );
+                }
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::New { kind, name } => {
+            let cfg = Config::load(&cli.config)?;
+            let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
+            let name = name.join(" ");
+            let Some(kind) = NoteType::from_key(kind).filter(|k| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta)) else {
+                bail!(
+                    "unknown note type \"{kind}\"; use concept, phenomenon, framework, model, architecture, foundation, open-problem, paper or path"
+                );
+            };
+            if name.trim().is_empty() {
+                bail!("give the note a name, for example: dlt new concept \"Neural tangent kernel\"");
+            }
+            if let Some(existing) = vault.resolve(&name) {
+                bail!("\"{name}\" already exists as {}", vault.notes[existing].display_path);
+            }
+            let template_path = cfg.vault_dir().join("meta/templates").join(format!("{}.md", kind.key()));
+            let template =
+                fs::read_to_string(&template_path).with_context(|| format!("cannot read the template {}", template_path.display()))?;
+            let target = cfg.vault_dir().join(kind.folder()).join(format!("{name}.md"));
+            fs::create_dir_all(target.parent().expect("note path has a folder"))?;
+            fs::write(&target, template.replace("{{title}}", &name))?;
+            println!("created {}; fill it in, then run `dlt check`", target.display());
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Graph => {
+            let (_, vault, an) = load(&cli)?;
+            println!("{}", serde_json::to_string_pretty(&site::graph(&vault, &an))?);
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}

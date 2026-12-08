@@ -1,0 +1,72 @@
+---
+type: hub
+summary: Why do networks with enough capacity to fit anything generalize from the data they are trained on?
+---
+
+Classical learning theory explains generalization by limiting capacity: a model that cannot fit noise cannot be fooled by it. Deep networks can fit noise and generalize anyway. This hub covers the puzzle, what classical bounds do and do not say, the implicit preferences of the training algorithm, the behaviour of models that interpolate their data, and the roles of flatness, simplicity and the structure of the data.
+
+## The puzzle
+
+- [[Generalization puzzle]] — networks fit random labels perfectly yet generalize on real ones, so capacity alone cannot explain generalization.
+- [[Memorization of random labels]] — standard networks reach zero training error on randomly labelled data.
+- [[Overparameterization]] — having far more parameters than training examples, and why it helps instead of hurting.
+- [[Interpolation]] — fitting the training data exactly, noise included, and still predicting well.
+
+## Classical learning theory
+
+- [[Uniform convergence]] — bounding the gap between training and test error over a whole hypothesis class at once, and why this may be unable to explain deep learning.
+- [[Rademacher complexity]] — a data-dependent measure of how well a class can fit random signs.
+- [[Norm-based generalization bounds]] — bounds that scale with norms of the weights and the margin instead of the parameter count.
+- [[Margin theory]] — confident correct predictions on the training set as a route to generalization.
+- [[Algorithmic stability]] — an algorithm whose output changes little when one training example changes generalizes.
+- [[PAC-Bayes bounds]] — bounds for randomized predictors in terms of their distance from a prior, the source of the first non-vacuous bounds for deep networks.
+- [[Compression bounds]] — a network that can be compressed to few bits generalizes.
+- [[Information-theoretic generalization bounds]] — bounds in terms of the information the learned weights carry about the training set.
+- [[Empirical evaluation of generalization measures]] — large-scale tests of which proposed complexity measures actually predict generalization.
+
+## Implicit bias: what the algorithm selects
+
+- [[Implicit bias of gradient descent]] — among the many solutions that fit the data, the optimizer picks particular ones without being told to.
+- [[Minimum-norm interpolation]] — gradient descent on least squares from zero initialization converges to the interpolant of smallest norm.
+- [[Max-margin bias on separable data]] — on separable data with logistic loss, gradient descent converges in direction to the maximum-margin classifier.
+- [[Implicit bias in matrix factorization]] — gradient descent on factorized matrices favours solutions of low rank.
+- [[Implicit bias of homogeneous networks]] — homogeneous networks trained with logistic loss converge in direction to stationary points of a margin-maximization problem.
+- [[Implicit bias in diagonal linear networks]] — the scale of initialization moves the bias between minimum Euclidean norm and sparsity.
+- [[Optimizer-dependent implicit bias]] — different optimizers select different solutions, as with steepest descent in other norms and adaptive methods.
+- [[Low-rank bias]] — trained weight matrices and representations tend to have low effective rank.
+- [[Implicit regularization of SGD]] — how gradient noise biases training towards flatter solutions.
+
+## The overparameterized regime
+
+- [[Double descent]] — test error peaks where the model just fits the training data, then falls again as the model grows.
+- [[Benign overfitting]] — interpolating noisy labels can cost almost nothing in test error when the data has many unimportant directions.
+- [[Tempered and catastrophic overfitting]] — a taxonomy of what interpolating noise does to test error: nothing, bounded harm or unbounded harm.
+- [[Effective ridge regularization]] — the unused directions of an overparameterized model act as ridge regularization on the rest.
+- [[Kernel regression learning curves]] — closed-form predictions of test error from the kernel's spectrum and the target's alignment with it.
+
+## Flatness and simplicity
+
+- [[Flat minima]] — the hypothesis that solutions in wide basins generalize better, and the objections to it.
+- [[Sharpness-aware minimization]] — training that explicitly seeks flat regions, and what it actually regularizes.
+- [[Simplicity bias]] — networks prefer simple functions, both at initialization and under training.
+- [[SGD as a Bayesian sampler]] — the hypothesis that training samples functions roughly in proportion to their volume in parameter space.
+- [[Minimum description length]] — generalization as compression: the best model is the one that describes the data most briefly.
+- [[Bayesian deep learning]] — the marginal likelihood, posterior averaging, and what they explain about generalization.
+- [[Local learning coefficient]] — a measure of the degeneracy of a solution from singular learning theory, used as an effective parameter count.
+- [[No free lunch theorems]] — no learner generalizes on all problems, so the explanation must lie in the match between inductive bias and data.
+
+## Structure in data
+
+- [[Manifold hypothesis]] — natural data concentrate near low-dimensional sets inside the ambient space.
+- [[Intrinsic dimension]] — the effective dimension of data, of representations, and of the subspace in which training needs to move.
+- [[Inductive bias of architectures]] — how convolution, attention and other design choices encode assumptions about data.
+- [[Memorization and the long tail]] — for long-tailed data, memorizing rare examples is necessary for the best generalization.
+
+## Beyond the training distribution
+
+- [[Adversarial examples]] — imperceptible changes to an input that flip the prediction, and the competing explanations for them.
+- [[Law of robustness]] — fitting data smoothly requires many more parameters than fitting it at all.
+- [[Shortcut learning]] — networks rely on easy, spurious features that fail when the distribution shifts.
+- [[Distribution shift]] — what theory says about performance on data unlike the training set.
+- [[Calibration]] — whether predicted probabilities match observed frequencies.
+- [[Catastrophic forgetting]] — learning a new task erases an old one.
