@@ -108,7 +108,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.optional || false }}
     # A trial takes a quarter of a minute. If GitHub has no machine of a kind for it, the trial
-    # is cancelled and nothing is published: run the workflow again.
+    # is cancelled and nothing is published: the workflow "Tool, again" then starts this one again.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
