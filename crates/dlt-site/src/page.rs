@@ -1425,7 +1425,7 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
             @if let Some(figure) = picture {
                 span.card-image { (PreEscaped(crate::figures::still(figure, 168, 96))) }
             }
-            (emblem(note, "card-symbol"))
+            (emblem(note, "card-emblem"))
             div.card-kind {
                 (kind)
                 @if let Some(paper) = source {

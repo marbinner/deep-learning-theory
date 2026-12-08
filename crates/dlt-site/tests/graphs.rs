@@ -552,6 +552,10 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
             .contains("<span class=\"hub-symbol title-symbol\"")
     );
     assert!(part(&article, "<nav class=\"crumbs\"", "</nav>").contains("<span class=\"hub-symbol link-symbol\""));
+    // The preview of the hub shows the symbol too, under a name that the preview of a declared
+    // symbol does not use.
+    assert!(site.page("cards/n/topic.html").contains("<span class=\"hub-symbol card-emblem\""));
+    assert!(!site.page("cards/n/article.html").contains("hub-symbol card-emblem"));
 
     // The files for crawlers and language models.
     assert!(site.page("robots.txt").contains("Sitemap: https://example.org/dlt/sitemap.xml"));

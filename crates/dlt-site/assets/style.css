@@ -153,7 +153,7 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
 .nav-section a:hover .nav-symbol { color: var(--fg); }
 .link-symbol { margin-right: 0.35em; font-size: 0.92em; }
 .title-symbol { margin-right: 0.45em; padding: 0 0.4em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 0.8em; vertical-align: 0.08em; }
-.card-symbol { float: right; margin: 0 0 0.3rem 0.7rem; padding: 0.15rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg); font-size: 1.3rem; }
+.card-emblem { float: right; margin: 0 0 0.3rem 0.7rem; padding: 0.15rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg); font-size: 1.3rem; }
 .crumbs { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.9rem 0 0.1rem; font-size: 0.85rem; }
 .page-changed { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.8rem; }
 
