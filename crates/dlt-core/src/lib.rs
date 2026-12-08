@@ -2,6 +2,8 @@
 //! fragment. It writes no files and knows nothing about page layout; `dlt-site` does that.
 
 pub mod analyze;
+pub mod bib;
+pub mod cite;
 pub mod config;
 pub mod math;
 pub mod model;

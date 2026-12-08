@@ -133,6 +133,8 @@ In the source, by ...
 
 Link to another note with a wikilink: `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text and `[[Double descent#History]]` to link to a section.
 
+A paper has one note. Its `authors` are all the authors, in the paper's order, each with the name in full and written as on the author's other papers; the linter warns when one author seems to be written in two ways, and rejects a second note with the same arXiv identifier, DOI or title. The site lists all paper notes in a bibliography that can be searched and narrowed by year and topic, with an index of authors and a BibTeX file.
+
 A link to a paper note is a citation. Written as `[[belkin2019reconciling]]`, it is displayed as "Belkin et al. 2019", and the paper is added to the page's reference list.
 
 Properties that hold links are written as quoted wikilinks:

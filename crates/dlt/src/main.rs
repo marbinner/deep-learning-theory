@@ -14,6 +14,8 @@ use dlt_core::model::{NoteType, Severity};
 use dlt_core::vault::Vault;
 use dlt_site::{serve, site};
 
+mod verify;
+
 #[derive(Parser)]
 #[command(
     name = "dlt",
@@ -68,6 +70,11 @@ enum Command {
     },
     /// Print the note graph as JSON.
     Graph,
+    /// Compare the paper notes with arXiv and the DOI registry. Needs the network and `curl`.
+    Verify {
+        /// Citation keys of the papers to check. Without any, every paper is checked.
+        papers: Vec<String>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -108,6 +115,17 @@ fn run(cli: Cli) -> Result<ExitCode> {
             report(&vault, &an);
             Ok(if an.errors() > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
         }
+        Command::Verify { papers } => {
+            let cfg = Config::load(&cli.config)?;
+            let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
+            let found = verify::run(&vault, papers)?;
+            for d in &found {
+                println!("{d}");
+            }
+            let errors = found.iter().filter(|d| d.severity == Severity::Error).count();
+            println!("citations: {errors} errors, {} warnings", found.len() - errors);
+            Ok(if errors > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
+        }
         Command::Build { out, allow_errors } => {
             let (cfg, vault, an) = load(&cli)?;
             if an.errors() > 0 && !allow_errors {
@@ -117,7 +135,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 bail!("the vault has {} errors; fix them or pass --allow-errors", an.errors());
             }
             site::build(&cfg, &vault, &an, out)?;
-            println!("wrote {} pages to {}", vault.notes.len() + 5, out.display());
+            println!("wrote {} pages to {}", vault.notes.len() + 7, out.display());
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {

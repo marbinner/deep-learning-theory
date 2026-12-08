@@ -390,7 +390,7 @@ impl Props<'_> {
     }
 }
 
-fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagnostic>) -> Option<Note> {
+pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagnostic>) -> Option<Note> {
     let name = rel.rsplit('/').next().unwrap_or(rel).trim_end_matches(".md").to_string();
     let folder = match rel.rsplit_once('/') {
         Some((dir, _)) => dir.split('/').next().unwrap_or(""),

@@ -66,6 +66,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<(
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
+    write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
+    write("authors/index.html", page::authors(&one_up).as_bytes())?;
+    write("bibliography.bib", page::bibtex_file(vault).as_bytes())?;
 
     // Cards: the previews shown on hover, one small file each, with links from the site root.
     let from_root = Ctx {
@@ -342,6 +345,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          `[!notation]` block of the note that introduces them.\n\n",
     );
     out.push_str("## Machine-readable data\n\n");
+    out.push_str(&format!(
+        "- [bibliography.bib]({base}bibliography.bib): every cited paper as a BibTeX entry, under the citation key that the wiki uses\n"
+    ));
     out.push_str(&format!(
         "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, every declared symbol, and the list of planned pages\n"
     ));

@@ -3,12 +3,15 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use dlt_core::analyze::{Analysis, Wanted};
+use dlt_core::bib::{self, Author, Name};
 use dlt_core::config::Config;
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
 use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
-use dlt_core::vault::{Note, Vault, display_author};
+use dlt_core::vault::{Note, Vault, display_author, slugify};
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,
@@ -121,6 +124,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                         div.nav-section {
                             h2 { "Tools" }
                             ul {
+                                li { a href={ (pre) "bibliography/" } { "Bibliography" } }
                                 li { a href={ (pre) "all/" } { "All pages" } }
                                 li { a href={ (pre) "wanted/" } { "Wanted pages" } }
                                 li { a href={ (pre) "symbols/" } { "Symbol index" } }
@@ -228,7 +232,7 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                 h2 { "Paper" }
                 dl {
                     dt { "Authors" }
-                    dd { (note.authors.iter().map(|a| display_author(a)).collect::<Vec<_>>().join(", ")) }
+                    dd { (author_links(ctx, note, usize::MAX)) }
                     @if let Some(year) = note.year { dt { "Year" } dd { (year) } }
                     @if let Some(venue) = &note.venue { dt { "Published in" } dd { (venue) } }
                     @if let Some(id) = &note.arxiv {
@@ -412,6 +416,12 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     (ctx.described_list(&from_this_paper))
                 }
             }
+            @if note.kind == NoteType::Paper {
+                details.bibtex {
+                    summary { "Cite this paper (BibTeX)" }
+                    pre { code { (bib::bibtex(note)) } }
+                }
+            }
             @if !research.is_empty() {
                 section.listing.research {
                     h2 #research { "Research on this topic" }
@@ -446,6 +456,197 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         }
     };
     layout(ctx, title, &note.summary, main)
+}
+
+/// The authors of a paper, each linked to the author index; at most `limit` are named.
+fn author_links(ctx: &Ctx, paper: &Note, limit: usize) -> Markup {
+    html! {
+        @for (k, author) in paper.authors.iter().take(limit).enumerate() {
+            @let name = Name::parse(author);
+            @if k > 0 { ", " }
+            a.author href={ (ctx.prefix) "authors/#" (name.slug()) } { (name.full()) }
+        }
+        @if paper.authors.len() > limit { ", et al." }
+    }
+}
+
+/// Every paper the wiki cites, with controls to search and narrow the list.
+pub fn bibliography(ctx: &Ctx) -> String {
+    let vault = ctx.vault;
+    let papers = bib::papers(vault);
+    // A paper belongs to the topics whose hub lists it, or lists a page that cites it.
+    let mut topics: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    for (hub, _) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind == NoteType::Hub) {
+        for &page in std::iter::once(&hub).chain(&ctx.an.links[hub]) {
+            let cited = ctx.an.cites[page].iter().copied();
+            for paper in cited.chain((vault.notes[page].kind == NoteType::Paper).then_some(page)) {
+                topics.entry(paper).or_default().insert(hub);
+            }
+        }
+    }
+    let mut hubs: Vec<usize> = topics.values().flatten().copied().collect::<BTreeSet<_>>().into_iter().collect();
+    hubs.sort_by_key(|&h| vault.notes[h].title.to_lowercase());
+    let years: BTreeSet<i64> = papers.iter().filter_map(|&p| vault.notes[p].year).collect();
+    let authors = bib::authors(vault).len();
+    let summary = "Every paper the wiki cites, with what it shows and which statements come from it.";
+
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Bibliography" }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (papers.len()) " papers by " (authors) " authors. "
+                    a href={ (ctx.prefix) "authors/" } { "Author index" }
+                    " · "
+                    a href={ (ctx.prefix) "bibliography.bib" } download { "Download all as BibTeX" }
+                }
+                form.bib-filter #bib-filter role="search" hidden {
+                    label {
+                        span { "Search" }
+                        input type="search" name="q" placeholder="Author, title, venue or key" autocomplete="off";
+                    }
+                    label {
+                        span { "Year" }
+                        select name="year" {
+                            option value="" { "All years" }
+                            @for year in years.iter().rev() { option value=(year) { (year) } }
+                        }
+                    }
+                    label {
+                        span { "Topic" }
+                        select name="topic" {
+                            option value="" { "All topics" }
+                            @for &hub in &hubs { option value=(vault.notes[hub].slug) { (vault.notes[hub].title) } }
+                        }
+                    }
+                    label {
+                        span { "Order" }
+                        select name="order" {
+                            option value="newest" { "Newest first" }
+                            option value="oldest" { "Oldest first" }
+                            option value="author" { "By first author" }
+                        }
+                    }
+                }
+                p.bib-count #bib-count aria-live="polite" {}
+                ol.bib-list #bib-list {
+                    @for &p in &papers {
+                        @let paper = &vault.notes[p];
+                        @let statements = ctx.an.incoming(p, "source").len();
+                        @let cited_on = (0..vault.notes.len()).filter(|&i| i != p && !vault.notes[i].kind.is_statement() && ctx.an.cites[i].contains(&p)).count();
+                        @let mine: Vec<usize> = hubs.iter().copied().filter(|h| topics.get(&p).is_some_and(|set| set.contains(h))).collect();
+                        @let first = paper.authors.first().map(|a| Name::parse(a).sort_key()).unwrap_or_default();
+                        @let text = bib::fold(&format!(
+                            "{} {} {} {} {}",
+                            paper.authors.iter().map(|a| display_author(a)).collect::<Vec<_>>().join(" "),
+                            paper.title,
+                            paper.venue.as_deref().unwrap_or(""),
+                            paper.year.map(|y| y.to_string()).unwrap_or_default(),
+                            paper.name
+                        ));
+                        li.bib-entry
+                            id=(paper.name)
+                            data-year=[paper.year]
+                            data-author=(first)
+                            data-topics=(mine.iter().map(|&h| vault.notes[h].slug.as_str()).collect::<Vec<_>>().join(" "))
+                            data-text=(text)
+                        {
+                            div.bib-ref {
+                                (author_links(ctx, paper, usize::MAX))
+                                @if let Some(year) = paper.year { " (" (year) "). " } @else { ". " }
+                                a.wikilink.bib-title href=(ctx.href(p)) { (paper.title) }
+                                ". "
+                                @if let Some(venue) = &paper.venue { em { (venue) } ". " }
+                                @if let Some(id) = &paper.arxiv { a.external href={ "https://arxiv.org/abs/" (id) } { "arXiv:" (id) } " " }
+                                @if let Some(doi) = &paper.doi { a.external href={ "https://doi.org/" (doi) } { "doi:" (doi) } " " }
+                                @if paper.arxiv.is_none() && paper.doi.is_none() {
+                                    @if let Some(url) = &paper.url { a.external href=(url) { "Full text" } }
+                                }
+                            }
+                            div.bib-meta {
+                                code { (paper.name) }
+                                @if statements > 0 {
+                                    " · "
+                                    a href={ (ctx.href(p)) "#statements" } {
+                                        (statements) @if statements == 1 { " statement" } @else { " statements" }
+                                    }
+                                }
+                                @if cited_on > 0 { " · cited on " (cited_on) @if cited_on == 1 { " page" } @else { " pages" } }
+                                @for &hub in &mine { " · " (ctx.note_link(hub)) }
+                            }
+                        }
+                    }
+                }
+                p.bib-empty #bib-empty hidden { "No paper matches. Clear the search or choose another year or topic." }
+            }
+        }
+    };
+    layout(ctx, "Bibliography", summary, main)
+}
+
+/// Every author of a cited paper, by family name, with their papers.
+pub fn authors(ctx: &Ctx) -> String {
+    let authors = bib::authors(ctx.vault);
+    let mut letters: Vec<(String, Vec<&Author>)> = Vec::new();
+    for author in &authors {
+        let letter = author
+            .name
+            .sort_key()
+            .chars()
+            .next()
+            .filter(char::is_ascii_alphabetic)
+            .map(|c| c.to_ascii_uppercase().to_string())
+            .unwrap_or_else(|| "#".to_string());
+        match letters.last_mut() {
+            Some((last, group)) if *last == letter => group.push(author),
+            _ => letters.push((letter, vec![author])),
+        }
+    }
+    let summary = "Everyone who wrote a paper that the wiki cites, by family name.";
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Authors" }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (authors.len()) " authors. The papers are in the "
+                    a href={ (ctx.prefix) "bibliography/" } { "bibliography" } "."
+                }
+                nav.letters aria-label="Initial letters" {
+                    @for (letter, _) in &letters { a href={ "#letter-" (slugify(letter)) } { (letter) } " " }
+                }
+                @for (letter, group) in &letters {
+                    h2 id={ "letter-" (slugify(letter)) } { (letter) }
+                    ul.page-list.author-list {
+                        @for author in group {
+                            li id=(author.name.slug()) {
+                                span.author-name { (author.name.inverted()) }
+                                ul {
+                                    @for &p in &author.papers {
+                                        li { (ctx.cite_link(p)) span.gloss { " — " (ctx.vault.notes[p].title) } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    layout(ctx, "Authors", summary, main)
+}
+
+/// The whole bibliography as one BibTeX file, in the order of the citation keys.
+pub fn bibtex_file(vault: &Vault) -> String {
+    let mut papers = bib::papers(vault);
+    papers.sort_by_key(|&p| vault.notes[p].name.clone());
+    let entries: Vec<String> = papers.iter().map(|&p| bib::bibtex(&vault.notes[p])).collect();
+    entries.join("\n")
 }
 
 pub fn all_pages(ctx: &Ctx) -> String {

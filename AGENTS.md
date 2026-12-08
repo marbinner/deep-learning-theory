@@ -12,6 +12,7 @@ cargo run -- wanted                # planned pages nobody has written, most link
 cargo run -- new <type> "<Name>"   # create a note from its template, in the right folder
 cargo run -- graph                 # every note and every typed relation between notes, as JSON
 cargo run -- serve                 # local preview at http://127.0.0.1:8000
+cargo run -- verify [key ...]      # compare paper notes with the records of their arXiv identifiers and DOIs (needs the network)
 cargo test                         # tests of the tool itself
 ```
 
@@ -27,7 +28,7 @@ The full rules are in the vault. Read them once per session:
 The rules that matter most:
 
 1. **Never cite from memory.** Open the paper (arXiv abstract page, publisher page or PDF) and take the title, authors, year, venue and identifier from it. If you cannot open a source, do not cite it and do not state what it shows. A fabricated or misattributed reference gets the whole change rejected.
-2. **Every paper you cite needs a paper note** in `wiki/papers/`, named by citation key, with an `arxiv`, `doi` or `url` that resolves to that paper.
+2. **Every paper you cite needs a paper note** in `wiki/papers/`, named by citation key, with an `arxiv`, `doi` or `url` that resolves to that paper. A paper has one note: search `wiki/papers/` before adding one. List every author, in the paper's order and with full names. `cargo run -- verify <key>` compares the note with the record of its identifier, and CI runs it on every pull request that changes a paper note.
 3. **Every definition, assumption, result and conjecture is a note of its own** (`definitions/`, `assumptions/`, `results/`, `conjectures/`), created with `cargo run -- new result "Name"`. Articles show a statement with `![[Name]]` on a line of its own and never state one inline. A published result gives its `source` and a `locator` (theorem number or section), its `rigor` (`proved`, `heuristic` or `empirical`), and links to the assumption and definition notes it relies on. Do not strengthen a claim beyond its source.
 4. **New pages are `review: draft`.** Do not set `source-checked`, `independently-checked` or `expert-reviewed` on a page you wrote.
 5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. Never present original work as published, and never embed it in an article.

@@ -229,3 +229,67 @@
   });
   window.addEventListener("resize", hide);
 })();
+
+// Bibliography: search, year, topic and order, applied to the list that is already on the page.
+(() => {
+  const form = document.getElementById("bib-filter");
+  const list = document.getElementById("bib-list");
+  if (!form || !list) return;
+  const count = document.getElementById("bib-count");
+  const empty = document.getElementById("bib-empty");
+  const entries = Array.from(list.children);
+  const names = ["q", "year", "topic", "order"];
+  const fold = (text) =>
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
+  const byAuthor = (a, b) => a.dataset.author.localeCompare(b.dataset.author);
+  const orders = {
+    newest: (a, b) => b.dataset.year - a.dataset.year || byAuthor(a, b),
+    oldest: (a, b) => a.dataset.year - b.dataset.year || byAuthor(a, b),
+    author: (a, b) => byAuthor(a, b) || b.dataset.year - a.dataset.year,
+  };
+
+  // The address carries the filter, so that a narrowed list can be linked to.
+  const params = new URLSearchParams(location.search);
+  for (const name of names) {
+    const control = form.elements[name];
+    const value = params.get(name);
+    if (value === null) continue;
+    const offered = control.tagName !== "SELECT" || Array.from(control.options).some((option) => option.value === value);
+    if (offered) control.value = value;
+  }
+
+  const apply = () => {
+    const words = fold(form.elements.q.value).split(/\s+/).filter(Boolean);
+    const year = form.elements.year.value;
+    const topic = form.elements.topic.value;
+    let shown = 0;
+    for (const entry of entries) {
+      const match =
+        (!year || entry.dataset.year === year) &&
+        (!topic || entry.dataset.topics.split(" ").includes(topic)) &&
+        words.every((word) => entry.dataset.text.includes(word));
+      entry.hidden = !match;
+      if (match) shown += 1;
+    }
+    const order = orders[form.elements.order.value] || orders.newest;
+    for (const entry of entries.slice().sort(order)) list.appendChild(entry);
+    count.textContent = shown === entries.length ? "" : `Showing ${shown} of ${entries.length} papers.`;
+    empty.hidden = shown > 0;
+
+    const next = new URLSearchParams();
+    for (const name of names) {
+      const value = form.elements[name].value;
+      if (value && !(name === "order" && value === "newest")) next.set(name, value);
+    }
+    const query = next.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+  };
+
+  form.hidden = false;
+  form.addEventListener("input", apply);
+  form.addEventListener("submit", (event) => event.preventDefault());
+  apply();
+})();

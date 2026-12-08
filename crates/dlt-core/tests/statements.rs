@@ -241,6 +241,44 @@ fn dependencies_between_statements_must_not_loop() {
     assert_eq!(errors, vec!["dependency-cycle"]);
 }
 
+#[test]
+fn each_paper_has_one_note_and_each_author_one_spelling() {
+    let fixture = Fixture::new("bibliography");
+    // The same preprint under a second key, with the name of its author shortened.
+    fixture.write(
+        "papers/smith2021result.md",
+        "---\ntype: paper\ntitle: \"A result, revisited\"\nauthors: [A. Smith, Bo Chen]\nyear: 2021\narxiv: \"2001.00001\"\nsummary: A paper.\nreview: draft\n---\nText.\n",
+    );
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}Introduction, with [[smith2021result]].\n\n![[Main theorem]]\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert_eq!(found.len(), 2, "{found:#?}");
+    assert!(
+        found[0].contains("error[duplicate-paper]") && found[0].contains("same arXiv identifier"),
+        "{found:#?}"
+    );
+    assert!(
+        found[1].contains("warning[author-variant]") && found[1].contains("\"A. Smith\" may be \"Ann Smith\""),
+        "{found:#?}"
+    );
+    assert!(found.iter().all(|d| d.starts_with("wiki/papers/smith2021result.md")), "{found:#?}");
+
+    // The index of authors puts each under the family name, with the papers they wrote.
+    let authors = dlt_core::bib::authors(&vault);
+    let names: Vec<String> = authors.iter().map(|a| a.name.inverted()).collect();
+    assert_eq!(names, ["Chen, Bo", "Smith, A.", "Smith, Ann"]);
+    assert_eq!(authors[2].papers, vec![index(&vault, "smith2020result")]);
+    // Newest first.
+    let order: Vec<&str> = dlt_core::bib::papers(&vault)
+        .iter()
+        .map(|&i| vault.notes[i].name.as_str())
+        .collect();
+    assert_eq!(order, ["smith2021result", "smith2020result"]);
+}
+
 /// The fixture with a notation note, and with formulas in its statements: the definition
 /// declares a symbol, and the lemma, the theorem and the article use it without declaring it.
 fn with_notation(name: &str) -> Fixture {

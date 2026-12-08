@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::bib;
 use crate::config::Config;
 use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, link_prop};
 use crate::notation::{self, Notation};
@@ -307,6 +308,9 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             ));
         }
     }
+
+    // The bibliography: one note for each paper, one spelling for each author.
+    bib::check(vault, &mut diags);
 
     // Notation. A note may use the symbols declared by the statements it embeds and by
     // everything those rest on, so that a symbol is declared once, where it is introduced.

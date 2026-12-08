@@ -24,6 +24,7 @@ cargo run -- build --out dist      # build the static site
 cargo run -- wanted                # pages that are planned but not written
 cargo run -- new concept "Name"    # start a note from its template (also: result, definition, ...)
 cargo run -- graph                 # the note graph as JSON
+cargo run -- verify                # compare the paper notes with arXiv and the DOI registry (needs the network)
 ```
 
 How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md).

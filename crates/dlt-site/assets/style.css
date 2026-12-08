@@ -301,3 +301,27 @@ a.card-title:hover { color: var(--link); }
   .topbar { gap: 0.75rem; padding: 0 0.75rem; }
   .shell { padding: 1rem 0.75rem 2rem; }
 }
+
+/* Bibliography and author index */
+.bib-filter { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: end; margin: 1rem 0 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border-soft); background: var(--surface); font-family: var(--sans); font-size: 0.85rem; }
+.bib-filter[hidden] { display: none; }
+.bib-filter label { display: flex; flex-direction: column; gap: 0.2rem; color: var(--muted); }
+.bib-filter label:first-child { flex: 1 1 14rem; }
+.bib-filter input, .bib-filter select { padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
+.bib-count { min-height: 1.3em; margin: 0.25rem 0; color: var(--muted); font-family: var(--sans); font-size: 0.85rem; }
+.body ol.bib-list { margin: 0; padding-left: 0; list-style: none; }
+.bib-entry { margin: 0; padding: 0.55rem 0; border-bottom: 1px solid var(--border-soft); }
+.bib-entry[hidden] { display: none; }
+.bib-entry:target { background: var(--mark); outline: 0.4rem solid var(--mark); }
+.bib-title { font-weight: 600; }
+.bib-meta { margin-top: 0.15rem; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; }
+a.author { color: inherit; }
+a.author:hover { color: var(--link); }
+.letters { margin: 0.75rem 0; font-family: var(--sans); }
+.letters a { display: inline-block; min-width: 1.5rem; text-align: center; }
+.author-list > li { margin: 0.6rem 0; }
+.author-name { font-weight: 600; }
+.body .author-list ul { margin: 0.1rem 0 0; padding-left: 1.2rem; list-style: none; }
+.bibtex { margin-top: 1.5rem; font-size: 0.9rem; }
+.bibtex summary { color: var(--muted); cursor: pointer; }
+.bibtex pre { margin: 0.5rem 0 0; padding: 0.6rem 0.8rem; overflow-x: auto; border: 1px solid var(--border-soft); background: var(--surface); font-family: var(--mono); font-size: 0.8rem; line-height: 1.45; }
