@@ -1,0 +1,23 @@
+---
+type: assumption
+aliases: [CondNum]
+summary: With high probability the Gram matrix of the data tail, shifted by the ridge penalty, is positive definite with a bounded condition number.
+source: "[[tsigler2022benign]]"
+locator: "Section 4, Assumption CondNum"
+review: draft
+---
+
+There are a failure probability $\Delta \in (0,1)$ and a bound $\kappa \ge 1$ such that, with probability at least $1 - \Delta$, the matrix
+
+$$A_k = X_{k:\infty} X_{k:\infty}^\top + \lambda I_n$$
+
+is positive definite and has condition number at most $\kappa$.
+
+> [!notation]
+> - $A_k$ — the Gram matrix of the last $p-k$ columns of the data, shifted by the ridge penalty.
+> - $\kappa$ — the bound on the condition number.
+> - $\Delta$ — the failure probability.
+
+## Remarks
+
+This is Assumption CondNum of [[tsigler2022benign]], Section 4, with the source's `L` written $\kappa$, because $L$ is the depth in this wiki. The assumption is the general condition under which the authors' bounds are sharp; Section 5 of the source gives sufficient conditions in terms of the effective rank and a small-ball property of the tail. It holds in particular when the tail is genuinely high-dimensional and its eigenvalues concentrate.
