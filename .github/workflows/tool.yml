@@ -26,25 +26,25 @@ concurrency:
 
 jobs:
   build:
-    name: Build for ${{ matrix.target }}
+    name: Build for ${{ matrix.targets }}
     strategy:
       fail-fast: false
       matrix:
         include:
           # Linux programs are linked against musl, and so need no library of the system they run on.
-          - target: x86_64-unknown-linux-musl
+          - targets: x86_64-unknown-linux-musl
             os: ubuntu-latest
             packages: musl-tools
-          - target: aarch64-unknown-linux-musl
+          - targets: aarch64-unknown-linux-musl
             os: ubuntu-24.04-arm
             packages: musl-tools
-          - target: aarch64-apple-darwin
-            os: macos-latest
-          - target: x86_64-apple-darwin
+          # Both programs for macOS on one machine: GitHub has few of them, and a job that
+          # gets none within a quarter of an hour is cancelled.
+          - targets: aarch64-apple-darwin,x86_64-apple-darwin
             os: macos-latest
           # The formula renderer has C code that Microsoft's compiler does not take, so the
           # Windows program is built with GCC, on Linux. A release does not wait for it.
-          - target: x86_64-pc-windows-gnu
+          - targets: x86_64-pc-windows-gnu
             os: ubuntu-latest
             packages: mingw-w64
             optional: true
@@ -60,10 +60,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.95.0"
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
+          key: ${{ matrix.os }}-${{ strategy.job-index }}
       - name: Install the C compiler for this target
         if: matrix.packages
         run: sudo apt-get update && sudo apt-get install --yes ${{ matrix.packages }}
@@ -72,25 +72,26 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: "true"
           # On an ARM machine the musl compiler has this name too.
           CC_aarch64_unknown_linux_musl: musl-gcc
-        run: cargo build --locked --release --package dlt --target ${{ matrix.target }}
-      - name: Pack
+          TARGETS: ${{ matrix.targets }}
         shell: bash
         run: |
           mkdir packages
-          cd "target/${{ matrix.target }}/release"
-          if [ -f dlt.exe ]; then
-            zip "$GITHUB_WORKSPACE/packages/dlt-${{ matrix.target }}.zip" dlt.exe
-          else
-            tar -czf "$GITHUB_WORKSPACE/packages/dlt-${{ matrix.target }}.tar.gz" dlt
-          fi
+          for target in ${TARGETS//,/ }; do
+            cargo build --locked --release --package dlt --target "$target"
+            if [ -f "target/$target/release/dlt.exe" ]; then
+              (cd "target/$target/release" && zip "$GITHUB_WORKSPACE/packages/dlt-$target.zip" dlt.exe)
+            else
+              tar -czf "packages/dlt-$target.tar.gz" -C "target/$target/release" dlt
+            fi
+          done
       - uses: actions/upload-artifact@v7
         with:
-          name: dlt-${{ matrix.target }}
+          name: dlt-${{ matrix.os }}-${{ strategy.job-index }}
           path: packages/*
           if-no-files-found: error
 
   try:
-    name: Try on ${{ matrix.os }} ${{ matrix.target }}
+    name: Try on ${{ matrix.os }}
     needs: build
     strategy:
       fail-fast: false
@@ -98,11 +99,10 @@ jobs:
         include:
           - os: ubuntu-latest
           - os: ubuntu-24.04-arm
+          # After its own program, the Mac tries the one for an Intel processor, which its
+          # translator runs.
           - os: macos-latest
-          # The program for Macs with an Intel processor, run by the translator of an ARM one.
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            optional: true
+            also: x86_64-apple-darwin
           - os: windows-latest
             optional: true
     runs-on: ${{ matrix.os }}
@@ -122,13 +122,16 @@ jobs:
       - name: Check the wiki with the program for this machine
         shell: bash
         env:
-          DLT_TARGET: ${{ matrix.target }}
+          ALSO: ${{ matrix.also }}
         run: |
           (cd packages && { sha256sum dlt-* 2> /dev/null || shasum -a 256 dlt-*; } > SHA256SUMS)
           cat packages/SHA256SUMS
           DLT_FROM="$PWD/packages" ./dlt --version
           DLT_FROM="$PWD/packages" ./dlt check
           DLT_FROM="$PWD/packages" ./dlt wanted --limit 3
+          if [ -n "$ALSO" ]; then
+            DLT_TARGET="$ALSO" DLT_FROM="$PWD/packages" ./dlt check
+          fi
 
   publish:
     name: Publish
