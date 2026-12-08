@@ -7,7 +7,10 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde_json::{Map, Value};
 
-use crate::model::{Diagnostic, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
+use crate::model::{
+    CONJECTURE_STATUS_VALUES, Diagnostic, LINK_PROPS, NoteType, PROVENANCE_VALUES, RESULT_KIND_VALUES, REVIEW_VALUES, RIGOR_VALUES,
+    STATUS_VALUES, link_prop, value_label,
+};
 
 /// A wikilink written in a front matter property.
 #[derive(Clone, Debug)]
@@ -29,12 +32,20 @@ pub struct Note {
     pub summary: String,
     pub status: Option<String>,
     pub review: Option<String>,
-    pub home: Vec<LinkRef>,
-    pub prerequisites: Vec<LinkRef>,
-    pub frameworks: Vec<LinkRef>,
-    pub models: Vec<LinkRef>,
-    pub architectures: Vec<LinkRef>,
-    pub explains: Vec<LinkRef>,
+    /// Values of the link properties, in the order of [`LINK_PROPS`].
+    pub links: Vec<Vec<LinkRef>>,
+    /// How a result is known: proved, heuristic or empirical.
+    pub rigor: Option<String>,
+    /// What a proved result is called: theorem, proposition, lemma or corollary.
+    pub result_kind: Option<String>,
+    /// Where a statement comes from: published or original.
+    pub provenance: Option<String>,
+    /// Where in the source a published statement is found, e.g. "Theorem 1".
+    pub locator: Option<String>,
+    /// Who contributed an original statement: a person, or a model with its version.
+    pub author: Option<String>,
+    /// When an original statement was contributed, as YYYY-MM-DD.
+    pub date: Option<String>,
     pub authors: Vec<String>,
     pub year: Option<i64>,
     pub venue: Option<String>,
@@ -50,7 +61,74 @@ pub struct Note {
     pub raw: String,
 }
 
+/// The two parts of a statement note's body.
+pub struct StatementParts<'a> {
+    /// The statement itself: everything before the first heading.
+    pub statement: &'a str,
+    /// Proof, remarks and other sections.
+    pub rest: &'a str,
+    /// Line of the file on which `rest` starts (1-based).
+    pub rest_line: usize,
+}
+
 impl Note {
+    /// The links given in one link property, e.g. `note.linked("home")`.
+    pub fn linked(&self, key: &str) -> &[LinkRef] {
+        &self.links[link_prop(key)]
+    }
+
+    pub fn is_original(&self) -> bool {
+        self.provenance.as_deref() == Some("original")
+    }
+
+    /// What a statement is called where it is shown: "Theorem", "Definition", "Empirical finding".
+    pub fn statement_label(&self) -> &'static str {
+        match self.kind {
+            NoteType::Result => match self.rigor.as_deref() {
+                Some("heuristic") => "Heuristic result",
+                Some("empirical") => "Empirical finding",
+                _ => self
+                    .result_kind
+                    .as_deref()
+                    .and_then(|k| value_label(&RESULT_KIND_VALUES, k))
+                    .unwrap_or("Theorem"),
+            },
+            other => other.label(),
+        }
+    }
+
+    /// Split the body of a statement note at its first heading.
+    pub fn statement_parts(&self) -> StatementParts<'_> {
+        let mut offset = 0;
+        let mut in_fence = false;
+        for (k, line) in self.body.split_inclusive('\n').enumerate() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+                in_fence = !in_fence;
+            } else if !in_fence && trimmed.starts_with('#') && trimmed.trim_start_matches('#').starts_with(' ') {
+                return StatementParts {
+                    statement: &self.body[..offset],
+                    rest: &self.body[offset..],
+                    rest_line: self.body_line + k,
+                };
+            }
+            offset += line.len();
+        }
+        StatementParts {
+            statement: &self.body,
+            rest: "",
+            rest_line: self.body_line + self.body.lines().count(),
+        }
+    }
+
+    /// Whether the body has a section whose heading starts with `title`.
+    fn has_section(&self, title: &str) -> bool {
+        self.body.lines().any(|line| {
+            let line = line.trim_start();
+            line.starts_with("## ") && line[3..].trim_start().to_ascii_lowercase().starts_with(&title.to_ascii_lowercase())
+        })
+    }
+
     /// "Belkin et al. 2019" for paper notes, before disambiguation.
     fn base_cite(&self) -> String {
         let names: Vec<String> = self.authors.iter().map(|a| surname(a)).collect();
@@ -283,6 +361,23 @@ impl Props<'_> {
         out
     }
 
+    /// A value from a controlled list.
+    fn choice(&mut self, key: &'static str, values: &[(&'static str, &'static str)], required: bool) -> Option<String> {
+        let known = || values.iter().map(|(k, _)| *k).collect::<Vec<_>>().join(", ");
+        match self.string(key) {
+            Some(value) if value_label(values, &value).is_none() => {
+                self.error("bad-value", key, format!("unknown {key} \"{value}\"; use one of: {}", known()));
+                Some(value)
+            }
+            // Absent or left empty. A value of the wrong type has already been reported.
+            None if required && self.map.get(key).is_none_or(Value::is_null) => {
+                self.error("bad-value", key, format!("`{key}` is required: one of {}", known()));
+                None
+            }
+            other => other,
+        }
+    }
+
     fn int(&mut self, key: &str) -> Option<i64> {
         match self.map.get(key) {
             None | Some(Value::Null) => None,
@@ -426,58 +521,129 @@ fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagno
         );
     }
 
-    let status = p.string("status");
-    match &status {
-        Some(s) if value_label(&STATUS_VALUES, s).is_none() => {
-            let known: Vec<&str> = STATUS_VALUES.iter().map(|(k, _)| *k).collect();
-            p.error(
-                "bad-status",
-                "status",
-                format!("unknown status \"{s}\"; use one of: {}", known.join(", ")),
-            );
-        }
-        None if matches!(kind, NoteType::Concept | NoteType::Phenomenon | NoteType::OpenProblem) => {
-            p.error(
-                "bad-status",
-                "status",
-                "`status` is required: established, partial, contested or open".to_string(),
-            );
-        }
-        _ => {}
-    }
-    let review = p.string("review");
-    match &review {
-        Some(s) if value_label(&REVIEW_VALUES, s).is_none() => {
-            let known: Vec<&str> = REVIEW_VALUES.iter().map(|(k, _)| *k).collect();
-            p.error(
-                "bad-review",
-                "review",
-                format!("unknown review state \"{s}\"; use one of: {}", known.join(", ")),
-            );
-        }
-        None if kind.is_knowledge() || kind == NoteType::Paper => {
-            p.error(
-                "bad-review",
-                "review",
-                "`review` is required: stub, draft, source-checked or expert-reviewed".to_string(),
-            );
-        }
-        _ => {}
-    }
+    let status_values: &[(&str, &str)] = if kind == NoteType::Conjecture {
+        &CONJECTURE_STATUS_VALUES
+    } else {
+        &STATUS_VALUES
+    };
+    let status_required = matches!(
+        kind,
+        NoteType::Concept | NoteType::Phenomenon | NoteType::OpenProblem | NoteType::Conjecture
+    );
+    let status = p.choice("status", status_values, status_required);
+    let review = p.choice(
+        "review",
+        &REVIEW_VALUES,
+        kind.is_knowledge() || kind.is_statement() || kind == NoteType::Paper,
+    );
 
-    let home = p.links("home");
-    if kind.is_knowledge() && home.is_empty() {
+    let mut links: Vec<Vec<LinkRef>> = Vec::with_capacity(LINK_PROPS.len());
+    for prop in &LINK_PROPS {
+        let values = if prop.on.contains(&kind) { p.links(prop.key) } else { Vec::new() };
+        if prop.single && values.len() > 1 {
+            p.error("bad-property", prop.key, format!("`{}` takes a single link", prop.key));
+        }
+        links.push(values);
+    }
+    if kind.is_knowledge() && links[link_prop("home")].is_empty() {
         p.error(
             "no-home",
             "home",
             "`home` is required: the hub page this note belongs to, for example \"[[Generalization]]\"".to_string(),
         );
     }
-    let prerequisites = p.links("prerequisites");
-    let frameworks = p.links("frameworks");
-    let models = p.links("models");
-    let architectures = p.links("architectures");
-    let explains = p.links("explains");
+
+    // Statements: how the claim is known and where it comes from.
+    let rigor = p.choice("rigor", &RIGOR_VALUES, kind == NoteType::Result);
+    let result_kind = p.choice("kind", &RESULT_KIND_VALUES, false);
+    if result_kind.is_some() && rigor.as_deref().is_some_and(|r| r != "proved") {
+        p.error(
+            "bad-property",
+            "kind",
+            "`kind` names a proved result (theorem, proposition, lemma, corollary); remove it or set `rigor: proved`".to_string(),
+        );
+    }
+    let provenance = p.choice(
+        "provenance",
+        &PROVENANCE_VALUES,
+        matches!(kind, NoteType::Result | NoteType::Conjecture),
+    );
+    let locator = p.string("locator");
+    let author = p.string("author");
+    let date = p.string("date");
+    if kind.is_statement() {
+        let has_source = !links[link_prop("source")].is_empty();
+        if provenance.as_deref() == Some("original") {
+            if has_source || locator.is_some() {
+                p.error(
+                    "bad-provenance",
+                    "source",
+                    "an original statement has no `source` or `locator`; cite related work in the text".to_string(),
+                );
+            }
+            if author.as_deref().is_none_or(str::is_empty) {
+                p.error(
+                    "bad-provenance",
+                    "author",
+                    "`author` is required for an original statement: your name, or the model and version that wrote it".to_string(),
+                );
+            }
+            if !date.as_deref().is_some_and(is_iso_date) {
+                p.error(
+                    "bad-provenance",
+                    "date",
+                    "`date` is required for an original statement, as \"YYYY-MM-DD\" in quotes".to_string(),
+                );
+            }
+            if links[link_prop("about")].is_empty() {
+                p.error(
+                    "bad-provenance",
+                    "about",
+                    "`about` is required for an original statement: the article or articles it belongs with, so that readers can find it"
+                        .to_string(),
+                );
+            }
+            if matches!(review.as_deref(), Some("source-checked")) {
+                p.error(
+                    "bad-review",
+                    "review",
+                    "an original statement has no source to check; a second contributor sets `independently-checked`".to_string(),
+                );
+            }
+        } else {
+            if author.is_some() || date.is_some() {
+                p.error(
+                    "bad-provenance",
+                    "author",
+                    "`author` and `date` belong to original statements; a published one names its `source`".to_string(),
+                );
+            }
+            if !has_source && matches!(kind, NoteType::Result | NoteType::Conjecture) && provenance.is_some() {
+                p.error(
+                    "no-source",
+                    "source",
+                    "`source` is required for a published statement: the paper note it comes from, for example \"[[hastie2022surprises]]\""
+                        .to_string(),
+                );
+            }
+            if locator.is_some() && !has_source {
+                p.error("bad-property", "locator", "`locator` needs a `source`".to_string());
+            }
+            if matches!(review.as_deref(), Some("independently-checked")) {
+                p.error(
+                    "bad-review",
+                    "review",
+                    "`independently-checked` is for original statements; a published one becomes `source-checked`".to_string(),
+                );
+            }
+        }
+    } else if matches!(review.as_deref(), Some("independently-checked")) {
+        p.error(
+            "bad-review",
+            "review",
+            "`independently-checked` is for original statements".to_string(),
+        );
+    }
 
     // Bibliographic data.
     let authors = p.strings("authors");
@@ -531,7 +697,7 @@ fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagno
         }
     }
 
-    Some(Note {
+    let note = Note {
         display_path: display_path.to_string(),
         slug: slugify(&name),
         name,
@@ -541,12 +707,13 @@ fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagno
         summary,
         status,
         review,
-        home,
-        prerequisites,
-        frameworks,
-        models,
-        architectures,
-        explains,
+        links,
+        rigor,
+        result_kind,
+        provenance,
+        locator,
+        author,
+        date,
         authors,
         year,
         venue,
@@ -556,30 +723,66 @@ fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagno
         cite: String::new(),
         body: body.to_string(),
         body_line,
-        raw,
-    })
+        raw: String::new(),
+    };
+
+    // The body of a statement note: the statement first, and for original work its support.
+    if kind.is_statement() {
+        if note.statement_parts().statement.trim().is_empty() {
+            p.diags.push(Diagnostic::error(
+                "empty-statement",
+                display_path,
+                Some(body_line),
+                "the note must open with the statement itself, before any heading".to_string(),
+            ));
+        }
+        if note.is_original() && kind == NoteType::Result {
+            let (section, what) = match note.rigor.as_deref() {
+                Some("proved") => ("Proof", "a complete proof"),
+                Some("heuristic") => ("Derivation", "the derivation"),
+                _ => ("Method", "how the experiment was run, in enough detail to repeat it"),
+            };
+            if !note.has_section(section) {
+                p.diags.push(Diagnostic::error(
+                    "unsupported-original",
+                    display_path,
+                    Some(body_line),
+                    format!("an original result of this rigor needs a `## {section}` section giving {what}"),
+                ));
+            }
+        }
+    }
+    Some(Note { raw, ..note })
 }
 
 fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
     let mut keys = vec!["type", "title", "aliases", "summary", "tags"];
+    keys.extend(LINK_PROPS.iter().filter(|prop| prop.on.contains(&kind)).map(|prop| prop.key));
     if kind.is_knowledge() {
-        keys.extend([
-            "home",
-            "prerequisites",
-            "frameworks",
-            "models",
-            "architectures",
-            "explains",
-            "status",
-            "review",
-        ]);
+        keys.extend(["status", "review"]);
+    }
+    if kind.is_statement() {
+        keys.extend(["provenance", "locator", "author", "date", "review"]);
     }
     match kind {
+        NoteType::Result => keys.extend(["rigor", "kind"]),
+        NoteType::Conjecture => keys.push("status"),
         NoteType::Paper => keys.extend(["authors", "year", "venue", "arxiv", "doi", "url", "review"]),
-        NoteType::Path => keys.extend(["prerequisites", "review"]),
+        NoteType::Path => keys.push("review"),
         _ => {}
     }
     keys
+}
+
+/// Whether `s` is a calendar date written as YYYY-MM-DD.
+fn is_iso_date(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('-').collect();
+    let [y, m, d] = parts.as_slice() else { return false };
+    let number = |t: &str, len: usize| if t.len() == len { t.parse::<u32>().ok() } else { None };
+    matches!(
+        (number(y, 4), number(m, 2), number(d, 2)),
+        (Some(1900..=2100), Some(1..=12), Some(1..=31))
+    )
 }
 
 /// The target of `[[target#heading|display]]`, or `None` if the text is not a wikilink.
@@ -731,6 +934,13 @@ mod tests {
         assert_eq!(surname("Laurens van der Maaten"), "van der Maaten");
         assert_eq!(surname("Ben Arous, Gérard"), "Ben Arous");
         assert_eq!(display_author("Ben Arous, Gérard"), "Gérard Ben Arous");
+    }
+
+    #[test]
+    fn dates() {
+        assert!(is_iso_date("2026-12-08"));
+        assert!(!is_iso_date("2026-13-08"));
+        assert!(!is_iso_date("8 December 2026"));
     }
 
     #[test]

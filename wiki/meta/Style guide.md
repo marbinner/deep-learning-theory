@@ -13,10 +13,12 @@ Every theory article has the same shape, so that a reader can stop at the depth 
 2. **A lead paragraph**: what the thing is, why it matters, where it sits.
 3. **A figure**, interactive where possible, that lets the reader see the effect before reading the mathematics.
 4. **The smallest model that shows it**, worked through. Most ideas in deep learning theory have a toy setting in which they can be seen exactly; find it and use it.
-5. **The formal statement**, in a `theorem` callout, with every assumption stated.
+5. **The formal statement**, embedded from its result note, with every assumption stated.
 6. **Evidence and limits**: where the result has been tested, where it fails, who disagrees and why.
 7. **Relations** to other ideas, and what is still open.
 8. **Check your understanding**: two or three questions with folded answers.
+
+An article explains and connects. The definitions, results and conjectures it relies on are notes of their own, which it embeds (see [[Note types and properties]]). Introduce each embedded statement with a sentence that says why it is there, and follow it with what it means.
 
 The templates lay out these sections. A stub may leave most of them empty; a finished page has all of them or a reason for each omission.
 
@@ -32,8 +34,9 @@ The templates lay out these sections. A stub may leave most of them empty; a fin
 
 ## Claims and sources
 
-- Attribute every result to the paper that established it, through a link to its paper note.
-- Distinguish, in the callout type, what is proved from what is calculated non-rigorously, observed, or conjectured.
+- Attribute every result to the paper that established it: the result note names its source and where in the source it is found.
+- Distinguish what is proved from what is calculated non-rigorously, observed, or conjectured, through the `rigor` of the result note or by filing a conjecture.
+- State a result completely in its note: the setting, every assumption, the conclusion. A reader who lands on the note from a search must be able to understand it without the article.
 - When you report an experiment, say what was varied, on which architectures and data, and what was held fixed.
 - Do not strengthen a claim beyond its source. If the paper says "in certain linear models", so does the page.
 
@@ -48,4 +51,5 @@ The templates lay out these sections. A stub may leave most of them empty; a fin
 
 - Use standard LaTeX that both KaTeX and MathJax accept, with no custom macros.
 - Display the equations a reader will want to find again; keep short expressions inline.
-- Put a proof, or a sketch of one, in a folded `proof` callout so that it does not interrupt the argument.
+- A proof belongs in the `Proof` section of its result note. In an article, a sketch can go in a folded `proof` callout so that it does not interrupt the argument.
+- When a source uses different symbols, translate them into the [[Notation]] and note the change in the `Remarks` of the statement.

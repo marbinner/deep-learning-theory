@@ -1,0 +1,14 @@
+---
+type: assumption
+summary: Each input has independent, identically distributed entries with mean zero, variance one and a finite moment of order slightly above four.
+source: "[[hastie2022surprises]]"
+locator: "Theorem 1"
+models: ["[[Linear regression]]"]
+review: draft
+---
+
+Each input $x \in \mathbb{R}^p$ has independent, identically distributed entries with mean zero, variance one, and a finite moment of order $4 + \delta$ for some $\delta > 0$.
+
+## Remarks
+
+The covariance of the inputs is the identity, which is what *isotropic* means. The entries need not be Gaussian.

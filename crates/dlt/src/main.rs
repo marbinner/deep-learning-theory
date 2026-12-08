@@ -60,7 +60,8 @@ enum Command {
     },
     /// Create a note from its template, for example: dlt new concept "Neural tangent kernel".
     New {
-        /// Note type: concept, phenomenon, framework, model, architecture, foundation, open-problem, paper, path.
+        /// Note type: concept, phenomenon, framework, model, architecture, foundation, open-problem,
+        /// definition, assumption, result, conjecture, paper, path.
         kind: String,
         /// File name of the note (for papers, the citation key).
         name: Vec<String>,
@@ -116,7 +117,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 bail!("the vault has {} errors; fix them or pass --allow-errors", an.errors());
             }
             site::build(&cfg, &vault, &an, out)?;
-            println!("wrote {} pages to {}", vault.notes.len() + 3, out.display());
+            println!("wrote {} pages to {}", vault.notes.len() + 4, out.display());
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {
@@ -165,7 +166,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let name = name.join(" ");
             let Some(kind) = NoteType::from_key(kind).filter(|k| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta)) else {
                 bail!(
-                    "unknown note type \"{kind}\"; use concept, phenomenon, framework, model, architecture, foundation, open-problem, paper or path"
+                    "unknown note type \"{kind}\"; use concept, phenomenon, framework, model, architecture, foundation, open-problem, definition, assumption, result, conjecture, paper or path"
                 );
             };
             if name.trim().is_empty() {

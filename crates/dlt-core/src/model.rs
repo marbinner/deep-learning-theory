@@ -1,4 +1,4 @@
-//! Shared vocabulary: note types, controlled values, diagnostics.
+//! Shared vocabulary: note types, controlled values, the typed link properties, diagnostics.
 
 use std::fmt;
 
@@ -14,13 +14,31 @@ pub enum NoteType {
     Architecture,
     Foundation,
     OpenProblem,
+    Definition,
+    Assumption,
+    Result,
+    Conjecture,
     Path,
     Paper,
     Meta,
 }
 
+/// Articles that explain theory in prose.
+pub const ARTICLES: [NoteType; 7] = [
+    NoteType::Concept,
+    NoteType::Phenomenon,
+    NoteType::Framework,
+    NoteType::Model,
+    NoteType::Architecture,
+    NoteType::Foundation,
+    NoteType::OpenProblem,
+];
+
+/// Notes that hold exactly one formal statement.
+pub const STATEMENTS: [NoteType; 4] = [NoteType::Definition, NoteType::Assumption, NoteType::Result, NoteType::Conjecture];
+
 impl NoteType {
-    pub const ALL: [NoteType; 12] = [
+    pub const ALL: [NoteType; 16] = [
         NoteType::Home,
         NoteType::Hub,
         NoteType::Concept,
@@ -30,6 +48,10 @@ impl NoteType {
         NoteType::Architecture,
         NoteType::Foundation,
         NoteType::OpenProblem,
+        NoteType::Definition,
+        NoteType::Assumption,
+        NoteType::Result,
+        NoteType::Conjecture,
         NoteType::Path,
         NoteType::Paper,
         NoteType::Meta,
@@ -47,6 +69,10 @@ impl NoteType {
             NoteType::Architecture => "architecture",
             NoteType::Foundation => "foundation",
             NoteType::OpenProblem => "open-problem",
+            NoteType::Definition => "definition",
+            NoteType::Assumption => "assumption",
+            NoteType::Result => "result",
+            NoteType::Conjecture => "conjecture",
             NoteType::Path => "path",
             NoteType::Paper => "paper",
             NoteType::Meta => "meta",
@@ -65,6 +91,10 @@ impl NoteType {
             NoteType::Architecture => "architectures",
             NoteType::Foundation => "foundations",
             NoteType::OpenProblem => "open-problems",
+            NoteType::Definition => "definitions",
+            NoteType::Assumption => "assumptions",
+            NoteType::Result => "results",
+            NoteType::Conjecture => "conjectures",
             NoteType::Path => "paths",
             NoteType::Paper => "papers",
             NoteType::Meta => "meta",
@@ -82,6 +112,10 @@ impl NoteType {
             NoteType::Architecture => "Architecture",
             NoteType::Foundation => "Foundation",
             NoteType::OpenProblem => "Open problem",
+            NoteType::Definition => "Definition",
+            NoteType::Assumption => "Assumption",
+            NoteType::Result => "Result",
+            NoteType::Conjecture => "Conjecture",
             NoteType::Path => "Learning path",
             NoteType::Paper => "Paper",
             NoteType::Meta => "Project page",
@@ -99,6 +133,10 @@ impl NoteType {
             NoteType::Architecture => "Architectures",
             NoteType::Foundation => "Foundations",
             NoteType::OpenProblem => "Open problems",
+            NoteType::Definition => "Definitions",
+            NoteType::Assumption => "Assumptions",
+            NoteType::Result => "Results",
+            NoteType::Conjecture => "Conjectures",
             NoteType::Path => "Learning paths",
             NoteType::Paper => "Papers",
             NoteType::Meta => "Project pages",
@@ -113,20 +151,154 @@ impl NoteType {
         NoteType::ALL.into_iter().find(|t| t.folder() == s)
     }
 
-    /// Notes that state theory, as opposed to navigation, bibliography or project pages.
+    /// Articles: notes that explain theory in prose, as opposed to statements, navigation,
+    /// bibliography or project pages.
     pub fn is_knowledge(self) -> bool {
-        matches!(
-            self,
-            NoteType::Concept
-                | NoteType::Phenomenon
-                | NoteType::Framework
-                | NoteType::Model
-                | NoteType::Architecture
-                | NoteType::Foundation
-                | NoteType::OpenProblem
-        )
+        ARTICLES.contains(&self)
+    }
+
+    /// Notes that hold exactly one definition, assumption, result or conjecture.
+    pub fn is_statement(self) -> bool {
+        STATEMENTS.contains(&self)
     }
 }
+
+/// A front matter property whose values are wikilinks to other notes. The table below is the
+/// single definition of the typed graph: the schema check, the cross-note checks, the infobox
+/// and `graph.json` are all driven by it.
+pub struct LinkProp {
+    pub key: &'static str,
+    /// Heading shown on the note that declares the property.
+    pub label: &'static str,
+    /// Heading shown on the note it points to, if the reverse direction is worth showing.
+    pub inverse: Option<&'static str>,
+    /// Note types that may declare it.
+    pub on: &'static [NoteType],
+    /// Note types it may point to; empty means any.
+    pub targets: &'static [NoteType],
+    /// At most one value.
+    pub single: bool,
+}
+
+const fn prop(
+    key: &'static str,
+    label: &'static str,
+    inverse: Option<&'static str>,
+    on: &'static [NoteType],
+    targets: &'static [NoteType],
+) -> LinkProp {
+    LinkProp {
+        key,
+        label,
+        inverse,
+        on,
+        targets,
+        single: false,
+    }
+}
+
+const ARTICLES_AND_STATEMENTS: [NoteType; 11] = [
+    NoteType::Concept,
+    NoteType::Phenomenon,
+    NoteType::Framework,
+    NoteType::Model,
+    NoteType::Architecture,
+    NoteType::Foundation,
+    NoteType::OpenProblem,
+    NoteType::Definition,
+    NoteType::Assumption,
+    NoteType::Result,
+    NoteType::Conjecture,
+];
+const ARTICLES_AND_PATHS: [NoteType; 8] = [
+    NoteType::Concept,
+    NoteType::Phenomenon,
+    NoteType::Framework,
+    NoteType::Model,
+    NoteType::Architecture,
+    NoteType::Foundation,
+    NoteType::OpenProblem,
+    NoteType::Path,
+];
+
+pub const LINK_PROPS: [LinkProp; 15] = [
+    prop("home", "Part of", None, &ARTICLES, &[NoteType::Hub]),
+    prop("prerequisites", "Prerequisites", None, &ARTICLES_AND_PATHS, &[]),
+    prop("about", "About", None, &STATEMENTS, &ARTICLES),
+    LinkProp {
+        key: "source",
+        label: "Source",
+        inverse: Some("Statements from this paper"),
+        on: &STATEMENTS,
+        targets: &[NoteType::Paper],
+        single: true,
+    },
+    prop("assumes", "Assumes", Some("Assumed by"), &STATEMENTS, &[NoteType::Assumption]),
+    prop(
+        "uses",
+        "Uses",
+        Some("Used by"),
+        &STATEMENTS,
+        &[NoteType::Definition, NoteType::Result],
+    ),
+    prop(
+        "proof-uses",
+        "Proof uses",
+        Some("Used in the proof of"),
+        &[NoteType::Result],
+        &[NoteType::Definition, NoteType::Result],
+    ),
+    prop("generalizes", "Generalizes", Some("Generalized by"), &STATEMENTS, &STATEMENTS),
+    prop(
+        "implies",
+        "Implies",
+        Some("Implied by"),
+        &STATEMENTS,
+        &[NoteType::Assumption, NoteType::Result, NoteType::Conjecture],
+    ),
+    prop(
+        "supports",
+        "Supports",
+        Some("Supported by"),
+        &[NoteType::Result, NoteType::Conjecture],
+        &[NoteType::Result, NoteType::Conjecture],
+    ),
+    prop(
+        "contradicts",
+        "Contradicts",
+        Some("Contradicted by"),
+        &[NoteType::Result, NoteType::Conjecture],
+        &[NoteType::Result, NoteType::Conjecture],
+    ),
+    prop(
+        "explains",
+        "Explains",
+        Some("Explained by"),
+        &ARTICLES_AND_STATEMENTS,
+        &[NoteType::Phenomenon],
+    ),
+    prop("frameworks", "Frameworks", None, &ARTICLES_AND_STATEMENTS, &[NoteType::Framework]),
+    prop("models", "Model systems", None, &ARTICLES_AND_STATEMENTS, &[NoteType::Model]),
+    prop(
+        "architectures",
+        "Architectures",
+        None,
+        &ARTICLES_AND_STATEMENTS,
+        &[NoteType::Architecture],
+    ),
+];
+
+/// Position of a link property in [`LINK_PROPS`].
+pub fn link_prop(key: &str) -> usize {
+    LINK_PROPS
+        .iter()
+        .position(|p| p.key == key)
+        .unwrap_or_else(|| panic!("`{key}` is not a link property"))
+}
+
+/// Properties whose links say that one statement rests on another. Together they must not
+/// form a cycle.
+pub const DEPENDENCY_PROPS: [&str; 3] = ["assumes", "uses", "proof-uses"];
 
 /// How well the subject of a note is understood by the field.
 pub const STATUS_VALUES: [(&str, &str); 4] = [
@@ -136,13 +308,35 @@ pub const STATUS_VALUES: [(&str, &str); 4] = [
     ("open", "Open"),
 ];
 
+/// Whether a conjecture has been settled.
+pub const CONJECTURE_STATUS_VALUES: [(&str, &str); 3] = [("open", "Open"), ("proved", "Proved"), ("refuted", "Refuted")];
+
 /// How far the note itself has been checked.
-pub const REVIEW_VALUES: [(&str, &str); 4] = [
+pub const REVIEW_VALUES: [(&str, &str); 5] = [
     ("stub", "Stub"),
     ("draft", "Draft, unverified"),
     ("source-checked", "Source-checked"),
+    ("independently-checked", "Independently checked"),
     ("expert-reviewed", "Expert-reviewed"),
 ];
+
+/// How a result is known.
+pub const RIGOR_VALUES: [(&str, &str); 3] = [
+    ("proved", "Proved"),
+    ("heuristic", "Heuristic derivation"),
+    ("empirical", "Empirical"),
+];
+
+/// What a proved result is called.
+pub const RESULT_KIND_VALUES: [(&str, &str); 4] = [
+    ("theorem", "Theorem"),
+    ("proposition", "Proposition"),
+    ("lemma", "Lemma"),
+    ("corollary", "Corollary"),
+];
+
+/// Where a statement comes from.
+pub const PROVENANCE_VALUES: [(&str, &str); 2] = [("published", "Published"), ("original", "Original, not peer reviewed")];
 
 pub fn value_label(values: &[(&'static str, &'static str)], key: &str) -> Option<&'static str> {
     values.iter().find(|(k, _)| *k == key).map(|(_, label)| *label)

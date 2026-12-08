@@ -4,7 +4,7 @@ An open reference on why neural networks work: why they train, why they generali
 
 The repository holds two things.
 
-- **`wiki/`** is the content: an [Obsidian](https://obsidian.md) vault of Markdown notes, one per concept, phenomenon, framework, model system, paper and open problem, connected by wikilinks and typed properties.
+- **`wiki/`** is the content: an [Obsidian](https://obsidian.md) vault of Markdown notes. Articles explain concepts, phenomena, frameworks, model systems and open problems. Every definition, assumption, result and conjecture is a note of its own, with its source and its relations to the others recorded as typed properties.
 - **`crates/`** is the tool, `dlt`: a Rust program that checks the vault and turns it into the static website.
 
 ## Reading
@@ -22,7 +22,7 @@ cargo run -- check                 # validate the vault; this is what CI runs
 cargo run -- serve                 # preview at http://127.0.0.1:8000, rebuilding on change
 cargo run -- build --out dist      # build the static site
 cargo run -- wanted                # pages that are planned but not written
-cargo run -- new concept "Name"    # start a note from its template
+cargo run -- new concept "Name"    # start a note from its template (also: result, definition, ...)
 cargo run -- graph                 # the note graph as JSON
 ```
 
@@ -36,7 +36,9 @@ wiki/                  the vault
   Home.md
   hubs/                the taxonomy: curated lists, including planned pages
   concepts/ phenomena/ frameworks/ models/ architectures/ foundations/
-  open-problems/ papers/ paths/
+  open-problems/ paths/                              articles
+  definitions/ assumptions/ results/ conjectures/    statements, one per note
+  papers/                                            the bibliography, one note per paper
   meta/                contributing guide, schema, style guide, notation, templates
   assets/              images
 crates/

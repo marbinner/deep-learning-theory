@@ -31,10 +31,10 @@ The wiki is organized around six questions. Every article belongs to at least on
 
 Articles follow one ladder, so that you can stop at the depth you need: the claim in one sentence, a figure you can manipulate, the smallest model that shows the effect, the formal statement with its assumptions, the evidence and its limits, and the papers.
 
-Coloured boxes mark the standing of each statement: a **theorem** is proved under the stated assumptions, a **heuristic derivation** is a calculation that is not rigorous, an **empirical finding** is an observation, and **conjectures** and **contested** claims are labelled as such.
+Coloured boxes hold the formal statements, and each says how it is known: a **theorem** is proved under the stated assumptions, a **heuristic result** comes from a calculation that is not rigorous, an **empirical finding** is an observation, and a **conjecture** is labelled as one. Every box is a note of its own. Its page gives the source, the assumptions, what it builds on and what builds on it.
 
 Two badges sit under every title. The first says how well the field understands the subject. The second says how far the page itself has been checked: a *draft* has not yet been compared with its sources and should be read with that in mind.
 
 ## Contributing
 
-The wiki is a folder of Markdown files, an Obsidian vault, in a public repository. People and language models contribute through pull requests, and a linter checks every change. Links shown in red lead to pages that are planned but not written; each one is an invitation. See [[Contributing]].
+The wiki is a folder of Markdown files, an Obsidian vault, in a public repository. People and language models contribute through pull requests, and a linter checks every change. Original research is welcome alongside published work, and is always marked as such. Links shown in red lead to pages that are planned but not written; each one is an invitation. See [[Contributing]].

@@ -1,12 +1,12 @@
-//! Whole-vault analysis: render every note, build the link graph, and run the checks that
-//! need more than one note (unknown links, typed properties, prerequisite cycles, orphans).
+//! Whole-vault analysis: render every note, build the typed graph, and run the checks that
+//! need more than one note (unknown links, typed properties, cycles, orphans).
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::config::Config;
-use crate::model::{Diagnostic, NoteType, Severity};
-use crate::render::{Rendered, Resolved, render};
-use crate::vault::{LinkRef, Note, Vault, is_valid_name, norm, slugify};
+use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, link_prop};
+use crate::render::{LinkPart, Rendered, Resolved, render};
+use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
 
 /// A page that is linked to but not written yet.
 pub struct Wanted {
@@ -19,17 +19,34 @@ pub struct Wanted {
     pub linked_from: Vec<usize>,
 }
 
+/// A typed link between two notes that both exist.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct Relation {
+    pub from: usize,
+    pub to: usize,
+    /// Position of the property in [`LINK_PROPS`].
+    pub prop: usize,
+    /// Read off the text of a statement, not declared in its front matter.
+    pub derived: bool,
+}
+
 pub struct Analysis {
     pub rendered: Vec<Rendered>,
     /// For each note, the notes that link to it.
     pub backlinks: Vec<Vec<usize>>,
-    /// For each note, the paper notes it cites.
+    /// For each note, the paper notes it cites, including those cited by statements it embeds.
     pub cites: Vec<Vec<usize>>,
-    /// For each note, the notes its body links to.
+    /// For each note, the notes its body links to or embeds.
     pub links: Vec<Vec<usize>>,
     /// For each note, the unwritten pages its body links to.
     pub wanted_links: Vec<Vec<String>>,
     pub wanted: BTreeMap<String, Wanted>,
+    /// Every typed link, sorted, without duplicates.
+    pub relations: Vec<Relation>,
+    /// For each note, the statements it embeds, in order of appearance.
+    pub embeds: Vec<Vec<usize>>,
+    /// For each statement, the notes that embed it.
+    pub embedded_in: Vec<Vec<usize>>,
     /// Sidebar sections with their items resolved to notes.
     pub nav: Vec<(String, Vec<usize>)>,
     pub diagnostics: Vec<Diagnostic>,
@@ -42,6 +59,26 @@ impl Analysis {
 
     pub fn warnings(&self) -> usize {
         self.diagnostics.len() - self.errors()
+    }
+
+    /// Notes that `note` points to through the link property `key`, declared or derived.
+    pub fn outgoing(&self, note: usize, key: &str) -> Vec<usize> {
+        let prop = link_prop(key);
+        self.relations
+            .iter()
+            .filter(|r| r.from == note && r.prop == prop)
+            .map(|r| r.to)
+            .collect()
+    }
+
+    /// Notes that point to `note` through the link property `key`.
+    pub fn incoming(&self, note: usize, key: &str) -> Vec<usize> {
+        let prop = link_prop(key);
+        self.relations
+            .iter()
+            .filter(|r| r.to == note && r.prop == prop)
+            .map(|r| r.from)
+            .collect()
     }
 }
 
@@ -62,6 +99,10 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     let mut cites: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
     let mut links: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
     let mut wanted_links: Vec<BTreeSet<String>> = vec![BTreeSet::new(); n];
+    let mut embeds: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut embedded_in: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
+    // Keyed by (from, to, property); the value says whether the link was only derived.
+    let mut relations: BTreeMap<(usize, usize, usize), bool> = BTreeMap::new();
     let mut wanted: BTreeMap<String, Wanted> = BTreeMap::new();
     // Links to unwritten pages from outside the hubs: (note, line, normalised name, as written).
     let mut unlisted: Vec<(usize, usize, String, String)> = Vec::new();
@@ -99,6 +140,21 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                     if vault.notes[*to].kind == NoteType::Paper {
                         cites[from].insert(*to);
                     }
+                    // What a statement mentions, it depends on: the definitions and results
+                    // named in its text, and the lemmas named in its proof.
+                    if note.kind.is_statement() && *to != from {
+                        let key = match (link.part, vault.notes[*to].kind) {
+                            (LinkPart::Statement, NoteType::Definition | NoteType::Result) => Some("uses"),
+                            (LinkPart::Statement, NoteType::Assumption) => Some("assumes"),
+                            (LinkPart::Proof, NoteType::Definition | NoteType::Result) if note.kind == NoteType::Result => {
+                                Some("proof-uses")
+                            }
+                            _ => None,
+                        };
+                        if let Some(key) = key {
+                            relations.entry((from, *to, link_prop(key))).or_insert(true);
+                        }
+                    }
                 }
                 Resolved::Missing { key, written } => {
                     wanted_links[from].insert(written.clone());
@@ -106,44 +162,59 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 }
             }
         }
+        // Embedded statements.
+        for embed in &rendered[from].embeds {
+            let statement = &vault.notes[embed.to];
+            links[from].insert(embed.to);
+            backlinks[embed.to].insert(from);
+            embedded_in[embed.to].insert(from);
+            if !embeds[from].contains(&embed.to) {
+                embeds[from].push(embed.to);
+            }
+            if statement.is_original() {
+                diags.push(Diagnostic::error(
+                    "original-in-article",
+                    &note.display_path,
+                    Some(embed.line),
+                    format!(
+                        "[[{}]] is an original contribution, and articles embed published statements only; it is listed on the pages named in its `about` property",
+                        statement.name
+                    ),
+                ));
+            }
+        }
         // Links in typed properties.
-        let fields: [(&str, &[LinkRef], Option<NoteType>); 6] = [
-            ("home", &note.home, Some(NoteType::Hub)),
-            ("prerequisites", &note.prerequisites, None),
-            ("frameworks", &note.frameworks, Some(NoteType::Framework)),
-            ("models", &note.models, Some(NoteType::Model)),
-            ("architectures", &note.architectures, Some(NoteType::Architecture)),
-            ("explains", &note.explains, Some(NoteType::Phenomenon)),
-        ];
-        for (field, refs, expected) in fields {
-            for link in refs {
+        for (p, prop) in LINK_PROPS.iter().enumerate() {
+            for link in &note.links[p] {
                 match vault.resolve(&link.target) {
+                    Some(to) if to == from => diags.push(Diagnostic::error(
+                        "self-link",
+                        &note.display_path,
+                        Some(link.line),
+                        format!("`{}` lists the note itself", prop.key),
+                    )),
                     Some(to) => {
-                        if to != from {
-                            backlinks[to].insert(from);
-                        }
-                        if let Some(expected) = expected
-                            && vault.notes[to].kind != expected
-                        {
+                        backlinks[to].insert(from);
+                        let kind = vault.notes[to].kind;
+                        if !prop.targets.is_empty() && !prop.targets.contains(&kind) {
+                            let expected: Vec<&str> = prop.targets.iter().map(|t| t.key()).collect();
                             diags.push(Diagnostic::error(
                                 "wrong-link-type",
                                 &note.display_path,
                                 Some(link.line),
                                 format!(
-                                    "`{field}` must point to {} notes, but [[{}]] is a {}",
-                                    expected.key(),
+                                    "`{}` must point to notes of type {}, but [[{}]] is a {}",
+                                    prop.key,
+                                    expected.join(" or "),
                                     link.target,
-                                    vault.notes[to].kind.key()
+                                    kind.key()
                                 ),
                             ));
-                        }
-                        if to == from {
-                            diags.push(Diagnostic::error(
-                                "self-link",
-                                &note.display_path,
-                                Some(link.line),
-                                format!("`{field}` lists the note itself"),
-                            ));
+                        } else {
+                            relations.insert((from, to, p), false);
+                            if kind == NoteType::Paper {
+                                cites[from].insert(to);
+                            }
                         }
                     }
                     None => record_missing(from, link.line, &norm(&link.target), &link.target, &mut wanted),
@@ -151,6 +222,18 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             }
         }
     }
+
+    // A page that shows a statement also cites what the statement cites.
+    for from in 0..n {
+        for &statement in &embeds[from] {
+            let inherited: Vec<usize> = cites[statement].iter().copied().collect();
+            cites[from].extend(inherited);
+        }
+    }
+    let relations: Vec<Relation> = relations
+        .into_iter()
+        .map(|((from, to, prop), derived)| Relation { from, to, prop, derived })
+        .collect();
 
     // A link to an unwritten page is fine only if a hub lists that page: the hubs are the
     // register of planned pages, which is what separates a red link from a typo.
@@ -195,21 +278,33 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         }
     }
 
-    // Prerequisites must form a directed acyclic graph.
-    let prereqs: Vec<Vec<usize>> = vault
-        .notes
-        .iter()
-        .map(|note| note.prerequisites.iter().filter_map(|l| vault.resolve(&l.target)).collect())
-        .collect();
-    for cycle in find_cycles(&prereqs) {
-        let names: Vec<&str> = cycle.iter().map(|&i| vault.notes[i].name.as_str()).collect();
-        let first = &vault.notes[cycle[0]];
-        diags.push(Diagnostic::error(
-            "prerequisite-cycle",
-            &first.display_path,
-            first.prerequisites.first().map(|l| l.line),
-            format!("prerequisites form a cycle: {} -> {}", names.join(" -> "), names[0]),
-        ));
+    // Orderings must not loop: what to read first, what a statement rests on, what is more general.
+    let orderings: [(&str, &[&str], &str); 3] = [
+        ("prerequisite-cycle", &["prerequisites"], "prerequisites form a cycle"),
+        (
+            "dependency-cycle",
+            &DEPENDENCY_PROPS,
+            "these statements depend on each other in a circle (through `assumes`, `uses`, `proof-uses` or links in their text)",
+        ),
+        ("generalizes-cycle", &["generalizes"], "`generalizes` forms a cycle"),
+    ];
+    for (code, keys, what) in orderings {
+        let props: Vec<usize> = keys.iter().map(|key| link_prop(key)).collect();
+        let mut edges: Vec<Vec<usize>> = vec![Vec::new(); n];
+        for r in relations.iter().filter(|r| props.contains(&r.prop)) {
+            edges[r.from].push(r.to);
+        }
+        for cycle in find_cycles(&edges) {
+            let names: Vec<&str> = cycle.iter().map(|&i| vault.notes[i].name.as_str()).collect();
+            let first = &vault.notes[cycle[0]];
+            let line = props.iter().find_map(|&p| first.links[p].first()).map(|l| l.line);
+            diags.push(Diagnostic::error(
+                code,
+                &first.display_path,
+                line,
+                format!("{what}: {} -> {}", names.join(" -> "), names[0]),
+            ));
+        }
     }
 
     // Sidebar.
@@ -237,7 +332,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     for (i, note) in vault.notes.iter().enumerate() {
         // The home hub should list the note, so that hubs stay complete.
         if note.kind.is_knowledge() {
-            for home in &note.home {
+            for home in note.linked("home") {
                 if let Some(hub) = vault.resolve(&home.target)
                     && vault.notes[hub].kind == NoteType::Hub
                     && !links[hub].contains(&i)
@@ -251,7 +346,11 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 }
             }
         }
-        if backlinks[i].is_empty() && !in_nav.contains(&i) && !matches!(note.kind, NoteType::Home | NoteType::Meta) {
+        // A statement that names the articles it is about is listed on them, which is how
+        // original work is reached: articles do not link to it.
+        let about = link_prop("about");
+        let listed = relations.iter().any(|r| r.from == i && r.prop == about);
+        if backlinks[i].is_empty() && !listed && !in_nav.contains(&i) && !matches!(note.kind, NoteType::Home | NoteType::Meta) {
             diags.push(Diagnostic::warning(
                 "orphan",
                 &note.display_path,
@@ -270,6 +369,9 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         links: links.into_iter().map(|s| s.into_iter().collect()).collect(),
         wanted_links: wanted_links.into_iter().map(|s| s.into_iter().collect()).collect(),
         wanted,
+        relations,
+        embeds,
+        embedded_in: embedded_in.into_iter().map(|s| s.into_iter().collect()).collect(),
         nav,
         diagnostics: diags,
     }

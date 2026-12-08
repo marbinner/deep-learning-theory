@@ -16,12 +16,7 @@ The **random features model** is the simplest neural network that can be analyse
 
 ## Definition
 
-> [!definition] Random features model
-> Draw weights $w_1, \dots, w_N \in \mathbb{R}^d$ independently from a fixed distribution and do not train them. The model is
-> $$f(x; a) = \frac{1}{\sqrt{N}} \sum_{j=1}^{N} a_j \, \varphi(w_j^\top x),$$
-> with activation $\varphi$ and trainable coefficients $a \in \mathbb{R}^N$. The coefficients are fitted by ridge regression,
-> $$\hat a = \arg\min_a \; \frac{1}{n} \sum_{i=1}^{n} \bigl(y_i - f(x_i; a)\bigr)^2 + \lambda \lVert a \rVert^2 ,$$
-> and the limit $\lambda \to 0$ gives the least-squares fit of minimum norm.
+![[Random features model (definition)]]
 
 Papers differ in how they normalize the features and the penalty; the form above follows this wiki's [[Notation|notation]].
 
@@ -39,13 +34,16 @@ so random features regression with many features approximates kernel ridge regre
 - **It is a network without feature learning.** It isolates what a network can do with the features it starts with (see [[Lazy and rich regimes]]).
 - **It is exactly solvable** when all three sizes are large and proportional.
 
-> [!theorem] Exact asymptotic test error ([[mei2022generalization]])
-> For inputs uniform on a sphere in $\mathbb{R}^d$ and random features of the form $\varphi(w_j^\top x)$, the test error of ridge regression is computed exactly in the limit $N, n, d \to \infty$ with $N/d$ and $n/d$ fixed. The formula reproduces the double descent curve. The authors describe the model as the first analytically tractable one to capture all the features of double descent without assuming an ad hoc misspecification structure.
+![[Asymptotic test error of random features ridge regression]]
+
+The limiting formula reproduces the double descent curve. The authors describe the model as the first analytically tractable one to capture all the features of double descent without assuming an ad hoc misspecification structure ([[mei2022generalization]]).
 
 ## What it reproduces
 
 - **[[Double descent]].** The trainable parameters are the $N$ readout coefficients, so the interpolation threshold is at $N = n$, and the asymptotic formula of [[mei2022generalization]] has its peak there when the penalty is small. [[hastie2022surprises]] obtain the same behaviour for features $\varphi(Wz)$ in their non-linear model.
-- **The sources of the peak.** [[dascoli2020double]] decompose the test error of this model into a bias and the variances due to data sampling, label noise and initialization, and show which of them produce the peak.
+- **The sources of the peak.** A replica calculation decomposes the test error of this model into a bias and the variances due to data sampling, label noise and initialization, and shows which of them produce the peak.
+
+![[Variances behind the double descent peak]]
 
 ## What it leaves out
 

@@ -1,0 +1,21 @@
+---
+type: conjecture
+summary: Changes to a training procedure that raise its effective model complexity lower test error, except when that complexity is close to the number of training samples.
+status: open
+provenance: published
+source: "[[nakkiran2021deep]]"
+locator: "Hypothesis 1"
+uses: ["[[Effective model complexity]]"]
+about: ["[[Double descent]]"]
+review: draft
+---
+
+For any natural data distribution $\mathcal{D}$, any training procedure $\mathcal{T}$ based on neural networks, and small $\epsilon > 0$, consider predicting labels from $n$ samples of $\mathcal{D}$, and write $\mathrm{EMC}$ for the [[effective model complexity]] $\mathrm{EMC}_{\mathcal{D}, \epsilon}(\mathcal{T})$.
+
+- **Underparameterized regime.** If $\mathrm{EMC}$ is sufficiently smaller than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity decreases the test error.
+- **Overparameterized regime.** If $\mathrm{EMC}$ is sufficiently larger than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity decreases the test error.
+- **Critically parameterized regime.** If $\mathrm{EMC} \approx n$, a perturbation of $\mathcal{T}$ that increases its effective complexity might decrease or increase the test error.
+
+## Remarks
+
+The authors call the statement a hypothesis and say that it is informal: "sufficiently smaller" and "sufficiently larger" have no formal specification, and the width of the critical interval depends on the distribution and the training procedure in ways they do not completely understand. The evidence they give for it is experimental.

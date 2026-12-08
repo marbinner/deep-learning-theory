@@ -1,58 +1,63 @@
 ---
 type: meta
 aliases: [Schema]
-summary: Reference for note types, front matter properties, links and callouts.
+summary: Reference for note types, front matter properties, statements, links and callouts.
 ---
 
 Every note is a Markdown file that starts with YAML front matter (Obsidian calls these *properties*). The `type` property decides which folder the note lives in and which other properties it may have.
+
+The wiki has two layers. **Statements** are notes that hold exactly one definition, assumption, result or conjecture, with its source and its relations to other statements recorded as properties. **Articles** explain a topic in prose and show the statements they need by embedding them. A statement exists once, however many articles show it.
 
 ## Types
 
 | `type` | Folder | What it is |
 |---|---|---|
-| `concept` | `concepts/` | An idea, mechanism, result or hypothesis, such as the neural tangent kernel. |
-| `phenomenon` | `phenomena/` | An empirical regularity, stated independently of its explanation. |
-| `framework` | `frameworks/` | A mathematical toolkit, such as random matrix theory. |
-| `model` | `models/` | A solvable model system, such as the random features model. |
-| `architecture` | `architectures/` | A family of networks, such as transformers. |
-| `foundation` | `foundations/` | Background mathematics or basic machine learning. |
-| `open-problem` | `open-problems/` | A question the field has not answered. |
+| `concept` | `concepts/` | Article on an idea or mechanism, such as the neural tangent kernel. |
+| `phenomenon` | `phenomena/` | Article on an empirical regularity, stated independently of its explanation. |
+| `framework` | `frameworks/` | Article on a mathematical toolkit, such as random matrix theory. |
+| `model` | `models/` | Article on a solvable model system, such as the random features model. |
+| `architecture` | `architectures/` | Article on a family of networks, such as transformers. |
+| `foundation` | `foundations/` | Article on background mathematics or basic machine learning. |
+| `open-problem` | `open-problems/` | Article on a question the field has not answered. |
+| `definition` | `definitions/` | Statement: one definition. |
+| `assumption` | `assumptions/` | Statement: one named assumption or setting that results can cite. |
+| `result` | `results/` | Statement: one theorem, heuristic result or empirical finding. |
+| `conjecture` | `conjectures/` | Statement: one conjecture or hypothesis. |
 | `paper` | `papers/` | One publication: its bibliographic data and what it shows. |
 | `path` | `paths/` | A guided route through several notes. |
-| `hub` | `hubs/` | A curated list of notes on one question or facet. |
+| `hub` | `hubs/` | A curated list of articles on one question or facet. |
 | `meta` | `meta/` | A page about the wiki itself. |
 
 ## File names
 
-The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`. If the proper title needs other characters, put it in `title`. Paper notes are named by citation key: the first author's surname, the year and the first significant word of the title, in lower case, as in `belkin2019reconciling.md`.
+The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`. If the proper title needs other characters, put it in `title`.
 
-## Properties
+- A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
+- When a definition would have the name of an article, add `(definition)`.
+- Paper notes are named by citation key: the first author's surname, the year and the first significant word of the title, in lower case, as in `belkin2019reconciling.md`.
+- When you rename a note, keep the old name in `aliases` so that links and web addresses keep working.
 
-| Property | Used by | Meaning |
-|---|---|---|
-| `type` | all | One of the types above. Required. |
-| `summary` | all | One sentence, at most 240 characters, that says what this is. Required. It is shown under the title, in search results and in link previews. |
-| `title` | all | Display title, if it differs from the file name. Required for papers. |
-| `aliases` | all | Other names that should resolve to this note: abbreviations, synonyms, plurals. |
-| `home` | theory notes | The hub or hubs the note belongs to. Required. |
-| `prerequisites` | theory notes, paths | Notes a reader should know first. Must not form a cycle. |
-| `frameworks` | theory notes | The frameworks the note uses. |
-| `models` | theory notes | The model systems it is studied in. |
-| `architectures` | theory notes | The architectures it concerns. |
-| `explains` | theory notes | The phenomena it explains. |
-| `status` | concept, phenomenon, open-problem | How well the field understands the subject. Required. |
-| `review` | theory notes, papers | How far the page has been checked. Required. See [[Contributing]]. |
-| `authors`, `year`, `venue` | paper | Bibliographic data. Authors are full names, as `First Last` or `Last, First`. |
-| `arxiv`, `doi`, `url` | paper | Identifiers. At least one is required. Write the arXiv identifier in quotes. |
+## Properties of every note
 
-"Theory notes" are the types concept, phenomenon, framework, model, architecture, foundation and open-problem. Properties that hold links are written as quoted wikilinks:
+| Property | Meaning |
+|---|---|
+| `type` | One of the types above. Required. |
+| `summary` | One sentence, at most 240 characters, that says what this is. Required. It is shown under the title, in search results and in link previews. |
+| `title` | Display title, if it differs from the file name. Required for papers. |
+| `aliases` | Other names that should resolve to this note: abbreviations, synonyms, plurals. |
 
-```yaml
-home: "[[Generalization]]"
-prerequisites: ["[[Bias-variance decomposition]]", "[[Interpolation]]"]
-```
+## Properties of articles
 
-The values of `status`:
+| Property | Meaning |
+|---|---|
+| `home` | The hub or hubs the article belongs to. Required. |
+| `prerequisites` | Notes a reader should know first. Must not form a cycle. Also used by paths. |
+| `frameworks`, `models`, `architectures` | The frameworks the article uses, the model systems it is studied in, the architectures it concerns. |
+| `explains` | The phenomena it explains. |
+| `status` | How well the field understands the subject. Required for concepts, phenomena and open problems. |
+| `review` | How far the page has been checked. Required. See [[Contributing]]. |
+
+The values of `status` for articles:
 
 | Value | Meaning |
 |---|---|
@@ -61,40 +66,118 @@ The values of `status`:
 | `contested` | The literature disagrees about the claim or its explanation. |
 | `open` | Largely unexplained. |
 
+## Properties of statements
+
+| Property | Used by | Meaning |
+|---|---|---|
+| `rigor` | result | How the result is known: `proved`, `heuristic` (a derivation that is not rigorous, such as a replica calculation) or `empirical`. Required. |
+| `kind` | result | What a proved result is called: `theorem` (the default), `proposition`, `lemma` or `corollary`. |
+| `status` | conjecture | `open`, `proved` or `refuted`. Required. |
+| `provenance` | all statements | `published` or `original`. Required for results and conjectures. A definition or assumption without it counts as published. |
+| `source` | all statements | The paper the statement comes from. Required for a published result or conjecture. |
+| `locator` | all statements | Where in the source: "Theorem 1", "Section 4", "Eq. (12)". Give it whenever there is a source. |
+| `author`, `date` | original statements | Who contributed it (a person, or a model and its version) and when, as `"2026-12-08"`. Required for original statements. |
+| `about` | all statements | The articles the statement belongs with. Required for original statements, which articles do not embed. |
+| `review` | all statements | How far the note has been checked. Required. |
+| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. |
+
+### Relations between statements
+
+These properties record how statements depend on each other. Write each relation once, on the note it starts from; the page of the other note shows the reverse automatically.
+
+| Property | Points to | Meaning | Shown on the other note as |
+|---|---|---|---|
+| `assumes` | assumption | The statement holds under this assumption. | Assumed by |
+| `uses` | definition, result | The statement is phrased in terms of this definition, or builds on this result. | Used by |
+| `proof-uses` | definition, result | The proof of the result rests on this. | Used in the proof of |
+| `generalizes` | any statement | The other statement is the special case obtained by restricting the setting. | Generalized by |
+| `implies` | assumption, result, conjecture | The other statement follows from this one. | Implied by |
+| `supports` | result, conjecture | This result or conjecture is evidence for the other. | Supported by |
+| `contradicts` | result, conjecture | The two cannot both hold as stated. | Contradicted by |
+
+Some relations are read off the text, so that they cannot be forgotten. A link to a definition, result or assumption in the statement itself counts as `uses` or `assumes`. A link to a definition or result in a section named `Proof` counts as `proof-uses`. List a relation in the front matter only when the text does not link to the other note.
+
+`assumes`, `uses` and `proof-uses` together must not form a cycle, and neither must `generalizes`.
+
+### The body of a statement
+
+The statement comes first, before any heading. It is the part that articles show. Sections follow:
+
+- `## Proof` for a proved result. For a published result it may say where the source proves it and how.
+- `## Derivation` for a heuristic result, and `## Method` for an empirical one.
+- `## Remarks` for anything else: what the statement does not say, how conventions differ.
+
+An original result must carry its support in full: a complete proof, the derivation, or a method detailed enough to repeat.
+
+```markdown
+---
+type: result
+summary: With isotropic Gaussian inputs and a linear target, optimally tuned ridge regression never gets worse when a sample is added.
+rigor: proved
+kind: theorem
+provenance: published
+source: "[[nakkiran2021optimal]]"
+locator: "Theorem 1"
+review: draft
+---
+
+Let the inputs be [[isotropic Gaussian covariates]] ... Then for every $n$ ...
+
+## Proof
+
+In the source, by ...
+```
+
 ## Links
 
 Link to another note with a wikilink: `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text and `[[Double descent#History]]` to link to a section.
 
 A link to a paper note is a citation. Written as `[[belkin2019reconciling]]`, it is displayed as "Belkin et al. 2019", and the paper is added to the page's reference list.
 
+Properties that hold links are written as quoted wikilinks:
+
+```yaml
+home: "[[Generalization]]"
+assumes: ["[[Proportional asymptotics]]", "[[Linear model with additive noise]]"]
+```
+
 External addresses use ordinary Markdown links. Do not use Markdown links between notes.
+
+## Embedding a statement
+
+An article shows a statement by embedding it on a line of its own:
+
+```markdown
+![[Asymptotic risk of minimum-norm least squares with isotropic features]]
+```
+
+The site puts the statement in a box with its kind (theorem, definition, empirical finding), its name, its source and its assumptions. Obsidian shows the note in place. The papers a statement cites are added to the reference list of every article that embeds it.
+
+- Definitions, theorems, heuristic results, empirical findings and conjectures may not be written directly in an article. The linter rejects the callouts that used to hold them.
+- Articles embed published statements only. An original statement is listed on the articles named in its `about` property, under "Research on this topic".
+- A statement cannot embed another statement. It links to it.
 
 ## Callouts
 
-Callouts are Obsidian's boxed blocks. The wiki uses them to mark the standing of a statement. The first line names the type and gives a title; the title of a result should contain its citation.
+Callouts are Obsidian's boxed blocks. Articles use them for everything that is not a statement.
 
 ```markdown
-> [!theorem] Benign overfitting in linear regression ([[bartlett2020benign]])
-> Statement, with its assumptions.
+> [!intuition] Why the peak is at the threshold
+> A square design matrix is almost singular.
 ```
 
-| Callout | Use it for | Needs a citation |
-|---|---|---|
-| `claim` | The idea of the page in one sentence, at the very top. | no |
-| `definition` | A definition. | no |
-| `theorem`, `proposition`, `lemma` | A statement proved under stated assumptions. | yes |
-| `heuristic` | A derivation that is not rigorous, such as a replica calculation. | yes |
-| `empirical` | An experimental observation. | yes |
-| `conjecture` | A statement proposed in the literature and not proved. | yes |
-| `contested` | A claim the literature disagrees about. | yes |
-| `open` | An open question. | no |
-| `intuition`, `example`, `note`, `warning` | Explanation. | no |
-| `proof` | A proof or proof sketch. Write `[!proof]-` to fold it by default. | no |
-| `question` | A check-your-understanding question. Write `[!question]-` and put the answer in the body. | no |
+| Callout | Use it for |
+|---|---|
+| `claim` | The idea of the page in one sentence, at the very top. |
+| `intuition`, `example`, `note`, `warning` | Explanation. |
+| `contested` | A summary of a disagreement in the literature. It must link to the papers or statements on each side. |
+| `open` | An open question. |
+| `proof` | A proof sketch inside an article. Write `[!proof]-` to fold it by default. |
+| `question` | A check-your-understanding question. Write `[!question]-` and put the answer in the body. |
 
 ## Mathematics
 
-Inline mathematics goes between single dollar signs and displayed mathematics between double dollar signs. Formulas are compiled when the site is built, and a formula that does not compile fails the check. Use standard LaTeX only, with no custom macros, so that the same source renders in Obsidian. Symbols follow the [[Notation]].
+Inline mathematics goes between single dollar signs and displayed mathematics between double dollar signs. Formulas are compiled when the site is built, and a formula that does not compile fails the check. Use standard LaTeX only, with no custom macros, so that the same source renders in Obsidian. Symbols follow the [[Notation]]; when a source uses other symbols, translate them.
 
 ## Figures
 

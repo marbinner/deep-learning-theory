@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use crate::page::{self, Ctx};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::Config;
-use dlt_core::model::NoteType;
+use dlt_core::model::{LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault};
 
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
@@ -64,6 +64,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<(
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
+    write("research/index.html", page::research(&one_up).as_bytes())?;
     // The 404 page is served at any depth, so its links must be absolute.
     let base = cfg.base_path();
     write(
@@ -143,7 +144,12 @@ fn search_index(vault: &Vault, an: &Analysis) -> Value {
             } else {
                 note.title.clone()
             };
-            json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": note.kind.label() })
+            let kind = if note.kind.is_statement() {
+                note.statement_label()
+            } else {
+                note.kind.label()
+            };
+            json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": kind })
         })
         .collect();
     entries.extend(an.wanted.values().filter(|w| !w.listed_on.is_empty()).map(|w| {
@@ -189,14 +195,32 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
             if let Some(review) = &note.review {
                 fields.insert("review".into(), json!(review));
             }
-            if note.kind.is_knowledge() {
-                fields.insert("home".into(), json!(targets(&note.home)));
-                fields.insert("prerequisites".into(), json!(targets(&note.prerequisites)));
-                fields.insert("frameworks".into(), json!(targets(&note.frameworks)));
-                fields.insert("models".into(), json!(targets(&note.models)));
-                fields.insert("architectures".into(), json!(targets(&note.architectures)));
-                fields.insert("explains".into(), json!(targets(&note.explains)));
+            for (p, prop) in LINK_PROPS.iter().enumerate() {
+                if prop.on.contains(&note.kind) {
+                    fields.insert(prop.key.into(), json!(targets(&note.links[p])));
+                }
+            }
+            if note.kind.is_knowledge() || note.kind.is_statement() {
                 fields.insert("cites".into(), json!(names(&an.cites[i])));
+            }
+            if note.kind.is_knowledge() {
+                fields.insert("embeds".into(), json!(names(&an.embeds[i])));
+            }
+            if note.kind.is_statement() {
+                fields.insert("label".into(), json!(note.statement_label()));
+                fields.insert("provenance".into(), json!(note.provenance.as_deref().unwrap_or("published")));
+                fields.insert("embedded_in".into(), json!(names(&an.embedded_in[i])));
+                for (key, value) in [
+                    ("rigor", &note.rigor),
+                    ("kind", &note.result_kind),
+                    ("locator", &note.locator),
+                    ("author", &note.author),
+                    ("date", &note.date),
+                ] {
+                    if let Some(value) = value {
+                        fields.insert(key.into(), json!(value));
+                    }
+                }
             }
             if note.kind == NoteType::Paper {
                 fields.insert("authors".into(), json!(note.authors));
@@ -221,9 +245,36 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
             })
         })
         .collect();
+    let properties: Vec<Value> = LINK_PROPS
+        .iter()
+        .map(|prop| {
+            json!({
+                "property": prop.key,
+                "label": prop.label,
+                "inverse_label": prop.inverse,
+                "declared_on": prop.on.iter().map(|t| t.key()).collect::<Vec<_>>(),
+                "points_to": prop.targets.iter().map(|t| t.key()).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    let relations: Vec<Value> = an
+        .relations
+        .iter()
+        .map(|r| {
+            json!({
+                "from": vault.notes[r.from].name,
+                "to": vault.notes[r.to].name,
+                "property": LINK_PROPS[r.prop].key,
+                "derived": r.derived,
+            })
+        })
+        .collect();
     json!({
-        "about": "Notes of the deep learning theory wiki and the typed links between them. `links`, `home`, `prerequisites` and the other link lists hold note names; `wanted` lists pages that are planned but not written.",
+        "about": "Notes of the deep learning theory wiki and the typed links between them. Link lists hold note names. `link_properties` defines each typed link. `relations` lists every typed link between notes that exist; `derived` marks one read off the text of a statement and not declared in its front matter. `wanted` lists pages that are planned but not written.",
+        "schema_version": 2,
+        "link_properties": properties,
         "notes": notes,
+        "relations": relations,
         "wanted": wanted,
     })
 }
@@ -235,11 +286,14 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     out.push_str(
         "Every page is available as Markdown with YAML front matter at the addresses below. \
          Wikilinks such as [[Double descent]] name other pages by file name. \
-         The `review` property says how far a page has been checked: stub, draft (unverified), source-checked or expert-reviewed.\n\n",
+         Definitions, assumptions, results and conjectures are notes of their own, one statement each, \
+         with their source and their relations to other statements in the front matter. \
+         The `review` property says how far a page has been checked: stub, draft (unverified), source-checked, \
+         independently-checked or expert-reviewed. `provenance: original` marks work first published here, which is not peer reviewed.\n\n",
     );
     out.push_str("## Machine-readable data\n\n");
     out.push_str(&format!(
-        "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, plus the list of planned pages\n"
+        "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, and the list of planned pages\n"
     ));
     if !cfg.repo_url.is_empty() {
         out.push_str(&format!(

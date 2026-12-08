@@ -27,16 +27,21 @@ Three versions of the curve are reported. They are one effect seen along differe
 - **Epoch-wise.** Fix a sufficiently large model and train for longer. Test error can fall, rise and fall again as a function of training time.
 - **Sample-wise.** Fix the model and add training data. In a range around the threshold, more data makes test error *worse*, because adding data moves the threshold towards the model.
 
-> [!empirical] Deep double descent ([[nakkiran2021deep]])
-> For convolutional and residual networks on image classification, and for transformers on translation, test error as a function of width peaks near the width at which training error first reaches about zero, and then falls. The peak is most pronounced when label noise is added. The same shape appears as a function of the number of epochs, and there are regimes in which training on more samples, even four times as many, hurts test performance.
+![[Double descent in deep networks]]
 
 ## The smallest model that shows it
 
-Take linear regression and let the number of features grow. There are $n$ training points $(x_i, y_i)$ with $x_i \in \mathbb{R}^p$ and $y_i = x_i^\top \beta + \varepsilon_i$, where the noise has variance $\sigma^2$ and the signal has strength $\lVert \beta \rVert^2 = r^2$. Fit by least squares, and when many parameter vectors fit exactly ($p > n$) take the one of smallest norm, $\hat\beta = X^{+} y$ (see [[Pseudoinverse and least squares]]). This is also the solution that gradient descent reaches from zero initialization ([[Minimum-norm interpolation]]).
+Take linear regression and let the number of features grow. There are $n$ training points $(x_i, y_i)$ with $x_i \in \mathbb{R}^p$ and $y_i = x_i^\top \beta + \varepsilon_i$, where the noise has variance $\sigma^2$ and the signal has strength $\lVert \beta \rVert^2 = r^2$. Fit by least squares, and when many parameter vectors fit exactly ($p > n$) take the one of smallest norm (see [[Pseudoinverse and least squares]]).
 
-> [!theorem] Risk of minimum-norm least squares with isotropic features ([[hastie2022surprises]])
-> Let the features have independent entries with mean zero and variance one, under a mild moment condition, and let $n, p \to \infty$ with $p/n \to \gamma$. The excess risk $\mathbb{E}\,(x^\top \hat\beta - x^\top \beta)^2$ on a new point, conditional on the training inputs, converges almost surely to
-> $$R(\gamma) = \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \gamma < 1, \\[2ex] r^2 \left(1 - \dfrac{1}{\gamma}\right) + \sigma^2 \dfrac{1}{\gamma - 1} & \gamma > 1. \end{cases}$$
+![[Minimum-norm least squares estimator]]
+
+This is not an arbitrary choice among the interpolating solutions. It is the one that gradient descent finds (see [[Minimum-norm interpolation]]).
+
+![[Gradient descent from zero converges to the minimum-norm least squares solution]]
+
+The error of this estimator can be computed exactly when the number of features and the number of samples are both large.
+
+![[Asymptotic risk of minimum-norm least squares with isotropic features]]
 
 Each part of the formula can be read directly.
 
@@ -55,15 +60,15 @@ Past the threshold, infinitely many parameter vectors fit the training data exac
 
 The peak itself is a variance effect, and the variance has more than one source.
 
-> [!heuristic] Which variance makes the peak ([[dascoli2020double]])
-> In random features regression, a replica calculation splits the test error into a bias and three variances: from the sampling of the data, from the label noise, and from the random initialization of the features. The bias has a phase transition at the interpolation threshold and is constant beyond it. The peak, and the decrease that follows it, come from the label-noise and initialization variances. Averaging the outputs of $K$ independently initialized models suppresses them, and as $K \to \infty$ the test error is constant beyond the threshold.
+![[Variances behind the double descent peak]]
 
 ## How robust is it?
 
 The peak belongs to models that are trained to interpolate without regularization. Standard practice removes or shrinks it.
 
-> [!theorem] Optimal ridge regularization removes the peak in linear models ([[nakkiran2021optimal]])
-> For certain linear regression models with isotropic data, ridge regression with an optimally tuned penalty has test risk that is monotone in the sample size and in the model size.
+![[Optimal ridge regression is monotone in the sample size]]
+
+![[Optimal ridge regression is monotone in the model size]]
 
 The same paper reports that tuned $\ell_2$ regularization also mitigates double descent empirically in more general models, including neural networks. Ensembling has a similar effect, as the calculation of [[dascoli2020double]] above shows. A well-tuned training pipeline may therefore show no peak at all.
 
@@ -71,10 +76,11 @@ The peak is also older than its name. [[advani2020high]], in a preprint from 201
 
 ## What is not understood
 
-The theorems above concern linear models and models with fixed features. For networks that learn their features there is no comparable theory, and the organizing statement is a conjecture.
+The theorems above concern linear models and models with fixed features. For networks that learn their features there is no comparable theory, and the organizing statement is a hypothesis that its authors call informal. It is phrased in terms of how much data a training procedure can fit.
 
-> [!conjecture] Generalized double descent ([[nakkiran2021deep]])
-> Define the *effective model complexity* of a training procedure as the largest number of samples on which it reaches approximately zero training error. If this number is well below or well above the number of training samples, a change to the procedure that increases it lowers test error. If it is close to the number of samples, such a change can either raise or lower test error.
+![[Effective model complexity]]
+
+![[Generalized double descent hypothesis]]
 
 Where the threshold lies for a given architecture, optimizer and dataset, and how the curve changes once features are learned and not fixed, are open.
 

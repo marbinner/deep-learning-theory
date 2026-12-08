@@ -145,6 +145,9 @@ article::after { content: ""; display: block; clear: both; }
 .badge-status-partial { border-color: currentColor; color: var(--info); }
 .badge-status-contested, .badge-review-draft { border-color: currentColor; color: var(--warn); }
 .badge-status-open, .badge-review-stub { border-color: currentColor; color: var(--bad); }
+.badge-review-independently-checked, .badge-conjecture-proved { border-color: currentColor; color: var(--ok); }
+.badge-conjecture-open { border-color: currentColor; color: var(--warn); }
+.badge-conjecture-refuted, .badge-original { border-color: currentColor; color: var(--bad); }
 
 .notice { margin: 0 0 1rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-left: 4px solid var(--warn); background: var(--surface); font-size: 0.9rem; }
 
@@ -166,7 +169,7 @@ article::after { content: ""; display: block; clear: both; }
 
 /* ---- Article body ----------------------------------------------------------------- */
 
-.body h2, .references h2 {
+.body h2, .references h2, .listing h2 {
   display: flow-root;
   margin: 1.75rem 0 0.5rem;
   padding-bottom: 0.2rem;
@@ -214,6 +217,29 @@ details.callout > summary { cursor: pointer; }
 .callout-contested, .callout-open, .callout-warning { --tone: var(--bad); }
 .callout-claim { --tone: var(--fg); font-size: 1.05rem; }
 
+/* ---- Statements -------------------------------------------------------------------
+   One definition, assumption, result or conjecture, on its own page or embedded in an
+   article. The tone says how the statement is known. */
+
+.statement { display: flow-root; margin: 1rem 0; border: 1px solid var(--border); border-left: 4px solid var(--tone, var(--info)); background: var(--surface); }
+.statement-head { padding: 0.45rem 0.9rem 0; line-height: 1.4; }
+.statement-label { margin-right: 0.35rem; color: var(--tone, var(--info)); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.statement-name { color: var(--fg); font-weight: 600; }
+.statement-source { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.statement-head .badge { margin-left: 0.25rem; vertical-align: 0.1em; }
+.statement-body { padding: 0 0.9rem 0.3rem; }
+.statement-body > :first-child { margin-top: 0.35rem; }
+.statement-foot { padding: 0.3rem 0.9rem 0.4rem; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: 0.85rem; }
+.statement-definition { --tone: var(--fg); }
+.statement-assumption { --tone: var(--muted); }
+.statement-result.rigor-proved { --tone: var(--info); }
+.statement-result.rigor-empirical { --tone: var(--ok); }
+.statement-result.rigor-heuristic, .statement-conjecture { --tone: var(--warn); }
+.statement.original { border-style: dashed; border-left-style: solid; }
+.statement:target { background: var(--mark); }
+.kind-tag { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.listing { clear: both; }
+
 /* ---- Article foot and lists ------------------------------------------------------- */
 
 .references ol { padding-left: 1.6rem; font-size: 0.9rem; }
@@ -230,7 +256,7 @@ details.callout > summary { cursor: pointer; }
 .where { display: block; color: var(--muted); font-size: 0.8rem; }
 .count { color: var(--muted); font-family: var(--sans); font-size: 0.8em; }
 
-.widget { margin: 1.25rem 0; }
+.widget { display: flow-root; margin: 1.25rem 0; }
 .widget-placeholder { padding: 2.5rem 1rem; border: 1px dashed var(--border); background: var(--surface); color: var(--muted); text-align: center; }
 
 /* ---- Narrow screens --------------------------------------------------------------- */

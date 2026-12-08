@@ -13,8 +13,7 @@ review: draft
 
 ## Definition
 
-> [!definition] {{title}}
-> The setting, with every symbol defined.
+<!-- Write the definition as a note of its own, with `dlt new definition "{{title}} (definition)"`, and embed it here on a line of its own: ![[{{title}} (definition)]] -->
 
 ## Why theory uses it
 

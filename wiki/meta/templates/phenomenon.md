@@ -16,8 +16,7 @@ Lead paragraph: what **{{title}}** is, who reported it, and why it matters.
 
 ## The phenomenon
 
-> [!empirical] Name of the finding ([[citekey]])
-> What was varied, on which architectures and data, and what was observed.
+<!-- Write the finding as a result note with `rigor: empirical`: what was varied, on which architectures and data, and what was observed. Embed it here on a line of its own: ![[Name of the finding]] -->
 
 ## The smallest model that shows it
 

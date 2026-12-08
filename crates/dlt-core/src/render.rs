@@ -1,5 +1,6 @@
-//! Markdown to HTML for one note: wikilinks, build-time maths, callouts, heading anchors.
-//! The same pass records every link, which is what the checks and the graph are built from.
+//! Markdown to HTML for one note: wikilinks, build-time maths, callouts, heading anchors and
+//! embedded statements. The same pass records every link and embed, which is what the checks
+//! and the graph are built from.
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -27,8 +28,27 @@ pub enum Resolved {
     },
 }
 
+/// Where in a note a link was written. In a statement note this decides what the link means:
+/// a statement that mentions a definition uses it, and a proof that cites a lemma rests on it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LinkPart {
+    /// The statement itself, before the first heading of a statement note.
+    Statement,
+    /// A section of a statement note whose heading starts with "Proof".
+    Proof,
+    /// Anywhere else.
+    Body,
+}
+
 pub struct OutLink {
     pub to: Resolved,
+    pub line: usize,
+    pub part: LinkPart,
+}
+
+/// A statement note shown in place with `![[Name]]`.
+pub struct Embed {
+    pub to: usize,
     pub line: usize,
 }
 
@@ -37,7 +57,21 @@ pub struct Rendered {
     pub html: String,
     pub toc: Vec<TocEntry>,
     pub links: Vec<OutLink>,
+    pub embeds: Vec<Embed>,
     pub diagnostics: Vec<Diagnostic>,
+}
+
+/// What is being rendered, which decides what is allowed in it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    /// The body of any note that is not a statement.
+    Article,
+    /// The statement part of a statement note, on its own page.
+    Statement,
+    /// The sections that follow the statement.
+    Rest,
+    /// The statement part of a statement note, shown inside another page.
+    Embedded,
 }
 
 enum Frame {
@@ -55,16 +89,21 @@ enum Frame {
     },
 }
 
-/// Callouts that assert something about the world and therefore need a source.
-const EVIDENCE_CALLOUTS: [&str; 7] = [
-    "theorem",
-    "proposition",
-    "lemma",
-    "heuristic",
-    "empirical",
-    "conjecture",
-    "contested",
+/// Callouts that would state a definition or a result in the middle of a page. Those are
+/// statement notes, embedded where they are needed, so that each exists once.
+const STATEMENT_CALLOUTS: [(&str, &str); 8] = [
+    ("definition", "definitions"),
+    ("theorem", "results"),
+    ("proposition", "results"),
+    ("lemma", "results"),
+    ("corollary", "results"),
+    ("heuristic", "results"),
+    ("empirical", "results"),
+    ("conjecture", "conjectures"),
 ];
+
+/// Callouts that assert something about the state of the field and therefore need a source.
+const EVIDENCE_CALLOUTS: [&str; 1] = ["contested"];
 
 fn callout_label(kind: &str) -> String {
     let label = match kind {
@@ -72,6 +111,7 @@ fn callout_label(kind: &str) -> String {
         "theorem" => "Theorem",
         "proposition" => "Proposition",
         "lemma" => "Lemma",
+        "corollary" => "Corollary",
         "definition" => "Definition",
         "proof" => "Proof",
         "heuristic" => "Heuristic derivation",
@@ -149,12 +189,134 @@ fn is_image(file: &str) -> bool {
         .any(|ext| lower.ends_with(ext))
 }
 
+/// Render the note `idx` for a page whose path back to the site root is `prefix`.
 pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
     let note = &vault.notes[idx];
-    let src = note.body.as_str();
     let mut r = Rendered::default();
-    let line_at = |offset: usize| note.body_line + src.as_bytes()[..offset.min(src.len())].iter().filter(|b| **b == b'\n').count();
+    if note.kind.is_statement() {
+        let parts = note.statement_parts();
+        let statement = render_source(&mut r, vault, idx, parts.statement, note.body_line, prefix, Mode::Statement);
+        let rest = render_source(&mut r, vault, idx, parts.rest, parts.rest_line, prefix, Mode::Rest);
+        r.html = statement_box(vault, idx, prefix, &statement, false);
+        r.html.push_str(&rest);
+    } else {
+        r.html = render_source(&mut r, vault, idx, &note.body, note.body_line, prefix, Mode::Article);
+    }
+    r
+}
+
+/// The box that shows the statement of note `idx` inside another page.
+fn render_embed(vault: &Vault, idx: usize, prefix: &str) -> String {
+    let note = &vault.notes[idx];
+    // What is wrong inside the statement is reported where the statement lives, not here.
+    let mut scratch = Rendered::default();
+    let inner = render_source(
+        &mut scratch,
+        vault,
+        idx,
+        note.statement_parts().statement,
+        note.body_line,
+        prefix,
+        Mode::Embedded,
+    );
+    statement_box(vault, idx, prefix, &inner, true)
+}
+
+/// A statement in its frame: what kind of statement it is, its name, where it comes from.
+fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded: bool) -> String {
+    let note = &vault.notes[idx];
+    let mut classes = format!("statement statement-{}", note.kind.key());
+    if let Some(rigor) = &note.rigor {
+        classes.push_str(&format!(" rigor-{}", esc(rigor)));
+    }
+    if note.is_original() {
+        classes.push_str(" original");
+    }
+    let id = if embedded {
+        format!(" id=\"stmt-{}\"", note.slug)
+    } else {
+        String::new()
+    };
+    let mut out = format!("<section class=\"{classes}\"{id}><div class=\"statement-head\">");
+    out.push_str(&format!("<span class=\"statement-label\">{}</span>", note.statement_label()));
+    if embedded {
+        out.push_str(&format!(
+            " <a class=\"statement-name\" href=\"{}\" title=\"{}\">{}</a>",
+            esc(&note_href(prefix, note)),
+            esc(&note.summary),
+            // The label already says what kind of statement this is.
+            esc(note.title.strip_suffix(" (definition)").unwrap_or(&note.title))
+        ));
+    }
+    if let Some(source) = note.linked("source").first().and_then(|l| vault.resolve(&l.target)) {
+        let paper = &vault.notes[source];
+        let locator = note.locator.as_deref().map(|l| format!(", {}", esc(l))).unwrap_or_default();
+        out.push_str(&format!(
+            " <span class=\"statement-source\">(<a class=\"wikilink cite\" href=\"{}\" title=\"{}\">{}</a>{locator})</span>",
+            esc(&note_href(prefix, paper)),
+            esc(&paper.title),
+            esc(&paper.cite)
+        ));
+    }
+    if note.is_original() {
+        out.push_str(" <span class=\"badge badge-original\">Original, not peer reviewed</span>");
+    }
+    out.push_str("</div><div class=\"statement-body\">");
+    out.push_str(inner);
+    out.push_str("</div>");
+    let assumptions: Vec<String> = note
+        .linked("assumes")
+        .iter()
+        .filter_map(|l| vault.resolve(&l.target))
+        .map(|a| {
+            let to = &vault.notes[a];
+            format!(
+                "<a class=\"wikilink\" href=\"{}\" title=\"{}\">{}</a>",
+                esc(&note_href(prefix, to)),
+                esc(&to.summary),
+                esc(&to.title)
+            )
+        })
+        .collect();
+    if embedded && !assumptions.is_empty() {
+        out.push_str(&format!("<div class=\"statement-foot\">Assumes: {}</div>", assumptions.join(", ")));
+    }
+    out.push_str("</section>");
+    out
+}
+
+/// The target of a paragraph that holds nothing but `![[Name]]`, and the index of the event
+/// that closes the paragraph.
+fn sole_embed(events: &[(Event, Range<usize>)], i: usize) -> Option<(String, usize)> {
+    let (
+        Event::Start(Tag::Image {
+            link_type: LinkType::WikiLink { .. },
+            dest_url,
+            ..
+        }),
+        _,
+    ) = events.get(i + 1)?
+    else {
+        return None;
+    };
+    if is_image(dest_url) {
+        return None;
+    }
+    let close = (i + 2..events.len()).find(|&j| matches!(events[j].0, Event::End(TagEnd::Image)))?;
+    matches!(events.get(close + 1)?.0, Event::End(TagEnd::Paragraph)).then(|| (dest_url.to_string(), close + 1))
+}
+
+/// Render `src`, a part of the body of note `idx` that starts on line `first_line` of its file.
+/// Links, embeds, headings and diagnostics are added to `r`; the HTML is returned.
+fn render_source(r: &mut Rendered, vault: &Vault, idx: usize, src: &str, first_line: usize, prefix: &str, mode: Mode) -> String {
+    let note = &vault.notes[idx];
+    let line_at = |offset: usize| first_line + src.as_bytes()[..offset.min(src.len())].iter().filter(|b| **b == b'\n').count();
     let path = note.display_path.as_str();
+    let mut part = if mode == Mode::Statement || mode == Mode::Embedded {
+        LinkPart::Statement
+    } else {
+        LinkPart::Body
+    };
 
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
@@ -186,6 +348,16 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                 };
                 match head {
                     Some((kind, fold, rest)) => {
+                        if let Some((_, folder)) = STATEMENT_CALLOUTS.iter().find(|(k, _)| *k == kind) {
+                            r.diagnostics.push(Diagnostic::error(
+                                "inline-statement",
+                                path,
+                                Some(line),
+                                format!(
+                                    "a `{kind}` callout states something that belongs in a note of its own: write it in `{folder}/` and show it here with `![[Name]]`"
+                                ),
+                            ));
+                        }
                         let label = esc(&callout_label(&kind));
                         let (open, close) = match fold {
                             Some(mark) => (
@@ -239,7 +411,7 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                             "uncited-claim",
                             path,
                             Some(line),
-                            format!("a `{kind}` callout must cite the paper it comes from, as a wikilink to a paper note"),
+                            format!("a `{kind}` callout must link to the papers or statements it reports on"),
                         ));
                     }
                 }
@@ -264,6 +436,13 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                 *count += 1;
                 let id = if *count == 1 { base } else { format!("{base}-{count}") };
                 let depth = level as u8;
+                if mode == Mode::Rest && depth <= 2 {
+                    part = if text.trim_start().to_ascii_lowercase().starts_with("proof") {
+                        LinkPart::Proof
+                    } else {
+                        LinkPart::Body
+                    };
+                }
                 if depth == 1 {
                     r.diagnostics.push(Diagnostic::warning(
                         "h1-in-body",
@@ -305,9 +484,10 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                             r.links.push(OutLink {
                                 to: Resolved::Note(n),
                                 line,
+                                part,
                             });
                             let is_paper = to.kind == NoteType::Paper;
-                            if is_paper {
+                            if is_paper || to.kind.is_statement() {
                                 mark_cited(&mut stack);
                             }
                             let display = match (is_paper, heading) {
@@ -330,6 +510,7 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                                     written: target.to_string(),
                                 },
                                 line,
+                                part,
                             });
                             (
                                 wanted_href(prefix, target),
@@ -384,6 +565,44 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                 _ => out.push(event),
             },
 
+            // ---- Embedded statements ----------------------------------------------------
+            Event::Start(Tag::Paragraph) if !title_open && sole_embed(&events, i).is_some() => {
+                let (written, close) = sole_embed(&events, i).expect("checked by the guard");
+                let target = written.split('#').next().unwrap_or("").trim();
+                match vault.resolve(target) {
+                    Some(n) if vault.notes[n].kind.is_statement() => {
+                        if mode == Mode::Article {
+                            r.embeds.push(Embed { to: n, line });
+                            out.push(Event::Html(render_embed(vault, n, prefix).into()));
+                        } else {
+                            r.diagnostics.push(Diagnostic::error(
+                                "nested-embed",
+                                path,
+                                Some(line),
+                                format!("a statement note cannot embed another statement; link to [[{target}]] instead"),
+                            ));
+                        }
+                    }
+                    Some(n) => r.diagnostics.push(Diagnostic::error(
+                        "bad-embed",
+                        path,
+                        Some(line),
+                        format!(
+                            "[[{target}]] is a {} note; only statements (definition, assumption, result, conjecture) and images can be embedded",
+                            vault.notes[n].kind.key()
+                        ),
+                    )),
+                    None => r.diagnostics.push(Diagnostic::error(
+                        "unknown-embed",
+                        path,
+                        Some(line),
+                        format!("![[{target}]] matches no note; an embed needs a statement note that exists"),
+                    )),
+                }
+                i = close + 1;
+                continue;
+            }
+
             // ---- Images -----------------------------------------------------------------
             Event::Start(Tag::Image { link_type, dest_url, .. }) => {
                 let mut alt = String::new();
@@ -396,12 +615,23 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
                     }
                 }
                 let file = dest_url.trim();
-                if !matches!(link_type, LinkType::WikiLink { .. }) || !is_image(file) {
+                let names_statement = matches!(link_type, LinkType::WikiLink { .. })
+                    && vault
+                        .resolve(file.split('#').next().unwrap_or(""))
+                        .is_some_and(|n| vault.notes[n].kind.is_statement());
+                if names_statement {
+                    r.diagnostics.push(Diagnostic::error(
+                        "inline-embed",
+                        path,
+                        Some(line),
+                        format!("put ![[{file}]] on a line of its own, with a blank line before and after"),
+                    ));
+                } else if !matches!(link_type, LinkType::WikiLink { .. }) || !is_image(file) {
                     r.diagnostics.push(Diagnostic::error(
                         "bad-embed",
                         path,
                         Some(line),
-                        format!("\"{file}\": only images stored in the vault's assets folder can be embedded, as ![[file.png]]"),
+                        format!("\"{file}\": only statement notes and images stored in the vault's assets folder can be embedded"),
                     ));
                 } else {
                     if !vault.root.join("assets").join(file).is_file() {
@@ -476,8 +706,9 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str) -> Rendered {
         i += 1;
     }
 
-    html::push_html(&mut r.html, out.into_iter());
-    r
+    let mut markup = String::new();
+    html::push_html(&mut markup, out.into_iter());
+    markup
 }
 
 fn close_title(stack: &[Frame]) -> &'static str {

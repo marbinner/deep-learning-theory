@@ -21,8 +21,7 @@ Lead paragraph: what **{{title}}** is, why it matters, and where it sits in the 
 
 ## Formal statement
 
-> [!theorem] Name of the result ([[citekey]])
-> Statement, with every assumption.
+<!-- Write the result as a note of its own, with `dlt new result "Name of the result"`, and embed it here on a line of its own: ![[Name of the result]] -->
 
 ## Evidence and limits
 

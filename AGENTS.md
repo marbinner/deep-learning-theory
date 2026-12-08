@@ -1,6 +1,6 @@
 # Guide for agents
 
-This repository is a wiki on deep learning theory (`wiki/`, an Obsidian vault of Markdown notes) and the Rust tool that checks it and builds the website (`crates/dlt/`). Read this file before changing anything.
+This repository is a wiki on deep learning theory (`wiki/`, an Obsidian vault of Markdown notes) and the Rust tool that checks it and builds the website (`crates/`). Read this file before changing anything.
 
 ## Commands
 
@@ -10,7 +10,7 @@ Run from the repository root.
 cargo run -- check                 # validate the vault; must report 0 errors before you finish
 cargo run -- wanted                # planned pages nobody has written, most linked first (--json for data)
 cargo run -- new <type> "<Name>"   # create a note from its template, in the right folder
-cargo run -- graph                 # every note with its type, summary, status and links, as JSON
+cargo run -- graph                 # every note and every typed relation between notes, as JSON
 cargo run -- serve                 # local preview at http://127.0.0.1:8000
 cargo test                         # tests of the tool itself
 ```
@@ -20,7 +20,7 @@ cargo test                         # tests of the tool itself
 The full rules are in the vault. Read them once per session:
 
 - `wiki/meta/Contributing.md`: workflow and the quality bar.
-- `wiki/meta/Note types and properties.md`: note types, front matter, links, callouts.
+- `wiki/meta/Note types and properties.md`: note types, front matter, statements and their relations, links, callouts.
 - `wiki/meta/Style guide.md`: how an article is structured and written.
 - `wiki/meta/Notation.md`: the symbols to use.
 
@@ -28,12 +28,12 @@ The rules that matter most:
 
 1. **Never cite from memory.** Open the paper (arXiv abstract page, publisher page or PDF) and take the title, authors, year, venue and identifier from it. If you cannot open a source, do not cite it and do not state what it shows. A fabricated or misattributed reference gets the whole change rejected.
 2. **Every paper you cite needs a paper note** in `wiki/papers/`, named by citation key, with an `arxiv`, `doi` or `url` that resolves to that paper.
-3. **Every non-trivial claim cites a paper note**, and every result sits in a callout that states its standing: `theorem`, `heuristic`, `empirical`, `conjecture` or `contested`. State the assumptions and the model in which a result holds. Do not strengthen a claim beyond its source.
-4. **New pages are `review: draft`.** Do not set `source-checked` or `expert-reviewed` on a page you wrote.
-5. **Reference pages report published work only.** Do not add your own conjectures or derivations to them.
+3. **Every definition, assumption, result and conjecture is a note of its own** (`definitions/`, `assumptions/`, `results/`, `conjectures/`), created with `cargo run -- new result "Name"`. Articles show a statement with `![[Name]]` on a line of its own and never state one inline. A published result gives its `source` and a `locator` (theorem number or section), its `rigor` (`proved`, `heuristic` or `empirical`), and links to the assumption and definition notes it relies on. Do not strengthen a claim beyond its source.
+4. **New pages are `review: draft`.** Do not set `source-checked`, `independently-checked` or `expert-reviewed` on a page you wrote.
+5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. Never present original work as published, and never embed it in an article.
 6. **Link only to notes that exist or that a hub lists as planned.** To plan a new page, add `- [[Name]] — one-sentence description.` to the right hub in `wiki/hubs/`.
 7. **Check before creating.** Search the vault (file names and `aliases`) for the concept under other names; add an alias instead of a duplicate page.
-8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros. No raw HTML.
+8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros, and the symbols of `wiki/meta/Notation.md`; translate a paper's symbols into them. No raw HTML.
 
 Before you finish: `cargo run -- check` reports 0 errors, and each remaining warning is either fixed or explained in the pull request.
 

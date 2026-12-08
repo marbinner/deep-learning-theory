@@ -5,9 +5,9 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 use dlt_core::analyze::Analysis;
 use dlt_core::config::Config;
-use dlt_core::model::{NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
+use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::render::{TocEntry, note_href, wanted_href};
-use dlt_core::vault::{LinkRef, Note, Vault, display_author};
+use dlt_core::vault::{Note, Vault, display_author};
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,
@@ -37,11 +37,39 @@ impl Ctx<'_> {
         }
     }
 
-    fn link_list(&self, links: &[LinkRef]) -> Markup {
+    /// A paper as it is cited in running text, "Belkin et al. 2019".
+    fn cite_link(&self, i: usize) -> Markup {
+        let paper = &self.vault.notes[i];
+        html! { a.wikilink.cite href=(self.href(i)) title=(paper.title) { (paper.cite) } }
+    }
+
+    /// Notes as a comma-separated line of links, in alphabetical order.
+    fn note_list(&self, notes: &[usize]) -> Markup {
+        let mut notes = notes.to_vec();
+        notes.sort_by_key(|&i| self.vault.notes[i].title.to_lowercase());
+        notes.dedup();
         html! {
-            @for (k, link) in links.iter().enumerate() {
+            @for (k, &i) in notes.iter().enumerate() {
                 @if k > 0 { ", " }
-                (self.target_link(&link.target))
+                @if self.vault.notes[i].kind == NoteType::Paper { (self.cite_link(i)) } @else { (self.note_link(i)) }
+            }
+        }
+    }
+
+    /// Notes as a list with what each one is and says.
+    fn described_list(&self, notes: &[usize]) -> Markup {
+        let mut notes = notes.to_vec();
+        notes.sort_by_key(|&i| self.vault.notes[i].title.to_lowercase());
+        html! {
+            ul.page-list {
+                @for &i in &notes {
+                    @let note = &self.vault.notes[i];
+                    li {
+                        @if note.kind.is_statement() { span.kind-tag { (note.statement_label()) } " " }
+                        (self.note_link(i))
+                        span.gloss { " — " (note.summary) }
+                    }
+                }
             }
         }
     }
@@ -94,6 +122,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                             ul {
                                 li { a href={ (pre) "all/" } { "All pages" } }
                                 li { a href={ (pre) "wanted/" } { "Wanted pages" } }
+                                li { a href={ (pre) "research/" } { "Original research" } }
                                 li { a href={ (pre) "graph.json" } { "Graph data (JSON)" } }
                                 li { a href={ (pre) "llms.txt" } { "llms.txt" } }
                             }
@@ -140,12 +169,28 @@ fn tabs(ctx: &Ctx, note: &Note) -> Markup {
 }
 
 fn badges(note: &Note) -> Markup {
+    let type_label = if note.kind.is_statement() {
+        note.statement_label()
+    } else {
+        note.kind.label()
+    };
     html! {
         p.badges {
-            span.badge.badge-type { (note.kind.label()) }
+            span.badge.badge-type { (type_label) }
             @if let Some(status) = &note.status {
-                span class={ "badge badge-status-" (status) } title="How well the field understands this" {
-                    (value_label(&STATUS_VALUES, status).unwrap_or(status))
+                @if note.kind == NoteType::Conjecture {
+                    span class={ "badge badge-conjecture-" (status) } title="Whether the conjecture has been settled" {
+                        (value_label(&CONJECTURE_STATUS_VALUES, status).unwrap_or(status))
+                    }
+                } @else {
+                    span class={ "badge badge-status-" (status) } title="How well the field understands this" {
+                        (value_label(&STATUS_VALUES, status).unwrap_or(status))
+                    }
+                }
+            }
+            @if note.is_original() {
+                span.badge.badge-original title="Contributed to this wiki directly; not published elsewhere" {
+                    "Original, not peer reviewed"
                 }
             }
             @if let Some(review) = &note.review {
@@ -158,15 +203,23 @@ fn badges(note: &Note) -> Markup {
 }
 
 fn review_notice(note: &Note) -> Markup {
-    let text = match note.review.as_deref() {
-        Some("stub") => "This page is a stub: an outline that still needs its content.",
-        Some("draft") => "This page is a draft. Its claims have not yet been checked against the cited sources.",
+    let text = match (note.is_original(), note.review.as_deref()) {
+        (_, Some("stub")) => "This page is a stub: an outline that still needs its content.",
+        (true, Some("independently-checked")) => {
+            "This is an original contribution to the wiki. It has not been peer reviewed. A second contributor has checked it."
+        }
+        (true, _) => {
+            "This is an original contribution to the wiki. It has not been peer reviewed, and nobody but its author has checked it yet."
+        }
+        (false, Some("draft")) if note.kind.is_statement() => "This statement is a draft. It has not yet been checked against its source.",
+        (false, Some("draft")) => "This page is a draft. Its claims have not yet been checked against the cited sources.",
         _ => return html! {},
     };
     html! { p.notice { (text) } }
 }
 
-fn infobox(ctx: &Ctx, note: &Note) -> Markup {
+fn infobox(ctx: &Ctx, i: usize) -> Markup {
+    let note = &ctx.vault.notes[i];
     if note.kind == NoteType::Paper {
         return html! {
             aside.infobox aria-label="Bibliographic details" {
@@ -192,30 +245,86 @@ fn infobox(ctx: &Ctx, note: &Note) -> Markup {
             }
         };
     }
-    if !note.kind.is_knowledge() {
+    if !note.kind.is_knowledge() && !note.kind.is_statement() {
         return html! {};
     }
-    let rows: [(&str, &[LinkRef]); 6] = [
-        ("Part of", &note.home),
-        ("Prerequisites", &note.prerequisites),
-        ("Frameworks", &note.frameworks),
-        ("Model systems", &note.models),
-        ("Architectures", &note.architectures),
-        ("Explains", &note.explains),
-    ];
+    // One row per link property, in both directions. The forward row shows what the note
+    // declares (which may include pages not written yet) and what was read off its text.
+    let mut rows: Vec<(&str, Markup)> = Vec::new();
+    for (p, prop) in LINK_PROPS.iter().enumerate() {
+        if prop.key == "source" {
+            continue;
+        }
+        let declared = &note.links[p];
+        let declared_ids: Vec<usize> = declared.iter().filter_map(|l| ctx.vault.resolve(&l.target)).collect();
+        let derived: Vec<usize> = ctx
+            .an
+            .outgoing(i, prop.key)
+            .into_iter()
+            .filter(|to| !declared_ids.contains(to))
+            .collect();
+        if !declared.is_empty() || !derived.is_empty() {
+            rows.push((
+                prop.label,
+                html! {
+                    @for (k, link) in declared.iter().enumerate() {
+                        @if k > 0 { ", " }
+                        (ctx.target_link(&link.target))
+                    }
+                    @if !declared.is_empty() && !derived.is_empty() { ", " }
+                    (ctx.note_list(&derived))
+                },
+            ));
+        }
+    }
+    for prop in LINK_PROPS.iter().filter(|prop| prop.key != "source") {
+        let incoming = ctx.an.incoming(i, prop.key);
+        if let Some(label) = prop.inverse
+            && !incoming.is_empty()
+        {
+            rows.push((label, ctx.note_list(&incoming)));
+        }
+    }
+    let source = note.linked("source").first().and_then(|l| ctx.vault.resolve(&l.target));
+    let heading = if note.kind.is_statement() {
+        note.statement_label()
+    } else {
+        note.kind.label()
+    };
     html! {
         aside.infobox aria-label="At a glance" {
-            h2 { (note.kind.label()) }
+            h2 { (heading) }
             dl {
                 @if let Some(status) = &note.status {
-                    dt { "Understanding" }
-                    dd { (value_label(&STATUS_VALUES, status).unwrap_or(status)) }
-                }
-                @for (label, links) in rows {
-                    @if !links.is_empty() {
-                        dt { (label) }
-                        dd { (ctx.link_list(links)) }
+                    @if note.kind == NoteType::Conjecture {
+                        dt { "Status" }
+                        dd { (value_label(&CONJECTURE_STATUS_VALUES, status).unwrap_or(status)) }
+                    } @else {
+                        dt { "Understanding" }
+                        dd { (value_label(&STATUS_VALUES, status).unwrap_or(status)) }
                     }
+                }
+                @if let Some(paper) = source {
+                    dt { "Source" }
+                    dd {
+                        (ctx.cite_link(paper))
+                        @if let Some(locator) = &note.locator { ", " (locator) }
+                    }
+                }
+                @if let Some(author) = &note.author {
+                    dt { "Contributed by" }
+                    dd {
+                        (author)
+                        @if let Some(date) = &note.date { ", " (date) }
+                    }
+                }
+                @for (label, value) in &rows {
+                    dt { (label) }
+                    dd { (value) }
+                }
+                @if !ctx.an.embedded_in[i].is_empty() {
+                    dt { "Appears in" }
+                    dd { (ctx.note_list(&ctx.an.embedded_in[i])) }
                 }
             }
         }
@@ -271,6 +380,18 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
     cited.sort_by_key(|&p| ctx.vault.notes[p].name.clone());
     let mut backlinks = ctx.an.backlinks[i].clone();
     backlinks.sort_by_key(|&b| ctx.vault.notes[b].title.to_lowercase());
+    // Statements taken from this paper, and original work filed under this article.
+    let from_this_paper = if note.kind == NoteType::Paper {
+        ctx.an.incoming(i, "source")
+    } else {
+        Vec::new()
+    };
+    let research: Vec<usize> = ctx
+        .an
+        .incoming(i, "about")
+        .into_iter()
+        .filter(|&s| ctx.vault.notes[s].is_original())
+        .collect();
 
     let main = html! {
         article {
@@ -281,8 +402,23 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 @if !is_home && note.kind != NoteType::Meta { (badges(note)) }
             }
             (review_notice(note))
-            (infobox(ctx, note))
+            (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            @if !from_this_paper.is_empty() {
+                section.listing {
+                    h2 #statements { "Statements from this paper" }
+                    (ctx.described_list(&from_this_paper))
+                }
+            }
+            @if !research.is_empty() {
+                section.listing.research {
+                    h2 #research { "Research on this topic" }
+                    p.notice {
+                        "Original contributions to this wiki. They have not been peer reviewed; each page says how far it has been checked."
+                    }
+                    (ctx.described_list(&research))
+                }
+            }
             @if !cited.is_empty() && note.kind != NoteType::Paper {
                 section.references {
                     h2 #references { "References" }
@@ -302,7 +438,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 p.categories {
                     "Categories: "
                     a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
-                    @for link in &note.home { " · " (ctx.target_link(&link.target)) }
+                    @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
                 }
             }
         }
@@ -330,7 +466,11 @@ pub fn all_pages(ctx: &Ctx) -> String {
                     h2 id=(kind.key()) { (kind.plural()) " " span.count { "(" (notes.len()) ")" } }
                     ul.page-list {
                         @for &i in notes {
-                            li { (ctx.note_link(i)) span.gloss { " — " (ctx.vault.notes[i].summary) } }
+                            li {
+                                @if kind == &NoteType::Result { span.kind-tag { (ctx.vault.notes[i].statement_label()) } " " }
+                                (ctx.note_link(i))
+                                span.gloss { " — " (ctx.vault.notes[i].summary) }
+                            }
                         }
                     }
                 }
@@ -386,6 +526,67 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, "Wanted pages", description, main)
+}
+
+/// Every original contribution, newest first.
+pub fn research(ctx: &Ctx) -> String {
+    let mut originals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| ctx.vault.notes[i].is_original()).collect();
+    originals.sort_by(|&a, &b| {
+        let (a, b) = (&ctx.vault.notes[a], &ctx.vault.notes[b]);
+        b.date
+            .cmp(&a.date)
+            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
+    });
+    let description = "Definitions, conjectures, proofs, derivations and experiments first published in this wiki.";
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Original research" }
+                p.page-summary { (description) }
+            }
+            div.body {
+                p.notice {
+                    "Nothing on this page has been peer reviewed. Each statement says how far it has been checked: "
+                    "a draft has been checked by nobody but its author."
+                }
+                p {
+                    "Original work is kept apart from the record of published results. Articles do not embed it; "
+                    "they list it under “Research on this topic”. The rules for contributing are in "
+                    (ctx.target_link("Contributing")) "."
+                }
+                @if originals.is_empty() {
+                    p { "There are no original contributions yet." }
+                } @else {
+                    ul.page-list {
+                        @for &i in &originals {
+                            @let note = &ctx.vault.notes[i];
+                            li {
+                                span.kind-tag { (note.statement_label()) } " "
+                                (ctx.note_link(i))
+                                span.gloss { " — " (note.summary) }
+                                span.where {
+                                    @if let Some(author) = &note.author { (author) }
+                                    @if let Some(date) = &note.date { ", " (date) }
+                                    @if let Some(review) = &note.review {
+                                        ". " (value_label(&REVIEW_VALUES, review).unwrap_or(review))
+                                    }
+                                    @if !note.linked("about").is_empty() {
+                                        ". About "
+                                        @for (k, link) in note.linked("about").iter().enumerate() {
+                                            @if k > 0 { ", " }
+                                            (ctx.target_link(&link.target))
+                                        }
+                                    }
+                                    "."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    layout(ctx, "Original research", description, main)
 }
 
 pub fn not_found(ctx: &Ctx) -> String {
