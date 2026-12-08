@@ -11,7 +11,7 @@ Every theory article has the same shape, so that a reader can stop at the depth 
 
 1. **The claim in one sentence**, in a `claim` callout at the very top.
 2. **A lead paragraph**: what the thing is, why it matters, where it sits.
-3. **A figure**, interactive where possible, that lets the reader see the effect before reading the mathematics.
+3. **A figure**, interactive where possible, that lets the reader see the effect before reading the mathematics. Its caption says what was computed and names the statements it illustrates (see [[Note types and properties]]).
 4. **The smallest model that shows it**, worked through. Most ideas in deep learning theory have a toy setting in which they can be seen exactly; find it and use it.
 5. **The formal statement**, embedded from its result note, with every assumption stated.
 6. **Evidence and limits**: where the result has been tested, where it fails, who disagrees and why.

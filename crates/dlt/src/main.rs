@@ -15,6 +15,7 @@ use dlt_core::vault::Vault;
 use dlt_site::{serve, site};
 
 mod verify;
+mod wasm;
 
 #[derive(Parser)]
 #[command(
@@ -42,6 +43,9 @@ enum Command {
         /// Build even if the vault has errors.
         #[arg(long)]
         allow_errors: bool,
+        /// Leave out the WebAssembly module. The figures are then shown without their controls.
+        #[arg(long)]
+        no_wasm: bool,
     },
     /// Build, serve locally, and rebuild when the vault changes.
     Serve {
@@ -70,6 +74,8 @@ enum Command {
     },
     /// Print the note graph as JSON.
     Graph,
+    /// List the interactive figures that a note can show, with their controls.
+    Figures,
     /// Compare the paper notes with arXiv and the DOI registry. Needs the network and `curl`.
     Verify {
         /// Citation keys of the papers to check. Without any, every paper is checked.
@@ -126,7 +132,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
             println!("citations: {errors} errors, {} warnings", found.len() - errors);
             Ok(if errors > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
         }
-        Command::Build { out, allow_errors } => {
+        Command::Build {
+            out,
+            allow_errors,
+            no_wasm,
+        } => {
             let (cfg, vault, an) = load(&cli)?;
             if an.errors() > 0 && !allow_errors {
                 for d in an.diagnostics.iter().filter(|d| d.severity == Severity::Error) {
@@ -134,12 +144,33 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
                 bail!("the vault has {} errors; fix them or pass --allow-errors", an.errors());
             }
-            site::build(&cfg, &vault, &an, out)?;
+            let module = if *no_wasm { None } else { Some(wasm::build()?) };
+            site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!("wrote {} pages to {}", vault.notes.len() + 7, out.display());
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {
-            serve::serve(&cli.config, out, host, *port)?;
+            let module = match wasm::build() {
+                Ok(module) => Some(module),
+                Err(e) => {
+                    eprintln!("warning: the figures are shown without their controls: {e:#}");
+                    None
+                }
+            };
+            serve::serve(&cli.config, out, host, *port, module.as_deref())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Figures => {
+            for figure in dlt_figures::all() {
+                println!("{}: {}", figure.id, figure.title);
+                for control in figure.controls {
+                    let choice = match control.kind {
+                        dlt_figures::Kind::Range { min, max, step } => format!("from {min} to {max} in steps of {step}"),
+                        dlt_figures::Kind::Steps(steps) => steps.iter().map(|step| step.0).collect::<Vec<_>>().join(", "),
+                    };
+                    println!("  {}: {} ({choice})", control.name, control.label.replace('*', ""));
+                }
+            }
             Ok(ExitCode::SUCCESS)
         }
         Command::Wanted { json, limit } => {

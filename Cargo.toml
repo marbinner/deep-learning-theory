@@ -10,6 +10,7 @@ repository = "https://github.com/marbinner/deep-learning-theory"
 
 [workspace.dependencies]
 dlt-core = { path = "crates/dlt-core" }
+dlt-figures = { path = "crates/dlt-figures" }
 dlt-site = { path = "crates/dlt-site" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
@@ -25,3 +26,16 @@ tiny_http = "0.12"
 # Dependencies are slow unoptimised, notably the QuickJS engine that runs KaTeX.
 [profile.dev.package."*"]
 opt-level = 2
+
+# The figures simulate when the site is built, which a debug build would make slow.
+[profile.dev.package.dlt-figures]
+opt-level = 3
+
+# The WebAssembly module that every reader downloads.
+[profile.wasm]
+inherits = "release"
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

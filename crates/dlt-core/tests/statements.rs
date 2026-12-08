@@ -426,3 +426,46 @@ fn spellings_and_entries_are_checked() {
         vec!["bad-notation-entry", "undeclared-symbol", "bad-notation-entry"]
     );
 }
+
+#[test]
+fn a_figure_is_named_captioned_and_part_of_the_page() {
+    let fixture = Fixture::new("figures");
+    let figure = dlt_figures::all()[0].id;
+    let article = |block: &str| format!("{ARTICLE}Introduction.\n\n![[Main theorem]]\n\n```widget\n{block}\n```\n");
+
+    // The caption is Markdown like the rest of the page: its links and citations count.
+    fixture.write(
+        "concepts/Article.md",
+        &article(&format!(
+            "id: {figure}\ncaption: The [[risk]] in a simulation, after [[smith2020result]]."
+        )),
+    );
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(found.is_empty(), "{found:#?}");
+    let page = index(&vault, "Article");
+    let html = &an.rendered[page].html;
+    assert!(
+        html.contains(&format!("<figure class=\"widget\" data-widget=\"{figure}\">")),
+        "{html}"
+    );
+    assert!(
+        html.contains("<svg class=\"fig\"") && html.contains("<figcaption>The <a "),
+        "{html}"
+    );
+    assert!(an.links[page].contains(&index(&vault, "Risk")));
+    assert!(an.cites[page].contains(&index(&vault, "smith2020result")));
+
+    // What is wrong with a block is reported, and a link in a caption is checked like any other.
+    for (block, code) in [
+        ("id: no-such-figure\ncaption: Nothing.".to_string(), "unknown-widget"),
+        (format!("id: {figure}"), "bad-widget"),
+        (format!("id: {figure}\ncaption:"), "bad-widget"),
+        (format!("id: {figure}\ncaption: Text.\nheight: 3"), "bad-widget"),
+        ("caption: Text.".to_string(), "bad-widget"),
+        (format!("id: {figure}\ncaption: See [[Nowhere]]."), "unknown-link"),
+    ] {
+        fixture.write("concepts/Article.md", &article(&block));
+        assert_eq!(fixture.codes(), [code], "{block}");
+    }
+}

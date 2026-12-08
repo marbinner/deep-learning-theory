@@ -18,6 +18,7 @@ jobs:
         with:
           toolchain: "1.95.0"
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --check
@@ -27,3 +28,5 @@ jobs:
         run: cargo test --locked
       - name: Check the vault
         run: cargo run --locked -- check
+      - name: Build the WebAssembly module
+        run: cargo build --locked --package dlt-web --profile wasm --target wasm32-unknown-unknown

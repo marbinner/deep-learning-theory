@@ -1,0 +1,11 @@
+[package]
+name = "dlt-figures"
+description = "The interactive figures: each computes its data and draws itself, when the site is built and in the browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# No dependencies: this crate is compiled to WebAssembly and sent to every reader.
+[dependencies]

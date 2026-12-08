@@ -209,8 +209,18 @@ Images are stored in `assets/` inside the vault and embedded as `![[file.png|Des
 
 ````markdown
 ```widget
-id: double-descent-random-features
+id: double-descent-least-squares
+caption: The risk of the [[minimum-norm least squares estimator]] against the number of parameters per sample. The dots are a simulation.
 ```
 ````
 
-The site replaces the block with the figure of that name; Obsidian shows the block as it is.
+The block has two lines and nothing else.
+
+- `id` names the figure. `dlt figures` lists the figures that exist, with their controls.
+- `caption` is one line of Markdown. It says what the figure shows, and it links to the statements that the figure illustrates. Its links, citations and formulas are checked like those of any other text on the page.
+
+The site replaces the block with the figure, its controls and the caption; Obsidian shows the block as it is. A reader without scripts sees the figure as it was built, and every figure gives its numbers in a table.
+
+A figure illustrates what the page already states with a source: the curve of a theorem, or a simulation of the model that the theorem is about. Its caption says exactly what was computed, and calls a simulation a simulation. A figure that shows something which no cited statement says is original research; it belongs with an original statement note and not in an article.
+
+A figure is not a file in the vault. It is a small program in the crate `dlt-figures`, which computes the data and draws it. The same program runs when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add one is described in `AGENTS.md` under "Adding a figure".

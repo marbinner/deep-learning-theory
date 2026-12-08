@@ -13,7 +13,7 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 2. **Read the sources.** Write from the papers themselves, opened and read, not from memory and not from secondary summaries.
 3. **Add a paper note for every paper you cite**, with `dlt new paper belkin2019reconciling`. A paper note carries the bibliographic data and an identifier (arXiv or DOI) that anyone can check. Look in the bibliography first: a paper has one note. Copy the title, every author in the paper's order and with full names, and the year from the paper itself, then run `dlt verify belkin2019reconciling`, which compares the note with the record of its identifier.
 4. **Write the statements.** Every definition, assumption, result and conjecture is a note of its own: `dlt new result "Name of the result"`. Check first that it does not already exist. The types and their properties are described in [[Note types and properties]].
-5. **Write or extend the article**, with `dlt new concept "Neural tangent kernel"`, following the [[Style guide]] and the [[Notation]]. The article explains; it shows each statement by embedding it, `![[Name of the result]]`.
+5. **Write or extend the article**, with `dlt new concept "Neural tangent kernel"`, following the [[Style guide]] and the [[Notation]]. The article explains; it shows each statement by embedding it, `![[Name of the result]]`. If an interactive figure exists for the topic (`dlt figures` lists them), show it with a caption that names the statements it illustrates.
 6. **Run `dlt check`** and fix every error. Fix warnings too, or say in the pull request why one does not apply.
 7. **Open a pull request** on one topic. Say which sources you read, and who wrote the text: your name, or the model and its version.
 
@@ -69,6 +69,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Every formula compiles, every symbol in it has a declared meaning, and none of the unwanted spellings is used.
 - No note redeclares a symbol of the whole wiki, and no symbol has two meanings on one page (a warning).
 - Notes are listed on their home hub and are linked from somewhere.
+- A figure block names a figure that exists, and gives it a caption.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
 A second check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It runs on every pull request that changes a paper note, and once a week on all of them.

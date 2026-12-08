@@ -293,3 +293,205 @@
   form.addEventListener("submit", (event) => event.preventDefault());
   apply();
 })();
+
+// Figures: the readout under the pointer, and the controls. A figure is drawn when the site is
+// built; the controls draw it again with the same code, compiled to WebAssembly.
+(() => {
+  const widgets = document.querySelectorAll(".widget[data-widget]");
+  if (!widgets.length) return;
+  const prefix = document.body.dataset.prefix || "";
+  const SVG = "http://www.w3.org/2000/svg";
+  const shape = (name, attributes) => {
+    const element = document.createElementNS(SVG, name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    return element;
+  };
+
+  // The readout: a line at the nearest position on the horizontal axis, a dot on each series
+  // and a box with every value there. It also follows the arrow keys when the picture has
+  // the focus. Everything it shows is in the table under the figure as well.
+  const attach = (body) => {
+    const svg = body.querySelector("svg.fig");
+    if (!svg) return;
+    let data;
+    try {
+      data = JSON.parse(svg.dataset.hover);
+    } catch {
+      return;
+    }
+    if (!data.rows.length) return;
+    const [, top, , height] = data.plot;
+    const cross = shape("g", { class: "fig-cross", visibility: "hidden" });
+    const line = shape("line", { y1: top, y2: top + height });
+    cross.append(line);
+    const dots = data.series.map((series) => {
+      const dot = shape("circle", { class: "s" + series.slot, r: 4.5 });
+      cross.append(dot);
+      return dot;
+    });
+    svg.append(cross);
+    const tip = document.createElement("div");
+    tip.className = "fig-tip";
+    tip.hidden = true;
+    body.append(tip);
+
+    let current = -1;
+    const hide = () => {
+      current = -1;
+      cross.setAttribute("visibility", "hidden");
+      tip.hidden = true;
+    };
+    const show = (index) => {
+      if (index === current) return;
+      current = index;
+      const row = data.rows[index];
+      line.setAttribute("x1", row.x);
+      line.setAttribute("x2", row.x);
+      const head = document.createElement("div");
+      head.className = "fig-tip-head";
+      head.textContent = row.label;
+      tip.replaceChildren(head);
+      row.values.forEach((value, i) => {
+        const series = data.series[i];
+        const at = value && series.mark !== "area" ? value[0] : null;
+        dots[i].setAttribute("visibility", at === null ? "hidden" : "inherit");
+        if (at !== null) {
+          dots[i].setAttribute("cx", row.x);
+          dots[i].setAttribute("cy", at);
+        }
+        if (!value) return;
+        const entry = document.createElement("div");
+        entry.className = "fig-tip-row";
+        const key = document.createElement("span");
+        key.className = "fig-key fig-key-" + series.mark + " s" + series.slot;
+        const number = document.createElement("strong");
+        number.textContent = value[1];
+        const name = document.createElement("span");
+        name.textContent = series.name;
+        entry.append(key, number, name);
+        tip.append(entry);
+      });
+      cross.setAttribute("visibility", "visible");
+      tip.hidden = false;
+      // Beside the line, on the side that has room; over the plot where neither side has.
+      const box = svg.getBoundingClientRect();
+      const frame = body.getBoundingClientRect();
+      const scale = box.width / svg.viewBox.baseVal.width;
+      const x = box.left - frame.left + row.x * scale;
+      const room = frame.width - tip.offsetWidth;
+      const beside = x + 14 <= room ? x + 14 : x - 14 - tip.offsetWidth;
+      if (beside >= 0) {
+        tip.style.left = beside + "px";
+        tip.style.top = box.top - frame.top + (top + 6) * scale + "px";
+      } else {
+        // No room on either side: under the picture, so that the data stays in view.
+        tip.style.left = Math.max(0, Math.min(x - tip.offsetWidth / 2, room)) + "px";
+        tip.style.top = box.bottom - frame.top + 4 + "px";
+      }
+    };
+    const nearest = (event) => {
+      const box = svg.getBoundingClientRect();
+      const x = ((event.clientX - box.left) / box.width) * svg.viewBox.baseVal.width;
+      let best = 0;
+      data.rows.forEach((row, i) => {
+        if (Math.abs(row.x - x) < Math.abs(data.rows[best].x - x)) best = i;
+      });
+      return best;
+    };
+    svg.addEventListener("pointermove", (event) => show(nearest(event)));
+    svg.addEventListener("pointerdown", (event) => show(nearest(event)));
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (event) => {
+      const last = data.rows.length - 1;
+      const from = current < 0 ? Math.floor(last / 2) : current;
+      const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: last }[event.key];
+      if (event.key === "Escape") hide();
+      if (to === undefined) return;
+      event.preventDefault();
+      show(Math.min(last, Math.max(0, to)));
+    });
+  };
+
+  // The module is fetched once, when a page has a figure with controls.
+  let module = null;
+  const load = () =>
+    module ||
+    (module = fetch(prefix + "assets/dlt.wasm")
+      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("no module"))))
+      .then((bytes) => WebAssembly.instantiate(bytes, {}))
+      .then((result) => result.instance.exports));
+
+  // Text in, text out. The memory may move whenever the module runs, so each step looks at
+  // it afresh.
+  const call = (wasm, request) => {
+    const bytes = new TextEncoder().encode(request);
+    const input = wasm.dlt_alloc(bytes.length);
+    new Uint8Array(wasm.memory.buffer, input, bytes.length).set(bytes);
+    const output = wasm.dlt_call(input, bytes.length);
+    const length = new DataView(wasm.memory.buffer).getUint32(output, true);
+    const answer = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, output + 4, length));
+    wasm.dlt_free(output, length + 4);
+    return answer;
+  };
+
+  widgets.forEach((widget) => {
+    const body = widget.querySelector(".fig-body");
+    if (!body) return;
+    attach(body);
+    const form = widget.querySelector(".fig-controls");
+    if (!form || !window.WebAssembly) return;
+
+    load()
+      .then((wasm) => {
+        let seed = 0;
+        let width = 0;
+        let waiting = false;
+        const draw = () => {
+          waiting = false;
+          width = Math.round(body.clientWidth);
+          const request = ["figure", widget.dataset.widget, "seed=" + seed, "width=" + width];
+          form.querySelectorAll("input").forEach((input) => request.push(input.name + "=" + input.value));
+          let answer;
+          try {
+            answer = call(wasm, request.join("\n"));
+          } catch {
+            return;
+          }
+          if (!answer.startsWith("ok\n")) return;
+          const table = body.querySelector(".fig-table");
+          const open = table && table.open;
+          const focused = document.activeElement === body.querySelector("svg.fig");
+          // The answer is markup that the module wrote and escaped itself.
+          body.innerHTML = answer.slice(3);
+          if (open) body.querySelector(".fig-table").open = true;
+          attach(body);
+          if (focused) body.querySelector("svg.fig").focus();
+        };
+        const redraw = () => {
+          if (waiting) return;
+          waiting = true;
+          requestAnimationFrame(draw);
+        };
+        form.addEventListener("input", (event) => {
+          const input = event.target;
+          const output = input.parentElement.querySelector("output");
+          if (output) output.textContent = input.dataset.labels ? input.dataset.labels.split("|")[input.value] : input.value;
+          redraw();
+        });
+        form.addEventListener("submit", (event) => event.preventDefault());
+        const again = form.querySelector(".fig-resample");
+        if (again)
+          again.addEventListener("click", () => {
+            seed += 1;
+            redraw();
+          });
+        form.hidden = false;
+        // The picture is drawn for the width it is given, so that its text keeps its size.
+        new ResizeObserver(() => {
+          if (Math.round(body.clientWidth) !== width) redraw();
+        }).observe(body);
+      })
+      .catch(() => {});
+  });
+})();

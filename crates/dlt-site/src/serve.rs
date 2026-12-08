@@ -13,8 +13,8 @@ use dlt_core::config::Config;
 use dlt_core::model::Severity;
 use dlt_core::vault::Vault;
 
-pub fn serve(config_path: &Path, out: &Path, host: &str, port: u16) -> Result<()> {
-    let mut built_at = rebuild(config_path, out)?;
+pub fn serve(config_path: &Path, out: &Path, host: &str, port: u16, module: Option<&[u8]>) -> Result<()> {
+    let mut built_at = rebuild(config_path, out, module)?;
     let server = Server::http((host, port)).map_err(|e| anyhow!("cannot listen on {host}:{port}: {e}"))?;
     println!("Serving http://{host}:{port}/ (rebuilds when the vault changes; Ctrl-C to stop)");
 
@@ -24,7 +24,7 @@ pub fn serve(config_path: &Path, out: &Path, host: &str, port: u16) -> Result<()
             last_check = Instant::now();
             let vault_dir = Config::load(config_path).map(|c| c.vault_dir()).unwrap_or_default();
             if newest(&vault_dir).max(modified(config_path)) > built_at {
-                match rebuild(config_path, out) {
+                match rebuild(config_path, out, module) {
                     Ok(at) => built_at = at,
                     Err(e) => {
                         eprintln!("rebuild failed: {e:#}");
@@ -45,7 +45,7 @@ pub fn serve(config_path: &Path, out: &Path, host: &str, port: u16) -> Result<()
     Ok(())
 }
 
-fn rebuild(config_path: &Path, out: &Path) -> Result<SystemTime> {
+fn rebuild(config_path: &Path, out: &Path, module: Option<&[u8]>) -> Result<SystemTime> {
     let started = SystemTime::now();
     let cfg = Config::load(config_path)?;
     let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
@@ -53,7 +53,7 @@ fn rebuild(config_path: &Path, out: &Path) -> Result<SystemTime> {
     for d in an.diagnostics.iter().filter(|d| d.severity == Severity::Error) {
         eprintln!("{d}");
     }
-    site::build(&cfg, &vault, &an, out)?;
+    site::build(&cfg, &vault, &an, out, module)?;
     println!(
         "built {} pages, {} errors, {} warnings",
         vault.notes.len(),

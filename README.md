@@ -15,7 +15,7 @@ The repository holds two things.
 
 ## Working on it
 
-You need a Rust toolchain and a C compiler.
+You need a Rust toolchain and a C compiler. To build or preview the site with working figure controls you also need the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
 
 ```sh
 cargo run -- check                 # validate the vault; this is what CI runs
@@ -24,6 +24,7 @@ cargo run -- build --out dist      # build the static site
 cargo run -- wanted                # pages that are planned but not written
 cargo run -- new concept "Name"    # start a note from its template (also: result, definition, ...)
 cargo run -- graph                 # the note graph as JSON
+cargo run -- figures               # the interactive figures and their controls
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry (needs the network)
 ```
 
@@ -46,6 +47,8 @@ wiki/                  the vault
 crates/
   dlt-core/            the wiki as data: loading, checking, rendering notes
   dlt-site/            the website: page templates, output files, preview server
+  dlt-figures/         the interactive figures: each computes its data and draws itself
+  dlt-web/             the figures compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool
 .github/workflows/     check every branch and pull request, deploy from main
 ```

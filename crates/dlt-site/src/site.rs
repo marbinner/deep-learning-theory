@@ -21,7 +21,12 @@ const SCRIPT: &str = include_str!("../assets/site.js");
 /// Marks a directory as ours, so that a rebuild never deletes anything else.
 const MARKER: &str = ".dlt-site";
 
-pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<()> {
+/// Where the script looks for the WebAssembly module.
+const MODULE: &str = "assets/dlt.wasm";
+
+/// Writes the site. `module` is the WebAssembly module that redraws the figures; without it
+/// they are shown as they were built, without controls.
+pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Option<&[u8]>) -> Result<()> {
     prepare(out)?;
     let write = |rel: &str, content: &[u8]| -> Result<()> {
         let path = out.join(rel);
@@ -35,6 +40,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path) -> Result<(
     write(".nojekyll", b"")?;
     write("assets/style.css", STYLE.as_bytes())?;
     write("assets/site.js", SCRIPT.as_bytes())?;
+    if let Some(module) = module {
+        write(MODULE, module)?;
+    }
     fs::create_dir_all(out.join("assets/katex"))?;
     KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
     copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;

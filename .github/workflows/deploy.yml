@@ -22,6 +22,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.95.0"
+          # The build compiles the figures to WebAssembly for the reader's browser.
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - uses: actions/configure-pages@v6
       - name: Build the site

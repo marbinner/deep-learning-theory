@@ -1,0 +1,15 @@
+[package]
+name = "dlt-web"
+description = "What runs in the reader's browser, compiled to WebAssembly: it redraws the interactive figures"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+# `cdylib` is the WebAssembly module; `rlib` lets the tests call the same functions natively.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dlt-figures.workspace = true

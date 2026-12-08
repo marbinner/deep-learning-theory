@@ -775,20 +775,53 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                         _ => {}
                     }
                 }
-                let id = spec.lines().find_map(|l| l.strip_prefix("id:")).map(str::trim).unwrap_or("");
+                // One `name: value` on each line: the figure, and what the reader is told about it.
+                let (mut id, mut caption, mut stray) = ("", None, None);
+                for (k, entry) in spec.lines().enumerate().filter(|(_, entry)| !entry.trim().is_empty()) {
+                    match entry.split_once(':').map(|(name, value)| (name.trim(), value.trim())) {
+                        Some(("id", value)) => id = value,
+                        Some(("caption", value)) if !value.is_empty() => caption = Some((value, line + 1 + k)),
+                        _ => stray = Some(entry.trim()),
+                    }
+                }
+                let mut bad = |message: String| r.diagnostics.push(Diagnostic::error("bad-widget", path, Some(line), message));
                 if id.is_empty() || slugify(id) != id {
+                    bad("a widget block needs an `id:` line naming the figure, in lower-case-with-hyphens".to_string());
+                } else if let Some(entry) = stray {
+                    bad(format!(
+                        "a widget block has an `id:` line and a `caption:` line, and nothing else: `{entry}`"
+                    ));
+                } else if let Some(figure) = dlt_figures::find(id) {
+                    match caption {
+                        None => bad(format!(
+                            "the figure `{id}` needs a `caption:` line that says what it shows and which statements it illustrates"
+                        )),
+                        Some((text, caption_line)) => {
+                            let caption = render_source(r, env, idx, text, caption_line, mode);
+                            let caption = caption.trim();
+                            let caption = caption
+                                .strip_prefix("<p>")
+                                .and_then(|inner| inner.strip_suffix("</p>"))
+                                .unwrap_or(caption);
+                            // The figure is computed for the page only, not for the pass
+                            // that reads the note.
+                            let frame = if env.notation.is_some() { figure.frame() } else { String::new() };
+                            out.push(Event::Html(
+                                format!("<figure class=\"widget\" data-widget=\"{id}\">{frame}<figcaption>{caption}</figcaption></figure>")
+                                    .into(),
+                            ));
+                        }
+                    }
+                } else {
+                    let known: Vec<String> = dlt_figures::all().iter().map(|figure| format!("`{}`", figure.id)).collect();
                     r.diagnostics.push(Diagnostic::error(
-                        "bad-widget",
+                        "unknown-widget",
                         path,
                         Some(line),
-                        "a widget block needs an `id:` line naming the figure, in lower-case-with-hyphens".to_string(),
-                    ));
-                } else {
-                    out.push(Event::Html(
                         format!(
-                            "<figure class=\"widget\" data-widget=\"{id}\"><div class=\"widget-placeholder\">Interactive figure <code>{id}</code> (not built yet)</div></figure>"
-                        )
-                        .into(),
+                            "there is no figure `{id}`; the figures are {}. A figure is a module of the crate `dlt-figures`",
+                            known.join(", ")
+                        ),
                     ));
                 }
             }
