@@ -17,7 +17,7 @@ review: draft
 
 ```widget
 id: double-descent-random-features
-caption: The test error of a [[random features model]] with the ReLU activation, fitted by ridge regression, against the number of features per sample. This is a simulation at a small size, with $n = 40$ samples in $d = 10$ dimensions and an average over 20 draws of the data and of the features; it is not the limiting formula of [[Asymptotic test error of random features ridge regression]]. The target is linear, and the inputs and the first-layer weights are uniform on spheres, as in that theorem. With almost no penalty the error peaks where the number of features equals the number of samples. Raise the penalty and the peak shrinks, then disappears.
+caption: The test error of a [[random features model]] with the ReLU activation, fitted by ridge regression, against the number of features per sample. With almost no penalty the error peaks where the number of features equals the number of samples. Raise the penalty and the peak shrinks, then disappears. This is a simulation at a small size, with $n = 40$ samples in $d = 10$ dimensions and an average over 20 draws of the data and of the features; it is not the limiting formula of [[Asymptotic test error of random features ridge regression]]. The target is linear, and the inputs and the first-layer weights are uniform on spheres, as in that theorem.
 ```
 
 ## The phenomenon
@@ -46,7 +46,7 @@ The error of this estimator can be computed exactly when the number of features 
 
 ```widget
 id: double-descent-least-squares
-caption: The risk of the [[minimum-norm least squares estimator]] against the number of parameters per sample. The curve and the two shaded parts are the limit in the theorem above, in units of the noise variance $\sigma^2$, so that the signal strength $r^2$ is the signal-to-noise ratio. The dots are a simulation at a finite size: the [[out-of-sample prediction risk]] for inputs with independent standard normal entries, averaged over several draws of the inputs. They approach the curve as $n$ grows.
+caption: The risk of the [[minimum-norm least squares estimator]] against the number of parameters per sample. The curve and the two shaded parts are the limit in [[Asymptotic risk of minimum-norm least squares with isotropic features]], in units of the noise variance $\sigma^2$, so that the signal strength $r^2$ is the signal-to-noise ratio. The dots are a simulation at a finite size: the [[out-of-sample prediction risk]] for inputs with independent standard normal entries, averaged over several draws of the inputs. They approach the curve as $n$ grows.
 ```
 
 Each part of the formula can be read directly.

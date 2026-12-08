@@ -170,11 +170,11 @@ pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
         let r = radius(degree[i]);
         let _ = write!(
             out,
-            "<a class=\"wikilink gn g-{}{}\" href=\"{}\" data-i=\"{i}\" data-name=\"{}\"{} transform=\"translate({} {})\"><g><circle r=\"{}\"/><text y=\"{}\" text-anchor=\"middle\">{}</text></g></a>",
+            "<a class=\"wikilink gn g-{}{}\" href=\"{}\" data-i=\"{i}\" data-label=\"{}\"{} transform=\"translate({} {})\"><g><circle r=\"{}\"/><text y=\"{}\" text-anchor=\"middle\">{}</text></g></a>",
             node.family,
             if quiet[i] { " quiet" } else { "" },
             esc(&node.href),
-            esc(&node.label.to_lowercase()),
+            esc(&node.label),
             node.data
                 .iter()
                 .map(|(name, value)| format!(" data-{name}=\"{}\"", esc(value)))
@@ -187,6 +187,50 @@ pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
         );
     }
     out.push_str("</g></svg>");
+    out
+}
+
+/// The whole graph as a small picture without names: a dot for each page and a line for each
+/// link. It stands for the graph where a page links to it.
+pub fn sketch(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
+    let mut degree = vec![0usize; nodes.len()];
+    for link in links {
+        degree[link.from] += 1;
+        degree[link.to] += 1;
+    }
+    let pad = 24.0;
+    let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for &(x, y) in at {
+        (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x), bottom.max(y));
+    }
+    if at.is_empty() {
+        (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
+    }
+    let mut out = String::new();
+    let _ = write!(
+        out,
+        "<svg class=\"gs\" viewBox=\"{} {} {} {}\" aria-hidden=\"true\"><path class=\"gs-links\" d=\"",
+        px(left - pad),
+        px(top - pad),
+        px(right - left + 2.0 * pad),
+        px(bottom - top + 2.0 * pad)
+    );
+    for link in links {
+        let (a, b) = (at[link.from], at[link.to]);
+        let _ = write!(out, "M{} {}L{} {}", px(a.0), px(a.1), px(b.0), px(b.1));
+    }
+    out.push_str("\"/>");
+    for (i, node) in nodes.iter().enumerate() {
+        let _ = write!(
+            out,
+            "<circle class=\"g-{}\" cx=\"{}\" cy=\"{}\" r=\"{}\"/>",
+            node.family,
+            px(at[i].0),
+            px(at[i].1),
+            px(radius(degree[i]) + 1.0)
+        );
+    }
+    out.push_str("</svg>");
     out
 }
 
@@ -469,7 +513,7 @@ mod tests {
                 "<line class=\"k-uses a-statement b-statement\" data-a=\"0\" data-b=\"1\" x1=\"0\" y1=\"0\" x2=\"50\" y2=\"10\"/>"
             )
         );
-        assert!(svg.contains("data-i=\"1\" data-name=\"b\" transform="));
+        assert!(svg.contains("data-i=\"1\" data-label=\"B\" transform="));
         assert!(svg.contains("A &lt;b&gt;") && !svg.contains("<b>"));
         // What the page's script filters by is written on the node.
         let tagged = [Node {
@@ -478,10 +522,15 @@ mod tests {
         }];
         let svg = explorer(&tagged, &[], &[(0.0, 0.0)]);
         assert!(
-            svg.contains("data-name=\"a\" data-topic=\"a &quot;b&quot;\" data-review=\"draft\" transform="),
+            svg.contains("data-label=\"A\" data-topic=\"a &quot;b&quot;\" data-review=\"draft\" transform="),
             "{svg}"
         );
         assert!(explorer(&[], &[], &[]).contains("0 pages and 0 links"));
+        // The small picture has the same pages and links, and no names.
+        let small = sketch(&nodes[..2], &links[..1], &[(0.0, 0.0), (100.0, 40.0)]);
+        assert!(small.starts_with("<svg class=\"gs\" viewBox=\"-24 -24 148 88\""), "{small}");
+        assert!(small.contains("d=\"M0 0L100 40\"") && small.matches("<circle").count() == 2 && !small.contains("<text"));
+        assert!(sketch(&[], &[], &[]).contains("viewBox=\"-24 -24 48 48\""));
 
         // Of two names that would lie over each other, the page with more links keeps its own.
         let svg = explorer(&nodes, &links, &[(0.0, 0.0), (4.0, 3.0), (300.0, 0.0)]);

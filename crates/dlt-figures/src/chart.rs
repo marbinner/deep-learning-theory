@@ -164,11 +164,12 @@ fn json_text(out: &mut String, text: &str) {
     out.push('"');
 }
 
-/// The whole drawing for a column of the given width in pixels.
-pub fn html(chart: &Chart, width: f64) -> String {
+/// The whole drawing for a space of the given width in pixels. Without a height, the picture
+/// has the proportions that suit a column of text.
+pub fn html(chart: &Chart, width: f64, height: Option<f64>) -> String {
     let mut out = String::new();
     legend(&mut out, chart);
-    picture(&mut out, chart, width);
+    picture(&mut out, chart, width, height);
     table(&mut out, chart);
     out
 }
@@ -208,10 +209,13 @@ struct Frame {
 }
 
 impl Frame {
-    fn new(width: f64) -> Frame {
+    fn new(width: f64, height: Option<f64>) -> Frame {
         let width = if width.is_finite() { width } else { 720.0 };
-        let width = width.clamp(320.0, 960.0).round();
-        let height = (width * 0.56).clamp(280.0, 440.0).round();
+        let width = width.clamp(320.0, 1800.0).round();
+        let height = match height.filter(|height| height.is_finite()) {
+            Some(height) => height.clamp(240.0, 1200.0).round(),
+            None => (width * 0.56).clamp(280.0, 440.0).round(),
+        };
         let (left, right, top, bottom) = (38.0, 14.0, 46.0, 48.0);
         Frame {
             width,
@@ -224,8 +228,8 @@ impl Frame {
     }
 }
 
-fn picture(out: &mut String, chart: &Chart, width: f64) {
-    let f = Frame::new(width);
+fn picture(out: &mut String, chart: &Chart, width: f64, height: Option<f64>) {
+    let f = Frame::new(width, height);
     let (pw, ph) = (f.plot_width, f.plot_height);
     // Inside the plot, with the origin at its top left corner. What lies far outside is moved
     // to just outside, so that a curve which diverges does not produce absurd coordinates.
@@ -286,53 +290,7 @@ fn picture(out: &mut String, chart: &Chart, width: f64) {
         px(pw + 2.0 * EDGE),
         px(ph + EDGE)
     );
-    for series in chart.series.iter().filter(|s| s.mark == Mark::Area) {
-        for (range, piece) in pieces(&series.curve) {
-            let mut d = path(piece, &at_x, &at_y);
-            for (i, &(x, _)) in piece.iter().enumerate().rev() {
-                let base = series.base.get(range.start + i).copied().unwrap_or(chart.y.min);
-                let _ = write!(d, "L{} {}", px(at_x(x)), px(at_y(base)));
-            }
-            let _ = write!(out, "<path class=\"fig-area s{}\" d=\"{d}Z\"/>", series.slot);
-            if !series.base.is_empty() {
-                // Where one area lies on another, a gap in the colour of the page parts them.
-                let mut edge = String::new();
-                for (i, &(x, _)) in piece.iter().enumerate() {
-                    let command = if i == 0 { 'M' } else { 'L' };
-                    let _ = write!(edge, "{command}{} {}", px(at_x(x)), px(at_y(series.base[range.start + i])));
-                }
-                let _ = write!(out, "<path class=\"fig-gap\" d=\"{edge}\"/>");
-            }
-        }
-    }
-    for rule in &chart.rules {
-        let (x1, y1, x2, y2) = if rule.vertical {
-            (at_x(rule.at), 0.0, at_x(rule.at), ph)
-        } else {
-            (0.0, at_y(rule.at), pw, at_y(rule.at))
-        };
-        let _ = write!(
-            out,
-            "<line class=\"fig-rule\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"/>",
-            px(x1),
-            px(y1),
-            px(x2),
-            px(y2)
-        );
-    }
-    for series in chart.series.iter().filter(|s| s.mark == Mark::Line) {
-        let d: String = pieces(&series.curve).map(|(_, piece)| path(piece, &at_x, &at_y)).collect();
-        let _ = write!(out, "<path class=\"fig-line s{}\" d=\"{d}\"/>", series.slot);
-    }
-    for series in chart.series.iter().filter(|s| s.mark == Mark::Dots) {
-        let _ = write!(out, "<g class=\"fig-dots s{}\">", series.slot);
-        for (column, value) in chart.columns.iter().zip(&series.values) {
-            if let Some(value) = value.filter(|&v| inside(v)) {
-                let _ = write!(out, "<circle cx=\"{}\" cy=\"{}\" r=\"4\"/>", px(at_x(column.x)), px(at_y(value)));
-            }
-        }
-        out.push_str("</g>");
-    }
+    marks(out, chart, (pw, ph), &at_x, &at_y, &inside, 4.0);
     out.push_str("</g></svg>");
 
     // The axis, and the words: what the axes measure, what the reference lines are, and the
@@ -387,6 +345,91 @@ fn picture(out: &mut String, chart: &Chart, width: f64) {
         );
     }
     out.push_str("</svg>");
+}
+
+/// The data itself: areas, reference lines, curves and dots, with the origin at the top left
+/// corner of a plot that is `pw` wide and `ph` high.
+fn marks(
+    out: &mut String,
+    chart: &Chart,
+    (pw, ph): (f64, f64),
+    at_x: &dyn Fn(f64) -> f64,
+    at_y: &dyn Fn(f64) -> f64,
+    inside: &dyn Fn(f64) -> bool,
+    radius: f64,
+) {
+    for series in chart.series.iter().filter(|s| s.mark == Mark::Area) {
+        for (range, piece) in pieces(&series.curve) {
+            let mut d = path(piece, at_x, at_y);
+            for (i, &(x, _)) in piece.iter().enumerate().rev() {
+                let base = series.base.get(range.start + i).copied().unwrap_or(chart.y.min);
+                let _ = write!(d, "L{} {}", px(at_x(x)), px(at_y(base)));
+            }
+            let _ = write!(out, "<path class=\"fig-area s{}\" d=\"{d}Z\"/>", series.slot);
+            if !series.base.is_empty() {
+                // Where one area lies on another, a gap in the colour of the page parts them.
+                let mut edge = String::new();
+                for (i, &(x, _)) in piece.iter().enumerate() {
+                    let command = if i == 0 { 'M' } else { 'L' };
+                    let _ = write!(edge, "{command}{} {}", px(at_x(x)), px(at_y(series.base[range.start + i])));
+                }
+                let _ = write!(out, "<path class=\"fig-gap\" d=\"{edge}\"/>");
+            }
+        }
+    }
+    for rule in &chart.rules {
+        let (x1, y1, x2, y2) = if rule.vertical {
+            (at_x(rule.at), 0.0, at_x(rule.at), ph)
+        } else {
+            (0.0, at_y(rule.at), pw, at_y(rule.at))
+        };
+        let _ = write!(
+            out,
+            "<line class=\"fig-rule\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"/>",
+            px(x1),
+            px(y1),
+            px(x2),
+            px(y2)
+        );
+    }
+    for series in chart.series.iter().filter(|s| s.mark == Mark::Line) {
+        let d: String = pieces(&series.curve).map(|(_, piece)| path(piece, at_x, at_y)).collect();
+        let _ = write!(out, "<path class=\"fig-line s{}\" d=\"{d}\"/>", series.slot);
+    }
+    for series in chart.series.iter().filter(|s| s.mark == Mark::Dots) {
+        let _ = write!(out, "<g class=\"fig-dots s{}\">", series.slot);
+        for (column, value) in chart.columns.iter().zip(&series.values) {
+            if let Some(value) = value.filter(|&v| inside(v)) {
+                let _ = write!(
+                    out,
+                    "<circle cx=\"{}\" cy=\"{}\" r=\"{radius}\"/>",
+                    px(at_x(column.x)),
+                    px(at_y(value))
+                );
+            }
+        }
+        out.push_str("</g>");
+    }
+}
+
+/// The data alone, small and without words: what a link to the figure shows of it.
+pub fn thumbnail(chart: &Chart) -> String {
+    let (width, height, pad) = (168.0, 96.0, 6.0);
+    let (pw, ph) = (width - 2.0 * pad, height - 2.0 * pad);
+    let at_x = |x: f64| chart.x.place(x) * pw;
+    let at_y = |y: f64| ((1.0 - chart.y.place(y)) * ph).clamp(-4.0 * ph, 5.0 * ph);
+    let inside = |y: f64| y.is_finite() && (-1e-9..=1.0 + 1e-9).contains(&chart.y.place(y));
+    let mut out = format!(
+        "<svg class=\"fig fig-thumb\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" aria-hidden=\"true\"><svg class=\"fig-plot\" x=\"{pad}\" y=\"{pad}\" width=\"{pw}\" height=\"{ph}\">"
+    );
+    marks(&mut out, chart, (pw, ph), &at_x, &at_y, &inside, 1.5);
+    let _ = write!(
+        out,
+        "</svg><line class=\"fig-axis\" x1=\"{pad}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\"/></svg>",
+        pad + pw,
+        y = pad + ph
+    );
+    out
 }
 
 /// The pieces of a curve between the points that are not numbers, each with the range of
@@ -579,7 +622,7 @@ mod tests {
 
     #[test]
     fn the_picture_has_every_part_and_escapes_its_text() {
-        let html = html(&example(), 720.0);
+        let html = html(&example(), 720.0, None);
         assert!(html.starts_with("<ul class=\"fig-legend\">"));
         assert!(html.contains("Error of &lt;a&gt; &amp; &quot;b&quot;"));
         assert!(!html.contains("<a>"));
@@ -597,7 +640,7 @@ mod tests {
 
     #[test]
     fn the_readout_data_is_valid_and_complete() {
-        let html = html(&example(), 500.0);
+        let html = html(&example(), 500.0, None);
         let data = html.split("data-hover=\"").nth(1).unwrap().split('"').next().unwrap();
         let data = data
             .replace("&quot;", "\"")
@@ -614,8 +657,17 @@ mod tests {
 
     #[test]
     fn the_width_is_kept_within_bounds() {
-        assert!(html(&example(), 10.0).contains("viewBox=\"0 0 320 280\""));
-        assert!(html(&example(), 5000.0).contains("viewBox=\"0 0 960 440\""));
-        assert!(html(&example(), f64::NAN).contains("viewBox=\"0 0 720 403\""));
+        assert!(html(&example(), 10.0, None).contains("viewBox=\"0 0 320 280\""));
+        assert!(html(&example(), 5000.0, None).contains("viewBox=\"0 0 1800 440\""));
+        assert!(html(&example(), f64::NAN, None).contains("viewBox=\"0 0 720 403\""));
+        // On a page of its own the picture is given its height.
+        assert!(html(&example(), 1200.0, Some(700.0)).contains("viewBox=\"0 0 1200 700\""));
+        assert!(html(&example(), 1200.0, Some(9.0)).contains("viewBox=\"0 0 1200 240\""));
+        assert!(html(&example(), 1200.0, Some(f64::NAN)).contains("viewBox=\"0 0 1200 440\""));
+        // The small picture has the data and no words.
+        let small = thumbnail(&example());
+        assert!(small.starts_with("<svg class=\"fig fig-thumb\" viewBox=\"0 0 168 96\""));
+        assert!(small.contains("class=\"fig-line") && !small.contains("<text") && !small.contains("data-hover"));
+        assert_eq!(small.matches("<svg").count(), small.matches("</svg>").count());
     }
 }

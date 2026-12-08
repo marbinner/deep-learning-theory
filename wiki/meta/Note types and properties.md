@@ -222,7 +222,7 @@ The block has two lines and nothing else.
 - `id` names the figure. `dlt figures` lists the figures that exist, with their controls.
 - `caption` is one line of Markdown. It says what the figure shows, and it links to the statements that the figure illustrates. Its links, citations and formulas are checked like those of any other text on the page.
 
-The site replaces the block with one line that names the figure. The reader opens it to see the figure, its controls and the caption; until then the figure takes no room between the paragraphs. Obsidian shows the block as it is. A reader without scripts sees the figure as it was built, and every figure gives its numbers in a table.
+The site replaces the block with a card: a small picture of the figure, its title and the first lines of the caption. The card opens the figure on a page of its own, which fills the window and has the controls, the whole caption, how the figure is computed and its numbers as a table. Write the caption so that it can be read there, away from the article: name a statement with a link and not as "the theorem above", and put first what the figure shows. Obsidian shows the block as it is. A reader without scripts sees the figure as it was built.
 
 A figure illustrates what the page already states with a source: the curve of a theorem, or a simulation of the model that the theorem is about. Its caption says exactly what was computed, and calls a simulation a simulation. A figure that shows something which no cited statement says is original research; it belongs with an original statement note and not in an article.
 

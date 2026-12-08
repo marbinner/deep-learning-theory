@@ -9,7 +9,7 @@ The repository holds two things.
 
 ## Reading
 
-- On the web: <https://marbinner.github.io/deep-learning-theory/>. Every page shows the pages around it; the [graph](https://marbinner.github.io/deep-learning-theory/graph/) shows all pages and links, and the [map of statements](https://marbinner.github.io/deep-learning-theory/map/) orders every definition, assumption, result and conjecture by what it depends on.
+- On the web: <https://marbinner.github.io/deep-learning-theory/>. Every page shows the pages around it; the [graph](https://marbinner.github.io/deep-learning-theory/graph/) shows all pages and links over the whole window, each [figure](https://marbinner.github.io/deep-learning-theory/figures/) has a page of its own, and the [map of statements](https://marbinner.github.io/deep-learning-theory/map/) orders every definition, assumption, result and conjecture by what it depends on.
 - In Obsidian: open the `wiki/` folder as a vault.
 - As data: the site publishes every page as Markdown, plus `graph.json` (all notes and typed links) and `llms.txt`.
 

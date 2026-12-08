@@ -56,6 +56,7 @@ a.new { color: var(--link-new); }
 a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 
 .skip { position: absolute; left: -999rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 20; padding: 0.5rem 0.75rem; background: var(--bg); border: 1px solid var(--border); }
 
 /* ---- Top bar ---------------------------------------------------------------------- */
@@ -109,6 +110,17 @@ a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 #search-results .desc { display: block; overflow: hidden; color: var(--muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
 #search-results .empty { padding: 0.45rem 0.75rem; color: var(--muted); }
 
+/* ---- A page that fills the window ------------------------------------------------- */
+
+/* A figure, or the graph: a narrow bar with the way back, and all the rest for the content. */
+body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.viewbar { flex: none; display: flex; align-items: center; gap: 1.25rem; height: 3rem; padding: 0 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; white-space: nowrap; }
+.viewbar .brand { font-size: 1.1rem; }
+.viewbar .brand-mark { width: 1.75rem; height: 1.75rem; }
+.view-back { overflow: hidden; padding: 0.2rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; color: var(--fg); text-overflow: ellipsis; }
+.view-back:hover { border-color: var(--muted); background: var(--surface); text-decoration: none; }
+.view-tools { display: flex; gap: 1.25rem; margin-left: auto; }
+
 /* ---- Page frame ------------------------------------------------------------------- */
 
 .shell {
@@ -125,7 +137,7 @@ a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 .nav-section ul { margin: 0 0 1.1rem; padding: 0; list-style: none; }
 .nav-section li { padding: 0.12rem 0; }
 
-main { min-width: 0; max-width: 60rem; }
+.shell > main { min-width: 0; max-width: 60rem; }
 article::after { content: ""; display: block; clear: both; }
 
 .footer { padding: 1rem 1.25rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
@@ -295,35 +307,78 @@ a.card-title:hover { color: var(--link); }
    apart for readers with a colour vision deficiency, and every figure also names its series
    in a legend and gives its numbers in a table. */
 :root { --fig-0: #868c94; --fig-1: #257de0; --fig-2: #f47230; --fig-3: #00b894; }
-/* A figure is closed until the reader opens it: a line with its title. */
-/* It keeps to the column beside a box at the margin, as a paragraph does. */
-.widget { display: flow-root; margin: 1.25rem 0; border: 1px solid var(--border-soft); }
-.widget > summary { padding: 0.45rem 0.8rem; background: var(--surface); cursor: pointer; }
-.widget > summary:hover .fig-title { text-decoration: underline; }
-.widget[open] > summary { border-bottom: 1px solid var(--border-soft); }
-.widget > figure { display: flow-root; margin: 0; padding: 0.9rem 1rem 0.8rem; }
-.fig-kind { margin: 0 0.5em 0 0.2em; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
 @media (prefers-color-scheme: dark) {
   :root { --fig-0: #7f868e; --fig-1: #338ced; --fig-2: #e76624; --fig-3: #00a888; }
 }
-.widget .s0 { --c: var(--fig-0); }
-.widget .s1 { --c: var(--fig-1); }
-.widget .s2 { --c: var(--fig-2); }
-.widget .s3 { --c: var(--fig-3); }
-.widget figcaption { margin-top: 0.7rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
-.fig-title { font-weight: 600; }
+.s0 { --c: var(--fig-0); }
+.s1 { --c: var(--fig-1); }
+.s2 { --c: var(--fig-2); }
+.s3 { --c: var(--fig-3); }
 
-.fig-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0 0 0.8rem; font-size: 0.875rem; }
+/* In an article a figure is a card: a small picture of it, its title and the caption. The
+   card opens the figure's own page. It keeps to the column beside a box at the margin. */
+.widget { display: flow-root; margin: 1.25rem 0; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.widget:hover { border-color: var(--muted); }
+.widget-thumb { position: relative; float: left; width: 10.5rem; margin-right: 1rem; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--bg); line-height: 0; }
+.widget-thumb::after { content: "Open"; position: absolute; right: 0.35rem; bottom: 0.35rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--link); color: var(--bg); font-size: 0.7rem; font-weight: 600; line-height: 1.5; opacity: 0; transition: opacity 0.12s; }
+.widget:hover .widget-thumb::after, .widget-thumb:focus-visible::after { opacity: 1; }
+.widget-words { overflow: hidden; }
+.body .widget-head, .widget-head { margin: 0 0 0.3rem; line-height: 1.35; }
+.fig-kind { display: block; margin: 0; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.fig-title { font-weight: 600; }
+.widget figcaption { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+/* A page shows the first lines of a caption. The figure's own page has all of it. */
+.widget figcaption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.gallery .widget figcaption { display: block; }
+.widget figcaption .where { margin-top: 0.3rem; }
+svg.fig-thumb { width: 100%; height: auto; }
+.fig-thumb .fig-line { stroke-width: 1.5px; }
+.fig-thumb .fig-dots circle { stroke-width: 0; }
+
+/* A figure on its own page. In a wide window the page does not scroll: the title, the
+   controls and the notes stand in a column at the side, and the drawing has the rest. */
+.fv { flex: 1; min-height: 0; overflow: auto; }
+.fv-head { padding: 1.1rem 1.25rem 0.4rem; }
+.fv-title { margin: 0.15rem 0 0.9rem; font-family: var(--serif); font-size: 1.6rem; font-weight: 400; line-height: 1.25; }
+.fv-stage { padding: 0.5rem 1.25rem 1rem; }
+.fv-notes { padding: 0 1.25rem 2rem; font-size: 0.9rem; }
+.fv-notes h2 { margin: 1.2rem 0 0.3rem; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.fv-notes p { margin: 0.4rem 0; }
+.fv-plain, .fv-source { color: var(--muted); font-size: 0.85rem; }
+.fv-source { margin-top: 1.2rem; }
+@media (min-width: 62rem) {
+  .fv { display: grid; grid-template: "head stage" auto "notes stage" minmax(0, 1fr) / minmax(19rem, 25rem) minmax(0, 1fr); overflow: hidden; }
+  .fv-head { grid-area: head; padding: 1.4rem 1.5rem 0.6rem; border-right: 1px solid var(--border-soft); background: var(--surface); }
+  .fv-notes { grid-area: notes; overflow: auto; padding: 0 1.5rem 1.5rem; border-right: 1px solid var(--border-soft); background: var(--surface); }
+  .fv-stage { grid-area: stage; min-width: 0; overflow: auto; padding: 1.4rem 1.75rem 1rem; }
+}
+
+/* The controls: a slider for a range, and for a few steps the steps side by side. */
+.fig-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.9rem 1.5rem; margin: 0 0 0.6rem; font-size: 0.875rem; }
 .fig-controls[hidden] { display: none; }
-.fig-control { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 0.6rem; }
-.fig-control span { grid-column: 1 / -1; color: var(--muted); }
-.fig-control input { width: 11rem; max-width: 100%; margin: 0; accent-color: var(--link); }
-.fig-control output { min-width: 2.2rem; font-variant-numeric: tabular-nums; }
-.fig-resample { padding: 0.25rem 0.7rem; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
-.fig-resample:hover { border-color: var(--muted); }
+.fig-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.6rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fig-control > span, .fig-control > legend { grid-column: 1 / -1; margin-bottom: 0.2rem; padding: 0; color: var(--muted); font-size: 0.8125rem; }
+.fig-control input[type="range"] { width: 12rem; max-width: 100%; margin: 0; accent-color: var(--link); }
+.fig-control output { min-width: 2.4rem; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.fig-steps { display: flex; flex-wrap: wrap; }
+.fig-steps label { position: relative; margin-right: -1px; }
+.fig-steps input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fig-steps label span { display: block; min-width: 2.6rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); background: var(--bg); font-variant-numeric: tabular-nums; text-align: center; }
+.fig-steps label:first-of-type span { border-radius: 4px 0 0 4px; }
+.fig-steps label:last-of-type span { border-radius: 0 4px 4px 0; }
+.fig-steps input:checked + span { position: relative; border-color: var(--link); background: var(--link); color: var(--bg); }
+.fig-steps input:hover:not(:checked) + span { background: var(--surface); }
+.fig-steps input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 2px; z-index: 1; }
+.fig-resample { padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
+.fig-resample:hover { border-color: var(--muted); background: var(--surface); }
+@media (min-width: 62rem) {
+  .fv .fig-controls { flex-direction: column; align-items: stretch; }
+  .fv .fig-control input[type="range"] { width: 100%; }
+  .fv .fig-resample { align-self: flex-start; }
+}
 
 .fig-body { position: relative; }
-.fig-legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; margin: 0 0 0.5rem; padding: 0; list-style: none; color: var(--muted); font-size: 0.8125rem; }
+.fig-legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; margin: 0 0 0.5rem; padding: 0; list-style: none; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 .fig-legend li { margin: 0; }
 .fig-key { display: inline-block; margin-right: 0.45em; vertical-align: middle; background: var(--c); }
 .fig-key-line { width: 18px; height: 2px; }
@@ -354,7 +409,7 @@ svg.fig { display: block; width: 100%; height: auto; overflow: visible; outline-
 .fig-table { margin-top: 0.4rem; font-size: 0.8125rem; }
 .fig-table summary { color: var(--muted); cursor: pointer; }
 .fig-table-scroll { max-height: 22rem; margin-top: 0.4rem; overflow: auto; }
-.body .fig-table table { display: table; margin: 0; border-collapse: collapse; }
+.fig-table table { margin: 0; border-collapse: collapse; }
 .fig-table th, .fig-table td { padding: 0.2rem 0.7rem; border-bottom: 1px solid var(--border-soft); text-align: right; font-variant-numeric: tabular-nums; }
 .fig-table th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 600; vertical-align: bottom; }
 
@@ -389,15 +444,52 @@ svg.nb .nb-more { fill: var(--muted); }
 .nb-centre { fill: var(--surface); stroke: var(--border); }
 svg.nb .nb-title { font-weight: 600; }
 
-.gx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0 0 0.6rem; font-size: 0.875rem; }
-.gx-bar[hidden] { display: none; }
-.gx-bar input[type="search"] { width: 14rem; max-width: 100%; padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
-.gx-bar label { display: inline-flex; align-items: center; gap: 0.35em; }
-.gx-bar select { max-width: 100%; padding: 0.25rem 0.4rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
-.gx-bar label .graph-key { margin: 0; }
-.gx-zoom { display: inline-flex; gap: 0.3rem; margin-left: auto; }
-.gx-zoom button { min-width: 2rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
-.gx-frame { height: min(72vh, 46rem); border: 1px solid var(--border-soft); overflow: hidden; }
+/* The whole graph fills its page. What the reader works it with lies over its corners: the
+   search and the filters, the zoom, and the panel of the page that is selected. */
+.gx-main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.gx-frame { position: absolute; inset: 0; }
+.gx-title { position: absolute; left: 1rem; bottom: 0.7rem; z-index: 2; margin: 0; font-family: var(--serif); font-size: 1.15rem; font-weight: 400; pointer-events: none; }
+.gx-tools, .gx-zoom, .gx-panel, .gx-plain { position: absolute; z-index: 3; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); font-size: 0.875rem; }
+.gx-tools[hidden], .gx-zoom[hidden], .gx-panel[hidden], .gx-hint[hidden] { display: none; }
+.gx-tools { top: 0.75rem; left: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; width: min(17rem, calc(100% - 1.5rem)); padding: 0.6rem; }
+.gx-plain { top: 0.75rem; left: 0.75rem; max-width: 22rem; padding: 0.5rem 0.75rem; }
+.gx-search { position: relative; }
+.gx-tools input[type="search"], .gx-tools select { width: 100%; padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; }
+#gx-results { position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 4; max-height: 60vh; margin: 0; padding: 0.2rem 0; overflow: auto; list-style: none; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); box-shadow: 0 4px 12px rgb(0 0 0 / 0.15); }
+#gx-results[hidden] { display: none; }
+#gx-results .empty { padding: 0.3rem 0.6rem; color: var(--muted); }
+#gx-results li.active .gx-near { background: var(--surface); }
+.gx-filters > summary { color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
+.gx-filters[open] > summary { margin-bottom: 0.35rem; }
+.gx-filters select { margin-top: 0.5rem; }
+.gx-families { display: flex; flex-direction: column; gap: 0.1rem; }
+.gx-families label { display: flex; align-items: center; gap: 0.45em; cursor: pointer; }
+.gx-families .graph-key { margin: 0; }
+.gx-families input { margin: 0; accent-color: var(--link); }
+.gx-zoom { right: 0.75rem; bottom: 0.75rem; display: flex; overflow: hidden; }
+.gx-zoom button { min-width: 2.25rem; padding: 0.35rem 0.7rem; border: 0; border-left: 1px solid var(--border-soft); background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.gx-zoom button:first-child { border-left: 0; }
+.gx-zoom button:hover { background: var(--surface); }
+.gx-hint { position: absolute; left: 50%; bottom: 0.75rem; z-index: 2; max-width: calc(100% - 22rem); margin: 0; padding: 0.3rem 0.8rem; transform: translateX(-50%); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 0.8rem; text-align: center; pointer-events: none; }
+.gx-panel { top: 0.75rem; right: 0.75rem; display: flex; flex-direction: column; width: min(21rem, calc(100% - 1.5rem)); max-height: calc(100% - 4.5rem); overflow: auto; padding: 0.2rem 0 0.4rem; }
+.gx-close { position: absolute; top: 0.3rem; right: 0.35rem; width: 1.8rem; height: 1.8rem; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.gx-close:hover { background: var(--surface); color: var(--fg); }
+.gx-card .card { padding-right: 2.2rem; }
+.gx-card > .card-title { padding: 0.65rem 2.2rem 0.4rem 0.85rem; }
+.gx-open { align-self: flex-start; margin: 0.1rem 0.85rem 0.5rem; padding: 0.25rem 0.8rem; border-radius: 999px; background: var(--link); color: var(--bg); font-weight: 600; }
+.gx-open:hover { text-decoration: none; filter: brightness(1.1); }
+.gx-panel h2 { margin: 0.2rem 0 0.15rem; padding: 0.5rem 0.85rem 0; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.gx-links-list { margin: 0; padding: 0; list-style: none; }
+.gx-near { display: flex; align-items: baseline; gap: 0.5em; width: 100%; padding: 0.22rem 0.85rem; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.gx-near:hover, .gx-near:focus-visible { background: var(--surface); }
+.gx-near .graph-key { flex: none; margin: 0; }
+@media (max-width: 40rem) {
+  .gx-hint, .gx-title { display: none; }
+  .gx-panel { top: auto; bottom: 0.75rem; max-height: 45%; }
+  .gx-zoom { bottom: auto; top: 0.75rem; right: 0.75rem; }
+  .gx-tools { width: min(13.5rem, calc(100% - 9.5rem)); }
+  .gx-zoom button[data-zoom="fit"] { display: none; }
+}
 svg.gx { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
 svg.gx.moving { cursor: grabbing; }
 .gx-links line { stroke: var(--border); vector-effect: non-scaling-stroke; }
@@ -405,14 +497,16 @@ svg.gx.moving { cursor: grabbing; }
 svg.gx .gn > g { transform: scale(var(--gx-scale, 1)); }
 svg.gx .gn text { font-size: 11px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 /* A name that would lie over the name of a page with more links is left out until the page is pointed at. */
-svg.gx .gn.quiet:not(.lit):not(.found) text { display: none; }
+svg.gx .gn.quiet:not(:hover):not(:focus-visible) text { display: none; }
 svg.gx.dim .gn:not(.lit) { opacity: 0.2; }
 svg.gx.dim .gx-links line:not(.lit) { opacity: 0.25; }
 svg.gx .gx-links line.lit { stroke: var(--muted); }
 svg.gx .gn.found circle { stroke: var(--fg); }
-/* Over the whole window: above the page, below the cards. */
-.gx-box.wide { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; padding: 0.75rem; background: var(--bg); }
-.gx-box.wide .gx-frame { flex: 1; height: auto; min-height: 0; }
+svg.gx .gn.found circle { stroke-width: 3px; }
+/* The whole graph as a small picture, where a page links to it. */
+svg.gs { display: block; width: 100%; height: auto; }
+.gs-links { fill: none; stroke: var(--border); stroke-width: 1.5px; }
+svg.gs circle { fill: var(--c); }
 svg.gx .off { display: none; }
 svg.gx.hide-article .g-article, svg.gx.hide-article line.a-article, svg.gx.hide-article line.b-article,
 svg.gx.hide-statement .g-statement, svg.gx.hide-statement line.a-statement, svg.gx.hide-statement line.b-statement,
@@ -424,6 +518,38 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
 .lm-node rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.5px; }
 .lm-node:hover rect, .lm-node:focus-visible rect { stroke-width: 3px; }
 
+/* ---- The front page --------------------------------------------------------------- */
+
+.home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 2rem; align-items: center; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.home-title { margin: 0; font-family: var(--serif); font-size: 2.6rem; font-weight: 400; line-height: 1.15; }
+.home-lede { margin: 0.5rem 0 0.75rem; font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; }
+.home-words .body { color: var(--muted); }
+.home-numbers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.home-numbers a { display: block; padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+.home-numbers a:hover { border-color: var(--link); color: var(--link); text-decoration: none; }
+.home-numbers strong { color: var(--fg); font-variant-numeric: tabular-nums; }
+.home-graph { display: block; padding: 0.5rem 0.5rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 0.8125rem; text-align: center; }
+.home-graph:hover { border-color: var(--link); color: var(--link); text-decoration: none; }
+.home-graph svg { max-height: 15rem; margin-bottom: 0.3rem; }
+.home-section { clear: both; }
+.home-section > .body:empty { display: none; }
+
+/* The ways into the wiki, and the tools: a grid of boxes, each a link with what it leads to. */
+.ways, .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 0.75rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+.ways li, .tools li { position: relative; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.8rem 0.95rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.ways li:hover, .tools li:hover { border-color: var(--link); background: var(--surface); }
+.way-name a, .tool-name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.3; }
+/* The whole box is the link; a link inside the description stays a link of its own. */
+.way-name a::after, .tool-name::after { content: ""; position: absolute; inset: 0; }
+.way-words, .tool-words { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+.way-words::first-letter { text-transform: uppercase; }
+.way-words a { position: relative; z-index: 1; }
+.way-count { margin-top: auto; padding-top: 0.25rem; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.tools { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.tools li { background: var(--surface); }
+.tool-name { font-family: var(--sans); font-size: 1rem; font-weight: 600; }
+.tool-words { font-size: 0.85rem; }
+
 /* ---- Narrow screens --------------------------------------------------------------- */
 
 @media (max-width: 56rem) {
@@ -433,6 +559,15 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
   .infobox { float: none; width: auto; margin: 0 0 1rem; }
   .page-tabs { float: none; margin: 0 0 0.25rem; }
   .page-title { font-size: 1.7rem; }
+  .home-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .home-title { font-size: 2.1rem; }
+  .home-graph svg { max-height: 11rem; }
+}
+
+@media (max-width: 40rem) {
+  .viewbar .brand-text, .view-tools a:not(:first-child) { display: none; }
+  .viewbar { gap: 0.75rem; padding: 0 0.75rem; }
+  .widget-thumb { float: none; display: block; width: auto; max-width: 14rem; margin: 0 0 0.6rem; }
 }
 
 @media (max-width: 30rem) {

@@ -546,14 +546,19 @@ fn a_figure_is_named_captioned_and_part_of_the_page() {
     let html = &an.rendered[page].html;
     assert!(
         html.contains(&format!(
-            "<details class=\"widget\" data-widget=\"{figure}\"><summary><span class=\"fig-kind\">Interactive figure</span> "
+            "<figure class=\"widget\" data-widget=\"{figure}\"><a class=\"widget-thumb\" href=\"../../figures/{figure}/\""
         )),
         "{html}"
     );
+    // The page holds a small picture and the caption; the figure itself is on its own page.
     assert!(
-        html.contains("<svg class=\"fig\"") && html.contains("<figcaption>The <a "),
+        html.contains("<svg class=\"fig fig-thumb\"") && html.contains("<figcaption>The <a "),
         "{html}"
     );
+    assert!(!html.contains("data-hover") && !html.contains("fig-controls"), "{html}");
+    let uses = &an.rendered[page].figures;
+    assert_eq!(uses.len(), 1);
+    assert!(uses[0].id == figure && uses[0].note == page && uses[0].caption.starts_with("The [["));
     assert!(an.links[page].contains(&index(&vault, "Risk")));
     assert!(an.cites[page].contains(&index(&vault, "smith2020result")));
 

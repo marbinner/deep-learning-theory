@@ -153,7 +153,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             let module = if *no_wasm { None } else { Some(wasm::build()?) };
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
-            println!("wrote {} pages to {}", vault.notes.len() + 9, out.display());
+            println!(
+                "wrote {} pages to {}",
+                vault.notes.len() + 10 + dlt_figures::all().len(),
+                out.display()
+            );
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {
@@ -169,7 +173,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
         }
         Command::Figures => {
             for figure in dlt_figures::all() {
-                println!("{}: {}", figure.id, figure.title);
+                println!("{}: {}", figure.id, figure.title_text());
+                println!("  {}", figure.about_text());
+                println!("  in {}", figure.file);
                 for control in figure.controls {
                     let choice = match control.kind {
                         dlt_figures::Kind::Range { min, max, step } => format!("from {min} to {max} in steps of {step}"),

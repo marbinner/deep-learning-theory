@@ -68,7 +68,18 @@ pub struct Rendered {
     pub embeds: Vec<Embed>,
     /// The note's own formulas, without those of the statements it embeds.
     pub formulas: Vec<Formula>,
+    /// The figures that the page shows, with those of the statements it embeds.
+    pub figures: Vec<FigureUse>,
     pub diagnostics: Vec<Diagnostic>,
+}
+
+/// A figure on a page: which one, the note whose text asks for it, and the caption there, as
+/// the note writes it.
+#[derive(Clone, Debug)]
+pub struct FigureUse {
+    pub id: String,
+    pub note: usize,
+    pub caption: String,
 }
 
 /// What a rendering pass works with.
@@ -804,16 +815,17 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                                 .unwrap_or(caption);
                             // The figure is computed for the page only, not for the pass
                             // that reads the note.
-                            let frame = if env.notation.is_some() { figure.frame() } else { String::new() };
-                            // A figure is closed until the reader opens it, so that it does
-                            // not stand between two paragraphs of the text.
-                            out.push(Event::Html(
-                                format!(
-                                    "<details class=\"widget\" data-widget=\"{id}\"><summary>{}</summary><figure>{frame}<figcaption>{caption}</figcaption></figure></details>",
-                                    figure.summary()
-                                )
-                                .into(),
-                            ));
+                            // The page holds a card for the figure: a small picture of it, its
+                            // title and the caption. The figure itself has a page of its own,
+                            // which the card opens. The first pass only reads the note, and
+                            // does without the picture.
+                            let href = format!("{}figures/{id}/", env.prefix);
+                            out.push(Event::Html(figure.card(&href, caption, env.notation.is_some()).into()));
+                            r.figures.push(FigureUse {
+                                id: id.to_string(),
+                                note: idx,
+                                caption: text.to_string(),
+                            });
                         }
                     }
                 } else {

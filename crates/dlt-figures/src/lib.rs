@@ -50,7 +50,12 @@ impl Control {
 pub struct Figure {
     /// The name by which a note asks for the figure, in lower-case-with-hyphens.
     pub id: &'static str,
+    /// What is plotted. `*p*` sets a variable in italics.
     pub title: &'static str,
+    /// What is computed and how, in enough detail to repeat it. The figure's page shows it.
+    pub about: &'static str,
+    /// The file that holds the figure, from the root of the repository.
+    pub file: &'static str,
     pub controls: &'static [Control],
     /// Whether the figure shows a random sample, which the reader can draw again.
     pub sampled: bool,
@@ -65,6 +70,8 @@ pub struct Args {
     pub seed: u64,
     /// The width of the picture in pixels.
     pub width: f64,
+    /// Its height, where the page gives the figure a space to fill.
+    pub height: Option<f64>,
 }
 
 /// The width for which a figure is drawn when the site is built.
@@ -86,11 +93,11 @@ impl Figure {
         self.args(&[]).expect("the defaults of a figure are valid")
     }
 
-    /// The figure for the given positions of its controls, `seed` and `width`. What is not
+    /// The figure for the given positions of its controls, `seed`, `width` and `height`. What is not
     /// given keeps its default; a name that the figure does not have is an error.
     pub fn args(&self, given: &[(&str, &str)]) -> Result<Args, String> {
         let mut positions: Vec<f64> = self.controls.iter().map(|control| control.default).collect();
-        let (mut seed, mut width) = (0, WIDTH);
+        let (mut seed, mut width, mut height) = (0, WIDTH, None);
         for &(name, text) in given {
             let number = || {
                 text.trim()
@@ -101,6 +108,8 @@ impl Figure {
                 seed = number()?.clamp(0.0, 1e9) as u64;
             } else if name == "width" {
                 width = number()?;
+            } else if name == "height" {
+                height = Some(number()?);
             } else if let Some(i) = self.controls.iter().position(|control| control.name == name) {
                 positions[i] = number()?;
             } else {
@@ -113,66 +122,104 @@ impl Figure {
             .zip(positions)
             .map(|(control, position)| control.value(position))
             .collect::<Result<_, _>>()?;
-        Ok(Args { values, seed, width })
+        Ok(Args {
+            values,
+            seed,
+            width,
+            height,
+        })
     }
 
     /// The part of the figure that changes with its controls: legend, picture and table.
     pub fn body(&self, args: &Args) -> String {
-        chart::html(&(self.build)(args), args.width)
+        chart::html(&(self.build)(args), args.width, args.height)
     }
 
-    /// The line that a page shows in place of the figure until the reader opens it: what kind
-    /// of figure it is, and its title.
-    pub fn summary(&self) -> String {
-        let kind = if self.controls.is_empty() && !self.sampled {
+    /// What kind of figure it is, as a page names it.
+    pub fn kind(&self) -> &'static str {
+        if self.controls.is_empty() && !self.sampled {
             "Figure"
         } else {
             "Interactive figure"
-        };
+        }
+    }
+
+    /// The title with its variables in italics.
+    pub fn title_html(&self) -> String {
+        marked(self.title, "<i>", "</i>")
+    }
+
+    /// What is computed, with its variables in italics.
+    pub fn about_html(&self) -> String {
+        marked(self.about, "<i>", "</i>")
+    }
+
+    /// The title and what is computed as plain text, for an index.
+    pub fn title_text(&self) -> String {
+        marked(self.title, "", "")
+    }
+
+    pub fn about_text(&self) -> String {
+        marked(self.about, "", "")
+    }
+
+    /// The data alone, small: what a link to the figure shows of it.
+    pub fn thumbnail(&self) -> String {
+        chart::thumbnail(&(self.build)(&self.defaults()))
+    }
+
+    /// The figure as a page shows it among its text: a small picture, the title and `words`,
+    /// which is HTML. The picture and the title open the figure's own page, at `href`.
+    /// Without `picture` the small picture is left out, for a pass that only reads the page.
+    pub fn card(&self, href: &str, words: &str, picture: bool) -> String {
+        let href = esc(href);
         format!(
-            "<span class=\"fig-kind\">{kind}</span> <span class=\"fig-title\">{}</span>",
-            marked(self.title, "<i>", "</i>")
+            "<figure class=\"widget\" data-widget=\"{id}\"><a class=\"widget-thumb\" href=\"{href}\" tabindex=\"-1\" aria-hidden=\"true\">{small}</a><div class=\"widget-words\"><p class=\"widget-head\"><span class=\"fig-kind\">{kind}</span> <a class=\"fig-title\" href=\"{href}\">{title}</a></p><figcaption>{words}</figcaption></div></figure>",
+            id = self.id,
+            small = if picture { self.thumbnail() } else { String::new() },
+            kind = self.kind(),
+            title = self.title_html(),
         )
     }
 
-    /// The figure as a page holds it before any control is moved. The controls are hidden;
-    /// the site's script shows them once it can redraw the figure.
-    pub fn frame(&self) -> String {
-        let mut out = String::new();
-        if !self.controls.is_empty() || self.sampled {
-            out.push_str("<form class=\"fig-controls\" hidden>");
-            for control in self.controls {
-                let label = marked(control.label, "<i>", "</i>");
-                let name = control.name;
-                let _ = write!(out, "<label class=\"fig-control\"><span>{label}</span>");
-                match control.kind {
-                    Kind::Range { min, max, step } => {
-                        let _ = write!(
-                            out,
-                            "<input type=\"range\" name=\"{name}\" min=\"{min}\" max=\"{max}\" step=\"{step}\" value=\"{value}\"><output>{value}</output>",
-                            value = control.default
-                        );
-                    }
-                    Kind::Steps(steps) => {
-                        let labels: Vec<&str> = steps.iter().map(|step| step.0).collect();
-                        let position = (control.default as usize).min(steps.len() - 1);
-                        let _ = write!(
-                            out,
-                            "<input type=\"range\" name=\"{name}\" min=\"0\" max=\"{}\" step=\"1\" value=\"{position}\" data-labels=\"{}\"><output>{}</output>",
-                            steps.len() - 1,
-                            esc(&labels.join("|")),
-                            esc(labels[position])
-                        );
-                    }
-                }
-                out.push_str("</label>");
-            }
-            if self.sampled {
-                out.push_str("<button type=\"button\" class=\"fig-resample\">Draw a new sample</button>");
-            }
-            out.push_str("</form>");
+    /// The controls of the figure. They are hidden; the site's script shows them once it can
+    /// redraw the figure. A control with a few steps offers them side by side, and one with
+    /// a range is a slider.
+    pub fn controls_html(&self) -> String {
+        if self.controls.is_empty() && !self.sampled {
+            return String::new();
         }
-        let _ = write!(out, "<div class=\"fig-body\">{}</div>", self.body(&self.defaults()));
+        let mut out = String::from("<form class=\"fig-controls\" hidden>");
+        for control in self.controls {
+            let label = marked(control.label, "<i>", "</i>");
+            let name = control.name;
+            match control.kind {
+                Kind::Range { min, max, step } => {
+                    let _ = write!(
+                        out,
+                        "<label class=\"fig-control\"><span>{label}</span><input type=\"range\" name=\"{name}\" min=\"{min}\" max=\"{max}\" step=\"{step}\" value=\"{value}\"><output>{value}</output></label>",
+                        value = control.default
+                    );
+                }
+                Kind::Steps(steps) => {
+                    let chosen = (control.default as usize).min(steps.len() - 1);
+                    let _ = write!(out, "<fieldset class=\"fig-control fig-steps\"><legend>{label}</legend>");
+                    for (position, step) in steps.iter().enumerate() {
+                        let _ = write!(
+                            out,
+                            "<label><input type=\"radio\" name=\"{name}\" value=\"{position}\"{}><span>{}</span></label>",
+                            if position == chosen { " checked" } else { "" },
+                            esc(step.0)
+                        );
+                    }
+                    out.push_str("</fieldset>");
+                }
+            }
+        }
+        if self.sampled {
+            out.push_str("<button type=\"button\" class=\"fig-resample\">Draw a new sample</button>");
+        }
+        out.push_str("</form>");
         out
     }
 }
@@ -216,10 +263,30 @@ mod tests {
                     Kind::Steps(steps) => assert!((control.default as usize) < steps.len(), "{id}: {}", control.name),
                 }
             }
-            let summary = figure.summary();
-            assert!(summary.starts_with("<span class=\"fig-kind\">Interactive figure</span> "), "{id}");
-            assert!(!summary.contains('*') && summary.contains("<span class=\"fig-title\">"), "{id}");
-            let frame = figure.frame();
+            assert_eq!(figure.kind(), "Interactive figure", "{id}");
+            assert!(!figure.title_html().contains('*') && figure.about.len() > 120, "{id}");
+            assert!(
+                figure.file.starts_with("crates/dlt-figures/src/") && figure.file.ends_with(".rs"),
+                "{id}"
+            );
+            let controls = figure.controls_html();
+            assert!(
+                controls.starts_with("<form class=\"fig-controls\" hidden>") && controls.contains("fig-resample"),
+                "{id}"
+            );
+            assert_eq!(controls.matches(" checked>").count(), controls.matches("<fieldset").count(), "{id}");
+            let thumbnail = figure.thumbnail();
+            assert!(thumbnail.contains("fig-thumb") && !thumbnail.contains("NaN"), "{id}");
+            let card = figure.card("../a&b/", "<em>words</em>", true);
+            assert!(card.starts_with(&format!("<figure class=\"widget\" data-widget=\"{id}\">")), "{id}");
+            assert_eq!(card.matches("href=\"../a&amp;b/\"").count(), 2, "{id}");
+            assert!(
+                card.contains("<figcaption><em>words</em></figcaption>") && card.contains(&thumbnail),
+                "{id}"
+            );
+            assert!(!figure.card("x/", "", false).contains("<svg"), "{id}");
+            assert!(!figure.title_text().contains('*') && !figure.about_text().contains('*'), "{id}");
+            let frame = figure.body(&figure.defaults());
             assert!(frame.contains("<svg class=\"fig\"") && frame.contains("<table>"), "{id}");
             assert!(!frame.contains("NaN") && !frame.contains("inf"), "{id}");
             assert_eq!(frame.matches("<svg").count(), frame.matches("</svg>").count(), "{id}");
@@ -235,6 +302,11 @@ mod tests {
             respond(&format!("{}\nwidth=400\nseed=3\n", figure.id))
                 .unwrap()
                 .contains("viewBox=\"0 0 400 ")
+        );
+        assert!(
+            respond(&format!("{}\nwidth=1100\nheight=640\n", figure.id))
+                .unwrap()
+                .contains("viewBox=\"0 0 1100 640\"")
         );
         assert_eq!(respond("no-such-figure").unwrap_err(), "there is no figure `no-such-figure`");
         assert!(

@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail};
 use include_dir::{Dir, include_dir};
 use serde_json::{Value, json};
 
+use crate::figures;
 use crate::graphs;
 use crate::page::{self, Ctx};
 use dlt_core::analyze::{Analysis, prefix_for};
@@ -74,6 +75,22 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
     write("graph/index.html", graphs::graph_page(&one_up).as_bytes())?;
     write("map/index.html", graphs::map_page(&one_up).as_bytes())?;
+    // Every figure on a page of its own, as deep as the page of a note, and the list of them.
+    let two_up = Ctx {
+        cfg,
+        vault,
+        an,
+        prefix: "../../",
+    };
+    let shown = figures::uses(&two_up);
+    for figure in dlt_figures::all() {
+        let uses = shown.get(figure.id).map_or(&[][..], Vec::as_slice);
+        write(
+            &format!("figures/{}/index.html", figure.id),
+            figures::figure_page(&two_up, figure, uses).as_bytes(),
+        )?;
+    }
+    write("figures/index.html", figures::figures_page(&one_up, &shown).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
@@ -189,6 +206,9 @@ fn search_index(vault: &Vault, an: &Analysis) -> Value {
             json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": kind })
         })
         .collect();
+    entries.extend(dlt_figures::all().iter().map(|figure| {
+        json!({ "t": figure.title_text(), "a": [], "s": figure.about_text(), "u": format!("figures/{}/", figure.id), "k": figure.kind() })
+    }));
     entries.extend(an.wanted.values().filter(|w| !w.listed_on.is_empty()).map(|w| {
         json!({ "t": w.name, "a": [], "s": w.gloss.clone().unwrap_or_default(), "u": format!("wanted/#{}", w.slug), "k": "Not written yet" })
     }));

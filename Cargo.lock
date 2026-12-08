@@ -262,6 +262,7 @@ dependencies = [
  "anyhow",
  "dlt-core",
  "dlt-experiments",
+ "dlt-figures",
  "dlt-graph",
  "include_dir",
  "maud",

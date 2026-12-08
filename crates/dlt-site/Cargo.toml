@@ -10,6 +10,7 @@ publish = false
 [dependencies]
 dlt-core.workspace = true
 dlt-experiments.workspace = true
+dlt-figures.workspace = true
 dlt-graph.workspace = true
 anyhow.workspace = true
 include_dir.workspace = true

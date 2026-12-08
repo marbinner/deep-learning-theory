@@ -97,23 +97,14 @@
 })();
 
 // Cards: a preview for every link to a page and for every symbol in a formula. Each card is
-// a small file that is fetched the first time it is needed.
-(() => {
+// a small file. The cards of what is on the screen or near it are fetched ahead of time, so
+// that a card is there as soon as the pointer is on its link.
+const cards = (() => {
   const prefix = document.body.dataset.prefix || "";
   const cache = new Map();
-  const pop = document.createElement("div");
-  pop.className = "card-pop";
-  pop.id = "card-pop";
-  pop.setAttribute("role", "tooltip");
-  pop.hidden = true;
-  document.body.append(pop);
-
-  let anchor = null; // the element whose card is shown or about to be
-  let showTimer = 0;
-  let hideTimer = 0;
 
   // The address of the card for an element, or null if it has none.
-  const cardFor = (el) => {
+  const addressOf = (el) => {
     if (el.dataset.sym !== undefined) return "cards/s/" + el.dataset.sym + ".html";
     const href = el.getAttribute("href") || "";
     const wanted = href.match(/(?:^|\/)wanted\/#(.+)$/);
@@ -121,12 +112,6 @@
     const note = href.match(/(?:^|\/)wiki\/([^\/#]+)\/(?:#.*)?$/);
     if (note && el.pathname !== window.location.pathname) return "cards/n/" + note[1] + ".html";
     return null;
-  };
-
-  const target = (node) => {
-    if (!(node instanceof Element) || node.closest(".card-pop")) return null;
-    const el = node.closest("[data-sym], a.wikilink");
-    return el && cardFor(el) ? el : null;
   };
 
   const load = (address) => {
@@ -140,6 +125,55 @@
     }
     return cache.get(address);
   };
+
+  // Puts a card into an element. Cards are written with links from the site root.
+  const fill = (box, html) => {
+    box.innerHTML = html;
+    box.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href");
+      if (!/^([a-z]+:|#|\/)/i.test(href)) a.setAttribute("href", prefix + href);
+    });
+  };
+  return { addressOf, load, fill };
+})();
+
+(() => {
+  const pop = document.createElement("div");
+  pop.className = "card-pop";
+  pop.id = "card-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.hidden = true;
+  document.body.append(pop);
+
+  let anchor = null; // the element whose card is shown or about to be
+  let showTimer = 0;
+  let hideTimer = 0;
+
+  const target = (node) => {
+    if (!(node instanceof Element) || node.closest(".card-pop")) return null;
+    const el = node.closest("[data-sym], a.wikilink");
+    // The page that is selected in the graph has its card in the panel beside the graph.
+    if (!el || (el.classList.contains("found") && el.closest("svg.gx"))) return null;
+    return cards.addressOf(el) ? el : null;
+  };
+
+  // Fetching ahead: whatever has a card and comes within a screen of the window. The graph
+  // of all pages has every page in view at once, so there a card is fetched when it is
+  // pointed at. A reader who has asked to save data gets no card that was not asked for.
+  if (window.IntersectionObserver && !(navigator.connection && navigator.connection.saveData)) {
+    const ahead = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          ahead.unobserve(entry.target);
+          cards.load(cards.addressOf(entry.target));
+        }),
+      { rootMargin: "100% 0px" },
+    );
+    document.querySelectorAll("[data-sym], a.wikilink").forEach((el) => {
+      if (!el.closest("svg.gx") && cards.addressOf(el)) ahead.observe(el);
+    });
+  }
 
   const place = (el, x) => {
     // A link that wraps has one box per line; take the one under the pointer.
@@ -166,15 +200,11 @@
 
   const show = (el, x) => {
     clearTimeout(hideTimer);
+    if (anchor && anchor !== el) anchor.removeAttribute("aria-describedby");
     anchor = el;
-    load(cardFor(el)).then((html) => {
+    cards.load(cards.addressOf(el)).then((html) => {
       if (anchor !== el || !html) return;
-      pop.innerHTML = html;
-      // Cards are written with links from the site root.
-      pop.querySelectorAll("a[href]").forEach((a) => {
-        const href = a.getAttribute("href");
-        if (!/^([a-z]+:|#|\/)/i.test(href)) a.setAttribute("href", prefix + href);
-      });
+      cards.fill(pop, html);
       // The browser's own tooltip would cover the card.
       if (el.title) {
         el.dataset.title = el.title;
@@ -190,14 +220,18 @@
 
   document.addEventListener("mouseover", (event) => {
     if (pop.contains(event.target)) return clearTimeout(hideTimer);
-    const el = target(event.target);
+    // While a button is down the reader is dragging or selecting, not asking.
+    const el = event.buttons ? null : target(event.target);
     if (!el) return;
     clearTimeout(hideTimer);
     if (el === anchor) return;
     clearTimeout(showTimer);
-    load(cardFor(el)); // start fetching while the pointer rests
     const x = event.clientX;
-    showTimer = later(() => show(el, x), 280);
+    // A card appears at once. In the graph of all pages the pointer crosses many pages on
+    // its way, so there a card waits until the pointer rests.
+    if (!el.closest("svg.gx")) return show(el, x);
+    cards.load(cards.addressOf(el));
+    showTimer = later(() => show(el, x), 250);
   });
   document.addEventListener("mouseout", (event) => {
     const to = event.relatedTarget;
@@ -205,10 +239,11 @@
     clearTimeout(showTimer);
     hideTimer = later(hide, 220);
   });
-  // Keyboard: a link shows its card while it has the focus.
+  // Keyboard: a link shows its card while it has the focus. A link that was clicked has the
+  // focus too, and is being followed, not asked about.
   document.addEventListener("focusin", (event) => {
     const el = target(event.target);
-    if (el) show(el);
+    if (el && el.matches(":focus-visible")) show(el);
   });
   document.addEventListener("focusout", (event) => {
     if (anchor && !pop.contains(event.relatedTarget)) hideTimer = later(hide, 150);
@@ -216,7 +251,7 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") hide();
   });
-  // A page of the graph that is pressed is about to be dragged or opened.
+  // A page of the graph that is pressed is about to be dragged or selected.
   document.addEventListener("pointerdown", (event) => {
     if (event.target instanceof Element && event.target.closest("svg.gx")) hide();
   });
@@ -227,7 +262,7 @@
     if (el && el.dataset.sym !== undefined) {
       clearTimeout(showTimer);
       show(el, event.clientX);
-    } else if (!pop.hidden) {
+    } else {
       hide();
     }
   });
@@ -325,12 +360,34 @@ const wasmModule = (() => {
   return { load, call };
 })();
 
-// Figures: the readout under the pointer, and the controls. A figure is drawn when the site is
-// built; the controls draw it again with the same code, compiled to WebAssembly. A page shows
-// a figure closed, and nothing is set up or fetched for it until the reader opens it.
+// A page that fills the window goes back to where the reader came from, when that was a page
+// of this site: the place in that page is kept. Otherwise the link leads to the page it names.
+document.querySelectorAll("a[data-back]").forEach((link) => {
+  let from = null;
+  try {
+    from = new URL(document.referrer);
+  } catch {
+    return;
+  }
+  if (from.origin !== window.location.origin || from.pathname === window.location.pathname || window.history.length < 2) return;
+  if (from.pathname !== new URL(link.href).pathname) link.lastChild.textContent = " Back";
+  link.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.history.back();
+  });
+});
+
+// Figures. An article shows a figure as a card that opens the figure's own page. There the
+// figure is drawn when the site is built; this script adds the readout under the pointer and
+// the controls, which draw the figure again with the same code, compiled to WebAssembly, for
+// the room that the window has.
 (() => {
-  const widgets = document.querySelectorAll(".widget[data-widget]");
-  if (!widgets.length) return;
+  const view = document.querySelector(".fv[data-figure]");
+  if (!view) return;
+  const stage = view.querySelector(".fv-stage");
+  const body = view.querySelector(".fig-body");
+  if (!stage || !body) return;
   const SVG = "http://www.w3.org/2000/svg";
   const shape = (name, attributes) => {
     const element = document.createElementNS(SVG, name);
@@ -341,7 +398,7 @@ const wasmModule = (() => {
   // The readout: a line at the nearest position on the horizontal axis, a dot on each series
   // and a box with every value there. It also follows the arrow keys when the picture has
   // the focus. Everything it shows is in the table under the figure as well.
-  const attach = (body) => {
+  const attach = () => {
     const svg = body.querySelector("svg.fig");
     if (!svg) return;
     let data;
@@ -443,51 +500,91 @@ const wasmModule = (() => {
       show(Math.min(last, Math.max(0, to)));
     });
   };
+  attach();
+  if (!window.WebAssembly) return;
 
-  const setUp = (widget) => {
-    const body = widget.querySelector(".fig-body");
-    if (!body) return;
-    attach(body);
-    const form = widget.querySelector(".fig-controls");
-    if (!form || !window.WebAssembly) return;
+  // The controls: a slider for a range, and a choice among a few steps. The address of the
+  // page carries what they are set to, so that a figure can be linked to as it is shown.
+  const form = view.querySelector(".fig-controls");
+  const sliders = form ? [...form.querySelectorAll("input[type=range]")] : [];
+  const choices = form ? [...form.querySelectorAll("input[type=radio]")] : [];
+  const asked = new URLSearchParams(window.location.search);
+  let seed = Math.max(0, Math.floor(Number(asked.get("seed")) || 0));
+  sliders.forEach((input) => {
+    if (asked.has(input.name) && Number.isFinite(Number(asked.get(input.name)))) input.value = asked.get(input.name);
+    const output = input.parentElement.querySelector("output");
+    if (output) output.textContent = input.value;
+  });
+  choices.forEach((input) => {
+    if (asked.get(input.name) === input.value) input.checked = true;
+  });
+  const settings = () => [
+    ...sliders.map((input) => [input.name, input.value, input.defaultValue]),
+    ...choices.filter((input) => input.checked).map((input) => [input.name, input.value, input.defaultChecked ? input.value : null]),
+  ];
+  const remember = () => {
+    const query = new URLSearchParams();
+    settings().forEach(([name, value, usual]) => {
+      if (value !== usual) query.set(name, value);
+    });
+    if (seed) query.set("seed", seed);
+    const text = query.toString();
+    window.history.replaceState(null, "", window.location.pathname + (text ? "?" + text : ""));
+  };
 
-    wasmModule
-      .load()
-      .then((wasm) => {
-        let seed = 0;
-        let width = 0;
-        let waiting = false;
-        const draw = () => {
-          waiting = false;
-          // A figure that is closed has no width, and is drawn when it is opened again.
-          if (!body.clientWidth) return;
-          width = Math.round(body.clientWidth);
-          const request = ["figure", widget.dataset.widget, "seed=" + seed, "width=" + width];
-          form.querySelectorAll("input").forEach((input) => request.push(input.name + "=" + input.value));
-          let answer;
-          try {
-            answer = wasmModule.call(wasm, request.join("\n"));
-          } catch {
-            return;
-          }
-          const table = body.querySelector(".fig-table");
-          const open = table && table.open;
-          const focused = document.activeElement === body.querySelector("svg.fig");
-          // The answer is markup that the module wrote and escaped itself.
-          body.innerHTML = answer;
-          if (open) body.querySelector(".fig-table").open = true;
-          attach(body);
-          if (focused) body.querySelector("svg.fig").focus();
-        };
-        const redraw = () => {
-          if (waiting) return;
-          waiting = true;
-          requestAnimationFrame(draw);
-        };
+  // The room for the picture. In a wide window the figure has a part of the window to itself,
+  // and the picture takes the height that the legend and the line of the table leave. In a
+  // narrow window the page scrolls and the picture has the proportions it has in a column.
+  const wide = window.matchMedia("(min-width: 62rem)");
+  const room = () => {
+    const width = Math.round(body.clientWidth);
+    if (!wide.matches) return [width, 0];
+    const style = window.getComputedStyle(stage);
+    const free = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const legend = body.querySelector(".fig-legend");
+    const table = body.querySelector(".fig-table > summary");
+    const other = (legend ? legend.offsetHeight + 8 : 0) + (table ? table.offsetHeight + 10 : 0);
+    return [width, Math.max(240, Math.floor(free - other))];
+  };
+
+  wasmModule
+    .load()
+    .then((wasm) => {
+      let drawn = "";
+      let waiting = false;
+      const draw = () => {
+        waiting = false;
+        if (!body.clientWidth) return;
+        const [width, height] = room();
+        const request = ["figure", view.dataset.figure, "seed=" + seed, "width=" + width];
+        if (height) request.push("height=" + height);
+        settings().forEach(([name, value]) => request.push(name + "=" + value));
+        let answer;
+        try {
+          answer = wasmModule.call(wasm, request.join("\n"));
+        } catch {
+          return;
+        }
+        drawn = width + " " + height;
+        const table = body.querySelector(".fig-table");
+        const open = table && table.open;
+        const focused = document.activeElement === body.querySelector("svg.fig");
+        // The answer is markup that the module wrote and escaped itself.
+        body.innerHTML = answer;
+        if (open) body.querySelector(".fig-table").open = true;
+        attach();
+        if (focused) body.querySelector("svg.fig").focus();
+      };
+      const redraw = () => {
+        if (waiting) return;
+        waiting = true;
+        requestAnimationFrame(draw);
+      };
+      if (form) {
         form.addEventListener("input", (event) => {
-          const input = event.target;
-          const output = input.parentElement.querySelector("output");
-          if (output) output.textContent = input.dataset.labels ? input.dataset.labels.split("|")[input.value] : input.value;
+          const output = event.target.parentElement.querySelector("output");
+          if (output) output.textContent = event.target.value;
+          remember();
           redraw();
         });
         form.addEventListener("submit", (event) => event.preventDefault());
@@ -495,25 +592,18 @@ const wasmModule = (() => {
         if (again)
           again.addEventListener("click", () => {
             seed += 1;
+            remember();
             redraw();
           });
         form.hidden = false;
-        // The picture is drawn for the width it is given, so that its text keeps its size.
-        new ResizeObserver(() => {
-          if (body.clientWidth && Math.round(body.clientWidth) !== width) redraw();
-        }).observe(body);
-      })
-      .catch(() => {});
-  };
-  widgets.forEach((widget) => {
-    if (widget.open) return setUp(widget);
-    const opened = () => {
-      if (!widget.open) return;
-      widget.removeEventListener("toggle", opened);
-      setUp(widget);
-    };
-    widget.addEventListener("toggle", opened);
-  });
+      }
+      // The picture is drawn for the room it is given, so that its text keeps its size.
+      draw();
+      new ResizeObserver(() => {
+        if (body.clientWidth && room().join(" ") !== drawn) redraw();
+      }).observe(stage);
+    })
+    .catch(() => {});
 })();
 
 // A drawing that is wider than the window scrolls sideways. It starts in the middle, where
@@ -522,80 +612,177 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
 });
 
-// The graph of all pages. It is drawn when the site is built; here it can be moved, zoomed,
-// searched and filtered, and a page that is dragged pulls its neighbours along, by the same
-// simulation that laid the graph out.
+// The graph of all pages, over the whole window. It is drawn when the site is built; here it
+// can be moved, zoomed, searched and narrowed. A page that is clicked is selected: its links
+// stand out and a panel lists the pages it is linked with, so that the reader can walk from
+// page to page. A page that is dragged pulls its neighbours along, by the same simulation
+// that laid the graph out.
 (() => {
   const svg = document.querySelector("svg.gx");
   if (!svg) return;
+  const main = svg.closest(".gx-main") || document.body;
   const nodes = [...svg.querySelectorAll(".gn")];
   const lines = [...svg.querySelectorAll(".gx-links line")];
+  const ends = lines.map((line) => [+line.dataset.a, +line.dataset.b]);
   const at = nodes.map((node) => node.getAttribute("transform").match(/-?[\d.]+/g).map(Number));
-  const near = nodes.map(() => new Set());
-  lines.forEach((line) => {
-    near[+line.dataset.a].add(+line.dataset.b);
-    near[+line.dataset.b].add(+line.dataset.a);
+  // For each page, the pages it is linked with and the lines that say so.
+  const near = nodes.map(() => []);
+  const edges = nodes.map(() => []);
+  ends.forEach(([a, b], k) => {
+    near[a].push(b);
+    near[b].push(a);
+    edges[a].push(k);
+    edges[b].push(k);
   });
-  const place = (i, x, y) => {
+  const label = nodes.map((node) => node.dataset.label || node.textContent);
+  const lower = label.map((text) => text.toLowerCase());
+  const family = nodes.map((node) => [...node.classList].find((name) => name.startsWith("g-")).slice(2));
+  // What the reader has left out: families of pages, and the pages outside a topic or a
+  // state of review.
+  const hidden = new Set();
+  const off = nodes.map(() => false);
+  const gone = (i) => off[i] || hidden.has(family[i]);
+
+  // Where each page is drawn. While the simulation runs, most pages move by less than can
+  // be seen from one frame to the next: a page is drawn again only when it has moved by
+  // `least`, and a line only when one of its ends has.
+  const drawn = at.map((p) => [p[0], p[1]]);
+  const moved = new Set();
+  const place = (i, x, y, least = 0) => {
     at[i] = [x, y];
+    if (Math.abs(x - drawn[i][0]) < least && Math.abs(y - drawn[i][1]) < least) return;
+    drawn[i] = [x, y];
+    moved.add(i);
     nodes[i].setAttribute("transform", "translate(" + x + " " + y + ")");
   };
-  const join = () =>
-    lines.forEach((line) => {
-      const [a, b] = [at[+line.dataset.a], at[+line.dataset.b]];
+  const join = () => {
+    const stale = new Set();
+    moved.forEach((i) => edges[i].forEach((k) => stale.add(k)));
+    moved.clear();
+    stale.forEach((k) => {
+      const [a, b] = [drawn[ends[k][0]], drawn[ends[k][1]]];
+      const line = lines[k];
       line.setAttribute("x1", a[0]);
       line.setAttribute("y1", a[1]);
       line.setAttribute("x2", b[0]);
       line.setAttribute("y2", b[1]);
     });
+  };
+
+  // The part of the plane that is shown. The picture keeps its proportions, so one scale
+  // holds for both directions: `unit` is the width of a pixel in the coordinates of the graph.
+  const all = svg.viewBox.baseVal;
+  const whole = { x: all.x, y: all.y, w: all.width, h: all.height };
+  let view = { ...whole };
+  let size = [svg.clientWidth || 1, svg.clientHeight || 1];
+  const unit = () => Math.max(view.w / size[0], view.h / size[1]) || 1;
+
+  // The page under the pointer or with the focus, and the page that is selected.
+  let hover = null;
+  let selected = null;
 
   // Names must not lie over each other. Going from the page with the most links down, a page
-  // shows its name if there is room for it; the others show theirs when they are pointed at.
-  const order = nodes.map((_, i) => i).sort((a, b) => near[b].size - near[a].size || a - b);
-  const family = nodes.map((node) => [...node.classList].find((name) => name.startsWith("g-")).slice(2));
+  // shows its name if there is room for it; another shows its name when it is pointed at.
+  // Only the pages in view are looked at, and what is in the way is found through a grid, so
+  // that the work grows with the number of pages in view and not with its square.
+  const order = nodes.map((_, i) => i).sort((a, b) => near[b].length - near[a].length || a - b);
   const room = nodes.map((node) => [
     node.querySelector("text").textContent.length * 6.2,
     +node.querySelector("circle").getAttribute("r") + 2,
   ]);
+  const quiet = nodes.map((node) => node.classList.contains("quiet"));
   const names = () => {
-    const scale = Math.max(view.w / svg.clientWidth, view.h / svg.clientHeight) || 1;
-    const shown = order.filter((i) => !svg.classList.contains("hide-" + family[i]) && !nodes[i].classList.contains("off"));
+    const scale = unit();
+    const cell = 96 * scale;
+    const [cx, cy] = [view.x + view.w / 2, view.y + view.h / 2];
+    const [rx, ry] = [(size[0] / 2 + 240) * scale, (size[1] / 2 + 60) * scale];
+    const grid = new Map();
+    const boxes = [];
+    const cells = (box, each) => {
+      for (let gx = Math.floor(box[0] / cell); gx <= Math.floor((box[0] + box[2]) / cell); gx += 1) {
+        for (let gy = Math.floor(box[1] / cell); gy <= Math.floor((box[1] + box[3]) / cell); gy += 1) {
+          if (each(gx * 65537 + gy)) return true;
+        }
+      }
+      return false;
+    };
+    const keep = (box) => {
+      const index = boxes.push(box) - 1;
+      cells(box, (key) => {
+        const list = grid.get(key);
+        if (list) list.push(index);
+        else grid.set(key, [index]);
+      });
+    };
+    const clash = (box) =>
+      cells(box, (key) =>
+        (grid.get(key) || []).some((index) => {
+          const k = boxes[index];
+          return box[0] < k[0] + k[2] && k[0] < box[0] + box[2] && box[1] < k[1] + k[3] && k[1] < box[1] + box[3];
+        }),
+      );
+    const seen = (i) => !gone(i) && Math.abs(at[i][0] - cx) < rx && Math.abs(at[i][1] - cy) < ry;
+    // The page that stands out is named first, then the page that is selected and the pages
+    // linked with the one that stands out, then the rest.
+    const focus = hover !== null ? hover : selected;
+    const first = new Set(focus === null ? [] : [focus, ...(selected === null ? [] : [selected]), ...near[focus]]);
+    const shown = [...first].filter(seen).concat(order.filter((i) => !first.has(i) && seen(i)));
     // What is in the way: first every dot.
-    const kept = shown.map((i) => {
+    for (const i of shown) {
       const r = (room[i][1] - 2) * scale;
-      return [at[i][0] - r, at[i][1] - r, 2 * r, 2 * r];
-    });
+      keep([at[i][0] - r, at[i][1] - r, 2 * r, 2 * r]);
+    }
     for (const i of shown) {
       const [w, h] = [room[i][0] * scale, 13 * scale];
-      const [x, y] = [at[i][0] - w / 2, at[i][1] + room[i][1] * scale];
-      const clash = kept.some((k) => x < k[0] + k[2] && k[0] < x + w && y < k[1] + k[3] && k[1] < y + h);
-      nodes[i].classList.toggle("quiet", clash);
-      if (!clash) kept.push([x, y, w, h]);
+      const box = [at[i][0] - w / 2, at[i][1] + room[i][1] * scale, w, h];
+      const hide = clash(box);
+      if (!hide) keep(box);
+      if (hide !== quiet[i]) {
+        quiet[i] = hide;
+        nodes[i].classList.toggle("quiet", hide);
+      }
     }
   };
 
-  // The part of the plane that is shown.
-  const all = svg.viewBox.baseVal;
-  const whole = { x: all.x, y: all.y, w: all.width, h: all.height };
-  let view = { ...whole };
-  const show = () => {
-    svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
-    svg.style.setProperty("--gx-scale", Math.max(view.w / svg.clientWidth, view.h / svg.clientHeight));
+  // Every change of the view is drawn once, with the next frame. A page keeps its size on the
+  // screen while the reader zooms, which means a new size for every page. In a large graph
+  // that is too much for every frame: there the pages are sized a few times a second, and
+  // once more when the zooming stops.
+  const large = nodes.length > 600;
+  let due = false;
+  let sized = 0;
+  let settle = 0;
+  const resize = () => {
+    sized = performance.now();
+    svg.style.setProperty("--gx-scale", unit());
     names();
   };
-  // A point of the window in the coordinates of the graph. The picture keeps its proportions,
-  // so one scale holds for both directions and the rest of the frame is margin.
+  const draw = () => {
+    due = false;
+    svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+    clearTimeout(settle);
+    if (!large || performance.now() - sized > 150) return resize();
+    names();
+    settle = setTimeout(resize, 160);
+  };
+  const show = () => {
+    if (due) return;
+    due = true;
+    requestAnimationFrame(draw);
+  };
+  // A point of the window in the coordinates of the graph.
   const point = (event) => {
     const box = svg.getBoundingClientRect();
-    const scale = Math.max(view.w / box.width, view.h / box.height);
+    const scale = unit();
     return [
       view.x + view.w / 2 + (event.clientX - box.left - box.width / 2) * scale,
       view.y + view.h / 2 + (event.clientY - box.top - box.height / 2) * scale,
       scale,
     ];
   };
+  // The closest view shows about three hundred units of the graph, a handful of pages.
   const zoom = (factor, x = view.x + view.w / 2, y = view.y + view.h / 2) => {
-    const w = Math.min(whole.w * 4, Math.max(whole.w / 12, view.w * factor));
+    const w = Math.min(whole.w * 4, Math.max(Math.min(whole.w, 300), view.w * factor));
     const ratio = w / view.w;
     view = { x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio, w, h: view.h * ratio };
     show();
@@ -604,27 +791,116 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     view = { ...view, x: at[i][0] - view.w / 2, y: at[i][1] - view.h / 2 };
     show();
   };
+  const inView = (i) => {
+    const scale = unit();
+    const [dx, dy] = [at[i][0] - view.x - view.w / 2, at[i][1] - view.y - view.h / 2];
+    return Math.abs(dx) < (size[0] / 2 - 60) * scale && Math.abs(dy) < (size[1] / 2 - 60) * scale;
+  };
 
-  // A page and its neighbours stand out while the pointer or the focus is on it.
-  const light = (i) => {
+  // A page and the pages it is linked with stand out: the page under the pointer or with the
+  // focus, and otherwise the page that is selected.
+  let lit = [[], []];
+  const light = () => {
+    const i = hover !== null ? hover : selected;
+    lit[0].forEach((k) => nodes[k].classList.remove("lit"));
+    lit[1].forEach((k) => lines[k].classList.remove("lit"));
+    lit = i === null ? [[], []] : [[i, ...near[i]], edges[i]];
+    lit[0].forEach((k) => nodes[k].classList.add("lit"));
+    lit[1].forEach((k) => lines[k].classList.add("lit"));
     svg.classList.toggle("dim", i !== null);
-    nodes.forEach((node, k) => node.classList.toggle("lit", i !== null && (k === i || near[i].has(k))));
-    lines.forEach((line) => line.classList.toggle("lit", i !== null && (+line.dataset.a === i || +line.dataset.b === i)));
+    names();
+  };
+  const point_at = (i) => {
+    hover = i;
+    light();
   };
   nodes.forEach((node, i) => {
-    node.addEventListener("pointerenter", () => light(i));
-    node.addEventListener("pointerleave", () => light(null));
+    node.addEventListener("pointerenter", () => point_at(i));
+    node.addEventListener("pointerleave", () => point_at(null));
     node.addEventListener("focus", () => {
       // A page reached with the keyboard is brought into view.
-      const [x, y] = at[i];
-      if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.h) centre(i);
-      light(i);
+      if (!inView(i)) centre(i);
+      point_at(i);
     });
-    node.addEventListener("blur", () => light(null));
+    node.addEventListener("blur", () => point_at(null));
   });
 
+  // The page that is selected, and the panel that says what it is and lists its links.
+  const panel = main.querySelector(".gx-panel");
+  const slug = (i) => (nodes[i].getAttribute("href").match(/(?:^|\/)wiki\/([^\/#]+)\/$/) || [])[1];
+  const element = (name, className, text) => {
+    const made = document.createElement(name);
+    if (className) made.className = className;
+    if (text !== undefined) made.textContent = text;
+    return made;
+  };
+  const entry = (i) => {
+    const button = element("button", "gx-near");
+    button.type = "button";
+    button.dataset.i = i;
+    button.append(element("span", "graph-key g-" + family[i]), label[i]);
+    return button;
+  };
+  const describe = (i) => {
+    if (!panel) return;
+    const close = element("button", "gx-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close");
+    const card = element("div", "gx-card");
+    card.append(element("div", "card-title", label[i]));
+    const address = cards.addressOf(nodes[i]);
+    if (address)
+      cards.load(address).then((html) => {
+        if (selected === i && html) cards.fill(card, html);
+      });
+    const open = element("a", "gx-open", "Open this page");
+    open.href = nodes[i].getAttribute("href");
+    const linked = near[i].filter((k) => !gone(k)).sort((a, b) => lower[a].localeCompare(lower[b]));
+    const heading = element("h2", "", linked.length === 1 ? "Linked with 1 page" : "Linked with " + linked.length + " pages");
+    const list = element("ul", "gx-links-list");
+    linked.forEach((k) => {
+      const item = element("li");
+      item.append(entry(k));
+      list.append(item);
+    });
+    panel.replaceChildren(close, card, open, heading, list);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  };
+  const select = (i, bring = true) => {
+    if (selected !== null) nodes[selected].classList.remove("found");
+    selected = i;
+    const query = i !== null && slug(i) ? "?at=" + slug(i) : "";
+    window.history.replaceState(null, "", window.location.pathname + query);
+    if (i === null) {
+      if (panel) panel.hidden = true;
+      return light();
+    }
+    nodes[i].classList.add("found");
+    describe(i);
+    if (bring && !inView(i)) centre(i);
+    light();
+  };
+  // A click on a page selects it; a click on the page that is selected opens it.
+  const pick = (i) => {
+    if (i === selected) window.location.href = nodes[i].getAttribute("href");
+    else select(i);
+  };
+  if (panel) {
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest(".gx-close")) return select(null);
+      const button = event.target.closest(".gx-near");
+      if (button) select(+button.dataset.i);
+    });
+    panel.addEventListener("pointerover", (event) => {
+      const button = event.target.closest(".gx-near");
+      if (button) point_at(+button.dataset.i);
+    });
+    panel.addEventListener("pointerout", () => point_at(null));
+  }
+
   // Dragging. The background moves the view. A page moves itself, and with the module loaded
-  // the simulation moves the others; a drag is not a click, so it does not open the page.
+  // the simulation moves the others; a drag is not a click, so it selects nothing.
   let wasm = null;
   let started = false;
   let running = false;
@@ -639,17 +915,22 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   const run = () => {
     if (running || !wasm) return;
     running = true;
+    let frames = 0;
     const frame = () => {
-      const answer = wasm && ask("step\n2");
+      const answer = wasm && ask(large ? "step\n1" : "step\n2");
       if (!answer) return (running = false);
       const [state, places] = answer.split("\n");
+      const going = state === "move" || !!drag;
+      // A third of a pixel is not seen. At rest every page is put where it belongs.
+      const least = going ? unit() / 3 : 0;
       places.split(" ").forEach((text, i) => {
-        const [x, y] = text.split(",").map(Number);
-        place(i, x, y);
+        const comma = text.indexOf(",");
+        place(i, +text.slice(0, comma), +text.slice(comma + 1), least);
       });
       join();
-      names();
-      if (state === "move" || drag) requestAnimationFrame(frame);
+      frames += 1;
+      if (!large || !going || frames % 6 === 0) names();
+      if (going) requestAnimationFrame(frame);
       else running = false;
     };
     requestAnimationFrame(frame);
@@ -661,8 +942,7 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
       .load()
       .then((exports) => {
         wasm = exports;
-        const links = lines.map((line) => line.dataset.a + "-" + line.dataset.b).join(" ");
-        ask("start\n" + at.map((p) => p.join(",")).join(" ") + "\n" + links);
+        ask("start\n" + at.map((p) => p.join(",")).join(" ") + "\n" + ends.map((pair) => pair.join("-")).join(" "));
         if (drag && drag.node !== null) ask("hold\n" + drag.node + " " + at[drag.node].join(" "));
         run();
       })
@@ -684,13 +964,15 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     svg.classList.remove("moving");
     run();
   };
+  const hint = main.querySelector(".gx-hint");
   svg.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    if (hint) hint.hidden = true;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    svg.setPointerCapture(event.pointerId);
     if (fingers.size > 1) return drop();
     const node = event.target.closest(".gn");
     drag = { node: node ? +node.dataset.i : null, last: [event.clientX, event.clientY], travel: 0, moved: false };
+    dragged = false;
   });
   svg.addEventListener("pointermove", (event) => {
     if (!fingers.has(event.pointerId)) return;
@@ -707,8 +989,12 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     drag.last = [event.clientX, event.clientY];
     drag.travel += Math.hypot(dx, dy);
     if (drag.travel < 4) return;
-    drag.moved = true;
-    svg.classList.add("moving");
+    if (!drag.moved) {
+      // From here on the pointer belongs to the graph, also when it leaves the picture.
+      drag.moved = true;
+      svg.setPointerCapture(event.pointerId);
+      svg.classList.add("moving");
+    }
     const [x, y, scale] = point(event);
     if (drag.node === null) {
       view.x -= dx * scale;
@@ -734,101 +1020,186 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   svg.addEventListener(
     "click",
     (event) => {
-      if (dragged) event.preventDefault();
+      const node = event.target.closest(".gn");
+      const drew = dragged;
       dragged = false;
+      // With a modifier key the browser opens the page, in a new tab or window.
+      if (node && !drew && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+      event.preventDefault();
+      if (drew) return;
+      if (node) pick(+node.dataset.i);
+      else select(null);
     },
     true,
   );
   svg.addEventListener(
     "wheel",
     (event) => {
-      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      if (hint) hint.hidden = true;
       const [x, y] = point(event);
-      zoom(Math.exp(event.deltaY * 0.0025), x, y);
+      // A wheel turns in lines or pages on some systems; a pinch on a trackpad arrives as a
+      // wheel with the Ctrl key and small steps.
+      const turn = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+      zoom(Math.exp(turn * (event.ctrlKey ? 0.01 : 0.0015)), x, y);
     },
     { passive: false },
   );
 
-  // The bar above the graph: find a page, show or hide a family, zoom.
-  const bar = document.querySelector(".gx-bar");
-  const find = (text) => {
-    const query = text.trim().toLowerCase();
-    nodes.forEach((node) => node.classList.remove("found"));
-    if (!query) return light(null);
-    // The pages of a family that is hidden are not found.
-    const names = nodes.map((node) => (getComputedStyle(node).display === "none" ? "" : node.dataset.name));
-    let i = names.findIndex((name) => name === query);
-    if (i < 0) i = names.findIndex((name) => name.startsWith(query));
-    if (i < 0) i = names.findIndex((name) => name.includes(query));
-    if (i < 0) return light(null);
-    nodes[i].classList.add("found");
-    light(i);
-    centre(i);
+  // Find a page: the best matches are listed, and the first one stands out in the graph.
+  const tools = main.querySelector(".gx-tools");
+  const search = main.querySelector("#gx-find");
+  const results = main.querySelector("#gx-results");
+  let found = [];
+  let active = 0;
+  const mark = () => {
+    [...results.children].forEach((item, k) => item.classList.toggle("active", k === active));
+    point_at(found.length ? found[active] : null);
+    if (found.length && !inView(found[active])) centre(found[active]);
   };
-  if (bar) {
-    bar.hidden = false;
-    bar.addEventListener("submit", (event) => event.preventDefault());
-    const search = bar.querySelector("#gx-find");
-    bar.querySelectorAll("input[type=checkbox]").forEach((box) =>
-      box.addEventListener("change", () => {
-        svg.classList.toggle("hide-" + box.name, !box.checked);
-        names();
-        find(search.value);
+  const find = () => {
+    const query = search.value.trim().toLowerCase();
+    found = [];
+    active = 0;
+    if (!query) {
+      results.hidden = true;
+      return point_at(null);
+    }
+    const ranked = [];
+    lower.forEach((name, i) => {
+      if (gone(i)) return;
+      const rank = name === query ? 0 : name.startsWith(query) ? 1 : name.includes(" " + query) ? 2 : name.includes(query) ? 3 : -1;
+      if (rank >= 0) ranked.push([rank, i]);
+    });
+    ranked.sort((a, b) => a[0] - b[0] || near[b[1]].length - near[a[1]].length || a[1] - b[1]);
+    found = ranked.slice(0, 8).map((pair) => pair[1]);
+    results.replaceChildren(
+      ...found.map((i) => {
+        const item = element("li");
+        item.append(entry(i));
+        return item;
       }),
     );
-    search.addEventListener("input", () => find(search.value));
-    // One topic, one state of review: the pages outside it are left out, with their links.
+    if (!found.length) results.append(element("li", "empty", "No page with that name"));
+    results.hidden = false;
+    mark();
+  };
+  const choose = (i) => {
+    results.hidden = true;
+    search.value = "";
+    found = [];
+    hover = null;
+    select(i);
+  };
+
+  if (tools && search && results) {
+    tools.hidden = false;
+    // On a narrow screen the choices of what to show are folded away, and the graph has the room.
+    const filters = tools.querySelector(".gx-filters");
+    if (filters && window.matchMedia("(max-width: 40rem)").matches) filters.open = false;
+    tools.addEventListener("submit", (event) => event.preventDefault());
+    search.addEventListener("input", find);
+    search.addEventListener("focus", find);
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        search.value = "";
+        find();
+        search.blur();
+      } else if (found.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        active = (active + (event.key === "ArrowDown" ? 1 : -1) + found.length) % found.length;
+        mark();
+      } else if (event.key === "Enter" && found.length) {
+        event.preventDefault();
+        choose(found[active]);
+      }
+    });
+    results.addEventListener("click", (event) => {
+      const button = event.target.closest(".gx-near");
+      if (button) choose(+button.dataset.i);
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".gx-search")) results.hidden = true;
+    });
+    // A family of pages can be left out, and the graph narrowed to one topic or one state of
+    // review: the pages outside it are left out, with their links.
     const narrow = () => {
       const want = {};
-      bar.querySelectorAll("select").forEach((select) => (want[select.name] = select.value));
-      const off = nodes.map(
-        (node) =>
-          (want.topic && !(node.dataset.topic || "").split(" ").includes(want.topic)) ||
-          (want.review && node.dataset.review !== want.review),
-      );
-      nodes.forEach((node, i) => node.classList.toggle("off", !!off[i]));
-      lines.forEach((line) => line.classList.toggle("off", !!(off[+line.dataset.a] || off[+line.dataset.b])));
-      names();
-      find(search.value);
+      tools.querySelectorAll("select").forEach((select) => (want[select.name] = select.value));
+      nodes.forEach((node, i) => {
+        const out =
+          !!(want.topic && !(node.dataset.topic || "").split(" ").includes(want.topic)) ||
+          !!(want.review && node.dataset.review !== want.review);
+        if (out !== off[i]) node.classList.toggle("off", (off[i] = out));
+      });
+      lines.forEach((line, k) => line.classList.toggle("off", off[ends[k][0]] || off[ends[k][1]]));
+      after();
     };
-    bar.querySelectorAll("select").forEach((select) => select.addEventListener("change", narrow));
-    // The graph over the whole window, until the button is pressed again or Escape is.
-    const box = svg.closest(".gx-box");
-    const wide = bar.querySelector("[data-zoom=wide]");
-    const widen = (on) => {
-      box.classList.toggle("wide", on);
-      wide.setAttribute("aria-pressed", on);
-      wide.textContent = on ? "Back to the page" : "Full window";
+    const after = () => {
+      if (selected !== null && gone(selected)) select(null);
+      else if (selected !== null) describe(selected);
       show();
+      if (!results.hidden) find();
     };
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && box.classList.contains("wide")) widen(false);
-    });
-    bar.querySelectorAll("[data-zoom]").forEach((button) =>
-      button.addEventListener("click", () => {
-        if (button.dataset.zoom === "wide") {
-          widen(!box.classList.contains("wide"));
-        } else if (button.dataset.zoom === "fit") {
-          view = { ...whole };
-          show();
-        } else {
-          zoom(button.dataset.zoom === "in" ? 0.7 : 1 / 0.7);
-        }
+    tools.querySelectorAll("input[type=checkbox]").forEach((box) =>
+      box.addEventListener("change", () => {
+        svg.classList.toggle("hide-" + box.name, !box.checked);
+        if (box.checked) hidden.delete(box.name);
+        else hidden.add(box.name);
+        after();
       }),
     );
+    tools.querySelectorAll("select").forEach((select) => select.addEventListener("change", narrow));
   }
 
-  show();
-  window.addEventListener("resize", show);
+  const fit = () => {
+    view = { ...whole };
+    show();
+  };
+  const buttons = main.querySelector(".gx-zoom");
+  if (buttons) {
+    buttons.hidden = false;
+    buttons.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-zoom]");
+      if (!button) return;
+      if (button.dataset.zoom === "fit") fit();
+      else zoom(button.dataset.zoom === "in" ? 0.7 : 1 / 0.7);
+    });
+  }
+  if (hint) hint.hidden = false;
+
+  // The keyboard: the arrow keys move the view, + and - zoom, 0 shows everything, / goes to
+  // the search and Escape lets go of the page that is selected.
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest("input, select, textarea")) return;
+    const step = 90 * unit();
+    const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    if (move) {
+      view.x += move[0];
+      view.y += move[1];
+      show();
+    } else if (event.key === "+" || event.key === "=") zoom(0.7);
+    else if (event.key === "-" || event.key === "_") zoom(1 / 0.7);
+    else if (event.key === "0") fit();
+    else if (event.key === "/" && search) search.focus();
+    else if (event.key === "Escape" && selected !== null) select(null);
+    else return;
+    event.preventDefault();
+  });
+
+  new ResizeObserver(() => {
+    size = [svg.clientWidth || 1, svg.clientHeight || 1];
+    show();
+  }).observe(svg);
+  draw();
 
   // A link from a page's neighbourhood names the page to show.
   const wanted = new URLSearchParams(window.location.search).get("at");
-  const i = wanted ? nodes.findIndex((node) => node.getAttribute("href").endsWith("/wiki/" + wanted + "/")) : -1;
+  const i = wanted ? nodes.findIndex((node, k) => slug(k) === wanted) : -1;
   if (i >= 0) {
-    nodes[i].classList.add("found");
     zoom(0.6);
     centre(i);
-    light(i);
+    select(i, false);
   }
 })();

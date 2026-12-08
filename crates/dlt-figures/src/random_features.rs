@@ -28,6 +28,13 @@ const PENALTIES: [(&str, f64); 6] = [
 pub static FIGURE: Figure = Figure {
     id: "double-descent-random-features",
     title: "Test error of random features regression, simulated",
+    about: "A simulation of the random features model with *n* = 40 samples in *d* = 10 dimensions. The inputs \
+            are uniform on the sphere of radius √*d*, the target is linear with a coefficient vector of norm \
+            one, and the labels carry Gaussian noise. The *m* features are ReLU units with weights uniform on \
+            the unit sphere; only the readout is fitted, by ridge regression with penalty *λ*. For each *m* the \
+            test error is computed in closed form, and the mean over 20 draws of the data and the features is \
+            shown. The grey curve is the same with almost no penalty.",
+    file: file!(),
     controls: &[
         Control {
             name: "penalty",

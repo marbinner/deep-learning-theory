@@ -14,6 +14,13 @@ use crate::{Args, Control, Figure, Kind};
 pub static FIGURE: Figure = Figure {
     id: "double-descent-least-squares",
     title: "Risk of minimum-norm least squares on isotropic features",
+    about: "The curve is the limiting risk of the minimum-norm least squares estimator as the ratio *p*/*n* of \
+            parameters to samples varies, for noise of variance one, split into its variance and its squared \
+            bias. The dots are a simulation with *n* samples: input matrices with independent standard normal \
+            entries are drawn (64 for *n* = 25, 24 for 50, 6 for 100, 2 for 200), the risk given the inputs is \
+            computed in closed form for each, and the mean is shown. A model with *p* features uses the first \
+            *p* columns of the same matrix.",
+    file: file!(),
     controls: &[
         Control {
             name: "snr",

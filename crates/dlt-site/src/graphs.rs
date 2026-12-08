@@ -10,7 +10,7 @@ use dlt_graph::draw::{self, Group, Link, Node};
 use dlt_graph::force::Simulation;
 use dlt_graph::layered;
 
-use crate::page::{Ctx, layout};
+use crate::page::{Ctx, layout, view};
 
 /// The families of notes, which the drawings tell apart by colour, with their names.
 const FAMILIES: [(&str, &str); 4] = [
@@ -163,10 +163,21 @@ fn topics(ctx: &Ctx) -> Vec<Vec<usize>> {
     topics
 }
 
-/// The whole graph: every page except the pages about the wiki itself, and every link.
-pub fn graph_page(ctx: &Ctx) -> String {
+/// The whole graph as it is drawn: every page except the pages about the wiki itself and the
+/// pages without a link, every link, and where the force simulation puts each page.
+struct Whole {
+    /// The notes that are shown, in the order of the nodes.
+    shown: Vec<usize>,
+    nodes: Vec<Node>,
+    links: Vec<Link>,
+    at: Vec<(f64, f64)>,
+    /// For each note, the hubs it belongs to.
+    topics: Vec<Vec<usize>>,
+}
+
+fn whole(ctx: &Ctx) -> Whole {
     // One link for each pair of pages. A typed relation names it; otherwise it is a plain
-    // link. The pages about the wiki itself are left out, and so is a page without any link.
+    // link.
     let about_content = |i: usize| ctx.vault.notes[i].kind != NoteType::Meta;
     let mut seen = BTreeSet::new();
     let mut pairs: Vec<(usize, usize, &str)> = Vec::new();
@@ -202,14 +213,6 @@ pub fn graph_page(ctx: &Ctx) -> String {
             }
         })
         .collect();
-    // What the reader can narrow the graph to: the topics and the review states that occur.
-    let hubs: BTreeSet<usize> = shown.iter().flat_map(|&i| topics[i].iter().copied()).collect();
-    let mut hubs: Vec<usize> = hubs.into_iter().collect();
-    hubs.sort_by_key(|&hub| ctx.vault.notes[hub].title.to_lowercase());
-    let states: Vec<(&str, &str)> = REVIEW_VALUES
-        .into_iter()
-        .filter(|(key, _)| shown.iter().any(|&i| ctx.vault.notes[i].review.as_deref() == Some(key)))
-        .collect();
     let links: Vec<Link> = pairs
         .into_iter()
         .map(|(from, to, kind)| Link {
@@ -221,53 +224,91 @@ pub fn graph_page(ctx: &Ctx) -> String {
     let ends: Vec<(usize, usize)> = links.iter().map(|link| (link.from, link.to)).collect();
     let mut simulation = Simulation::new(nodes.len(), &ends);
     simulation.settle();
+    Whole {
+        shown,
+        nodes,
+        links,
+        at: simulation.at,
+        topics,
+    }
+}
+
+/// The whole graph as a small picture, for a page that links to it.
+pub fn sketch(ctx: &Ctx) -> Markup {
+    let whole = whole(ctx);
+    PreEscaped(draw::sketch(&whole.nodes, &whole.links, &whole.at))
+}
+
+/// The whole graph, over the whole window.
+pub fn graph_page(ctx: &Ctx) -> String {
+    let Whole {
+        shown,
+        nodes,
+        links,
+        at,
+        topics,
+    } = whole(ctx);
+    // What the reader can narrow the graph to: the topics and the review states that occur.
+    let hubs: BTreeSet<usize> = shown.iter().flat_map(|&i| topics[i].iter().copied()).collect();
+    let mut hubs: Vec<usize> = hubs.into_iter().collect();
+    hubs.sort_by_key(|&hub| ctx.vault.notes[hub].title.to_lowercase());
+    let states: Vec<(&str, &str)> = REVIEW_VALUES
+        .into_iter()
+        .filter(|(key, _)| shown.iter().any(|&i| ctx.vault.notes[i].review.as_deref() == Some(key)))
+        .collect();
     let summary = "Every page of the wiki and every link between two pages.";
     let main = html! {
-        article {
-            header.page-head {
-                h1.page-title { "Graph" }
-                p.page-summary { (summary) }
-            }
-            div.body {
-                div.gx-box {
-                    form.gx-bar hidden {
-                        input #gx-find type="search" placeholder="Find a page" aria-label="Find a page in the graph";
+        main #content .gx-main {
+            h1.gx-title { "Graph" " " span.count { (nodes.len()) " pages, " (links.len()) " links" } }
+            div.gx-frame { (PreEscaped(draw::explorer(&nodes, &links, &at))) }
+            form.gx-tools hidden {
+                div.gx-search {
+                    input #gx-find type="search" placeholder="Find a page" aria-label="Find a page in the graph" autocomplete="off";
+                    ul #gx-results hidden {}
+                }
+                details.gx-filters open {
+                    summary { "Show" }
+                    div.gx-families {
                         @for (key, name) in FAMILIES {
                             label { input type="checkbox" name=(key) checked; span class={ "graph-key g-" (key) } {} (name) }
                         }
-                        @if hubs.len() > 1 {
-                            select name="topic" aria-label="Show one topic" {
-                                option value="" { "All topics" }
-                                @for &hub in &hubs { option value=(ctx.vault.notes[hub].slug) { (ctx.vault.notes[hub].title) } }
-                            }
-                        }
-                        @if states.len() > 1 {
-                            select name="review" aria-label="Show the pages in one state of review" {
-                                option value="" { "Checked or not" }
-                                @for (key, label) in &states { option value=(key) { (label) } }
-                            }
-                        }
-                        span.gx-zoom {
-                            button type="button" data-zoom="in" aria-label="Zoom in" { "+" }
-                            button type="button" data-zoom="out" aria-label="Zoom out" { "−" }
-                            button type="button" data-zoom="fit" { "Show all" }
-                            button type="button" data-zoom="wide" aria-pressed="false" { "Full window" }
+                    }
+                    @if hubs.len() > 1 {
+                        select name="topic" aria-label="Show one topic" {
+                            option value="" { "All topics" }
+                            @for &hub in &hubs { option value=(ctx.vault.notes[hub].slug) { (ctx.vault.notes[hub].title) } }
                         }
                     }
-                    div.gx-frame { (PreEscaped(draw::explorer(&nodes, &links, &simulation.at))) }
+                    @if states.len() > 1 {
+                        select name="review" aria-label="Show the pages in one state of review" {
+                            option value="" { "Checked or not" }
+                            @for (key, label) in &states { option value=(key) { (label) } }
+                        }
+                    }
                 }
-                p.graph-note {
-                    "Each dot is a page that is linked with another, larger the more links it has. Click a page to open it. "
-                    "Drag the background to move, and a page to rearrange the graph around it. "
-                    "Zoom with the buttons, or with the wheel while the Ctrl key is held. "
-                    "A name for which there is no room appears when the page is pointed at or the graph is enlarged."
+            }
+            div.gx-zoom hidden {
+                button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in (+)" { "+" }
+                button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out (−)" { "−" }
+                button type="button" data-zoom="fit" title="Show the whole graph (0)" { "Show all" }
+            }
+            aside.gx-panel hidden aria-label="The page that is selected" {}
+            p.gx-hint hidden {
+                "Drag to move. Scroll to zoom. Click a page to see what it is linked with; drag a page to rearrange the graph around it."
+            }
+            noscript {
+                div.gx-plain {
+                    (legend())
+                    p { "Each dot is a page, larger the more links it has, and opens that page. Moving, zooming and searching need JavaScript." }
                 }
-                noscript { (legend()) }
-                p { "The same graph as data: " a href="../graph.json" { "graph.json" } ". The statements alone, ordered by what depends on what: the " a href="../map/" { "map of statements" } "." }
             }
         }
     };
-    layout(ctx, "Graph", summary, main)
+    let tools = html! {
+        a href="../map/" { "Map of statements" }
+        a href="../graph.json" { "Data" }
+    };
+    view(ctx, "Graph", summary, ("../", "Back to the wiki"), tools, main)
 }
 
 /// The statements in layers, each to the right of everything that it depends on.

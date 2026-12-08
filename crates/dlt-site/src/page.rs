@@ -26,7 +26,7 @@ impl Ctx<'_> {
         note_href(self.prefix, &self.vault.notes[i])
     }
 
-    fn note_link(&self, i: usize) -> Markup {
+    pub(crate) fn note_link(&self, i: usize) -> Markup {
         let note = &self.vault.notes[i];
         html! { a.wikilink href=(self.href(i)) title=(note.summary) { (note.title) } }
     }
@@ -79,6 +79,56 @@ impl Ctx<'_> {
     }
 }
 
+fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
+    let pre = ctx.prefix;
+    let cfg = ctx.cfg;
+    html! {
+        head {
+            meta charset="utf-8";
+            meta name="viewport" content="width=device-width, initial-scale=1";
+            title {
+                @if title == cfg.title { (title) } @else { (title) " · " (cfg.title) }
+            }
+            meta name="description" content=(description);
+            link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css" };
+            link rel="stylesheet" href={ (pre) "assets/style.css" };
+            script defer src={ (pre) "assets/site.js" } {}
+        }
+    }
+}
+
+/// A page that fills the window: a figure, or the graph. In place of the sidebar it has a
+/// narrow bar with the way back, so that what it shows has all the room. `back` is the page
+/// to go back to and its name, `tools` stands at the end of the bar, and `main` is the
+/// `main` element with the id `content`.
+pub fn view(ctx: &Ctx, title: &str, description: &str, back: (&str, &str), tools: Markup, main: Markup) -> String {
+    let pre = ctx.prefix;
+    let home = if pre.is_empty() { "./" } else { pre };
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            (head(ctx, title, description))
+            body.view data-prefix=(pre) {
+                a.skip href="#content" { "Skip to content" }
+                header.viewbar {
+                    a.brand href=(home) title={ (ctx.cfg.title) ": front page" } {
+                        span.brand-mark aria-hidden="true" { "∇" }
+                        span.brand-text { (ctx.cfg.title) }
+                    }
+                    a.view-back href=(back.0) data-back {
+                        span aria-hidden="true" { "←" }
+                        " "
+                        (back.1)
+                    }
+                    span.view-tools { (tools) }
+                }
+                (main)
+            }
+        }
+    }
+    .into_string()
+}
+
 pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String {
     let pre = ctx.prefix;
     let home = if pre.is_empty() { "./" } else { pre };
@@ -86,17 +136,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
     html! {
         (DOCTYPE)
         html lang="en" {
-            head {
-                meta charset="utf-8";
-                meta name="viewport" content="width=device-width, initial-scale=1";
-                title {
-                    @if title == cfg.title { (title) } @else { (title) " · " (cfg.title) }
-                }
-                meta name="description" content=(description);
-                link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css" };
-                link rel="stylesheet" href={ (pre) "assets/style.css" };
-                script defer src={ (pre) "assets/site.js" } {}
-            }
+            (head(ctx, title, description))
             body data-prefix=(pre) {
                 a.skip href="#content" { "Skip to content" }
                 header.topbar {
@@ -127,6 +167,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                                 li { a href={ (pre) "bibliography/" } { "Bibliography" } }
                                 li { a href={ (pre) "graph/" } { "Graph" } }
                                 li { a href={ (pre) "map/" } { "Map of statements" } }
+                                li { a href={ (pre) "figures/" } { "Figures" } }
                                 li { a href={ (pre) "all/" } { "All pages" } }
                                 li { a href={ (pre) "wanted/" } { "Wanted pages" } }
                                 li { a href={ (pre) "symbols/" } { "Symbol index" } }
@@ -439,11 +480,197 @@ fn reference(ctx: &Ctx, i: usize) -> Markup {
     }
 }
 
+/// The parts of a rendered page: what stands before the first heading of a section, and
+/// then each such heading with what follows it.
+fn sections(html: &str) -> (&str, Vec<(&str, &str)>) {
+    let mut starts: Vec<usize> = html.match_indices("<h2").map(|(at, _)| at).collect();
+    let lead = &html[..starts.first().copied().unwrap_or(html.len())];
+    starts.push(html.len());
+    let parts = starts
+        .windows(2)
+        .map(|pair| {
+            let part = &html[pair[0]..pair[1]];
+            let end = part.find("</h2>").map_or(part.len(), |at| at + 5);
+            (&part[..end], &part[end..])
+        })
+        .collect();
+    (lead, parts)
+}
+
+/// A section that ends in a list whose every item is a link, a dash and a description: ways
+/// into the wiki. Gives what stands before the list, and the link and the description of
+/// each item.
+fn ways(content: &str) -> Option<(&str, Vec<(&str, &str)>)> {
+    let open = content.find("<ul>")?;
+    let close = content.rfind("</ul>")?;
+    if close < open || !content[close + 5..].trim().is_empty() || content[open + 4..close].contains("<ul") {
+        return None;
+    }
+    let mut items = Vec::new();
+    for item in content[open + 4..close]
+        .split("</li>")
+        .map(str::trim)
+        .filter(|item| !item.is_empty())
+    {
+        let item = item.strip_prefix("<li>")?.trim();
+        let end = item.starts_with("<a ").then(|| item.find("</a>")).flatten()? + 4;
+        items.push((&item[..end], item[end..].trim_start().strip_prefix('—')?.trim()));
+    }
+    (!items.is_empty()).then_some((&content[..open], items))
+}
+
+/// "1 page", "3 pages".
+fn counted(count: usize, one: &str, many: &str) -> String {
+    format!("{count} {}", if count == 1 { one } else { many })
+}
+
+/// The front page: what the wiki is, the ways into it, and what the site offers. The words
+/// and the ways in are the home note's. The numbers are counted and the tools are the site's.
+pub fn home(ctx: &Ctx, i: usize) -> String {
+    let note = &ctx.vault.notes[i];
+    let pre = ctx.prefix;
+    let notes = &ctx.vault.notes;
+    let (lead, parts) = sections(&ctx.an.rendered[i].html);
+    let count = |keep: fn(&Note) -> bool| notes.iter().filter(|note| keep(note)).count();
+    let planned = ctx.an.wanted.values().filter(|wanted| !wanted.listed_on.is_empty()).count();
+    let originals = count(Note::is_original);
+    let figures = dlt_figures::all().len();
+    let numbers = [
+        (count(|note| note.kind.is_knowledge()), "article", "articles", "all/"),
+        (count(|note| note.kind.is_statement()), "statement", "statements", "map/"),
+        (count(|note| note.kind == NoteType::Paper), "paper", "papers", "bibliography/"),
+        (figures, "figure", "figures", "figures/"),
+        (planned, "page to write", "pages to write", "wanted/"),
+    ];
+    // What a hub holds: the pages that name it as their home, and the planned pages it lists.
+    let holds = |link: &str| -> Option<String> {
+        let href = link.split("href=\"").nth(1)?.split('"').next()?;
+        let hub = (0..notes.len()).find(|&n| ctx.href(n) == href)?;
+        let written = notes
+            .iter()
+            .filter(|note| note.linked("home").iter().any(|home| ctx.vault.resolve(&home.target) == Some(hub)))
+            .count();
+        let planned = ctx.an.wanted.values().filter(|wanted| wanted.listed_on.contains(&hub)).count();
+        match (written, planned) {
+            (0, 0) => None,
+            (0, _) => Some(format!("{planned} planned")),
+            (_, 0) => Some(counted(written, "page", "pages")),
+            _ => Some(format!("{} · {planned} planned", counted(written, "page", "pages"))),
+        }
+    };
+    let tools = [
+        (
+            "graph/",
+            "Graph",
+            "Every page and every link between two pages, to move through.".to_string(),
+        ),
+        (
+            "map/",
+            "Map of statements",
+            "Definitions, assumptions, results and conjectures, each to the right of what it depends on.".to_string(),
+        ),
+        (
+            "figures/",
+            "Figures",
+            format!(
+                "{}, drawn again in your browser as you move the controls.",
+                counted(figures, "interactive figure", "interactive figures")
+            ),
+        ),
+        (
+            "bibliography/",
+            "Bibliography",
+            "Every paper the wiki cites, with search, and as BibTeX.".to_string(),
+        ),
+        (
+            "symbols/",
+            "Symbol index",
+            "What every symbol stands for, and where that is declared.".to_string(),
+        ),
+        (
+            "research/",
+            "Original research",
+            format!(
+                "{} first published here, kept apart from published work, and the experiments that are run again on every change.",
+                match originals {
+                    0 => "Conjectures, proofs and derivations".to_string(),
+                    _ => counted(originals, "contribution", "contributions"),
+                }
+            ),
+        ),
+        (
+            "wanted/",
+            "Wanted pages",
+            format!(
+                "{} that nobody has written yet. Each one is an invitation.",
+                counted(planned, "planned page", "planned pages")
+            ),
+        ),
+        ("all/", "All pages", "Every page of the wiki, by type.".to_string()),
+    ];
+    let tools = html! {
+        section.home-section {
+            div.body { h2 #tools { "Tools" } }
+            ul.tools {
+                @for (href, name, words) in &tools {
+                    li { a.tool-name href={ (pre) (href) } { (name) } span.tool-words { (words) } }
+                }
+            }
+        }
+    };
+    // The tools stand after the last list of ways in, or before the first section.
+    let last_ways = parts.iter().rposition(|(_, content)| ways(content).is_some());
+    let main = html! {
+        article.home {
+            header.home-hero {
+                div.home-words {
+                    h1.home-title { (ctx.cfg.title) }
+                    p.home-lede { (note.summary) }
+                    div.body { (PreEscaped(lead)) }
+                    ul.home-numbers {
+                        @for (number, one, many, href) in numbers {
+                            li { a href={ (pre) (href) } { strong { (number) } " " @if number == 1 { (one) } @else { (many) } } }
+                        }
+                    }
+                }
+                a.home-graph href={ (pre) "graph/" } {
+                    (crate::graphs::sketch(ctx))
+                    span { "The graph of all pages" }
+                }
+            }
+            @if last_ways.is_none() { (tools) }
+            @for (k, (heading, content)) in parts.iter().enumerate() {
+                section.home-section {
+                    div.body { (PreEscaped(heading)) }
+                    @if let Some((before, items)) = ways(content) {
+                        div.body { (PreEscaped(before)) }
+                        ul.ways {
+                            @for (link, words) in items {
+                                li {
+                                    span.way-name { (PreEscaped(link)) }
+                                    span.way-words { (PreEscaped(words)) }
+                                    @if let Some(holds) = holds(link) { span.way-count { (holds) } }
+                                }
+                            }
+                        }
+                    } @else {
+                        div.body { (PreEscaped(content)) }
+                    }
+                }
+                @if last_ways == Some(k) { (tools) }
+            }
+        }
+    };
+    layout(ctx, &ctx.cfg.title, &note.summary, main)
+}
+
 pub fn article(ctx: &Ctx, i: usize) -> String {
     let note = &ctx.vault.notes[i];
+    if note.kind == NoteType::Home {
+        return home(ctx, i);
+    }
     let rendered = &ctx.an.rendered[i];
-    let is_home = note.kind == NoteType::Home;
-    let title = if is_home { ctx.cfg.title.as_str() } else { note.title.as_str() };
+    let title = note.title.as_str();
 
     let mut cited = ctx.an.cites[i].clone();
     cited.sort_by_key(|&p| ctx.vault.notes[p].name.clone());
@@ -468,7 +695,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 (tabs(ctx, note))
                 h1.page-title { (title) }
                 p.page-summary { (note.summary) }
-                @if !is_home && note.kind != NoteType::Meta { (badges(note)) }
+                @if note.kind != NoteType::Meta { (badges(note)) }
             }
             (review_notice(note))
             (infobox(ctx, i))
@@ -501,8 +728,8 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     ol { @for &p in &cited { (reference(ctx, p)) } }
                 }
             }
-            @if !is_home && note.kind != NoteType::Meta { (crate::graphs::neighbourhood(ctx, i)) }
-            @if !backlinks.is_empty() && !is_home {
+            @if note.kind != NoteType::Meta { (crate::graphs::neighbourhood(ctx, i)) }
+            @if !backlinks.is_empty() {
                 details.backlinks {
                     summary {
                         @if note.kind == NoteType::Paper { "Cited by " } @else { "What links here " }
@@ -511,12 +738,10 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     ul { @for &b in &backlinks { li { (ctx.note_link(b)) } } }
                 }
             }
-            @if !is_home {
-                p.categories {
-                    "Categories: "
-                    a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
-                    @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
-                }
+            p.categories {
+                "Categories: "
+                a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
+                @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
             }
         }
     };

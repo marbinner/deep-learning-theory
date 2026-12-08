@@ -21,7 +21,10 @@ impl Site {
         let dir = std::env::temp_dir().join(format!("dlt-site-test-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let site = Site { dir };
-        site.write("Home.md", "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]] and [[Rules]].\n");
+        site.write(
+            "Home.md",
+            "---\ntype: home\nsummary: Home.\n---\nSee [[Rules]].\n\n## Ways in\n\nWhere to start.\n\n- [[Topic]] — a hub, with an [[Article]].\n\n## More\n\nWords.\n",
+        );
         site.write(
             "hubs/Topic.md",
             "---\ntype: hub\nsummary: A hub.\n---\n- [[Article]] — an article.\n",
@@ -33,7 +36,7 @@ impl Site {
         );
         site.write(
             "concepts/Article.md",
-            "---\ntype: concept\nsummary: An article.\nhome: \"[[Topic]]\"\nstatus: partial\nreview: draft\n---\nIntroduction.\n\n![[Main theorem]]\n",
+            "---\ntype: concept\nsummary: An article.\nhome: \"[[Topic]]\"\nstatus: partial\nreview: draft\n---\nIntroduction.\n\n![[Main theorem]]\n\n```widget\nid: double-descent-least-squares\ncaption: The [[risk]] in the [[main theorem]].\n```\n",
         );
         site.write(
             "results/Main theorem.md",
@@ -125,9 +128,110 @@ fn the_graph_shows_every_linked_page_once() {
     assert!(part(svg, "href=\"../wiki/smith2020result/\"", ">").contains("data-topic=\"topic\""));
     // With one topic and one state there is nothing to choose between.
     assert!(!page.contains("<select"));
-    assert!(page.contains("data-zoom=\"wide\""));
-    // The page lists the graph in its sidebar and offers the data.
-    assert!(page.contains("href=\"../graph/\"") && page.contains("href=\"../graph.json\""));
+    // The graph has the whole window: a bar with the way back in place of the sidebar. What
+    // works the graph is hidden until the script that works it has run.
+    assert!(page.contains("<body class=\"view\"") && !page.contains("class=\"sidebar\""));
+    assert!(page.contains("<a class=\"view-back\" href=\"../\" data-back>"));
+    assert!(page.contains("<form class=\"gx-tools\" hidden>") && page.contains("<div class=\"gx-zoom\" hidden>"));
+    assert!(page.contains("<aside class=\"gx-panel\" hidden"));
+    assert!(page.contains("href=\"../graph.json\"") && page.contains("href=\"../map/\""));
+    // Every other page lists the graph in its sidebar.
+    assert!(site.page("map/index.html").contains("href=\"../graph/\""));
+}
+
+#[test]
+fn a_figure_has_a_page_of_its_own() {
+    let site = Site::new("figure");
+    let id = "double-descent-least-squares";
+    // The article holds a card: a small picture, the title and the caption. It opens the
+    // figure's page and has neither the drawing nor the controls.
+    let article = site.page("wiki/article/index.html");
+    let card = part(&article, "<figure class=\"widget\"", "</figure>");
+    assert_eq!(card.matches(&format!("href=\"../../figures/{id}/\"")).count(), 2, "{card}");
+    assert!(card.contains("<svg class=\"fig fig-thumb\"") && card.contains("<figcaption>The <a "));
+    assert!(!article.contains("fig-controls") && !article.contains("data-hover"));
+    // The page of the figure fills the window. It has the controls, the drawing at the size
+    // of a wide window, the caption with its links, and the way back to the article.
+    let page = site.page(&format!("figures/{id}/index.html"));
+    assert!(page.contains("<body class=\"view\"") && page.contains(&format!("data-figure=\"{id}\"")));
+    assert!(page.contains("<a class=\"view-back\" href=\"../../wiki/article/\" data-back>"));
+    assert!(part(&page, "<a class=\"view-back\"", "</a>").ends_with("Article"));
+    assert!(page.contains("<form class=\"fig-controls\" hidden>") && page.contains("<fieldset class=\"fig-control fig-steps\">"));
+    assert!(page.contains("viewBox=\"0 0 1040 600\"") && page.contains("<table>"));
+    let shows = part(&page, "What it shows", "How it is computed");
+    assert!(
+        shows.contains("href=\"../../wiki/risk/\"") && shows.contains("href=\"../../wiki/main-theorem/\""),
+        "{shows}"
+    );
+    assert!(shows.contains("From <a") && shows.contains("href=\"../../wiki/article/\""));
+    assert!(page.contains("The curve is the limiting risk") && page.contains("crates/dlt-figures/src/least_squares.rs"));
+    assert!(page.contains("<title>Risk of minimum-norm least squares on isotropic features · Test</title>"));
+    // A figure that no page shows has a page all the same, which leads back to the list.
+    let unused = site.page("figures/double-descent-random-features/index.html");
+    assert!(unused.contains("<a class=\"view-back\" href=\"../\" data-back>") && !unused.contains("What it shows"));
+    // The list has every figure, with where it is shown, and the search finds a figure.
+    let list = site.page("figures/index.html");
+    assert_eq!(list.matches("<figure class=\"widget\"").count(), dlt_figures::all().len());
+    assert!(list.contains(&format!("href=\"{id}/\"")) && list.contains("Shown on <a"));
+    assert_eq!(list.matches("Shown on ").count(), 1);
+    assert!(site.page("search.json").contains(&format!("\"u\":\"figures/{id}/\"")));
+    assert!(site.page("wiki/risk/index.html").contains("href=\"../../figures/\""));
+}
+
+#[test]
+fn the_front_page_shows_the_ways_in_and_the_tools() {
+    let site = Site::new("home");
+    let page = site.page("index.html");
+    // What stands before the first section is the introduction, beside a sketch of the graph.
+    let hero = part(&page, "<header class=\"home-hero\">", "</header>");
+    assert!(hero.contains("<h1 class=\"home-title\">Test</h1>") && hero.contains("<p class=\"home-lede\">Home.</p>"));
+    assert!(hero.contains("See <a ") && hero.contains("<svg class=\"gs\"") && hero.contains("href=\"graph/\""));
+    // What is counted: one article, five statements, one paper, the figures.
+    for number in [
+        "<strong>1</strong> article<",
+        "<strong>5</strong> statements<",
+        "<strong>1</strong> paper<",
+    ] {
+        assert!(hero.contains(number), "{number}: {hero}");
+    }
+    assert!(hero.contains(&format!("<strong>{}</strong> figures<", dlt_figures::all().len())));
+    // A list of links with descriptions is a grid of boxes. A box says how much its hub holds.
+    let ways = part(&page, "<ul class=\"ways\">", "</ul>");
+    assert_eq!(ways.matches("<li>").count(), 1);
+    assert!(ways.contains("<span class=\"way-name\"><a href=\"wiki/topic/\""), "{ways}");
+    assert!(
+        ways.contains("<span class=\"way-words\">a hub, with an <a href=\"wiki/article/\""),
+        "{ways}"
+    );
+    assert!(ways.contains("<span class=\"way-count\">1 page</span>"), "{ways}");
+    // The section keeps its heading and what it says before the list, and the list is not
+    // shown a second time.
+    assert!(page.contains("<h2 id=\"ways-in\">Ways in</h2>") && page.contains("<p>Where to start.</p>"));
+    assert_eq!(page.matches("a hub, with an").count(), 1);
+    // The tools stand after the ways in and before the rest of the text.
+    let (ways_at, tools_at, more_at) = (
+        page.find("class=\"ways\"").unwrap(),
+        page.find("id=\"tools\"").unwrap(),
+        page.find("id=\"more\"").unwrap(),
+    );
+    assert!(ways_at < tools_at && tools_at < more_at);
+    let tools = part(&page, "<ul class=\"tools\">", "</ul>");
+    for href in [
+        "graph/",
+        "map/",
+        "figures/",
+        "bibliography/",
+        "symbols/",
+        "research/",
+        "wanted/",
+        "all/",
+    ] {
+        assert!(
+            tools.contains(&format!("<a class=\"tool-name\" href=\"{href}\">")),
+            "{href}: {tools}"
+        );
+    }
+    assert!(page.contains("<p>Words.</p>"));
 }
 
 #[test]
