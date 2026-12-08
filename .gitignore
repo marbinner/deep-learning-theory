@@ -1,5 +1,7 @@
 /target
 /dist
+# The ready-made program that ./dlt fetches.
+/.dlt/
 # Obsidian keeps per-user window state here.
 wiki/.obsidian/workspace*.json
 wiki/.obsidian/cache

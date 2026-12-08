@@ -1,0 +1,155 @@
+name: Tool
+
+# The tool as a ready-made program, so that nobody needs Rust to check a page: `./dlt` fetches
+# the program for the machine it runs on. When the tool changes on the main branch, it is built
+# for the usual kinds of machine, each program is tried with `./dlt check` on such a machine,
+# and only then are they published as the release that `./dlt` fetches.
+# A branch whose name begins with "tool-" is built and tried in the same way, and not published.
+on:
+  push:
+    branches: [main, "tool-**"]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "dlt"
+      - ".github/workflows/tool.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build for ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux programs are linked against musl, and so need no library of the system they run on.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            packages: musl-tools
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            packages: musl-tools
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          # The formula renderer has C code that Microsoft's compiler does not take, so the
+          # Windows program is built with GCC, on Linux. A release does not wait for it.
+          - target: x86_64-pc-windows-gnu
+            os: ubuntu-latest
+            packages: mingw-w64
+            optional: true
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optional || false }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Nothing that the build runs can write to the repository.
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install the C compiler for this target
+        if: matrix.packages
+        run: sudo apt-get update && sudo apt-get install --yes ${{ matrix.packages }}
+      - name: Build
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: "true"
+          # On an ARM machine the musl compiler has this name too.
+          CC_aarch64_unknown_linux_musl: musl-gcc
+        run: cargo build --locked --release --package dlt --target ${{ matrix.target }}
+      - name: Pack
+        shell: bash
+        run: |
+          mkdir packages
+          cd "target/${{ matrix.target }}/release"
+          if [ -f dlt.exe ]; then
+            zip "$GITHUB_WORKSPACE/packages/dlt-${{ matrix.target }}.zip" dlt.exe
+          else
+            tar -czf "$GITHUB_WORKSPACE/packages/dlt-${{ matrix.target }}.tar.gz" dlt
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dlt-${{ matrix.target }}
+          path: packages/*
+          if-no-files-found: error
+
+  try:
+    name: Try on ${{ matrix.os }} ${{ matrix.target }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: ubuntu-24.04-arm
+          - os: macos-latest
+          # The program for Macs with an Intel processor, run by the translator of an ARM one.
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            optional: true
+          - os: windows-latest
+            optional: true
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optional || false }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      # What a contributor without Rust does, with the packages of this build in place of a release.
+      - name: Check the wiki with the program for this machine
+        shell: bash
+        env:
+          DLT_TARGET: ${{ matrix.target }}
+        run: |
+          (cd packages && { sha256sum dlt-* 2> /dev/null || shasum -a 256 dlt-*; } > SHA256SUMS)
+          cat packages/SHA256SUMS
+          DLT_FROM="$PWD/packages" ./dlt --version
+          DLT_FROM="$PWD/packages" ./dlt check
+          DLT_FROM="$PWD/packages" ./dlt wanted --limit 3
+
+  publish:
+    name: Publish
+    needs: [build, try]
+    # Only what is on the main branch becomes the program that everybody fetches.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the programs as the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd packages
+          sha256sum dlt-* > SHA256SUMS
+          cat SHA256SUMS
+          tag="dlt-${GITHUB_SHA::7}"
+          notes="The tool as it is at commit ${GITHUB_SHA}, built by the workflow \"Tool\" for each kind of machine below and tried there with \`./dlt check\`. \`./dlt\` in a checkout fetches the right one and compares it with SHA256SUMS; nothing has to be installed."
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" dlt-* SHA256SUMS --clobber
+          else
+            gh release create "$tag" dlt-* SHA256SUMS --target "$GITHUB_SHA" --latest --title "dlt at ${GITHUB_SHA::7}" --notes "$notes"
+          fi

@@ -1,0 +1,116 @@
+#!/bin/sh
+# The tool of this repository, for a machine without Rust.
+#
+#   ./dlt check          every command of `cargo run -- <command>`, with the same arguments
+#
+# It fetches the program that the repository's own checks built for this kind of machine,
+# compares it with the checksum published beside it, keeps it in .dlt/ and runs it. Once a day
+# at most it asks whether there is a newer one. The program is the tool as it is on the main
+# branch, which is also what checks a pull request.
+#
+# With Rust installed, `cargo run --` builds the same program from this checkout. A change to
+# the tool itself, to a figure or to an experiment needs that.
+#
+#   DLT_FROM=<folder>   take the package and SHA256SUMS from a folder, not from the network
+#   DLT_TARGET=<name>   the kind of machine, where it is not recognised (the names are below)
+set -eu
+
+repo="https://github.com/marbinner/deep-learning-theory"
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+home="$root/.dlt"
+
+fail() {
+  echo "dlt: $*" >&2
+  exit 2
+}
+
+target=${DLT_TARGET:-}
+if [ -z "$target" ]; then
+  case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64 | Linux-amd64) target=x86_64-unknown-linux-musl ;;
+    Linux-aarch64 | Linux-arm64) target=aarch64-unknown-linux-musl ;;
+    Darwin-arm64) target=aarch64-apple-darwin ;;
+    Darwin-x86_64) target=x86_64-apple-darwin ;;
+    MINGW*-x86_64 | MSYS*-x86_64 | CYGWIN*-x86_64) target=x86_64-pc-windows-gnu ;;
+    *) fail "there is no ready-made program for $(uname -s) on $(uname -m). Install Rust (https://rustup.rs) and write \`cargo run --\` in place of \`./dlt\`." ;;
+  esac
+fi
+case "$target" in
+  *windows*)
+    name=dlt.exe
+    package="dlt-$target.zip"
+    ;;
+  *)
+    name=dlt
+    package="dlt-$target.tar.gz"
+    ;;
+esac
+program="$home/$name"
+
+# fetch <file of the release> <where to put it>
+fetch() {
+  if [ -n "${DLT_FROM:-}" ]; then
+    cp "$DLT_FROM/$1" "$2"
+  elif command -v curl > /dev/null 2>&1; then
+    curl --fail --silent --show-error --location --retry 2 --output "$2" "$repo/releases/latest/download/$1"
+  elif command -v wget > /dev/null 2>&1; then
+    wget --quiet --output-document "$2" "$repo/releases/latest/download/$1"
+  else
+    echo "neither curl nor wget is installed" >&2
+    return 1
+  fi
+}
+
+# The SHA-256 checksum of a file, or nothing where no program computes one.
+checksum() {
+  if command -v sha256sum > /dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum > /dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
+# Whether the program is there and was compared with the newest release within the last day.
+fresh() {
+  [ -x "$program" ] && [ -z "${DLT_FROM:-}" ] && [ -n "$(find "$home/asked" -mtime -1 2> /dev/null)" ]
+}
+
+if ! fresh; then
+  new="$home/new.$$"
+  mkdir -p "$new"
+  tidy() {
+    rm -f "$new/SHA256SUMS" "$new/error" "$new/$package" "$new/$name"
+    rmdir "$new" 2> /dev/null || true
+  }
+  trap tidy EXIT
+  if fetch SHA256SUMS "$new/SHA256SUMS" 2> "$new/error"; then
+    want=$(awk -v name="$package" '$2 == name || $2 == "*" name { print $1 }' "$new/SHA256SUMS")
+    [ -n "$want" ] || fail "the newest release has no program for $target. Install Rust (https://rustup.rs) and write \`cargo run --\` in place of \`./dlt\`."
+    if [ ! -x "$program" ] || [ "$want" != "$(cat "$home/sum" 2> /dev/null)" ]; then
+      echo "dlt: fetching the program for $target" >&2
+      fetch "$package" "$new/$package" || fail "the package $package could not be fetched from $repo/releases/latest"
+      have=$(checksum "$new/$package")
+      if [ -z "$have" ]; then
+        echo "dlt: neither sha256sum nor shasum is installed, so the package was not compared with its checksum" >&2
+      elif [ "$have" != "$want" ]; then
+        fail "the package $package does not have the checksum that the release gives for it, and was not used. Try again; if it happens twice, report it at $repo/issues"
+      fi
+      case "$package" in
+        *.zip) (cd "$new" && { unzip -q -o "$package" 2> /dev/null || tar -xf "$package"; }) ;;
+        *) (cd "$new" && tar -xzf "$package") ;;
+      esac
+      chmod +x "$new/$name"
+      mv -f "$new/$name" "$program"
+      printf '%s\n' "$want" > "$home/sum"
+    fi
+    : > "$home/asked"
+  elif [ ! -x "$program" ]; then
+    cat "$new/error" >&2
+    fail "the program could not be fetched from $repo/releases/latest. With Rust installed (https://rustup.rs), \`cargo run --\` in place of \`./dlt\` builds it here."
+  fi
+  # Without the network, the program that is there is used as it is.
+  tidy
+  trap - EXIT
+fi
+
+exec "$program" "$@"

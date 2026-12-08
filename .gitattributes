@@ -1,0 +1,2 @@
+# The wrapper is a shell script on every system, also where a checkout would give it other line ends.
+/dlt text eol=lf
