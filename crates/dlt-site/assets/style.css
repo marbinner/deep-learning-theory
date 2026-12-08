@@ -287,18 +287,15 @@ a.card-title:hover { color: var(--link); }
 /* The colours of the data. Each set was checked against its page background: the hues stay
    apart for readers with a colour vision deficiency, and every figure also names its series
    in a legend and gives its numbers in a table. */
+:root { --fig-0: #868c94; --fig-1: #257de0; --fig-2: #f47230; --fig-3: #00b894; }
 .widget {
-  --fig-0: #868c94;
-  --fig-1: #257de0;
-  --fig-2: #f47230;
-  --fig-3: #00b894;
   display: flow-root;
   margin: 1.5rem 0;
   padding: 0.9rem 1rem 0.8rem;
   border: 1px solid var(--border-soft);
 }
 @media (prefers-color-scheme: dark) {
-  .widget { --fig-0: #7f868e; --fig-1: #338ced; --fig-2: #e76624; --fig-3: #00a888; }
+  :root { --fig-0: #7f868e; --fig-1: #338ced; --fig-2: #e76624; --fig-3: #00a888; }
 }
 .widget .s0 { --c: var(--fig-0); }
 .widget .s1 { --c: var(--fig-1); }
@@ -351,6 +348,67 @@ svg.fig { display: block; width: 100%; height: auto; overflow: visible; outline-
 .body .fig-table table { display: table; margin: 0; border-collapse: collapse; }
 .fig-table th, .fig-table td { padding: 0.2rem 0.7rem; border-bottom: 1px solid var(--border-soft); text-align: right; font-variant-numeric: tabular-nums; }
 .fig-table th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 600; vertical-align: bottom; }
+
+/* ---- Graphs ----------------------------------------------------------------------- */
+
+/* The same colours as in the figures. A page is coloured by its family, and in the map of
+   statements by its kind; the legend names each colour, and every node carries its name. */
+.g-article, .g-definition { --c: var(--fig-1); }
+.g-statement, .g-result { --c: var(--fig-2); }
+.g-paper, .g-assumption { --c: var(--fig-3); }
+.g-hub, .g-conjecture { --c: var(--fig-0); }
+
+.graph-legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; margin: 0.4rem 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.8125rem; }
+.body .graph-legend li, .graph-legend li { margin: 0; }
+.graph-key { display: inline-block; width: 9px; height: 9px; margin-right: 0.45em; border-radius: 50%; background: var(--c); vertical-align: baseline; }
+.graph-note { margin: 0.4rem 0; color: var(--muted); font-size: 0.875rem; }
+.graph-scroll { margin: 0.6rem 0; overflow-x: auto; }
+.graph-scroll svg { display: block; max-width: none; margin: 0 auto; }
+svg.nb text, svg.gx text, svg.lm text { fill: var(--fg); font: 12px var(--sans); }
+.gn circle { fill: var(--c); stroke: var(--bg); stroke-width: 2px; }
+a.gn:hover, a.lm-node:hover { text-decoration: none; }
+.gn:hover text, .gn:focus-visible text, .lm-node:hover text { text-decoration: underline; }
+/* The focus is shown on the dot or the box, which has the shape of the node. */
+a.gn:focus, a.lm-node:focus { outline: none; }
+.gn:focus-visible circle { stroke: var(--fg); }
+
+.neighbourhood { margin-top: 2rem; }
+.neighbourhood h2 { margin: 0 0 0.3rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); font-family: var(--serif); font-size: 1.4rem; font-weight: 400; }
+svg.nb .nb-heading { fill: var(--muted); font-size: 11px; font-weight: 600; }
+svg.nb .nb-more { fill: var(--muted); }
+.nb-links path { fill: none; stroke: var(--border); }
+.nb-centre { fill: var(--surface); stroke: var(--border); }
+svg.nb .nb-title { font-weight: 600; }
+
+.gx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0 0 0.6rem; font-size: 0.875rem; }
+.gx-bar[hidden] { display: none; }
+.gx-bar input[type="search"] { width: 14rem; max-width: 100%; padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
+.gx-bar label { display: inline-flex; align-items: center; gap: 0.35em; }
+.gx-bar label .graph-key { margin: 0; }
+.gx-zoom { display: inline-flex; gap: 0.3rem; margin-left: auto; }
+.gx-zoom button { min-width: 2rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
+.gx-frame { height: min(72vh, 46rem); border: 1px solid var(--border-soft); overflow: hidden; }
+svg.gx { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+svg.gx.moving { cursor: grabbing; }
+.gx-links line { stroke: var(--border); vector-effect: non-scaling-stroke; }
+/* A page keeps its size on the screen while the reader zooms, so that zooming in parts the names. */
+svg.gx .gn > g { transform: scale(var(--gx-scale, 1)); }
+svg.gx .gn text { font-size: 11px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+/* A name that would lie over the name of a page with more links is left out until the page is pointed at. */
+svg.gx .gn.quiet:not(.lit):not(.found) text { display: none; }
+svg.gx.dim .gn:not(.lit) { opacity: 0.2; }
+svg.gx.dim .gx-links line:not(.lit) { opacity: 0.25; }
+svg.gx .gx-links line.lit { stroke: var(--muted); }
+svg.gx .gn.found circle { stroke: var(--fg); }
+svg.gx.hide-article .g-article, svg.gx.hide-article line.a-article, svg.gx.hide-article line.b-article,
+svg.gx.hide-statement .g-statement, svg.gx.hide-statement line.a-statement, svg.gx.hide-statement line.b-statement,
+svg.gx.hide-paper .g-paper, svg.gx.hide-paper line.a-paper, svg.gx.hide-paper line.b-paper,
+svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub { display: none; }
+
+.lm-links path { fill: none; stroke: var(--muted); opacity: 0.55; }
+.lm-links circle { fill: var(--muted); }
+.lm-node rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.5px; }
+.lm-node:hover rect, .lm-node:focus-visible rect { stroke-width: 3px; }
 
 /* ---- Narrow screens --------------------------------------------------------------- */
 

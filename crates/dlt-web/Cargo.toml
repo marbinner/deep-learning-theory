@@ -1,6 +1,6 @@
 [package]
 name = "dlt-web"
-description = "What runs in the reader's browser, compiled to WebAssembly: it redraws the interactive figures"
+description = "What runs in the reader's browser, compiled to WebAssembly: it redraws the figures and moves the graph"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,3 +13,4 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 dlt-figures.workspace = true
+dlt-graph.workspace = true

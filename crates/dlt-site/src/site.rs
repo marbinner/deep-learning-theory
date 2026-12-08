@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail};
 use include_dir::{Dir, include_dir};
 use serde_json::{Value, json};
 
+use crate::graphs;
 use crate::page::{self, Ctx};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::Config;
@@ -71,6 +72,8 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
+    write("graph/index.html", graphs::graph_page(&one_up).as_bytes())?;
+    write("map/index.html", graphs::map_page(&one_up).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;

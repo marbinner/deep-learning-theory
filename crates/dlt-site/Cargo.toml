@@ -9,6 +9,7 @@ publish = false
 
 [dependencies]
 dlt-core.workspace = true
+dlt-graph.workspace = true
 anyhow.workspace = true
 include_dir.workspace = true
 maud.workspace = true

@@ -216,6 +216,10 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") hide();
   });
+  // A page of the graph that is pressed is about to be dragged or opened.
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Element && event.target.closest("svg.gx")) hide();
+  });
   // Touch: a symbol is not a link, so a tap can show its card. A tap elsewhere closes it.
   document.addEventListener("click", (event) => {
     if (pop.contains(event.target)) return;
@@ -294,12 +298,38 @@
   apply();
 })();
 
+// The part of the tool that runs here, compiled to WebAssembly. It is fetched once, when a page
+// first needs it.
+const wasmModule = (() => {
+  let module = null;
+  const load = () =>
+    module ||
+    (module = fetch((document.body.dataset.prefix || "") + "assets/dlt.wasm")
+      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("no module"))))
+      .then((bytes) => WebAssembly.instantiate(bytes, {}))
+      .then((result) => result.instance.exports));
+
+  // Text in, text out. The memory may move whenever the module runs, so each step looks at
+  // it afresh. The answer is what follows "ok"; anything else is an error.
+  const call = (wasm, request) => {
+    const bytes = new TextEncoder().encode(request);
+    const input = wasm.dlt_alloc(bytes.length);
+    new Uint8Array(wasm.memory.buffer, input, bytes.length).set(bytes);
+    const output = wasm.dlt_call(input, bytes.length);
+    const length = new DataView(wasm.memory.buffer).getUint32(output, true);
+    const answer = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, output + 4, length));
+    wasm.dlt_free(output, length + 4);
+    if (!answer.startsWith("ok\n")) throw new Error(answer);
+    return answer.slice(3);
+  };
+  return { load, call };
+})();
+
 // Figures: the readout under the pointer, and the controls. A figure is drawn when the site is
 // built; the controls draw it again with the same code, compiled to WebAssembly.
 (() => {
   const widgets = document.querySelectorAll(".widget[data-widget]");
   if (!widgets.length) return;
-  const prefix = document.body.dataset.prefix || "";
   const SVG = "http://www.w3.org/2000/svg";
   const shape = (name, attributes) => {
     const element = document.createElementNS(SVG, name);
@@ -413,28 +443,6 @@
     });
   };
 
-  // The module is fetched once, when a page has a figure with controls.
-  let module = null;
-  const load = () =>
-    module ||
-    (module = fetch(prefix + "assets/dlt.wasm")
-      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("no module"))))
-      .then((bytes) => WebAssembly.instantiate(bytes, {}))
-      .then((result) => result.instance.exports));
-
-  // Text in, text out. The memory may move whenever the module runs, so each step looks at
-  // it afresh.
-  const call = (wasm, request) => {
-    const bytes = new TextEncoder().encode(request);
-    const input = wasm.dlt_alloc(bytes.length);
-    new Uint8Array(wasm.memory.buffer, input, bytes.length).set(bytes);
-    const output = wasm.dlt_call(input, bytes.length);
-    const length = new DataView(wasm.memory.buffer).getUint32(output, true);
-    const answer = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, output + 4, length));
-    wasm.dlt_free(output, length + 4);
-    return answer;
-  };
-
   widgets.forEach((widget) => {
     const body = widget.querySelector(".fig-body");
     if (!body) return;
@@ -442,7 +450,8 @@
     const form = widget.querySelector(".fig-controls");
     if (!form || !window.WebAssembly) return;
 
-    load()
+    wasmModule
+      .load()
       .then((wasm) => {
         let seed = 0;
         let width = 0;
@@ -454,16 +463,15 @@
           form.querySelectorAll("input").forEach((input) => request.push(input.name + "=" + input.value));
           let answer;
           try {
-            answer = call(wasm, request.join("\n"));
+            answer = wasmModule.call(wasm, request.join("\n"));
           } catch {
             return;
           }
-          if (!answer.startsWith("ok\n")) return;
           const table = body.querySelector(".fig-table");
           const open = table && table.open;
           const focused = document.activeElement === body.querySelector("svg.fig");
           // The answer is markup that the module wrote and escaped itself.
-          body.innerHTML = answer.slice(3);
+          body.innerHTML = answer;
           if (open) body.querySelector(".fig-table").open = true;
           attach(body);
           if (focused) body.querySelector("svg.fig").focus();
@@ -494,4 +502,292 @@
       })
       .catch(() => {});
   });
+})();
+
+// A drawing that is wider than the window scrolls sideways. It starts in the middle, where
+// the neighbourhood of a page has the page itself.
+document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
+  box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+});
+
+// The graph of all pages. It is drawn when the site is built; here it can be moved, zoomed,
+// searched and filtered, and a page that is dragged pulls its neighbours along, by the same
+// simulation that laid the graph out.
+(() => {
+  const svg = document.querySelector("svg.gx");
+  if (!svg) return;
+  const nodes = [...svg.querySelectorAll(".gn")];
+  const lines = [...svg.querySelectorAll(".gx-links line")];
+  const at = nodes.map((node) => node.getAttribute("transform").match(/-?[\d.]+/g).map(Number));
+  const near = nodes.map(() => new Set());
+  lines.forEach((line) => {
+    near[+line.dataset.a].add(+line.dataset.b);
+    near[+line.dataset.b].add(+line.dataset.a);
+  });
+  const place = (i, x, y) => {
+    at[i] = [x, y];
+    nodes[i].setAttribute("transform", "translate(" + x + " " + y + ")");
+  };
+  const join = () =>
+    lines.forEach((line) => {
+      const [a, b] = [at[+line.dataset.a], at[+line.dataset.b]];
+      line.setAttribute("x1", a[0]);
+      line.setAttribute("y1", a[1]);
+      line.setAttribute("x2", b[0]);
+      line.setAttribute("y2", b[1]);
+    });
+
+  // Names must not lie over each other. Going from the page with the most links down, a page
+  // shows its name if there is room for it; the others show theirs when they are pointed at.
+  const order = nodes.map((_, i) => i).sort((a, b) => near[b].size - near[a].size || a - b);
+  const family = nodes.map((node) => [...node.classList].find((name) => name.startsWith("g-")).slice(2));
+  const room = nodes.map((node) => [
+    node.querySelector("text").textContent.length * 6.2,
+    +node.querySelector("circle").getAttribute("r") + 2,
+  ]);
+  const names = () => {
+    const scale = Math.max(view.w / svg.clientWidth, view.h / svg.clientHeight) || 1;
+    const shown = order.filter((i) => !svg.classList.contains("hide-" + family[i]));
+    // What is in the way: first every dot.
+    const kept = shown.map((i) => {
+      const r = (room[i][1] - 2) * scale;
+      return [at[i][0] - r, at[i][1] - r, 2 * r, 2 * r];
+    });
+    for (const i of shown) {
+      const [w, h] = [room[i][0] * scale, 13 * scale];
+      const [x, y] = [at[i][0] - w / 2, at[i][1] + room[i][1] * scale];
+      const clash = kept.some((k) => x < k[0] + k[2] && k[0] < x + w && y < k[1] + k[3] && k[1] < y + h);
+      nodes[i].classList.toggle("quiet", clash);
+      if (!clash) kept.push([x, y, w, h]);
+    }
+  };
+
+  // The part of the plane that is shown.
+  const all = svg.viewBox.baseVal;
+  const whole = { x: all.x, y: all.y, w: all.width, h: all.height };
+  let view = { ...whole };
+  const show = () => {
+    svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+    svg.style.setProperty("--gx-scale", Math.max(view.w / svg.clientWidth, view.h / svg.clientHeight));
+    names();
+  };
+  // A point of the window in the coordinates of the graph. The picture keeps its proportions,
+  // so one scale holds for both directions and the rest of the frame is margin.
+  const point = (event) => {
+    const box = svg.getBoundingClientRect();
+    const scale = Math.max(view.w / box.width, view.h / box.height);
+    return [
+      view.x + view.w / 2 + (event.clientX - box.left - box.width / 2) * scale,
+      view.y + view.h / 2 + (event.clientY - box.top - box.height / 2) * scale,
+      scale,
+    ];
+  };
+  const zoom = (factor, x = view.x + view.w / 2, y = view.y + view.h / 2) => {
+    const w = Math.min(whole.w * 4, Math.max(whole.w / 12, view.w * factor));
+    const ratio = w / view.w;
+    view = { x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio, w, h: view.h * ratio };
+    show();
+  };
+  const centre = (i) => {
+    view = { ...view, x: at[i][0] - view.w / 2, y: at[i][1] - view.h / 2 };
+    show();
+  };
+
+  // A page and its neighbours stand out while the pointer or the focus is on it.
+  const light = (i) => {
+    svg.classList.toggle("dim", i !== null);
+    nodes.forEach((node, k) => node.classList.toggle("lit", i !== null && (k === i || near[i].has(k))));
+    lines.forEach((line) => line.classList.toggle("lit", i !== null && (+line.dataset.a === i || +line.dataset.b === i)));
+  };
+  nodes.forEach((node, i) => {
+    node.addEventListener("pointerenter", () => light(i));
+    node.addEventListener("pointerleave", () => light(null));
+    node.addEventListener("focus", () => {
+      // A page reached with the keyboard is brought into view.
+      const [x, y] = at[i];
+      if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.h) centre(i);
+      light(i);
+    });
+    node.addEventListener("blur", () => light(null));
+  });
+
+  // Dragging. The background moves the view. A page moves itself, and with the module loaded
+  // the simulation moves the others; a drag is not a click, so it does not open the page.
+  let wasm = null;
+  let started = false;
+  let running = false;
+  const ask = (request) => {
+    try {
+      return wasmModule.call(wasm, "graph\n" + request);
+    } catch {
+      wasm = null;
+      return null;
+    }
+  };
+  const run = () => {
+    if (running || !wasm) return;
+    running = true;
+    const frame = () => {
+      const answer = wasm && ask("step\n2");
+      if (!answer) return (running = false);
+      const [state, places] = answer.split("\n");
+      places.split(" ").forEach((text, i) => {
+        const [x, y] = text.split(",").map(Number);
+        place(i, x, y);
+      });
+      join();
+      names();
+      if (state === "move" || drag) requestAnimationFrame(frame);
+      else running = false;
+    };
+    requestAnimationFrame(frame);
+  };
+  const begin = () => {
+    if (started) return;
+    started = true;
+    wasmModule
+      .load()
+      .then((exports) => {
+        wasm = exports;
+        const links = lines.map((line) => line.dataset.a + "-" + line.dataset.b).join(" ");
+        ask("start\n" + at.map((p) => p.join(",")).join(" ") + "\n" + links);
+        if (drag && drag.node !== null) ask("hold\n" + drag.node + " " + at[drag.node].join(" "));
+        run();
+      })
+      .catch(() => {});
+  };
+
+  let drag = null;
+  let dragged = false;
+  const fingers = new Map(); // the pointers that are down: two of them zoom
+  const spread = () => {
+    const [a, b] = [...fingers.values()];
+    return [Math.hypot(a[0] - b[0], a[1] - b[1]), { clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }];
+  };
+  const drop = () => {
+    if (!drag) return;
+    if (drag.node !== null && wasm) ask("release\n" + drag.node);
+    dragged = drag.moved;
+    drag = null;
+    svg.classList.remove("moving");
+    run();
+  };
+  svg.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    svg.setPointerCapture(event.pointerId);
+    if (fingers.size > 1) return drop();
+    const node = event.target.closest(".gn");
+    drag = { node: node ? +node.dataset.i : null, last: [event.clientX, event.clientY], travel: 0, moved: false };
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!fingers.has(event.pointerId)) return;
+    const before = fingers.size === 2 ? spread()[0] : 0;
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    if (fingers.size === 2) {
+      const [after, middle] = spread();
+      const [x, y] = point(middle);
+      if (before > 0 && after > 0) zoom(before / after, x, y);
+      return;
+    }
+    if (!drag) return;
+    const [dx, dy] = [event.clientX - drag.last[0], event.clientY - drag.last[1]];
+    drag.last = [event.clientX, event.clientY];
+    drag.travel += Math.hypot(dx, dy);
+    if (drag.travel < 4) return;
+    drag.moved = true;
+    svg.classList.add("moving");
+    const [x, y, scale] = point(event);
+    if (drag.node === null) {
+      view.x -= dx * scale;
+      view.y -= dy * scale;
+      show();
+      return;
+    }
+    begin();
+    place(drag.node, x, y);
+    if (wasm) {
+      ask("hold\n" + drag.node + " " + x + " " + y);
+      run();
+    } else {
+      join();
+    }
+  });
+  const lift = (event) => {
+    fingers.delete(event.pointerId);
+    drop();
+  };
+  svg.addEventListener("pointerup", lift);
+  svg.addEventListener("pointercancel", lift);
+  svg.addEventListener(
+    "click",
+    (event) => {
+      if (dragged) event.preventDefault();
+      dragged = false;
+    },
+    true,
+  );
+  svg.addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const [x, y] = point(event);
+      zoom(Math.exp(event.deltaY * 0.0025), x, y);
+    },
+    { passive: false },
+  );
+
+  // The bar above the graph: find a page, show or hide a family, zoom.
+  const bar = document.querySelector(".gx-bar");
+  const find = (text) => {
+    const query = text.trim().toLowerCase();
+    nodes.forEach((node) => node.classList.remove("found"));
+    if (!query) return light(null);
+    // The pages of a family that is hidden are not found.
+    const names = nodes.map((node) => (getComputedStyle(node).display === "none" ? "" : node.dataset.name));
+    let i = names.findIndex((name) => name === query);
+    if (i < 0) i = names.findIndex((name) => name.startsWith(query));
+    if (i < 0) i = names.findIndex((name) => name.includes(query));
+    if (i < 0) return light(null);
+    nodes[i].classList.add("found");
+    light(i);
+    centre(i);
+  };
+  if (bar) {
+    bar.hidden = false;
+    bar.addEventListener("submit", (event) => event.preventDefault());
+    const search = bar.querySelector("#gx-find");
+    bar.querySelectorAll("input[type=checkbox]").forEach((box) =>
+      box.addEventListener("change", () => {
+        svg.classList.toggle("hide-" + box.name, !box.checked);
+        names();
+        find(search.value);
+      }),
+    );
+    search.addEventListener("input", () => find(search.value));
+    bar.querySelectorAll("[data-zoom]").forEach((button) =>
+      button.addEventListener("click", () => {
+        if (button.dataset.zoom === "fit") {
+          view = { ...whole };
+          show();
+        } else {
+          zoom(button.dataset.zoom === "in" ? 0.7 : 1 / 0.7);
+        }
+      }),
+    );
+  }
+
+  show();
+  window.addEventListener("resize", show);
+
+  // A link from a page's neighbourhood names the page to show.
+  const wanted = new URLSearchParams(window.location.search).get("at");
+  const i = wanted ? nodes.findIndex((node) => node.getAttribute("href").endsWith("/wiki/" + wanted + "/")) : -1;
+  if (i >= 0) {
+    nodes[i].classList.add("found");
+    zoom(0.6);
+    centre(i);
+    light(i);
+  }
 })();

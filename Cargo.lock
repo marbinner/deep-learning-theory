@@ -243,11 +243,16 @@ name = "dlt-figures"
 version = "0.1.0"
 
 [[package]]
+name = "dlt-graph"
+version = "0.1.0"
+
+[[package]]
 name = "dlt-site"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "dlt-core",
+ "dlt-graph",
  "include_dir",
  "maud",
  "serde_json",
@@ -259,6 +264,7 @@ name = "dlt-web"
 version = "0.1.0"
 dependencies = [
  "dlt-figures",
+ "dlt-graph",
 ]
 
 [[package]]

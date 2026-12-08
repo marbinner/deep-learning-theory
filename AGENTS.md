@@ -50,15 +50,16 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 
 ## Changing the tool
 
-The tool is plain Rust in five crates under `crates/`.
+The tool is plain Rust in six crates under `crates/`.
 
 - `dlt-core` treats the wiki as data: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `tex.rs` (reads the symbols out of a formula), `notation.rs` (symbol declarations and their checks), `analyze.rs` (link graph and cross-note checks). It writes no files.
-- `dlt-site` is the website: `page.rs` (HTML templates), `site.rs` (output files), `serve.rs` (preview server), and the stylesheet and script in `assets/`.
+- `dlt-site` is the website: `page.rs` (HTML templates), `graphs.rs` (the neighbourhood of a page, the graph of all pages, the map of statements), `site.rs` (output files), `serve.rs` (preview server), and the stylesheet and script in `assets/`.
 - `dlt-figures` holds the interactive figures: `chart.rs` (a chart as data, and its drawing as SVG with a legend and a table), `rng.rs` and `linalg.rs` (random numbers and linear algebra), and one module for each figure. It has no dependencies.
-- `dlt-web` is what runs in the reader's browser: `dlt-figures` behind three exported functions, compiled to WebAssembly without a binding generator.
+- `dlt-graph` places and draws the graph of notes: `force.rs` (the simulation that lays out the whole graph), `layered.rs` (layers for the dependencies between statements), `draw.rs` (the three drawings as SVG). It has no dependencies.
+- `dlt-web` is what runs in the reader's browser: `dlt-figures` and the simulation of `dlt-graph` behind three exported functions, compiled to WebAssembly without a binding generator.
 - `dlt` is the command-line program.
 
-`build` and `serve` compile `dlt-web` for the target `wasm32-unknown-unknown`; install it once with `rustup target add wasm32-unknown-unknown`. Without it, `serve` shows the figures without their controls, and `build` needs `--no-wasm`. `check` and the tests do not need it.
+`build` and `serve` compile `dlt-web` for the target `wasm32-unknown-unknown`; install it once with `rustup target add wasm32-unknown-unknown`. Without it, `serve` shows the figures without their controls and the graph without dragging, and `build` needs `--no-wasm`. `check` and the tests do not need it.
 
 Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before finishing. A change to what the linter accepts must be reflected in `wiki/meta/Note types and properties.md` and `wiki/meta/Contributing.md`.
 

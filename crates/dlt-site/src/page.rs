@@ -22,7 +22,7 @@ pub struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
-    fn href(&self, i: usize) -> String {
+    pub(crate) fn href(&self, i: usize) -> String {
         note_href(self.prefix, &self.vault.notes[i])
     }
 
@@ -125,6 +125,8 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                             h2 { "Tools" }
                             ul {
                                 li { a href={ (pre) "bibliography/" } { "Bibliography" } }
+                                li { a href={ (pre) "graph/" } { "Graph" } }
+                                li { a href={ (pre) "map/" } { "Map of statements" } }
                                 li { a href={ (pre) "all/" } { "All pages" } }
                                 li { a href={ (pre) "wanted/" } { "Wanted pages" } }
                                 li { a href={ (pre) "symbols/" } { "Symbol index" } }
@@ -437,6 +439,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     ol { @for &p in &cited { (reference(ctx, p)) } }
                 }
             }
+            @if !is_home && note.kind != NoteType::Meta { (crate::graphs::neighbourhood(ctx, i)) }
             @if !backlinks.is_empty() && !is_home {
                 details.backlinks {
                     summary {

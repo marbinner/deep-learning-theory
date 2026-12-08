@@ -146,7 +146,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             let module = if *no_wasm { None } else { Some(wasm::build()?) };
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
-            println!("wrote {} pages to {}", vault.notes.len() + 7, out.display());
+            println!("wrote {} pages to {}", vault.notes.len() + 9, out.display());
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {
