@@ -31,7 +31,7 @@ cargo run -- reproduce             # run the experiments behind statements again
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry (needs the network)
 ```
 
-How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md).
+How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md). A contribution is a new page or a change to one that exists, as small as a corrected word: every page of the site has an "Edit" tab that opens it in GitHub's editor.
 
 ## Having a language model write a page
 

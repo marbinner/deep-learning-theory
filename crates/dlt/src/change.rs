@@ -2,14 +2,19 @@
 //! whether it keeps the rules that only such a comparison can check. A new page is a draft. A
 //! page that is renamed keeps its old name. And the description of the pull request says which
 //! sources were opened, who wrote the text and why a warning remains.
+//!
+//! A change may be a new page or one corrected word. Whoever edits a page answers for what the
+//! edit does: of the linter's warnings on the page, the description explains those that were
+//! not there before.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 
-use dlt_core::analyze::Analysis;
+use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
 use dlt_core::model::{Diagnostic, NoteType, Severity};
 use dlt_core::vault::Vault;
@@ -47,6 +52,9 @@ pub struct Change {
     /// What the files were compared with, in words.
     pub against: String,
     pub files: Vec<File>,
+    /// What the linter found on the wiki as it was before the change, where that could be
+    /// worked out. Without it, every warning on a page of the change counts as the change's.
+    pub earlier: Option<Vec<Diagnostic>>,
 }
 
 /// What `examine` found.
@@ -119,7 +127,7 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
             Some('D') => File {
                 path: path.to_string(),
                 status: Status::Removed,
-                before: None,
+                before: before(path),
             },
             Some('R') => {
                 // A rename is listed as the old path and then the new one.
@@ -150,10 +158,71 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
+    let earlier = earlier(cfg, &files).ok();
     Ok(Change {
         against: format!("{base} ({})", &start[..start.len().min(8)]),
         files,
+        earlier,
     })
+}
+
+/// What the linter found on the wiki as it was before the change. The wiki of today is copied
+/// to a folder of its own, every note of the change is put back to what it was, and the copy is
+/// checked. Nothing in the repository is written.
+fn earlier(cfg: &Config, files: &[File]) -> Result<Vec<Diagnostic>> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.subsec_nanos());
+    let dir = std::env::temp_dir().join(format!("dlt-before-{}-{stamp}", std::process::id()));
+    let found = (|| {
+        copy(&cfg.vault_dir(), &dir.join(&cfg.vault))?;
+        let in_vault = |path: &str| path.starts_with(&format!("{}/", cfg.vault));
+        let restore = |path: &str, before: &Option<String>| -> Result<()> {
+            if !in_vault(path) || !path.ends_with(".md") {
+                return Ok(());
+            }
+            let Some(text) = before else {
+                bail!("what {path} held before is not known");
+            };
+            let to = dir.join(path);
+            if let Some(parent) = to.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            Ok(fs::write(to, text)?)
+        };
+        for file in files.iter().filter(|file| in_vault(&file.path)) {
+            match &file.status {
+                Status::Added => {
+                    let _ = fs::remove_file(dir.join(&file.path));
+                }
+                Status::Modified | Status::Removed => restore(&file.path, &file.before)?,
+                Status::Renamed(from) => {
+                    let _ = fs::remove_file(dir.join(&file.path));
+                    restore(from, &file.before)?;
+                }
+            }
+        }
+        let vault = Vault::load(&dir.join(&cfg.vault), &cfg.vault)?;
+        Ok(analyze(cfg, &vault).diagnostics)
+    })();
+    let _ = fs::remove_dir_all(&dir);
+    found
+}
+
+/// Copies a folder with the files and folders in it. A link is not followed and not copied.
+fn copy(from: &Path, to: &Path) -> Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        let target = to.join(entry.file_name());
+        if kind.is_dir() {
+            copy(&entry.path(), &target)?;
+        } else if kind.is_file() {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
 }
 
 /// How far a page has been checked, as a number that grows with it.
@@ -322,6 +391,24 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                         note.checked_by.as_deref().unwrap_or("nobody named")
                     ));
                 }
+                // An edit to a page that somebody checked, by somebody else: what the check
+                // covered may not be what the page says now.
+                let checker = property(before, "checked-by");
+                if rank(was.as_deref()) > 1
+                    && rank(note.review.as_deref()) > 1
+                    && checker.as_deref().map(str::trim) == note.checked_by.as_deref().map(str::trim)
+                {
+                    diagnostics.push(Diagnostic::warning(
+                        "checked-page-changed",
+                        path,
+                        Some(1),
+                        format!(
+                            "this page is `{}`, checked by {}, and the change edits it. If the edit changes what the page claims, that check no longer covers it: set `review: draft` and take out `checked-by`. If it does not (a spelling, a link, the layout), leave both and say so in the pull request",
+                            note.review.as_deref().unwrap_or_default(),
+                            note.checked_by.as_deref().unwrap_or("nobody named")
+                        ),
+                    ));
+                }
                 if let Status::Renamed(from) = &file.status {
                     let old = Path::new(from).file_stem().and_then(|stem| stem.to_str()).unwrap_or(from);
                     if vault.resolve(old) != Some(i) {
@@ -375,7 +462,7 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
         head.push("nothing differs".to_string());
     }
     head.append(&mut summary);
-    let summary = head;
+    let mut summary = head;
 
     // How the description lists a paper: by its key, with the identifier that was opened.
     let identifiers = |paper: usize| {
@@ -399,17 +486,38 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
         })
         .collect();
 
-    // The warnings of the linter on the pages of this change, which the description explains.
+    // The warnings of the linter on the pages of this change, which the description explains:
+    // those that the change adds. A warning that the page had before, with the same words, is
+    // not the business of somebody who corrects a word in it.
     let touched: BTreeSet<&str> = added
         .iter()
         .chain(&changed)
         .map(|&i| vault.notes[i].display_path.as_str())
         .collect();
+    let mut known: BTreeMap<(&str, &str, &str), usize> = BTreeMap::new();
+    for d in change.earlier.iter().flatten().filter(|d| d.severity == Severity::Warning) {
+        *known.entry((d.code, d.path.as_str(), d.message.as_str())).or_default() += 1;
+    }
     let warnings: Vec<&Diagnostic> = an
         .diagnostics
         .iter()
         .filter(|d| d.severity == Severity::Warning && touched.contains(d.path.as_str()))
+        .filter(|d| match known.get_mut(&(d.code, d.path.as_str(), d.message.as_str())) {
+            Some(left) if *left > 0 => {
+                *left -= 1;
+                false
+            }
+            _ => true,
+        })
         .collect();
+    if !warnings.is_empty() {
+        let mut places: Vec<String> = warnings.iter().map(|d| format!("{} ({})", d.code, d.path)).collect();
+        places.dedup();
+        summary.push(format!(
+            "warnings that this change adds, to fix or to explain under \"{WARNINGS}\": {}",
+            places.join(", ")
+        ));
+    }
 
     if let Some(description) = description {
         let description = uncommented(description);
@@ -455,7 +563,7 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                 DESCRIPTION,
                 None,
                 format!(
-                    "`dlt check` gives {} on the pages of this change ({}), and the description has nothing under \"## {WARNINGS}\": fix each warning, or say there why it does not apply",
+                    "this change adds {} of `dlt check` ({}), and the description has nothing under \"## {WARNINGS}\": fix each warning, or say there why it does not apply",
                     if warnings.len() == 1 { "a warning".to_string() } else { format!("{} warnings", warnings.len()) },
                     codes.into_iter().collect::<Vec<_>>().join(", ")
                 ),
@@ -474,8 +582,6 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
 mod tests {
     use std::fs;
     use std::path::PathBuf;
-
-    use dlt_core::analyze::analyze;
 
     use super::*;
 
@@ -518,7 +624,11 @@ mod tests {
         }
 
         fn examine(&self, files: Vec<File>, description: Option<&str>) -> Report {
-            let cfg = Config {
+            self.examine_after(files, None, description)
+        }
+
+        fn config(&self) -> Config {
+            Config {
                 title: "Test".to_string(),
                 tagline: String::new(),
                 base_url: String::new(),
@@ -528,12 +638,18 @@ mod tests {
                 nav: Vec::new(),
                 root: self.dir.clone(),
                 file: "site.yaml".to_string(),
-            };
+            }
+        }
+
+        /// Examines a change with what the linter found before it, if that is given.
+        fn examine_after(&self, files: Vec<File>, earlier: Option<Vec<Diagnostic>>, description: Option<&str>) -> Report {
+            let cfg = self.config();
             let vault = Vault::load(&self.dir.join("wiki"), "wiki").unwrap();
             let an = analyze(&cfg, &vault);
             let change = Change {
                 against: "main".to_string(),
                 files,
+                earlier,
             };
             examine(&cfg, &vault, &an, &change, description)
         }
@@ -650,6 +766,54 @@ mod tests {
                 "rules and checks: AGENTS.md, wiki/meta/Style guide.md"
             ]
         );
+    }
+
+    /// A description of a small edit: nothing new is cited and no warning is explained.
+    const SMALL: &str = "## What this changes\n\nCorrects a word.\n\n## Sources opened and read\n\nNone.\n\n## Written by\n\nA reader.\n\n## Warnings that remain\n\nNone.\n";
+
+    #[test]
+    fn a_small_edit_answers_for_what_it_adds() {
+        let fixture = Fixture::new("small");
+        let before = "---\ntype: concept\nsummary: An article.\nhome: \"[[Topic]]\"\nstatus: partial\nreview: draft\n---\nShwon by [[smith2020result]].\n";
+        let edit = || vec![file("wiki/concepts/Article.md", Status::Modified, Some(before))];
+        // The wiki before the edit is the wiki of today with the page as it was.
+        let earlier = earlier(&fixture.config(), &edit()).unwrap();
+        let had: Vec<&str> = earlier
+            .iter()
+            .filter(|d| d.path == "wiki/concepts/Article.md")
+            .map(|d| d.code)
+            .collect();
+        assert_eq!(had, ["no-picture"]);
+        // The page had its warning before: a corrected word explains nothing.
+        let report = fixture.examine_after(edit(), Some(earlier.clone()), Some(SMALL));
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        assert_eq!(report.summary[1..], ["changed pages: Article (concept)"]);
+        // Without the findings of before, every warning on the page counts as the edit's.
+        assert_eq!(codes(&fixture.examine(edit(), Some(SMALL))), ["warnings-not-explained"]);
+        // A warning that the edit adds is the edit's to explain.
+        let without: Vec<Diagnostic> = earlier.into_iter().filter(|d| d.code != "no-picture").collect();
+        let report = fixture.examine_after(edit(), Some(without), Some(SMALL));
+        assert_eq!(codes(&report), ["warnings-not-explained"]);
+        assert!(
+            report.summary[2].starts_with("warnings that this change adds"),
+            "{:?}",
+            report.summary
+        );
+    }
+
+    #[test]
+    fn an_edit_to_a_checked_page_is_pointed_out() {
+        let fixture = Fixture::new("checked");
+        fixture.article("source-checked", "checked-by: Another model 2.0\n");
+        let before = "---\ntype: concept\nreview: source-checked\nchecked-by: \"Another model 2.0\"\n---\nSee [[smith2020result]].\n";
+        let edit = |before: &str| vec![file("wiki/concepts/Article.md", Status::Modified, Some(before))];
+        assert_eq!(codes(&fixture.examine(edit(before), None)), ["checked-page-changed"]);
+        // Whoever checks the page again puts their own name on it, and answers for it.
+        let by_another = before.replace("Another model 2.0", "A third model 1.0");
+        assert!(codes(&fixture.examine(edit(&by_another), None)).is_empty());
+        // An edit that sets the page back to a draft says that the check is gone.
+        fixture.article("draft", "");
+        assert!(codes(&fixture.examine(edit(before), None)).is_empty());
     }
 
     #[test]

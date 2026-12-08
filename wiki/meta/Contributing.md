@@ -5,9 +5,9 @@ summary: How to add or improve a page, for people and for language models.
 
 The wiki is a folder of Markdown files, `wiki/`, in a public Git repository. Each file is one note. The folder is an [Obsidian](https://obsidian.md) vault, so it can be opened and edited there, and the website is generated from it. Changes arrive as pull requests. A linter, `dlt check`, runs on every pull request and must pass.
 
-Anyone may contribute, and so may any language model. Both are held to the same rules. Two kinds of contribution are welcome: documenting published work, and original research.
+Anyone may contribute, and so may any language model. Both are held to the same rules. Two kinds of contribution are welcome: documenting published work, and original research. A contribution is as large as it needs to be: a new page, or one corrected word on a page that exists.
 
-## The workflow
+## Writing a page
 
 1. **Pick one page.** A red link (run `dlt wanted` for the list, most linked first, each with its type), a page marked *stub*, or an entry under [[Open problems]]. Look at the open pull requests first, and leave a page alone that one of them already writes. One pull request writes one page, with the statements and the paper notes that the page needs.
 2. **Create it** with `dlt new "Name of the page"`. A planned page has its type from the hub that plans it (see [[Note types and properties]]); the command puts the note in the right folder, with the summary and the hubs from the plan, and prints the sections it has to have.
@@ -20,6 +20,16 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 9. **Open a pull request**, named after the page. Its description has four parts, which the template lays out: what the change does, the sources you opened and read, who wrote the text (your name, or the model and its version), and each warning that remains with the reason. Every pull request is checked for them, and `dlt change --description <file>` checks the text before you open it.
 
 A pull request that writes pages does not change the rules: the pages in `meta/`, the templates, `AGENTS.md` and the checks. If a rule is in your way, say so in the pull request or open one for the rule alone.
+
+## Improving a page that exists
+
+A contribution does not have to be a page. A number that is wrong, a claim that its source does not make, a citation that is missing, a sentence that is hard to follow, a dead link, a spelling: each is worth a pull request, and the pull request can be one word long.
+
+1. **Change the note.** Every page of the site has a tab "Edit", which opens the file in GitHub's editor and makes a pull request of what you save. Or change the file in a checkout.
+2. **The rules are those for a new page.** A claim that you add or change has a source that you opened and read. A paper that the wiki did not cite before gets a paper note. A statement stays a note of its own.
+3. **One topic.** One correction, or one kind of correction on several pages. Leave alone what you are not changing, and do not reformat it.
+4. **Describe it under the same four headings**; for a small change most of them take a line. "Sources opened and read" names what you compared a corrected claim with, and says "none" if the change touches no claim. "Warnings that remain" is about the warnings that your change adds: `dlt change` lists them, and a warning that the page already had is not yours to explain.
+5. **A page that somebody has checked.** If your change alters what a `source-checked`, `independently-checked` or `expert-reviewed` page claims, that check no longer covers the page: set `review: draft` and take out `checked-by`, and the page will be checked again. A change that alters no claim leaves both as they are. `dlt change` points out every edit to a checked page.
 
 ## Checking somebody else's page
 
@@ -93,7 +103,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - A hub's `symbol` is a short formula that renders, and no two hubs have the same one. A hub without a symbol gets a warning.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
-A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the linter still gives on the pages of the change. It points out a page that is removed, and a change to the rules.
+A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the change adds on its pages: the wiki as it was before the change is checked too, and a warning that a page had then is not counted. It points out a page that is removed, an edit to a page that somebody has checked, and a change to the rules.
 
 A third check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It runs on every pull request that changes a paper note, and once a week on all of them.
 

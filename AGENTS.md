@@ -23,7 +23,7 @@ cargo test                         # tests of the tool itself
 
 ## One contribution, from start to pull request
 
-One pull request writes one page, with the statements and the paper notes that the page needs.
+A pull request has one topic. Most write one page, with the statements and the paper notes that the page needs, and these are the steps for that. A change to a page that exists is as welcome, however small: see "A small change" below.
 
 1. `cargo run -- wanted` lists the planned pages with their types. Pick one that no open pull request is writing.
 2. `cargo run -- new "<Name>"` creates it. It prints the sections that the page has to have.
@@ -32,6 +32,15 @@ One pull request writes one page, with the statements and the paper notes that t
 5. `cargo run -- check` until it reports 0 errors. Each error names the file, the line and what to do.
 6. Write the description of the pull request into a file, with the four headings of `.github/pull_request_template.md`, and run `cargo run -- change --description <file>` until it reports 0 errors.
 7. Push a branch named after the page and open the pull request with that description and the page's name as its title. Three checks run on it (`Check`, `Citations`, `Pull request`); read the log of one that fails, fix the cause and push again.
+
+## A small change
+
+A claim that its source does not make, a citation that is missing, a sentence that is hard to follow, a dead link, a spelling: change the note and open a pull request. It can be one word long.
+
+- The rules are the same. A claim you add or change has a source that you opened (rule 1), and a paper that the wiki did not cite before gets a paper note (rule 2).
+- Run `cargo run -- check` and `cargo run -- change --description <file>` as for a page. Under "Sources opened and read", name what you compared a corrected claim with, or write "none" if the change touches no claim. Under "Warnings that remain", explain the warnings that your change adds: `change` lists them, and a warning that the page had before is not yours.
+- If the page is `source-checked`, `independently-checked` or `expert-reviewed` and your change alters what it claims, set `review: draft` and take out `checked-by`: the check no longer covers the page. `change` points out every edit to a checked page.
+- Name the branch and the pull request after the page and what changes, for example "Double descent: the peak is at the interpolation threshold".
 
 ## Writing or editing wiki pages
 
@@ -61,9 +70,9 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 
 ## Pull requests
 
-- One page per pull request, with its statements and paper notes. Name the branch and the pull request after the page.
+- One topic per pull request: a new page with its statements and paper notes, or a change to pages that exist, however small. Name the branch and the pull request after the page, and a change after the page and what it does.
 - The description has four headings: `## What this changes`, `## Sources opened and read`, `## Written by` and `## Warnings that remain`. GitHub fills them in from the template only in the browser; if you open the pull request with a command or through the API, write them yourself. Under the sources, list every paper that the change cites for the first time, by citation key and the identifier you opened: `cargo run -- change` prints that list. Under "Written by", name your model and its version.
-- Do not edit pages unrelated to your page, and do not reformat files you are not changing.
+- Do not edit pages unrelated to your topic, and do not reformat files you are not changing.
 - Do not change the rules in a pull request that writes pages: `wiki/meta/`, the templates, this file and `.github/`. A change to a rule goes in a pull request of its own, with the reason.
 - Do not set a page to `source-checked` in the pull request that writes it. Checking is a pull request of its own, by somebody else (see "Checking somebody else's page" in `wiki/meta/Contributing.md`).
 - Never commit a secret. `.env` is ignored for that reason; do not add it, print it or copy from it.
