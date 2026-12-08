@@ -1,0 +1,29 @@
+---
+type: result
+summary: If the model agrees with the target at p points drawn from a compact d-dimensional manifold, where p is the number of parameters, the loss falls at least as fast as p to the minus one over d.
+rigor: proved
+kind: theorem
+provenance: published
+source: "[[bahri2024explaining]]"
+locator: "Theorem 3"
+assumes: ["[[Data on a smooth manifold]]"]
+uses: ["[[Resolution-limited scaling]]"]
+about: ["[[Neural scaling laws]]"]
+review: draft
+---
+
+Assume [[Data on a smooth manifold]] and that the model agrees with the target at $p$ points sampled independently from the manifold, where $p$ is the number of parameters of the model. Then the test loss is bounded by
+
+$$R(p) = O\!\left(p^{-1/d}\right),$$
+
+with a constant that depends on the Lipschitz constants of the model, the target and the loss but not on $p$. This is [[Resolution-limited scaling]] with exponent $1/d$.
+
+## Proof
+
+In the source. The argument is that of [[Resolution-limited scaling with dataset size]] with the training points replaced by the $p$ points at which the model is pinned to the target: for a test point $x$, let $\hat x$ be the nearest of the $p$ points. The Lipschitz property of the loss, the model and the target bounds $\ell(f(x))$ by a constant times $\left|x - \hat x\right|$, and the mean nearest-neighbour distance of $p$ points drawn from a $d$-dimensional manifold is $O(p^{-1/d})$.
+
+## Remarks
+
+- The source reads the number of pinned points as the number of parameters by thinking of the model as a piecewise approximation with about $p$ regions, each pinned to the target at one point. The theorem itself is stated for the number of points; the reading as a parameter count is the step that makes it a statement about model size.
+- As for the dataset size, the theorem is a bound and the source argues that it is generically an estimate, with the exponent multiplied by the order of the first non-vanishing term of the loss's expansion about a pinned point.
+- For $d > 1$ the exponent is below one, the resolution-limited case. In the linear random-feature model the same exponent appears as the decay exponent of the kernel spectrum; see [[The kernel spectrum sets the resolution-limited exponent]].
