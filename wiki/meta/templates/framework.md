@@ -18,8 +18,3 @@ Lead paragraph: what **{{title}}** is and what kind of statement it produces (a 
 ## What it has explained
 
 ## Where it stops working
-
-## Check your understanding
-
-> [!question]- A question that tests the main idea?
-> The answer.

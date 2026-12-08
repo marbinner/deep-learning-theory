@@ -142,7 +142,6 @@ fn callout_label(kind: &str) -> String {
         "open" => "Open question",
         "intuition" => "Intuition",
         "example" => "Example",
-        "question" => "Check your understanding",
         "notation" => "Notation",
         "warning" => "Caution",
         "note" => "Note",

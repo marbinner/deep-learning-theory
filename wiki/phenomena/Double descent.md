@@ -90,17 +90,6 @@ The theorems above concern linear models and models with fixed features. For net
 
 Where the threshold lies for a given architecture, optimizer and dataset, and how the curve changes once features are learned and not fixed, are open.
 
-## Check your understanding
-
-> [!question]- Why can adding training data make test error worse?
-> The interpolation threshold sits where the model can just fit the data, so it moves to larger models as data is added. A model of fixed size that was comfortably past the threshold can find itself at the peak once the dataset has grown.
-
-> [!question]- In the isotropic formula, why is there no first descent?
-> Because the model is correctly specified at every size. With no approximation error to reduce, the risk below the threshold is pure variance, $\sigma^2 \gamma / (1 - \gamma)$, which only increases. A first descent requires that small models be unable to represent the target.
-
-> [!question]- Ridge regression with a well-chosen penalty shows no peak. What, then, does double descent tell us?
-> The peak is specific to interpolation without regularization, so it says little about a tuned model. What tuning does not remove is the observation that motivated the name: past the threshold, growing the model need not hurt, contrary to the classical expectation.
-
 ## See also
 
 - [[Benign overfitting]], for when interpolating noise is harmless.

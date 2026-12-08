@@ -26,8 +26,3 @@ Lead paragraph: what **{{title}}** is, why it matters, and where it sits in the 
 ## Evidence and limits
 
 ## Relation to other ideas
-
-## Check your understanding
-
-> [!question]- A question that tests the main idea?
-> The answer.

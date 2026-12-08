@@ -180,7 +180,6 @@ Callouts are Obsidian's boxed blocks. Articles use them for everything that is n
 | `contested` | A summary of a disagreement in the literature. It must link to the papers or statements on each side. |
 | `open` | An open question. |
 | `proof` | A proof sketch inside an article. Write `[!proof]-` to fold it by default. |
-| `question` | A check-your-understanding question. Write `[!question]-` and put the answer in the body. |
 | `notation` | The symbols the note declares. It holds nothing but entries of the form `- $symbol$ — what it stands for.` See below. |
 
 ## Mathematics

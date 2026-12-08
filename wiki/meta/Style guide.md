@@ -16,7 +16,6 @@ Every theory article has the same shape, so that a reader can stop at the depth 
 5. **The formal statement**, embedded from its result note, with every assumption stated.
 6. **Evidence and limits**: where the result has been tested, where it fails, who disagrees and why.
 7. **Relations** to other ideas, and what is still open.
-8. **Check your understanding**: two or three questions with folded answers.
 
 An article explains and connects. The definitions, results and conjectures it relies on are notes of their own, which it embeds (see [[Note types and properties]]). Introduce each embedded statement with a sentence that says why it is there, and follow it with what it means.
 

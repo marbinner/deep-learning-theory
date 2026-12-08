@@ -20,8 +20,3 @@ review: draft
 ## What it reproduces
 
 ## What it leaves out
-
-## Check your understanding
-
-> [!question]- A question that tests the main idea?
-> The answer.

@@ -25,8 +25,3 @@ Lead paragraph: what **{{title}}** is, who reported it, and why it matters.
 ## How robust is it?
 
 ## What is not understood
-
-## Check your understanding
-
-> [!question]- A question that tests the main idea?
-> The answer.

@@ -48,11 +48,3 @@ The limiting formula reproduces the double descent curve. The authors describe t
 ## What it leaves out
 
 By construction the features do not adapt to the data. Everything that depends on features changing during training is outside the model: see [[Limitations of the kernel regime]] and the hub on [[feature learning]].
-
-## Check your understanding
-
-> [!question]- Where is the interpolation threshold of the random features model, and why there?
-> At $m = n$. Only the $m$ readout coefficients are trained, and $n$ generic linear equations in $m$ unknowns can all be satisfied once $m \ge n$.
-
-> [!question]- Why does the model become a kernel method when the number of features is large?
-> The prediction depends on the features only through inner products of feature vectors, and by the law of large numbers these converge to the kernel $K(x, x')$ as $m \to \infty$.
