@@ -12,8 +12,8 @@ review: draft
 
 ## What it shows
 
-- Considers learning a function on the $d$-dimensional sphere from $n$ samples by ridge regression on $N$ random features, which is a two-layer network with random first-layer weights (the [[random features model]]).
-- Computes the precise asymptotics of the test error in the limit $N, n, d \to \infty$ with $N/d$ and $n/d$ fixed.
+- Considers learning a function on the $d$-dimensional sphere from $n$ samples by ridge regression on $m$ random features, which is a two-layer network with random first-layer weights (the [[random features model]]).
+- Computes the precise asymptotics of the test error in the limit $m, n, d \to \infty$ with $m/d$ and $n/d$ fixed.
 - The authors describe the result as the first analytically tractable model that captures all the features of [[double descent]] without assuming an ad hoc misspecification structure.
 
 ## Limits

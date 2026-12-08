@@ -52,4 +52,4 @@ The templates lay out these sections. A stub may leave most of them empty; a fin
 - Use standard LaTeX that both KaTeX and MathJax accept, with no custom macros.
 - Display the equations a reader will want to find again; keep short expressions inline.
 - A proof belongs in the `Proof` section of its result note. In an article, a sketch can go in a folded `proof` callout so that it does not interrupt the argument.
-- When a source uses different symbols, translate them into the [[Notation]] and note the change in the `Remarks` of the statement.
+- When a source uses different symbols, translate them into the [[Notation]] and note the change in the `Remarks` of the statement, with the source's symbol quoted as code.

@@ -145,6 +145,9 @@ const ACCENTS: [&str; 13] = [
 /// Commands that write a name in upright letters. The name is a symbol.
 const NAMES: [&str; 2] = ["operatorname", "mathrm"];
 
+/// How a name ends when a star above the letter is part of it, as in `f^{\star}`.
+const STAR: &str = r"^{\star}";
+
 /// Commands whose argument is prose or a setting, not mathematics.
 const TEXT: [&str; 15] = [
     "text",
@@ -326,6 +329,11 @@ impl Scanner {
         out
     }
 
+    /// Whether a superscript is the star that marks an optimum or the truth, as in `f^\star`.
+    fn is_star(&self, range: Range<usize>) -> bool {
+        matches!(&self.tokens[range], [token] if matches!(&token.tok, Tok::Cmd(name) if name == "star"))
+    }
+
     /// Whether a subscript is a fixed label (`1`, `\max`, `\text{test}`) and not an index.
     fn is_label(&self, range: Range<usize>) -> bool {
         let mut found = Vec::new();
@@ -366,13 +374,14 @@ impl Scanner {
                 let bare_script = matches!(before, Some(Tok::Sub | Tok::Sup));
                 let after_command = matches!(before, Some(Tok::Cmd(name)) if name.chars().all(|c| c.is_ascii_alphabetic()));
                 let with_sub = |key: &str| sub.clone().map(|range| format!("{key}_{{{}}}", self.spelling(range)));
+                let starred = sups.iter().any(|sup| self.is_star(sup.clone()));
+                let with_star = |key: &str| starred.then(|| format!("{key}{STAR}"));
                 // From the most specific reading to the plainest.
                 let mut readings: Vec<(String, bool)> = Vec::new();
-                readings.extend(with_sub(&ident.key).map(|key| (key, true)));
-                readings.push((ident.key.clone(), false));
-                if let Some(plain) = &ident.plain {
-                    readings.extend(with_sub(plain).map(|key| (key, true)));
-                    readings.push((plain.clone(), false));
+                for key in std::iter::once(&ident.key).chain(&ident.plain) {
+                    readings.extend(with_star(key).map(|key| (key, false)));
+                    readings.extend(with_sub(key).map(|key| (key, true)));
+                    readings.push((key.clone(), false));
                 }
                 let hit = readings.iter().find(|(key, _)| known(key));
                 let sub_is_part = hit.is_some_and(|(_, takes_sub)| *takes_sub);
@@ -484,13 +493,25 @@ pub fn head(tex: &str) -> Option<String> {
     let mut i = 0;
     while i < end {
         if let Some(ident) = scanner.ident(i) {
-            if let Some(Tok::Sub) = scanner.tokens.get(ident.next).map(|t| &t.tok)
-                && let Some((sub, _)) = scanner.arg(ident.next + 1)
-                && scanner.is_label(sub.clone())
+            // The scripts that follow, in either order: a star above or a label below is part
+            // of the name.
+            let mut label = None;
+            let mut j = ident.next;
+            while let Some(script @ (Tok::Sub | Tok::Sup)) = scanner.tokens.get(j).map(|t| &t.tok)
+                && let Some((inner, next)) = scanner.arg(j + 1)
             {
-                return Some(format!("{}_{{{}}}", ident.key, scanner.spelling(sub)));
+                if *script == Tok::Sup && scanner.is_star(inner.clone()) {
+                    return Some(format!("{}{STAR}", ident.key));
+                }
+                if *script == Tok::Sub && scanner.is_label(inner.clone()) {
+                    label = Some(inner);
+                }
+                j = next;
             }
-            return Some(ident.key);
+            return Some(match label {
+                Some(sub) => format!("{}_{{{}}}", ident.key, scanner.spelling(sub)),
+                None => ident.key,
+            });
         }
         i += 1;
     }
@@ -588,11 +609,41 @@ mod tests {
             keys(r"R_X(\hat\beta; \beta)", &["R", "X", r"\beta"]),
             ["R", "X", r"\beta", r"\beta"]
         );
+        assert_eq!(
+            keys(r"\lambda_{\max}(H) - \lambda", &[r"\lambda_{\max}", r"\lambda", "H"]),
+            [r"\lambda_{\max}", "H", r"\lambda"]
+        );
+        assert_eq!(keys(r"\lVert f \rVert_{L_2} + L", &["f", "L", r"L_{2}"]), ["f", r"L_{2}", "L"]);
         // An upright name in a script is a label.
         assert_eq!(
             keys(r"R_{\mathrm{RF}} + \lambda^{\mathrm{opt}}", &["R", r"\lambda"]),
             ["R", r"\lambda"]
         );
+    }
+
+    #[test]
+    fn a_star_is_part_of_a_name_only_when_declared() {
+        let known = ["f", r"f^{\star}", "x", r"\theta", "t", r"\mu_{\star}", r"\hat{\theta}"];
+        assert_eq!(keys(r"f^\star(x) - f(x)", &known), [r"f^{\star}", "x", "f", "x"]);
+        assert_eq!(keys(r"f^{\star}", &known), [r"f^{\star}"]);
+        assert_eq!(keys(r"\theta^\star_t", &known), [r"\theta", "t"]);
+        assert_eq!(keys(r"\hat\theta^\star", &known), [r"\hat{\theta}"]);
+        assert_eq!(keys(r"\hat f^\star", &known), [r"f^{\star}"]);
+        assert_eq!(keys(r"\mu_\star^2", &known), [r"\mu_{\star}"]);
+        assert_eq!(keys(r"f^\star_t", &known), [r"f^{\star}", "t"]);
+        assert_eq!(keys(r"g^\star", &known), ["?g"]);
+        // Constants and the differential are upright, which keeps them apart from the letters.
+        assert_eq!(
+            keys(r"\int \mathrm{e}^{-x} \, \mathrm{d}x", &[r"\mathrm{e}", r"\mathrm{d}", "x"]),
+            [r"\mathrm{e}", "x", r"\mathrm{d}", "x"]
+        );
+        assert_eq!(head(r"f^\star").as_deref(), Some(r"f^{\star}"));
+        assert_eq!(head(r"\theta^{\star}_t").as_deref(), Some(r"\theta^{\star}"));
+        assert_eq!(head(r"\mu_\star^2").as_deref(), Some(r"\mu_{\star}"));
+        assert_eq!(head(r"\tilde{O}").as_deref(), Some(r"\tilde{O}"));
+        assert_eq!(head(r"W^{(l)}").as_deref(), Some("W"));
+        assert_eq!(head(r"L_2").as_deref(), Some(r"L_{2}"));
+        assert_eq!(head(r"\lambda_{\max}").as_deref(), Some(r"\lambda_{\max}"));
     }
 
     #[test]

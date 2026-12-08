@@ -16,6 +16,7 @@ where $\beta \in \mathbb{R}^p$ is fixed and the noise $\varepsilon_i$ is indepen
 
 > [!notation]
 > - $\beta$ — the coefficient vector of the linear model.
+> - $\varepsilon$ — the label noise.
 
 ## Remarks
 

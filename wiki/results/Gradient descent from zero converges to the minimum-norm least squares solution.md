@@ -11,11 +11,11 @@ models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Start gradient descent on the least squares loss from $b^{(0)} = 0$ and iterate
+Start gradient descent on the least squares loss from $\theta_0 = 0$ and iterate
 
-$$b^{(k)} = b^{(k-1)} + \eta \, X^\top \left( y - X b^{(k-1)} \right), \qquad k = 1, 2, 3, \dots,$$
+$$\theta_t = \theta_{t-1} + \eta \, X^\top \left( y - X \theta_{t-1} \right), \qquad t = 1, 2, 3, \dots,$$
 
-with a learning rate $0 < \eta \le 1 / \lVert X \rVert^2$, where $\lVert X \rVert^2$ is the largest eigenvalue of $X^\top X$. Then $b^{(k)}$ converges to the [[minimum-norm least squares estimator]] as $k \to \infty$.
+with a learning rate $0 < \eta \le 1 / \lambda_{\max}(X^\top X)$. Then $\theta_t$ converges to the [[minimum-norm least squares estimator]] as $t \to \infty$.
 
 ## Proof
 
@@ -23,4 +23,5 @@ The bound on the learning rate guarantees that the iterates converge to some lea
 
 ## Remarks
 
-The source states this as a well-known fact. It is the simplest instance of the implicit bias of gradient descent: the algorithm selects one interpolant among many without being told to.
+- The source writes the iterates as `\beta^{(k)}` and the learning rate as `t`.
+- The source states this as a well-known fact. It is the simplest instance of the implicit bias of gradient descent: the algorithm selects one interpolant among many without being told to.

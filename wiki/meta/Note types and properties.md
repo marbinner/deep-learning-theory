@@ -195,9 +195,11 @@ Every symbol in a formula must have a declared meaning. The rules, and how a for
 
 - A note inherits the symbols declared by the statements it embeds and by the statements it depends on, so declare a symbol once, in the definition or assumption where it first appears.
 - In a statement note, put the block directly after the statement. Articles that embed the statement show it without the block.
-- When a source uses other symbols, translate them, and say so in the `Remarks` when a reader of the source could be confused.
+- Give each symbol an entry of its own. Two notes that do not build on each other may declare the same symbol if they give it the same meaning in the same words.
+- A symbol may carry marks without a new declaration: a hat for a quantity computed from the sample, `^\star` for an optimum or the truth, a subscript for an index, `^{(l)}` for a layer. The [[Notation]] page lists them. A marked symbol can also be declared as a symbol of its own, as $\hat R$ and $f^\star$ are.
+- When a source uses other symbols, translate them, and say so in the `Remarks` when a reader of the source could be confused. Quote the source's symbol as code, `` `N` ``, and not as a formula: it is not a symbol of the wiki.
 
-The notes in `notation/` also list spellings the wiki does not use, such as `^T` for the transpose, which is written `^\top`.
+The notes in `notation/` also list spellings the wiki does not use, such as `^T` for the transpose, which is written `^\top`, and `^*` for an optimum, which is written `^\star`.
 
 ## Figures
 

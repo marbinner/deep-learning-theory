@@ -23,7 +23,7 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 - **Never cite a paper you have not opened.** Never write an identifier, a venue, a year, an author list or a theorem number from memory. Fabricated references are the most damaging error this wiki can contain; a pull request that contains one is rejected whole.
 - **Say how each result is known.** A result is `proved`, `heuristic` or `empirical`, and what is only conjectured is a conjecture. Do not strengthen a claim beyond its source.
 - **State the assumptions of every result** as links to assumption notes, and say in which model it holds. A result about linear regression is not a result about deep networks.
-- **Use this wiki's notation.** Every symbol in a formula is either one of the wiki's (see [[Notation]]) or declared in a notation block of the note that introduces it. When a paper uses other symbols, translate them and say so.
+- **Use this wiki's notation.** Every symbol in a formula is either one of the wiki's (see [[Notation]]) or declared in a notation block of the note that introduces it. When a paper uses other symbols, translate them and say so, quoting the paper's symbol as code. For anything the registry does not list, the [[Notation]] page has conventions: which typeface, which mark for an estimate, an optimum, a layer or a time.
 - **Report disagreement.** Where the literature is divided, present both sides, link the results with `contradicts`, and set `status: contested` on the article.
 
 ## Original research

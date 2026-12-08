@@ -12,12 +12,14 @@ The number of training samples and the size of the model go to infinity together
 
 $$\frac{p}{n} \to \gamma \in (0, \infty).$$
 
-When the model has more than one size, such as an input dimension $d$ and a number of features $N$, every ratio converges: $N/d \to \psi_1$ and $n/d \to \psi_2$, with $\psi_1, \psi_2 \in (0, \infty)$.
+When the model has more than one size, such as an input dimension $d$ and a number of features $m$, every ratio converges: $m/d \to \psi_1$ and $n/d \to \psi_2$, with $\psi_1, \psi_2 \in (0, \infty)$.
 
 > [!notation]
-> - $\psi_1$, $\psi_2$ — the limits of $N/d$ and of $n/d$.
+> - $\gamma$ — the limit of $p/n$: the ratio of parameters to samples.
+> - $\psi_1$ — the limit of $m/d$: the ratio of features to input dimensions.
+> - $\psi_2$ — the limit of $n/d$: the ratio of samples to input dimensions.
 
 ## Remarks
 
 - The case $\gamma < 1$ is called underparameterized and the case $\gamma > 1$ overparameterized.
-- The version with three sizes is Assumption 2 of [[mei2022generalization]].
+- The version with three sizes is Assumption 2 of [[mei2022generalization]], who write `N` for the number of features.

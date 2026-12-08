@@ -22,7 +22,7 @@ Papers differ in how they normalize the features and the penalty; the form above
 
 ## Where it comes from
 
-[[rahimi2007random]] introduced random features as a cheap approximation to a kernel machine. In their construction the features are random Fourier features, and the inner product between the feature vectors of two inputs converges to a shift-invariant kernel as the number of features grows. The same holds in general: as $N \to \infty$, the inner product of the feature vectors converges to the kernel
+[[rahimi2007random]] introduced random features as a cheap approximation to a kernel machine. In their construction the features are random Fourier features, and the inner product between the feature vectors of two inputs converges to a shift-invariant kernel as the number of features grows. The same holds in general: as $m \to \infty$, the inner product of the feature vectors converges to the kernel
 
 $$K(x, x') = \mathbb{E}_w \left[ \varphi(w^\top x) \, \varphi(w^\top x') \right],$$
 
@@ -30,7 +30,7 @@ so random features regression with many features approximates kernel ridge regre
 
 ## Why theory uses it
 
-- **Three sizes are separate.** The number of parameters $N$, the number of samples $n$ and the input dimension $d$ can be varied independently, which plain [[linear regression]] does not allow.
+- **Three sizes are separate.** The number of parameters $m$, the number of samples $n$ and the input dimension $d$ can be varied independently, which plain [[linear regression]] does not allow.
 - **It is a network without feature learning.** It isolates what a network can do with the features it starts with (see [[Lazy and rich regimes]]).
 - **It is exactly solvable** when all three sizes are large and proportional.
 
@@ -40,7 +40,7 @@ The limiting formula reproduces the double descent curve. The authors describe t
 
 ## What it reproduces
 
-- **[[Double descent]].** The trainable parameters are the $N$ readout coefficients, so the interpolation threshold is at $N = n$, and the asymptotic formula of [[mei2022generalization]] has its peak there when the penalty is small. [[hastie2022surprises]] obtain the same behaviour for the random features of their non-linear model.
+- **[[Double descent]].** The trainable parameters are the $m$ readout coefficients, so the interpolation threshold is at $m = n$, and the asymptotic formula of [[mei2022generalization]] has its peak there when the penalty is small. [[hastie2022surprises]] obtain the same behaviour for the random features of their non-linear model.
 - **The sources of the peak.** A replica calculation decomposes the test error of this model into a bias and the variances due to data sampling, label noise and initialization, and shows which of them produce the peak.
 
 ![[Variances behind the double descent peak]]
@@ -52,7 +52,7 @@ By construction the features do not adapt to the data. Everything that depends o
 ## Check your understanding
 
 > [!question]- Where is the interpolation threshold of the random features model, and why there?
-> At $N = n$. Only the $N$ readout coefficients are trained, and $n$ generic linear equations in $N$ unknowns can all be satisfied once $N \ge n$.
+> At $m = n$. Only the $m$ readout coefficients are trained, and $n$ generic linear equations in $m$ unknowns can all be satisfied once $m \ge n$.
 
 > [!question]- Why does the model become a kernel method when the number of features is large?
-> The prediction depends on the features only through inner products of feature vectors, and by the law of large numbers these converge to the kernel $K(x, x')$ as $N \to \infty$.
+> The prediction depends on the features only through inner products of feature vectors, and by the law of large numbers these converge to the kernel $K(x, x')$ as $m \to \infty$.

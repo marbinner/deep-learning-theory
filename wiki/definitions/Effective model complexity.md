@@ -16,7 +16,6 @@ where $\mathrm{Error}_S(M)$ is the mean error of the model $M$ on the training s
 
 > [!notation]
 > - $\mathcal{T}$ — a training procedure: a map from a set of training samples to a classifier.
-> - $S$ — a set of labelled training samples.
 > - $\tau$ — the tolerance: the largest training error that still counts as fitting the samples.
 > - $\mathrm{EMC}_{\mathcal{D}, \tau}(\mathcal{T})$ — the effective model complexity of $\mathcal{T}$.
 > - $\mathrm{Error}_S(M)$ — the mean error of the model $M$ on the samples $S$.
@@ -26,4 +25,4 @@ where $\mathrm{Error}_S(M)$ is the mean error of the model $M$ on the training s
 
 - The procedure includes everything that affects the result: the architecture, its size, the optimizer and the length of training. Training for longer or widening the network both raise the effective model complexity.
 - The source has no principled way to choose the tolerance and uses $\tau = 0.1$ in its experiments.
-- The source writes the tolerance as the Greek letter epsilon. It is $\tau$ here because this wiki keeps $\varepsilon$ for label noise.
+- The source writes the tolerance as `\epsilon`. It is $\tau$ here because the pages on double descent use the letter epsilon for the label noise.

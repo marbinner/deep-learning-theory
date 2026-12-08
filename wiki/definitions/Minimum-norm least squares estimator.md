@@ -10,13 +10,12 @@ review: draft
 
 Given training inputs $X \in \mathbb{R}^{n \times p}$ and labels $y \in \mathbb{R}^n$, the **minimum-norm least squares estimator** is
 
-$$\hat\beta = \arg\min \left\{ \lVert b \rVert : b \text{ minimizes } \lVert y - X b \rVert^2 \right\} = (X^\top X)^{+} X^\top y ,$$
+$$\hat\beta = \arg\min \left\{ \lVert \theta \rVert : \theta \text{ minimizes } \lVert y - X \theta \rVert^2 \right\} = (X^\top X)^{+} X^\top y ,$$
 
 where $(X^\top X)^{+}$ is the pseudoinverse of $X^\top X$.
 
 > [!notation]
 > - $\hat\beta$ — the minimum-norm least squares estimator.
-> - $b$ — a candidate coefficient vector.
 
 ## Remarks
 

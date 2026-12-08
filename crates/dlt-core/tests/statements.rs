@@ -313,6 +313,32 @@ fn every_symbol_needs_a_meaning() {
 }
 
 #[test]
+fn marks_on_a_symbol_need_no_declaration_of_their_own() {
+    let fixture = with_notation("marks");
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss, and $h^\\star$ is the predictor of least risk.\n\n> [!notation]\n> - $h$ — a predictor.\n> - $h^\\star$ — the predictor of least risk.\n",
+    );
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}Compare $R(h^\\star)$ with $R^\\star$, $\\hat R_n$ and $q^\\star$.\n\n![[Main theorem]]\n"),
+    );
+    // The star on `h` was declared with it, and the one on `R` marks an optimum of a declared
+    // symbol. Neither gives a meaning to `q`.
+    let (_, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].contains("undeclared-symbol") && found[0].contains("`$q$`"), "{found:#?}");
+    let starred = an
+        .notation
+        .entries
+        .iter()
+        .position(|e| e.key == r"h^{\star}")
+        .expect("declared with its star");
+    assert!(!an.notation.used_by[starred].is_empty());
+}
+
+#[test]
 fn wiki_wide_symbols_cannot_be_redefined() {
     let fixture = with_notation("reserved");
     fixture.write(
