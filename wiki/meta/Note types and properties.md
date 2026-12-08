@@ -79,7 +79,9 @@ The values of `status` for articles:
 | `locator` | all statements | Where in the source: "Theorem 1", "Section 4", "Eq. (12)". Give it whenever there is a source. |
 | `author`, `date` | original statements | Who contributed it (a person, or a model and its version) and when, as `"2026-12-08"`. Required for original statements. |
 | `about` | all statements | The articles the statement belongs with. Required for original statements, which articles do not embed. |
+| `experiment` | result, conjecture | The experiment behind the statement, by the name that `dlt experiments` lists. Required for an original empirical result. On a published statement it is a numerical check in one case, and the page says so. |
 | `review` | all statements | How far the note has been checked. Required. |
+| `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. For an original statement it is not the `author`. |
 | `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. |
 
 ### Relations between statements
@@ -110,7 +112,7 @@ The statement comes first, before any heading. It is the part that articles show
 - `## Derivation` for a heuristic result, and `## Method` for an empirical one.
 - `## Remarks` for anything else: what the statement does not say, how conventions differ.
 
-An original result must carry its support in full: a complete proof, the derivation, or a method detailed enough to repeat.
+An original result must carry its support in full: a complete proof, the derivation, or a method detailed enough to repeat. An original empirical result also names an `experiment`, which the repository holds as code and CI runs again on every change; the page shows what it measured. A finding that cannot be rerun in this way is a conjecture. An original conjecture has a `## Evidence` section: what speaks for it, in enough detail to check, and how far that reaches.
 
 ```markdown
 ---

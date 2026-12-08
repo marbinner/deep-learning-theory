@@ -25,6 +25,7 @@ cargo run -- wanted                # pages that are planned but not written
 cargo run -- new concept "Name"    # start a note from its template (also: result, definition, ...)
 cargo run -- graph                 # the note graph as JSON
 cargo run -- figures               # the interactive figures and their controls
+cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry (needs the network)
 ```
 
@@ -48,6 +49,7 @@ crates/
   dlt-core/            the wiki as data: loading, checking, rendering notes
   dlt-site/            the website: page templates, output files, preview server
   dlt-figures/         the interactive figures: each computes its data and draws itself
+  dlt-experiments/     the experiments behind statements, rerun on every change
   dlt-graph/           the graph of notes: where its nodes go and how it is drawn
   dlt-web/             the figures and the graph's layout compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool

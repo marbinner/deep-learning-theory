@@ -84,7 +84,7 @@ fn draws(n: usize) -> usize {
 ///
 /// The inputs with `p` features are the first `p` columns of one matrix, so the curve for one
 /// draw is that of a model to which features are added.
-fn simulate(n: usize, sizes: &[usize], draws: usize, seed: u64) -> Vec<(f64, f64)> {
+pub fn simulate(n: usize, sizes: &[usize], draws: usize, seed: u64) -> Vec<(f64, f64)> {
     let largest = sizes.last().copied().unwrap_or(0);
     let square = n.min(largest);
     let mut rng = Rng::new(seed);

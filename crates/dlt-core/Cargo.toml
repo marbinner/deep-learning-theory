@@ -8,6 +8,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+dlt-experiments.workspace = true
 dlt-figures.workspace = true
 anyhow.workspace = true
 katex.workspace = true

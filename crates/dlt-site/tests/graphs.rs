@@ -41,7 +41,10 @@ impl Site {
         );
         site.write(
             "results/Key lemma.md",
-            &(RESULT.replace("rigor: proved\n", "rigor: proved\nkind: lemma\n") + "The [[risk]] is bounded.\n"),
+            &(RESULT.replace(
+                "rigor: proved\n",
+                "rigor: proved\nkind: lemma\nexperiment: least-squares-risk-limit\n",
+            ) + "The [[risk]] is bounded.\n"),
         );
         site.write(
             "definitions/Risk.md",
@@ -154,4 +157,25 @@ fn a_page_shows_its_neighbourhood() {
     // A page without neighbours has no drawing, and neither has a page about the wiki.
     assert!(!site.page("wiki/margin/index.html").contains("<svg class=\"nb\""));
     assert!(!site.page("wiki/rules/index.html").contains("<svg class=\"nb\""));
+}
+
+#[test]
+fn a_statement_shows_the_experiment_it_names() {
+    let site = Site::new("experiment");
+    let page = site.page("wiki/key-lemma/index.html");
+    let section = part(&page, "<section class=\"listing experiment\">", "</section>");
+    // What was measured, what was found when the site was built, and what was expected.
+    assert!(section.contains("<td>mean risk at <i>p</i>/<i>n</i> = 0.5</td>"), "{section}");
+    assert_eq!(section.matches("<td>yes</td>").count(), 4);
+    assert!(section.contains("1.00, within 0.0500"));
+    // A published statement is checked by the experiment and does not rest on it.
+    assert!(section.contains("It is not taken from the source."));
+    assert!(section.contains("cargo run -- reproduce least-squares-risk-limit"));
+    assert!(section.contains("crates/dlt-experiments/src/least_squares_limit.rs"));
+    // The research page lists the experiment with the statement behind which it stands.
+    let research = site.page("research/index.html");
+    let listed = part(&research, "id=\"experiments\"", "</ul>");
+    assert!(listed.contains("Risk of minimum-norm least squares") && listed.contains("href=\"../wiki/key-lemma/\""));
+    // A statement that names none has no such section.
+    assert!(!site.page("wiki/main-theorem/index.html").contains("class=\"listing experiment\""));
 }

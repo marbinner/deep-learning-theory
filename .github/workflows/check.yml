@@ -28,5 +28,8 @@ jobs:
         run: cargo test --locked
       - name: Check the vault
         run: cargo run --locked -- check
+      # Every experiment that a statement names is run again and compared with what is expected.
+      - name: Rerun the experiments
+        run: cargo run --locked -- reproduce
       - name: Build the WebAssembly module
         run: cargo build --locked --package dlt-web --profile wasm --target wasm32-unknown-unknown

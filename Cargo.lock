@@ -220,6 +220,7 @@ dependencies = [
  "anyhow",
  "clap",
  "dlt-core",
+ "dlt-experiments",
  "dlt-figures",
  "dlt-site",
  "serde_json",
@@ -230,12 +231,20 @@ name = "dlt-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "dlt-experiments",
  "dlt-figures",
  "katex",
  "pulldown-cmark",
  "serde",
  "serde_json",
  "serde_yaml_ng",
+]
+
+[[package]]
+name = "dlt-experiments"
+version = "0.1.0"
+dependencies = [
+ "dlt-figures",
 ]
 
 [[package]]
@@ -252,6 +261,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "dlt-core",
+ "dlt-experiments",
  "dlt-graph",
  "include_dir",
  "maud",

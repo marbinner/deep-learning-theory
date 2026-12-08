@@ -1,0 +1,11 @@
+[package]
+name = "dlt-experiments"
+description = "The experiments behind statements of the wiki: each is run again on every change and compared with what the statement says"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+dlt-figures.workspace = true

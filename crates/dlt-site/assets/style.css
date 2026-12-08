@@ -265,6 +265,13 @@ a.card-title:hover { color: var(--link); }
 .symbol-table td.num { width: 5.5rem; color: var(--muted); font-size: 0.85rem; text-align: right; white-space: nowrap; }
 .kind-tag { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
 .listing { clear: both; }
+.experiment-title { margin: 0.6rem 0 0; font-weight: 600; }
+.experiment table { margin: 0.8rem 0; border-collapse: collapse; }
+.experiment th, .experiment td { padding: 0.3rem 0.7rem; border: 1px solid var(--border); text-align: left; }
+.experiment th { background: var(--surface); }
+.experiment .num { text-align: right; font-variant-numeric: tabular-nums; }
+.experiment code { font-family: var(--mono); font-size: 0.875em; }
+.experiment-note { color: var(--muted); font-size: 0.875rem; }
 
 /* ---- Article foot and lists ------------------------------------------------------- */
 

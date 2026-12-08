@@ -31,7 +31,8 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 New definitions, conjectures, proofs, derivations and experiments are welcome. They are kept apart from the record of published work, so that a reader always knows which is which.
 
 - An original contribution is a statement note with `provenance: original`, an `author` and a `date`. It is shown with the label "Original, not peer reviewed".
-- It must carry its own support. A proved result has a complete proof in a `Proof` section. A heuristic result has its `Derivation`. An empirical result has a `Method` detailed enough to repeat. Anything less is a conjecture, and should be filed as one.
+- It must carry its own support. A proved result has a complete proof in a `Proof` section. A heuristic result has its `Derivation`. An empirical result has a `Method` detailed enough to repeat, and names an `experiment`: code in this repository that measures what the result says and that is run again on every change. `AGENTS.md` says how to add one. Anything less is a conjecture, and should be filed as one.
+- An original conjecture says what speaks for it in an `Evidence` section: the runs, special cases or heuristics behind it, in enough detail to check, and how far they reach. Experiments that are too large to rerun here belong in this section, with a link to their code.
 - It names the articles it belongs with in `about`. Articles embed published statements only; original ones are listed on those articles under "Research on this topic", and all of them on the research page.
 - It links to the published statements it uses, extends, supports or contradicts, so that its place in the theory is visible.
 - If the work is later published, add the paper note, change `provenance` to `published` and set the `source`.
@@ -48,7 +49,7 @@ Every article, statement and paper note carries a `review` property, shown as a 
 | `independently-checked` | A second contributor has verified the proof or derivation, or repeated the experiment. For original work. | The reviewer, in a separate pull request. |
 | `expert-reviewed` | A researcher who works on the topic has reviewed the page. | A maintainer, naming the reviewer. |
 
-An author never promotes their own page. For a language model, "a second contributor" means a different person or a different model, not a second run of the same one.
+Whoever sets one of the last three states writes their name, or their model and its version, in `checked-by`, and the page shows it. An author never promotes their own page. For a language model, "a second contributor" means a different person or a different model, not a second run of the same one.
 
 ## Planning a new page
 
@@ -64,7 +65,8 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Paper notes have authors, year, title, and an arXiv identifier, DOI or address.
 - No two paper notes are of the same paper: they share no arXiv identifier, DOI or title.
 - An author's name is written in one way on every paper note (a warning).
-- A published result or conjecture names its source. An original statement has an author, a date, the articles it is about, and its proof, derivation or method.
+- A published result or conjecture names its source. An original statement has an author, a date, the articles it is about, and its proof, derivation or method. An original empirical result names an experiment that exists, and an original conjecture has its evidence.
+- A page whose `review` says that it has been checked names who checked it, and for an original statement that is not its author.
 - Definitions and results are not written inline in articles, and articles do not embed original statements.
 - Every formula compiles, every symbol in it has a declared meaning, and none of the unwanted spellings is used.
 - No note redeclares a symbol of the whole wiki, and no symbol has two meanings on one page (a warning).

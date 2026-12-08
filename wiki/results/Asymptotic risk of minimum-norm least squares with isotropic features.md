@@ -11,6 +11,7 @@ uses: ["[[Minimum-norm least squares estimator]]", "[[Out-of-sample prediction r
 explains: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 frameworks: ["[[Random matrix theory]]"]
+experiment: least-squares-risk-limit
 review: draft
 ---
 

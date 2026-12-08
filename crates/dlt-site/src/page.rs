@@ -203,8 +203,63 @@ fn badges(note: &Note) -> Markup {
             }
             @if let Some(review) = &note.review {
                 span class={ "badge badge-review-" (review) } title="How far this page has been checked" {
-                    (value_label(&REVIEW_VALUES, review).unwrap_or(review))
+                    (review_label(note, review))
                 }
+            }
+        }
+    }
+}
+
+/// How far a page has been checked, and by whom if somebody has.
+fn review_label(note: &Note, review: &str) -> String {
+    let label = value_label(&REVIEW_VALUES, review).unwrap_or(review);
+    match &note.checked_by {
+        Some(checker) => format!("{label} by {checker}"),
+        None => label.to_string(),
+    }
+}
+
+/// The experiment that a statement names: what it computes, what it found when the site was
+/// built, and how to repeat it.
+fn experiment(ctx: &Ctx, note: &Note) -> Markup {
+    let Some(experiment) = note.experiment.as_deref().and_then(dlt_experiments::find) else {
+        return html! {};
+    };
+    let findings = experiment.findings();
+    let repo = &ctx.cfg.repo_url;
+    html! {
+        section.listing.experiment {
+            h2 #experiment { "Experiment" }
+            p.experiment-title { (PreEscaped(dlt_experiments::italics(experiment.title))) }
+            p { (PreEscaped(dlt_experiments::italics(experiment.method))) }
+            table {
+                thead { tr { th { "Measured" } th.num { "Value" } th { "Expected" } th { "Holds" } } }
+                tbody {
+                    @for finding in findings.iter() {
+                        tr {
+                            td { (PreEscaped(dlt_experiments::italics(&finding.name))) }
+                            td.num { (dlt_experiments::number(finding.value)) }
+                            td { (finding.expected_text()) }
+                            td { @if finding.holds() { "yes" } @else { strong { "no" } } }
+                        }
+                    }
+                }
+            }
+            p.experiment-note {
+                @if note.is_original() {
+                    "The statement rests on these numbers. "
+                } @else {
+                    "This is a numerical check of the statement in one case. It is not taken from the source. "
+                }
+                "The numbers were computed when the site was built, with a fixed seed, by "
+                @if repo.is_empty() {
+                    code { (experiment.file) }
+                } @else {
+                    a.external href={ (repo) "/blob/" (ctx.cfg.branch) "/" (experiment.file) } { code { (experiment.file) } }
+                }
+                ". They are computed again on every change to the wiki, which is rejected if one of them is no longer as expected. To repeat it: "
+                code { "cargo run -- reproduce " (experiment.id) }
+                "."
             }
         }
     }
@@ -213,8 +268,14 @@ fn badges(note: &Note) -> Markup {
 fn review_notice(note: &Note) -> Markup {
     let text = match (note.is_original(), note.review.as_deref()) {
         (_, Some("stub")) => "This page is a stub: an outline that still needs its content.",
-        (true, Some("independently-checked")) => {
-            "This is an original contribution to the wiki. It has not been peer reviewed. A second contributor has checked it."
+        (true, Some("independently-checked" | "expert-reviewed")) => {
+            let checker = note.checked_by.as_deref().unwrap_or("A second contributor");
+            return html! {
+                p.notice {
+                    "This is an original contribution to the wiki. It has not been peer reviewed. "
+                    (checker) " has checked it independently of its author."
+                }
+            };
         }
         (true, _) => {
             "This is an original contribution to the wiki. It has not been peer reviewed, and nobody but its author has checked it yet."
@@ -412,6 +473,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (review_notice(note))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            (experiment(ctx, note))
             @if !from_this_paper.is_empty() {
                 section.listing {
                     h2 #statements { "Statements from this paper" }
@@ -963,9 +1025,7 @@ pub fn research(ctx: &Ctx) -> String {
                                 span.where {
                                     @if let Some(author) = &note.author { (author) }
                                     @if let Some(date) = &note.date { ", " (date) }
-                                    @if let Some(review) = &note.review {
-                                        ". " (value_label(&REVIEW_VALUES, review).unwrap_or(review))
-                                    }
+                                    @if let Some(review) = &note.review { ". " (review_label(note, review)) }
                                     @if !note.linked("about").is_empty() {
                                         ". About "
                                         @for (k, link) in note.linked("about").iter().enumerate() {
@@ -975,6 +1035,25 @@ pub fn research(ctx: &Ctx) -> String {
                                     }
                                     "."
                                 }
+                            }
+                        }
+                    }
+                }
+                h2 #experiments { "Experiments" }
+                p {
+                    "A statement can name an experiment: a computation that measures what the statement says. "
+                    "The code is in the repository and is run again on every change, which is rejected if a number "
+                    "is no longer what the statement says. An original empirical result must name one."
+                }
+                ul.page-list {
+                    @for experiment in dlt_experiments::all() {
+                        @let named_by: Vec<usize> = (0..ctx.vault.notes.len())
+                            .filter(|&i| ctx.vault.notes[i].experiment.as_deref() == Some(experiment.id))
+                            .collect();
+                        li {
+                            (PreEscaped(dlt_experiments::italics(experiment.title)))
+                            span.where {
+                                @if named_by.is_empty() { "No statement names it." } @else { "Behind " (ctx.note_list(&named_by)) "." }
                             }
                         }
                     }

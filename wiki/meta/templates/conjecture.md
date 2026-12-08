@@ -20,4 +20,4 @@ State the conjecture here, before any heading, as its authors state it and in th
 
 ## Remarks
 
-Optional: what evidence there is and how far it reaches. Results that support or contradict the conjecture say so in their own `supports` or `contradicts` property.
+Optional: what evidence there is and how far it reaches. Results that support or contradict the conjecture say so in their own `supports` or `contradicts` property. An original conjecture needs a section named `Evidence` instead: what speaks for it, in enough detail to check.

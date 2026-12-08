@@ -10,6 +10,7 @@ repository = "https://github.com/marbinner/deep-learning-theory"
 
 [workspace.dependencies]
 dlt-core = { path = "crates/dlt-core" }
+dlt-experiments = { path = "crates/dlt-experiments" }
 dlt-figures = { path = "crates/dlt-figures" }
 dlt-graph = { path = "crates/dlt-graph" }
 dlt-site = { path = "crates/dlt-site" }

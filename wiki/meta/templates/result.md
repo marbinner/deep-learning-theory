@@ -22,7 +22,7 @@ State the result here, before any heading, in this wiki's notation: the setting,
 
 ## Proof
 
-For a published result: one line saying where the source proves it and by what method, or a sketch. For an original result with `rigor: proved`: the complete proof. With `rigor: heuristic` name this section `Derivation`, and with `rigor: empirical` name it `Method`.
+For a published result: one line saying where the source proves it and by what method, or a sketch. For an original result with `rigor: proved`: the complete proof. With `rigor: heuristic` name this section `Derivation`, and with `rigor: empirical` name it `Method`. An original empirical result also needs `experiment: <name>` in the front matter: code in `crates/dlt-experiments` that measures what the result says.
 
 ## Remarks
 

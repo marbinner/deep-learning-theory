@@ -46,6 +46,10 @@ pub struct Note {
     pub author: Option<String>,
     /// When an original statement was contributed, as YYYY-MM-DD.
     pub date: Option<String>,
+    /// Who checked the page, when its `review` says that somebody did.
+    pub checked_by: Option<String>,
+    /// The experiment behind a result or conjecture, by its name in `dlt-experiments`.
+    pub experiment: Option<String>,
     pub authors: Vec<String>,
     pub year: Option<i64>,
     pub venue: Option<String>,
@@ -645,6 +649,50 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         );
     }
 
+    // Who checked the page. A review state that says somebody did names that somebody, and
+    // for an original statement it is not the author.
+    let checked_by = p.string("checked-by");
+    let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
+    // A state that this kind of page cannot have is reported above, and once is enough.
+    let original = provenance.as_deref() == Some("original");
+    let state_fits = match review.as_deref() {
+        Some("source-checked") => !original,
+        Some("independently-checked") => original,
+        _ => true,
+    };
+    match (review.as_deref(), checked_by.as_deref()) {
+        _ if !state_fits => {}
+        (Some(state @ ("source-checked" | "independently-checked" | "expert-reviewed")), None | Some("")) => p.error(
+            "bad-review",
+            "checked-by",
+            format!("`checked-by` is required with `review: {state}`: the person, or the model and its version, who checked the page"),
+        ),
+        (Some("stub" | "draft") | None, Some(_)) => p.error(
+            "bad-review",
+            "checked-by",
+            "`checked-by` goes with a `review` that says the page has been checked; set both in the same change".to_string(),
+        ),
+        (_, Some(checker)) if author.as_deref().is_some_and(|author| same(author, checker)) => p.error(
+            "bad-review",
+            "checked-by",
+            "an original statement is checked by somebody other than its author".to_string(),
+        ),
+        _ => {}
+    }
+
+    // The experiment behind the statement.
+    let experiment = p.string("experiment");
+    if let Some(id) = &experiment
+        && dlt_experiments::find(id).is_none()
+    {
+        let known: Vec<&str> = dlt_experiments::all().iter().map(|experiment| experiment.id).collect();
+        p.error(
+            "unknown-experiment",
+            "experiment",
+            format!("there is no experiment `{id}`; `dlt experiments` lists them: {}", known.join(", ")),
+        );
+    }
+
     // Bibliographic data.
     let authors = p.strings("authors");
     let year = p.int("year");
@@ -714,6 +762,8 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         locator,
         author,
         date,
+        checked_by,
+        experiment,
         authors,
         year,
         venue,
@@ -750,6 +800,25 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
                     format!("an original result of this rigor needs a `## {section}` section giving {what}"),
                 ));
             }
+            if note.rigor.as_deref() == Some("empirical") && note.experiment.is_none() {
+                p.diags.push(Diagnostic::error(
+                    "unsupported-original",
+                    display_path,
+                    Some(1),
+                    "an original empirical result names its `experiment`: the computation in `crates/dlt-experiments` that measures \
+                     what it says and is run again on every change. A finding that cannot be rerun there is recorded as a conjecture"
+                        .to_string(),
+                ));
+            }
+        }
+        if note.is_original() && kind == NoteType::Conjecture && !note.has_section("Evidence") {
+            p.diags.push(Diagnostic::error(
+                "unsupported-original",
+                display_path,
+                Some(body_line),
+                "an original conjecture needs a `## Evidence` section: what speaks for it, in enough detail to check, and how far that reaches"
+                    .to_string(),
+            ));
         }
     }
     Some(Note { raw, ..note })
@@ -759,16 +828,16 @@ fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
     let mut keys = vec!["type", "title", "aliases", "summary", "tags"];
     keys.extend(LINK_PROPS.iter().filter(|prop| prop.on.contains(&kind)).map(|prop| prop.key));
     if kind.is_knowledge() {
-        keys.extend(["status", "review"]);
+        keys.extend(["status", "review", "checked-by"]);
     }
     if kind.is_statement() {
-        keys.extend(["provenance", "locator", "author", "date", "review"]);
+        keys.extend(["provenance", "locator", "author", "date", "review", "checked-by"]);
     }
     match kind {
-        NoteType::Result => keys.extend(["rigor", "kind"]),
-        NoteType::Conjecture => keys.push("status"),
-        NoteType::Paper => keys.extend(["authors", "year", "venue", "arxiv", "doi", "url", "review"]),
-        NoteType::Path => keys.push("review"),
+        NoteType::Result => keys.extend(["rigor", "kind", "experiment"]),
+        NoteType::Conjecture => keys.extend(["status", "experiment"]),
+        NoteType::Paper => keys.extend(["authors", "year", "venue", "arxiv", "doi", "url", "review", "checked-by"]),
+        NoteType::Path => keys.extend(["review", "checked-by"]),
         _ => {}
     }
     keys

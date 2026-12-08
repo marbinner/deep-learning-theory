@@ -8,7 +8,7 @@
 //! To add a figure, write a module with a `static FIGURE` and list it in `FIGURES`.
 
 pub mod chart;
-mod least_squares;
+pub mod least_squares;
 mod linalg;
 mod random_features;
 mod rng;

@@ -105,7 +105,7 @@ pub fn esc(text: &str) -> String {
 }
 
 /// Text with its variables in italics, between the given opening and closing tags.
-pub(crate) fn marked(text: &str, open: &str, close: &str) -> String {
+pub fn marked(text: &str, open: &str, close: &str) -> String {
     let mut out = String::new();
     for (i, part) in text.split('*').enumerate() {
         if i % 2 == 1 {

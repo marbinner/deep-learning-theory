@@ -221,6 +221,105 @@ fn original_work_is_marked_supported_and_kept_apart() {
 }
 
 #[test]
+fn an_original_finding_is_rerun_or_is_a_conjecture() {
+    let finding = "---\ntype: result\nsummary: A measured risk.\nrigor: empirical\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nexperiment: least-squares-risk-limit\nreview: draft\n---\nThe [[risk]] is close to one.\n\n## Method\n\nAs the experiment says.\n";
+
+    // With an experiment that the repository holds, and a method in words: accepted.
+    let fixture = Fixture::new("finding-ok");
+    fixture.write("results/Measured risk.md", finding);
+    let (vault, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(
+        vault.notes[index(&vault, "Measured risk")].experiment.as_deref(),
+        Some("least-squares-risk-limit")
+    );
+
+    // Without one, nobody can run it again: it is not a result.
+    let fixture = Fixture::new("finding-unrepeatable");
+    fixture.write(
+        "results/Measured risk.md",
+        &finding.replace("experiment: least-squares-risk-limit\n", ""),
+    );
+    assert_eq!(fixture.codes(), vec!["unsupported-original"]);
+
+    // The experiment must exist, and the message names those that do.
+    let fixture = Fixture::new("finding-unknown");
+    fixture.write(
+        "results/Measured risk.md",
+        &finding.replace("least-squares-risk-limit", "my-notebook"),
+    );
+    let (_, an) = fixture.analyze();
+    assert_eq!(an.diagnostics.len(), 1, "{:?}", an.diagnostics);
+    assert_eq!(an.diagnostics[0].code, "unknown-experiment");
+    assert!(an.diagnostics[0].message.contains("least-squares-risk-limit"));
+
+    // A published theorem may name an experiment that checks it; an article may not.
+    let fixture = Fixture::new("finding-check");
+    fixture.write(
+        "results/Key lemma.md",
+        &(RESULT
+            .replace(
+                "rigor: proved\n",
+                "rigor: proved\nkind: lemma\nexperiment: least-squares-risk-limit\n",
+            )
+            .replace("Theorem 1", "Lemma 2")
+            + "The [[risk]] is bounded.\n"),
+    );
+    assert!(fixture.codes().is_empty());
+    fixture.write(
+        "concepts/Article.md",
+        &format!(
+            "{}![[Main theorem]]\n",
+            ARTICLE.replace("review: draft", "experiment: least-squares-risk-limit\nreview: draft")
+        ),
+    );
+    assert_eq!(fixture.codes(), vec!["unknown-property"]);
+
+    // What cannot be rerun is a conjecture, and says what speaks for it.
+    let conjecture = "---\ntype: conjecture\nsummary: A guess.\nstatus: open\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] is at most one for every width.\n";
+    let fixture = Fixture::new("conjecture-bare");
+    fixture.write("conjectures/A guess.md", conjecture);
+    assert_eq!(fixture.codes(), vec!["unsupported-original"]);
+    let fixture = Fixture::new("conjecture-supported");
+    fixture.write(
+        "conjectures/A guess.md",
+        &format!("{conjecture}\n## Evidence\n\nIt holds for widths up to 100 in runs described here.\n"),
+    );
+    assert!(fixture.codes().is_empty(), "{:?}", fixture.codes());
+}
+
+#[test]
+fn a_checked_page_names_who_checked_it() {
+    // A draft has been checked by nobody.
+    let fixture = Fixture::new("checked-draft");
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\nchecked-by: Ada\n---\nThe **risk** is the expected loss.\n",
+    );
+    assert_eq!(fixture.codes(), vec!["bad-review"]);
+
+    // A page that has been checked says by whom.
+    let checked = "---\ntype: definition\nsummary: Expected loss.\nreview: source-checked\nchecked-by: Ada Lovelace\n---\nThe **risk** is the expected loss.\n";
+    let fixture = Fixture::new("checked-anonymous");
+    fixture.write("definitions/Risk.md", &checked.replace("checked-by: Ada Lovelace\n", ""));
+    assert_eq!(fixture.codes(), vec!["bad-review"]);
+    let fixture = Fixture::new("checked-named");
+    fixture.write("definitions/Risk.md", checked);
+    let (vault, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(vault.notes[index(&vault, "Risk")].checked_by.as_deref(), Some("Ada Lovelace"));
+
+    // Original work is checked by somebody other than its author, however the name is typed.
+    let original = "---\ntype: result\nsummary: A new bound.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nreview: independently-checked\nchecked-by: CHECKER\n---\nThe [[risk]] is at most one.\n\n## Proof\n\nDirect.\n";
+    let fixture = Fixture::new("checked-by-author");
+    fixture.write("results/New bound.md", &original.replace("CHECKER", " a model 1.0"));
+    assert_eq!(fixture.codes(), vec!["bad-review"]);
+    let fixture = Fixture::new("checked-by-another");
+    fixture.write("results/New bound.md", &original.replace("CHECKER", "Another model 2.0"));
+    assert!(fixture.codes().is_empty(), "{:?}", fixture.codes());
+}
+
+#[test]
 fn dependencies_between_statements_must_not_loop() {
     let fixture = Fixture::new("cycle");
     fixture.write(

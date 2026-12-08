@@ -12,6 +12,8 @@ cargo run -- wanted                # planned pages nobody has written, most link
 cargo run -- new <type> "<Name>"   # create a note from its template, in the right folder
 cargo run -- graph                 # every note and every typed relation between notes, as JSON
 cargo run -- figures               # the interactive figures that a note can show, with their controls
+cargo run -- experiments           # the experiments that a statement can name
+cargo run -- reproduce [name ...]  # run experiments again and compare what they find with what is expected
 cargo run -- serve                 # local preview at http://127.0.0.1:8000 (see "Changing the tool" for what it needs)
 cargo run -- verify [key ...]      # compare paper notes with the records of their arXiv identifiers and DOIs (needs the network)
 cargo test                         # tests of the tool itself
@@ -31,8 +33,8 @@ The rules that matter most:
 1. **Never cite from memory.** Open the paper (arXiv abstract page, publisher page or PDF) and take the title, authors, year, venue and identifier from it. If you cannot open a source, do not cite it and do not state what it shows. A fabricated or misattributed reference gets the whole change rejected.
 2. **Every paper you cite needs a paper note** in `wiki/papers/`, named by citation key, with an `arxiv`, `doi` or `url` that resolves to that paper. A paper has one note: search `wiki/papers/` before adding one. List every author, in the paper's order and with full names. `cargo run -- verify <key>` compares the note with the record of its identifier, and CI runs it on every pull request that changes a paper note.
 3. **Every definition, assumption, result and conjecture is a note of its own** (`definitions/`, `assumptions/`, `results/`, `conjectures/`), created with `cargo run -- new result "Name"`. Articles show a statement with `![[Name]]` on a line of its own and never state one inline. A published result gives its `source` and a `locator` (theorem number or section), its `rigor` (`proved`, `heuristic` or `empirical`), and links to the assumption and definition notes it relies on. Do not strengthen a claim beyond its source.
-4. **New pages are `review: draft`.** Do not set `source-checked`, `independently-checked` or `expert-reviewed` on a page you wrote.
-5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. Never present original work as published, and never embed it in an article.
+4. **New pages are `review: draft`.** Do not set `source-checked`, `independently-checked` or `expert-reviewed` on a page you wrote. Whoever sets one of them on someone else's page puts their own name, or model and version, in `checked-by`.
+5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. An original empirical result also names its `experiment`: code in `crates/dlt-experiments` that measures what the result says and that CI runs again on every change (see "Adding an experiment"). What cannot be rerun there is a conjecture, with an `Evidence` section that says what speaks for it. Never present original work as published, and never embed it in an article.
 6. **Link only to notes that exist or that a hub lists as planned.** To plan a new page, add `- [[Name]] — one-sentence description.` to the right hub in `wiki/hubs/`.
 7. **Check before creating.** Search the vault (file names and `aliases`) for the concept under other names; add an alias instead of a duplicate page.
 8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros. No raw HTML.
@@ -50,11 +52,12 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 
 ## Changing the tool
 
-The tool is plain Rust in six crates under `crates/`.
+The tool is plain Rust in seven crates under `crates/`.
 
 - `dlt-core` treats the wiki as data: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `tex.rs` (reads the symbols out of a formula), `notation.rs` (symbol declarations and their checks), `analyze.rs` (link graph and cross-note checks). It writes no files.
 - `dlt-site` is the website: `page.rs` (HTML templates), `graphs.rs` (the neighbourhood of a page, the graph of all pages, the map of statements), `site.rs` (output files), `serve.rs` (preview server), and the stylesheet and script in `assets/`.
 - `dlt-figures` holds the interactive figures: `chart.rs` (a chart as data, and its drawing as SVG with a legend and a table), `rng.rs` and `linalg.rs` (random numbers and linear algebra), and one module for each figure. It has no dependencies.
+- `dlt-experiments` holds the experiments behind statements: one module for each, with what it measures and what each number has to be. It depends on `dlt-figures` only.
 - `dlt-graph` places and draws the graph of notes: `force.rs` (the simulation that lays out the whole graph), `layered.rs` (layers for the dependencies between statements), `draw.rs` (the three drawings as SVG). It has no dependencies.
 - `dlt-web` is what runs in the reader's browser: `dlt-figures` and the simulation of `dlt-graph` behind three exported functions, compiled to WebAssembly without a binding generator.
 - `dlt` is the command-line program.
@@ -74,3 +77,14 @@ A figure is a module in `crates/dlt-figures/src/` with a `static FIGURE: Figure`
 - **Honest labels.** The legend says which series is a limit and which is a simulation, with its size. Symbols are the wiki's (rule 9); `*p*` in a title or a name sets a variable in italics.
 
 Look at the figure in the preview in a wide and a narrow window, in the light and the dark scheme, with the pointer and with the arrow keys.
+
+### Adding an experiment
+
+An experiment is a module in `crates/dlt-experiments/src/` with a `static EXPERIMENT: Experiment`: its `id`, a title, the method in words, and a `run` function that returns its findings. A finding is a number that was measured, with what the statement says it has to be: near a value, at most a bound or at least a bound. List the experiment in `EXPERIMENTS` in `lib.rs`; `least_squares_limit.rs` is the example to follow. A result or conjecture names it with `experiment: <id>`, and its page then shows the method and the numbers.
+
+- **It measures what the statement says.** Every number in the statement that comes from the experiment is a finding, and the bounds are the statement's, not looser ones chosen to pass.
+- **The same on every machine.** It takes no arguments, and everything random comes from `dlt_figures::rng` with a seed written in the module.
+- **Fast.** It runs in the tests, in `check` on CI and whenever the site is built: a few seconds at most.
+- **The method is complete.** Sizes, numbers of draws and what is averaged are in the `method` text, so that a reader can repeat the experiment without the code.
+
+`cargo run -- reproduce <id>` runs it and prints each finding. CI runs every experiment on every pull request and fails if a finding is not as expected.

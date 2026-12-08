@@ -76,6 +76,13 @@ enum Command {
     Graph,
     /// List the interactive figures that a note can show, with their controls.
     Figures,
+    /// List the experiments that a statement can name.
+    Experiments,
+    /// Run experiments again and compare what they find with what is expected of them.
+    Reproduce {
+        /// Names of the experiments to run. Without any, every experiment is run.
+        experiments: Vec<String>,
+    },
     /// Compare the paper notes with arXiv and the DOI registry. Needs the network and `curl`.
     Verify {
         /// Citation keys of the papers to check. Without any, every paper is checked.
@@ -172,6 +179,42 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
             }
             Ok(ExitCode::SUCCESS)
+        }
+        Command::Experiments => {
+            for experiment in dlt_experiments::all() {
+                println!("{}: {}", experiment.id, dlt_experiments::plain(experiment.title));
+                println!("  {}", dlt_experiments::plain(experiment.method));
+                println!("  in {}", experiment.file);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Reproduce { experiments } => {
+            let mut chosen = Vec::new();
+            for id in experiments {
+                chosen.push(
+                    dlt_experiments::find(id).with_context(|| format!("there is no experiment `{id}`; `dlt experiments` lists them"))?,
+                );
+            }
+            if chosen.is_empty() {
+                chosen.extend(dlt_experiments::all());
+            }
+            let mut failed = 0;
+            for experiment in &chosen {
+                println!("{}: {}", experiment.id, dlt_experiments::plain(experiment.title));
+                for finding in experiment.findings().iter() {
+                    let holds = finding.holds();
+                    failed += usize::from(!holds);
+                    println!(
+                        "  {} {}: {} (expected {})",
+                        if holds { "ok  " } else { "FAIL" },
+                        dlt_experiments::plain(&finding.name),
+                        dlt_experiments::number(finding.value),
+                        finding.expected_text()
+                    );
+                }
+            }
+            println!("experiments run: {}; findings not as expected: {failed}", chosen.len());
+            Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
         }
         Command::Wanted { json, limit } => {
             let (_, vault, an) = load(&cli)?;
