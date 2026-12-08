@@ -1,0 +1,20 @@
+---
+type: result
+summary: With ResNet18 on MNIST and CIFAR10, all four neural-collapse metrics fall to zero under SGD, Adam and L-BFGS.
+rigor: empirical
+provenance: published
+source: "[[zhu2021geometric]]"
+locator: "Section 4.1 and Figure 3"
+uses: ["[[The four properties of neural collapse]]"]
+review: draft
+---
+
+Train ResNet18 on MNIST and on CIFAR10 with the cross-entropy loss and weight decay, once each with SGD, Adam and L-BFGS. Then the four measured quantities of [[The four properties of neural collapse|neural collapse]] — the within-class to between-class covariance ratio, the distance of the classifier from a simplex ETF, the distance of the classifier from the centred class means, and the collapse of the bias — all fall towards zero as training proceeds, under all three algorithms.
+
+## Method
+
+The networks are trained for 200 epochs on each of the two datasets, with weight decay $5\times10^{-4}$ and no data augmentation. SGD uses momentum $0.9$ and initial learning rate $0.05$; Adam uses the default moments and initial learning rate $0.001$; L-BFGS uses memory size 10 and initial learning rate $0.1$ with a strong Wolfe line search. The learning rates of SGD and Adam are divided by ten every 40 epochs. The measurements are made on the last-layer features and classifier of the training set: the trace of the within-class covariance times the pseudoinverse of the between-class covariance, divided by the number of classes; the Frobenius distance between the normalized classifier Gram matrix and a normalized simplex-ETF Gram matrix; the Frobenius distance between the normalized product of the classifier and the centred class means and the same target; and the norm of the bias plus the classifier times the global mean.
+
+## Remarks
+
+This is a measurement, not a theorem. It shows that the pattern does not depend on the optimizer in these two settings; it does not show that every optimizer reaches it, and the authors report that the three algorithms produce different test accuracies even though all of them collapse. [[papyan2020prevalence]] report the same phenomenon for SGD with momentum on a larger set of datasets and architectures.
