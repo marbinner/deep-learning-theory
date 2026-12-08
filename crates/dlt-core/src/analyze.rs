@@ -53,7 +53,70 @@ pub struct Analysis {
     pub notation: Notation,
     /// Sidebar sections with their items resolved to notes.
     pub nav: Vec<(String, Vec<usize>)>,
+    /// For each note, the picture of its page, if it has one.
+    pub pictures: Vec<Option<Picture>>,
     pub diagnostics: Vec<Diagnostic>,
+}
+
+/// The picture of a page: the figure that stands for the page at its top and wherever the
+/// page is previewed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Picture {
+    /// The name of the figure in `dlt-figures`.
+    pub figure: String,
+    /// The caption that the page itself gives the figure, where the picture is the first
+    /// figure in its text.
+    pub caption: Option<String>,
+}
+
+/// The picture of every note. A note names it with `image`. Without that it is the first
+/// figure in the note's own text. A statement that shows no figure takes the first figure
+/// whose caption links to it: that figure illustrates the statement.
+fn pictures(vault: &Vault, rendered: &[Rendered]) -> Vec<Option<Picture>> {
+    // Every figure in the text of its own note, with the notes that its caption links to.
+    let mut illustrated: Vec<(String, Vec<usize>)> = Vec::new();
+    for (i, page) in rendered.iter().enumerate() {
+        for shown in page.figures.iter().filter(|shown| shown.note == i) {
+            let linked = shown
+                .caption
+                .split("[[")
+                .skip(1)
+                .filter_map(|rest| rest.split_once("]]"))
+                .map(|(link, _)| link.split(['|', '#']).next().unwrap_or(link).trim())
+                .filter_map(|target| vault.resolve(target))
+                .collect();
+            illustrated.push((shown.id.clone(), linked));
+        }
+    }
+    vault
+        .notes
+        .iter()
+        .enumerate()
+        .map(|(i, note)| {
+            if !crate::vault::has_picture(note.kind) {
+                return None;
+            }
+            if let Some(id) = &note.image {
+                return dlt_figures::find(id).map(|figure| Picture {
+                    figure: figure.id.to_string(),
+                    caption: None,
+                });
+            }
+            if let Some(own) = rendered[i].figures.iter().find(|shown| shown.note == i && shown.lead) {
+                return Some(Picture {
+                    figure: own.id.clone(),
+                    caption: Some(own.caption.clone()),
+                });
+            }
+            if !note.kind.is_statement() {
+                return None;
+            }
+            illustrated.iter().find(|(_, linked)| linked.contains(&i)).map(|(id, _)| Picture {
+                figure: id.clone(),
+                caption: None,
+            })
+        })
+        .collect()
 }
 
 impl Analysis {
@@ -368,7 +431,18 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         nav.push((section.title.clone(), items));
     }
 
+    let pictures = pictures(vault, &rendered);
     for (i, note) in vault.notes.iter().enumerate() {
+        // An article has a picture, which a reader sees before reading a word of it.
+        let wanted = note.kind.is_knowledge() && note.review.as_deref() != Some("stub") && note.image.is_none();
+        if wanted && pictures[i].is_none() {
+            diags.push(Diagnostic::warning(
+                "no-picture",
+                &note.display_path,
+                Some(1),
+                "the article has no picture: show a figure in it with a `widget` block (the first one stands at the top of the page), or name a figure with `image:`. `dlt figures` lists the figures".to_string(),
+            ));
+        }
         // The home hub should list the note, so that hubs stay complete.
         if note.kind.is_knowledge() {
             for home in note.linked("home") {
@@ -413,6 +487,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         embedded_in: embedded_in.into_iter().map(|s| s.into_iter().collect()).collect(),
         notation,
         nav,
+        pictures,
         diagnostics: diags,
     }
 }

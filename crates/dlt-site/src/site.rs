@@ -63,6 +63,11 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         } else {
             write(&format!("wiki/{}/index.html", note.slug), html.as_bytes())?;
             write(&format!("wiki/{}.md", note.slug), note.raw.as_bytes())?;
+            // A note keeps the addresses of its other names: a note that was renamed lists its
+            // old name among them, and a link to the old address still arrives.
+            for old in vault.old_slugs(note) {
+                write(&format!("wiki/{old}/index.html"), page::moved(&note.title, &note.slug).as_bytes())?;
+            }
         }
     }
 

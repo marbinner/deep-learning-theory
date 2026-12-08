@@ -175,6 +175,16 @@ article::after { content: ""; display: block; clear: both; }
   line-height: 1.45;
 }
 .infobox h2 { margin: 0 0 0.25rem; font-size: 1rem; text-align: center; }
+/* The picture of the page: a figure, small and without words, that opens the figure's own page. */
+.infobox-image { margin: 0.5rem 0 0.75rem; }
+.infobox-picture { position: relative; display: block; border: 1px solid var(--border-soft); border-radius: 4px; background: var(--bg); line-height: 0; }
+.infobox-picture:hover { border-color: var(--muted); }
+.infobox-picture::after { content: "Open"; position: absolute; right: 0.4rem; bottom: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--link); color: var(--bg); font-size: 0.7rem; font-weight: 600; line-height: 1.5; opacity: 0; transition: opacity 0.12s; }
+.infobox-image:hover .infobox-picture::after { opacity: 1; }
+.infobox-image .fig-line { stroke-width: 2px; }
+.infobox-image figcaption { margin-top: 0.45rem; }
+.infobox-image .fig-title { display: block; line-height: 1.35; }
+.infobox-caption { position: relative; display: -webkit-box; overflow: hidden; margin-top: 0.3rem; color: var(--muted); font-size: 0.8125rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; }
 .infobox dl { margin: 0; }
 .infobox dt { margin-top: 0.5rem; font-weight: 600; }
 .infobox dd { margin: 0; overflow-wrap: anywhere; }
@@ -253,6 +263,8 @@ details.callout > summary { cursor: pointer; }
 
 .card-pop { position: absolute; z-index: 30; width: min(27rem, calc(100vw - 16px)); max-height: min(26rem, 80vh); overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); font-size: 0.9rem; line-height: 1.5; }
 .card { padding: 0.65rem 0.85rem 0.6rem; }
+.card::after { content: ""; display: block; clear: both; }
+.card-image { float: right; width: 7.5rem; margin: 0.15rem 0 0.4rem 0.8rem; border: 1px solid var(--border-soft); border-radius: 3px; background: var(--bg); line-height: 0; }
 .card-kind { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
 .card-title { display: block; margin: 0.1rem 0 0.25rem; color: var(--fg); font-family: var(--serif); font-size: 1.15rem; line-height: 1.3; }
 a.card-title:hover { color: var(--link); }
@@ -335,22 +347,58 @@ svg.fig-thumb { width: 100%; height: auto; }
 .fig-thumb .fig-line { stroke-width: 1.5px; }
 .fig-thumb .fig-dots circle { stroke-width: 0; }
 
-/* A figure on its own page. In a wide window the page does not scroll: the title, the
-   controls and the notes stand in a column at the side, and the drawing has the rest. */
+/* A figure on its own page. Without the script it is a page that scrolls: the title, the
+   picture, the caption and what else there is to say, one under the other. */
 .fv { flex: 1; min-height: 0; overflow: auto; }
-.fv-head { padding: 1.1rem 1.25rem 0.4rem; }
-.fv-title { margin: 0.15rem 0 0.9rem; font-family: var(--serif); font-size: 1.6rem; font-weight: 400; line-height: 1.25; }
-.fv-stage { padding: 0.5rem 1.25rem 1rem; }
-.fv-notes { padding: 0 1.25rem 2rem; font-size: 0.9rem; }
-.fv-notes h2 { margin: 1.2rem 0 0.3rem; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
-.fv-notes p { margin: 0.4rem 0; }
+.fv-head { display: flex; flex-wrap: wrap; align-items: end; gap: 0.7rem 2.5rem; padding: 0.9rem 1.25rem 0.5rem; }
+.fv-name { flex: 1 1 16rem; min-width: 0; }
+.fv-title { margin: 0.1rem 0 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 400; line-height: 1.25; }
+.fv-head .fig-controls { margin: 0; }
+.fv-stage { padding: 0.25rem 1.25rem 0; }
+.fv-top { display: flex; align-items: center; gap: 0.5rem 1rem; min-height: 2rem; margin-bottom: 0.25rem; }
+.fv-legend { flex: 1; min-width: 0; }
+.fv-legend .fig-legend { margin: 0; }
+.fv-zoom { flex: none; display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; font-size: 0.875rem; }
+.fv-zoom[hidden], .fv-more[hidden], .fv-close[hidden] { display: none; }
+.fv-zoom button { min-width: 2.1rem; padding: 0.2rem 0.65rem; border: 0; border-left: 1px solid var(--border-soft); background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.fv-zoom button:first-child { border-left: 0; }
+.fv-zoom button:hover:not(:disabled) { background: var(--surface); }
+.fv-zoom button:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
+.fv-foot { display: flex; align-items: start; gap: 0.5rem 1.5rem; padding: 0.5rem 1.25rem 0.9rem; }
+/* A formula keeps a copy of itself for screen readers, which is placed from the nearest positioned box. */
+.fv-caption { position: relative; flex: 1; min-width: 0; max-width: 64rem; margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.fv-more { flex: none; margin-left: auto; padding: 0.3rem 0.85rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--fg); font: inherit; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+.fv-more:hover, .fv-more[aria-expanded="true"] { border-color: var(--muted); background: var(--surface); }
+.fv-sheet { padding: 0 1.25rem 2rem; font-size: 0.9rem; outline: 0; }
+.fv-sheet h2 { margin: 1.2rem 0 0.3rem; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.fv-sheet p { margin: 0.4rem 0; }
+.fv-sheet kbd { padding: 0 0.3rem; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); font: inherit; font-size: 0.85em; }
+.fv-table { margin-top: 1.2rem; }
 .fv-plain, .fv-source { color: var(--muted); font-size: 0.85rem; }
 .fv-source { margin-top: 1.2rem; }
-@media (min-width: 62rem) {
-  .fv { display: grid; grid-template: "head stage" auto "notes stage" minmax(0, 1fr) / minmax(19rem, 25rem) minmax(0, 1fr); overflow: hidden; }
-  .fv-head { grid-area: head; padding: 1.4rem 1.5rem 0.6rem; border-right: 1px solid var(--border-soft); background: var(--surface); }
-  .fv-notes { grid-area: notes; overflow: auto; padding: 0 1.5rem 1.5rem; border-right: 1px solid var(--border-soft); background: var(--surface); }
-  .fv-stage { grid-area: stage; min-width: 0; overflow: auto; padding: 1.4rem 1.75rem 1rem; }
+.fv-close { float: right; width: 1.8rem; height: 1.8rem; margin: 0.3rem -0.5rem 0 0.5rem; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.fv-close:hover { background: var(--surface); color: var(--fg); }
+
+/* With the script the window holds all of it. The picture has the room that the title, the
+   controls and the caption leave, and is drawn for exactly that room, so nothing is scrolled
+   to. The reader moves and zooms the picture itself. Only a window too low for any picture
+   scrolls. What else there is to say is on a sheet that lies over the picture when asked for. */
+.fv-live { position: relative; display: flex; flex-direction: column; }
+.fv-live .fv-head, .fv-live .fv-foot { flex: none; }
+.fv-live .fv-stage { flex: 1 1 0; display: flex; flex-direction: column; min-height: 17rem; }
+.fv-live .fig-body { flex: 1 1 0; min-height: 0; }
+.fv-live .fig-body > svg.fig { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fv-live.moving .fig-body > svg.fig { cursor: grabbing; }
+.fv-live .fv-caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.fv-live .fv-sheet { position: absolute; z-index: 6; top: 0.75rem; right: 0.75rem; bottom: 0.75rem; box-sizing: border-box; width: min(27rem, calc(100% - 1.5rem)); overflow: auto; padding: 0.2rem 1.2rem 1.2rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); box-shadow: 0 4px 24px rgb(0 0 0 / 0.18); }
+.fv-live .fv-sheet:not(.open) { display: none; }
+@media (max-width: 40rem) {
+  .fv-head { padding: 0.7rem 0.75rem 0.4rem; }
+  .fv-title { font-size: 1.25rem; }
+  .fv-stage { padding: 0.25rem 0.75rem 0; }
+  .fv-foot { flex-wrap: wrap; padding: 0.4rem 0.75rem 0.7rem; }
+  .fv-live .fv-caption { flex-basis: 100%; -webkit-line-clamp: 2; line-clamp: 2; }
+  .fv-zoom button[data-zoom="home"] { padding: 0.2rem 0.5rem; }
 }
 
 /* The controls: a slider for a range, and for a few steps the steps side by side. */
@@ -371,11 +419,6 @@ svg.fig-thumb { width: 100%; height: auto; }
 .fig-steps input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 2px; z-index: 1; }
 .fig-resample { padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
 .fig-resample:hover { border-color: var(--muted); background: var(--surface); }
-@media (min-width: 62rem) {
-  .fv .fig-controls { flex-direction: column; align-items: stretch; }
-  .fv .fig-control input[type="range"] { width: 100%; }
-  .fv .fig-resample { align-self: flex-start; }
-}
 
 .fig-body { position: relative; }
 .fig-legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; margin: 0 0 0.5rem; padding: 0; list-style: none; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
@@ -557,6 +600,7 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
   .sidebar { position: static; order: 2; max-height: none; padding-top: 1rem; border-top: 1px solid var(--border); columns: 2 10rem; }
   .nav-section { break-inside: avoid; }
   .infobox { float: none; width: auto; margin: 0 0 1rem; }
+  .infobox-image { max-width: 22rem; margin-left: auto; margin-right: auto; }
   .page-tabs { float: none; margin: 0 0 0.25rem; }
   .page-title { font-size: 1.7rem; }
   .home-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; }

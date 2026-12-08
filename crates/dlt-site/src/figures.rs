@@ -2,6 +2,7 @@
 //! list of all of them. An article shows a figure as a card that opens the figure's page.
 
 use std::collections::BTreeMap;
+use std::sync::Mutex;
 
 use maud::{PreEscaped, html};
 
@@ -26,37 +27,74 @@ pub fn uses(ctx: &Ctx) -> Uses {
     uses
 }
 
+/// A figure as a picture without words, `width` pixels wide and `height` high: what stands
+/// for the figure, and for a page whose picture it is. A figure computes its data to be drawn,
+/// so each picture is made once, however many pages show it.
+pub fn still(figure: &Figure, width: u32, height: u32) -> String {
+    static MADE: Mutex<BTreeMap<(&'static str, u32, u32), String>> = Mutex::new(BTreeMap::new());
+    let mut made = MADE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    made.entry((figure.id, width, height))
+        .or_insert_with(|| figure.still(f64::from(width), f64::from(height)))
+        .clone()
+}
+
 /// The size for which a figure's page is built. The page's script draws the figure again for
 /// the room that the window has.
 const BUILT: [(&str, &str); 2] = [("width", "1040"), ("height", "600")];
 
-/// A figure on a page of its own: the controls and what the figure is beside it, and the
-/// drawing in all the room that is left.
+/// A figure on a page of its own. The window holds all of it: the title and the controls,
+/// the drawing in all the room that is left, and the caption under it. What else there is to
+/// say is on a sheet that the reader opens. Without the script the page is a page like any
+/// other, and scrolls.
 pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> String {
     let args = figure.args(&BUILT).expect("a figure can be drawn at the size of its page");
+    let drawing = figure.drawing(&args);
     let interactive = !figure.controls.is_empty() || figure.sampled;
     let back = match shown.first() {
         Some(&(note, _)) => (ctx.href(note), ctx.vault.notes[note].title.clone()),
         None => ("../".to_string(), "All figures".to_string()),
     };
+    let caption = |note: usize, text: &str| PreEscaped(render_inline(ctx.vault, note, text, ctx.prefix, &ctx.an.notation));
     let repo = &ctx.cfg.repo_url;
     let main = html! {
         main #content .fv data-figure=(figure.id) {
             header.fv-head {
-                p.fig-kind { (figure.kind()) }
-                h1.fv-title { (PreEscaped(figure.title_html())) }
+                div.fv-name {
+                    p.fig-kind { (figure.kind()) }
+                    h1.fv-title { (PreEscaped(figure.title_html())) }
+                }
                 (PreEscaped(figure.controls_html()))
                 @if interactive {
                     noscript { p.fv-plain { "The controls need JavaScript. Without it the figure is shown as it was built." } }
                 }
             }
-            div.fv-stage { div.fig-body { (PreEscaped(figure.body(&args))) } }
-            div.fv-notes {
+            div.fv-stage {
+                div.fv-top {
+                    div.fv-legend { (PreEscaped(drawing.legend)) }
+                    div.fv-zoom hidden {
+                        button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in" { "+" }
+                        button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out" { "\u{2212}" }
+                        button type="button" data-zoom="home" disabled { "Whole figure" }
+                    }
+                }
+                div.fig-body { (PreEscaped(drawing.picture)) }
+            }
+            div.fv-foot {
+                p.fv-caption {
+                    @match shown.first() {
+                        Some((note, text)) => (caption(*note, text)),
+                        None => (PreEscaped(figure.about_html())),
+                    }
+                }
+                button.fv-more type="button" hidden aria-expanded="false" aria-controls="fv-sheet" { "About this figure" }
+            }
+            aside.fv-sheet #fv-sheet tabindex="-1" aria-label="About this figure" {
+                button.fv-close type="button" hidden aria-label="Close" { "\u{00d7}" }
                 @if !shown.is_empty() {
                     section {
                         h2 { "What it shows" }
-                        @for (note, caption) in shown {
-                            p { (PreEscaped(render_inline(ctx.vault, *note, caption, ctx.prefix, &ctx.an.notation))) }
+                        @for (note, text) in shown {
+                            p { (caption(*note, text)) }
                             p.where { "From " (ctx.note_link(*note)) }
                         }
                     }
@@ -71,13 +109,20 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                         }
                     }
                 }
-                section {
-                    h2 { "Reading the values" }
+                section.fv-help {
+                    h2 { "Reading and moving" }
+                    p { "Point at the drawing to read every value at one position." }
                     p {
-                        "Point at the drawing to read every value at one position. With the keyboard, move to the "
-                        "drawing with Tab and step along it with the arrow keys. The same numbers are in the table under it."
+                        "Drag the drawing to move it, and turn the wheel or pinch to zoom. Over the numbers of an "
+                        "axis, the wheel changes that axis alone. A double click shows the whole figure again."
+                    }
+                    p {
+                        "With the keyboard, move to the drawing with Tab. The arrow keys step along it, "
+                        kbd { "+" } " and " kbd { "\u{2212}" } " zoom, Shift with an arrow key moves, and "
+                        kbd { "0" } " shows the whole figure."
                     }
                 }
+                div.fv-table { (PreEscaped(drawing.table)) }
                 p.fv-source {
                     @if repo.is_empty() {
                         code { (figure.file) }

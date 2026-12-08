@@ -40,7 +40,8 @@ pub static FIGURE: Figure = Figure {
             name: "penalty",
             label: "Ridge penalty, *λ*",
             kind: Kind::Steps(&PENALTIES),
-            default: 0.0,
+            // The figure opens with a penalty that removes the peak, beside the curve that has it.
+            default: 3.0,
         },
         Control {
             name: "noise",
@@ -280,6 +281,41 @@ fn build(args: &Args) -> Chart {
     let line = |values: &[f64]| -> Vec<(f64, f64)> { sizes.iter().zip(values).map(|(&m, &value)| (ratio(m), value)).collect() };
     let values = |values: &[f64]| -> Vec<Option<f64>> { values.iter().map(|&value| Some(value)).collect() };
 
+    // The curve for almost no penalty is there to compare with. When that is the penalty the
+    // reader has chosen, it is the only curve.
+    let mut series = Vec::new();
+    if penalty != PENALTIES[0].1 {
+        series.push(Series {
+            name: format!("Almost no penalty, *λ* = {}", PENALTIES[0].0),
+            slot: 0,
+            mark: Mark::Line,
+            curve: line(&bare),
+            base: Vec::new(),
+            values: values(&bare),
+            label: None,
+        });
+    }
+    series.push(Series {
+        name: format!("Penalty *λ* = {}", name(penalty)),
+        slot: 1,
+        mark: Mark::Line,
+        curve: line(&chosen),
+        base: Vec::new(),
+        values: values(&chosen),
+        label: None,
+    });
+    let compared = if series.len() > 1 {
+        format!(
+            "One line is for a ridge penalty of {}, the other for almost no penalty. With almost no penalty the error has a peak where the number of features equals the number of samples.",
+            name(penalty)
+        )
+    } else {
+        format!(
+            "The line is for a ridge penalty of {}, which is almost none: the error has a peak where the number of features equals the number of samples.",
+            name(penalty)
+        )
+    };
+
     Chart {
         x: Axis {
             title: "Features per sample, *m*/*n* (logarithmic scale)".to_string(),
@@ -303,26 +339,7 @@ fn build(args: &Args) -> Chart {
                 cells: vec![format!("{:.2}", ratio(m)), m.to_string()],
             })
             .collect(),
-        series: vec![
-            Series {
-                name: format!("Almost no penalty, *λ* = {}", PENALTIES[0].0),
-                slot: 0,
-                mark: Mark::Line,
-                curve: line(&bare),
-                base: Vec::new(),
-                values: values(&bare),
-                label: None,
-            },
-            Series {
-                name: format!("Penalty *λ* = {}", name(penalty)),
-                slot: 1,
-                mark: Mark::Line,
-                curve: line(&chosen),
-                base: Vec::new(),
-                values: values(&chosen),
-                label: None,
-            },
-        ],
+        series,
         rules: vec![
             Rule {
                 at: 1.0,
@@ -336,10 +353,8 @@ fn build(args: &Args) -> Chart {
             },
         ],
         alt: format!(
-            "The test error of random features regression in a simulation with {SAMPLES} samples in {DIMENSION} dimensions, against the number of features per sample from {} to {} on a logarithmic axis. One line is for a ridge penalty of {}, the other for almost no penalty. With almost no penalty the error has a peak where the number of features equals the number of samples.",
-            RATIOS.0,
-            RATIOS.1,
-            name(penalty)
+            "The test error of random features regression in a simulation with {SAMPLES} samples in {DIMENSION} dimensions, against the number of features per sample from {} to {} on a logarithmic axis. {compared}",
+            RATIOS.0, RATIOS.1
         ),
     }
 }

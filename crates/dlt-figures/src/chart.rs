@@ -30,6 +30,72 @@ impl Axis {
             Scale::Log => (value / self.min).ln() / (self.max / self.min).ln(),
         }
     }
+
+    /// A value in the units in which the axis is even: itself, or its logarithm.
+    fn even(&self, value: f64) -> f64 {
+        match self.scale {
+            Scale::Linear => value,
+            Scale::Log => value.ln(),
+        }
+    }
+
+    fn uneven(&self, even: f64) -> f64 {
+        match self.scale {
+            Scale::Linear => even,
+            Scale::Log => even.exp(),
+        }
+    }
+
+    /// The same axis over another stretch, with about `most` round numbers along it.
+    fn over(&self, (min, max): (f64, f64), most: usize) -> Axis {
+        Axis {
+            title: self.title.clone(),
+            min,
+            max,
+            scale: self.scale,
+            ticks: ticks(self.scale, min, max, most),
+        }
+    }
+
+    /// The axis widened to hold `values`, with a little room beyond the farthest of them,
+    /// but by no more than `FARTHEST` times its length on either side.
+    fn reach(&self, values: impl Iterator<Item = f64>) -> (f64, f64) {
+        let (min, max) = (self.even(self.min), self.even(self.max));
+        let (mut low, mut high) = (min, max);
+        for value in values.map(|value| self.even(value)).filter(|value| value.is_finite()) {
+            low = low.min(value);
+            high = high.max(value);
+        }
+        let room = 0.04 * (high - low);
+        let farthest = FARTHEST * (max - min);
+        (
+            if low < min {
+                self.uneven((low - room).max(min - farthest))
+            } else {
+                self.min
+            },
+            if high > max {
+                self.uneven((high + room).min(max + farthest))
+            } else {
+                self.max
+            },
+        )
+    }
+
+    /// The stretch nearest to `asked` that lies within `reach` and is not shorter than the
+    /// closest view allows. What cannot be read as a stretch gives the axis itself.
+    fn fit(&self, asked: (f64, f64), reach: (f64, f64)) -> (f64, f64) {
+        let (far_low, far_high) = (self.even(reach.0), self.even(reach.1));
+        let (a, b) = (self.even(asked.0), self.even(asked.1));
+        if !a.is_finite() || !b.is_finite() || a == b {
+            return (self.min, self.max);
+        }
+        let least = CLOSEST * (self.even(self.max) - self.even(self.min));
+        let length = (a - b).abs().clamp(least, far_high - far_low);
+        let mut low = (a + b) / 2.0 - length / 2.0;
+        low = low.max(far_low).min(far_high - length);
+        (self.uneven(low), self.uneven(low + length))
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -139,14 +205,23 @@ pub fn number(value: f64) -> String {
 
 /// A tick label: the number without the zeros that say nothing.
 fn tick(value: f64) -> String {
-    let text = format!("{value:.3}");
+    let text = format!("{value:.6}");
     let text = text.trim_end_matches('0').trim_end_matches('.');
-    if text.is_empty() { "0".to_string() } else { text.to_string() }
+    if text.is_empty() || text == "-0" {
+        "0".to_string()
+    } else {
+        text.to_string()
+    }
 }
 
 /// A coordinate in the picture, to a tenth of a pixel.
 fn px(value: f64) -> String {
-    tick((value * 10.0).round() / 10.0)
+    let text = format!("{value:.1}");
+    match text.strip_suffix(".0") {
+        Some("-0") => "0".to_string(),
+        Some(whole) => whole.to_string(),
+        None => text,
+    }
 }
 
 fn json_text(out: &mut String, text: &str) {
@@ -164,14 +239,134 @@ fn json_text(out: &mut String, text: &str) {
     out.push('"');
 }
 
-/// The whole drawing for a space of the given width in pixels. Without a height, the picture
-/// has the proportions that suit a column of text.
+/// The part of the plane that a picture shows: the two ends of each axis.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct View {
+    pub x: (f64, f64),
+    pub y: (f64, f64),
+}
+
+/// How many times its own length an axis may be followed beyond its ends, where the data
+/// goes on: a curve that runs off to infinity is not followed all the way.
+const FARTHEST: f64 = 50.0;
+
+/// The closest view shows this part of an axis.
+const CLOSEST: f64 = 1e-3;
+
+impl Chart {
+    /// The view that the figure sets itself.
+    pub fn home(&self) -> View {
+        View {
+            x: (self.x.min, self.x.max),
+            y: (self.y.min, self.y.max),
+        }
+    }
+
+    /// The farthest view: the axes as the figure sets them, widened to hold all of its data.
+    pub fn reach(&self) -> View {
+        let curves = || self.series.iter().flat_map(|series| series.curve.iter().copied());
+        let read = || {
+            self.series
+                .iter()
+                .flat_map(|series| series.values.iter().flatten().chain(&series.base).copied())
+        };
+        View {
+            x: self
+                .x
+                .reach(curves().map(|(x, _)| x).chain(self.columns.iter().map(|column| column.x))),
+            y: self.y.reach(curves().map(|(_, y)| y).chain(read())),
+        }
+    }
+
+    /// The view nearest to `asked` that the picture can show: within reach, and not closer
+    /// than the closest view.
+    pub fn fit(&self, asked: View) -> View {
+        let reach = self.reach();
+        View {
+            x: self.x.fit(asked.x, reach.x),
+            y: self.y.fit(asked.y, reach.y),
+        }
+    }
+
+    /// Whether `view` is the view of the figure itself, as far as a reader can tell.
+    fn is_home(&self, view: View) -> bool {
+        let same = |axis: &Axis, (min, max): (f64, f64)| {
+            let length = axis.even(axis.max) - axis.even(axis.min);
+            (axis.even(min) - axis.even(axis.min)).abs() <= 1e-9 * length && (axis.even(max) - axis.even(axis.max)).abs() <= 1e-9 * length
+        };
+        same(&self.x, view.x) && same(&self.y, view.y)
+    }
+}
+
+/// Round numbers along an axis from `min` to `max`: about `most` of them, and at least two
+/// wherever the stretch is long enough to hold two.
+fn ticks(scale: Scale, min: f64, max: f64, most: usize) -> Vec<f64> {
+    let most = most.max(2);
+    if scale == Scale::Log {
+        let (first, last) = (min.log10().floor() as i32, max.log10().ceil() as i32);
+        let within = |value: &f64| *value >= min * (1.0 - 1e-9) && *value <= max * (1.0 + 1e-9);
+        let fine: Vec<f64> = (first..=last)
+            .flat_map(|power| [1.0, 2.0, 5.0].map(|digit| digit * 10f64.powi(power)))
+            .filter(within)
+            .collect();
+        if (3..=most).contains(&fine.len()) {
+            return fine;
+        }
+        if fine.len() > most {
+            let tens: Vec<f64> = (first..=last).map(|power| 10f64.powi(power)).filter(within).collect();
+            let from = if tens.len() >= 2 { tens } else { fine };
+            let stride = from.len().div_ceil(most);
+            return from.into_iter().step_by(stride).collect();
+        }
+        // Less than a decade: the stretch is short enough to be divided evenly.
+    }
+    // The longest step that is a 1, 2 or 5 and leaves about `most` numbers; a shorter one
+    // where that would leave fewer than two.
+    let raw = (max - min) / most as f64;
+    let power = 10f64.powf(raw.log10().floor());
+    let along = |step: f64| -> Vec<f64> {
+        let (first, last) = ((min / step - 1e-9).ceil() as i64, (max / step + 1e-9).floor() as i64);
+        (first..=last).map(|k| k as f64 * step).collect()
+    };
+    let steps = [10.0, 5.0, 2.0, 1.0, 0.5, 0.2, 0.1].map(|digit| digit * power);
+    let longest = steps.into_iter().rev().find(|step| *step >= raw * (1.0 - 1e-9)).unwrap_or(steps[0]);
+    steps
+        .into_iter()
+        .filter(|step| *step <= longest)
+        .map(along)
+        .find(|found| found.len() >= 2)
+        .unwrap_or_else(|| vec![min, max])
+}
+
+/// The parts of a drawing, each an HTML fragment.
+pub struct Drawing {
+    /// What each colour and mark stands for.
+    pub legend: String,
+    /// The picture, with the numbers under the pointer in its `data-hover`.
+    pub picture: String,
+    /// The same numbers as a table.
+    pub table: String,
+}
+
+/// The drawing for a space of the given width in pixels. Without a height, the picture has
+/// the proportions that suit a column of text. Without a view, or with one that the picture
+/// cannot show, it shows what the figure sets.
+pub fn draw(chart: &Chart, width: f64, height: Option<f64>, view: Option<View>) -> Drawing {
+    let mut drawing = Drawing {
+        legend: String::new(),
+        picture: String::new(),
+        table: String::new(),
+    };
+    legend(&mut drawing.legend, chart);
+    picture(&mut drawing.picture, chart, width, height, view);
+    table(&mut drawing.table, chart);
+    drawing
+}
+
+/// The whole drawing as one fragment: the legend, the picture and the table.
 pub fn html(chart: &Chart, width: f64, height: Option<f64>) -> String {
-    let mut out = String::new();
-    legend(&mut out, chart);
-    picture(&mut out, chart, width, height);
-    table(&mut out, chart);
-    out
+    let drawing = draw(chart, width, height, None);
+    drawing.legend + &drawing.picture + &drawing.table
 }
 
 fn legend(out: &mut String, chart: &Chart) {
@@ -198,14 +393,17 @@ const EDGE: f64 = 7.0;
 /// The width from which names are written on the data.
 const LABELLED: f64 = 520.0;
 
-/// The frame of the picture: its size and the rectangle that holds the data.
+/// No coordinate lies farther from the plot than this many pixels, so that a curve which
+/// diverges, or a point far outside a close view, does not produce absurd coordinates.
+const FAR: f64 = 50_000.0;
+
+/// The size of a picture, and the margins around the rectangle that holds the data.
 struct Frame {
     width: f64,
     height: f64,
-    left: f64,
     top: f64,
-    plot_width: f64,
-    plot_height: f64,
+    bottom: f64,
+    right: f64,
 }
 
 impl Frame {
@@ -216,26 +414,64 @@ impl Frame {
             Some(height) => height.clamp(240.0, 1200.0).round(),
             None => (width * 0.56).clamp(280.0, 440.0).round(),
         };
-        let (left, right, top, bottom) = (38.0, 14.0, 46.0, 48.0);
         Frame {
             width,
             height,
-            left,
-            top,
-            plot_width: width - left - right,
-            plot_height: height - top - bottom,
+            top: 46.0,
+            bottom: 48.0,
+            right: 14.0,
         }
     }
 }
 
-fn picture(out: &mut String, chart: &Chart, width: f64, height: Option<f64>) {
+/// The rectangle that holds the data, and the axes that say which value lies where in it.
+/// Its coordinates start at its top left corner.
+struct Plot<'a> {
+    x: &'a Axis,
+    y: &'a Axis,
+    width: f64,
+    height: f64,
+}
+
+impl Plot<'_> {
+    fn at_x(&self, x: f64) -> f64 {
+        (self.x.place(x) * self.width).clamp(-FAR, FAR)
+    }
+
+    fn at_y(&self, y: f64) -> f64 {
+        ((1.0 - self.y.place(y)) * self.height).clamp(-FAR, FAR)
+    }
+
+    fn holds_x(&self, x: f64) -> bool {
+        x.is_finite() && (-1e-9..=1.0 + 1e-9).contains(&self.x.place(x))
+    }
+
+    fn holds_y(&self, y: f64) -> bool {
+        y.is_finite() && (-1e-9..=1.0 + 1e-9).contains(&self.y.place(y))
+    }
+}
+
+fn picture(out: &mut String, chart: &Chart, width: f64, height: Option<f64>, view: Option<View>) {
     let f = Frame::new(width, height);
-    let (pw, ph) = (f.plot_width, f.plot_height);
-    // Inside the plot, with the origin at its top left corner. What lies far outside is moved
-    // to just outside, so that a curve which diverges does not produce absurd coordinates.
-    let at_x = |x: f64| chart.x.place(x) * pw;
-    let at_y = |y: f64| ((1.0 - chart.y.place(y)) * ph).clamp(-4.0 * ph, 5.0 * ph);
-    let inside = |y: f64| y.is_finite() && (-1e-9..=1.0 + 1e-9).contains(&chart.y.place(y));
+    // The axes of the figure itself keep the ticks that the figure chose. Another view gets
+    // round numbers of its own, as many as there is room for.
+    let view = view.map(|asked| chart.fit(asked)).filter(|view| !chart.is_home(*view));
+    let plot_height = f.height - f.top - f.bottom;
+    let moved_y = view.map(|view| chart.y.over(view.y, (plot_height / 56.0) as usize));
+    let y = moved_y.as_ref().unwrap_or(&chart.y);
+    // The numbers of the vertical axis stand to the left of the plot, which leaves them room.
+    let longest = y.ticks.iter().map(|&value| tick(value).len()).max().unwrap_or(0);
+    let left = (12.0 + (6.7 * longest as f64).ceil()).max(38.0);
+    let plot_width = f.width - left - f.right;
+    let moved_x = view.map(|view| chart.x.over(view.x, (plot_width / 90.0) as usize));
+    let x = moved_x.as_ref().unwrap_or(&chart.x);
+    let plot = Plot {
+        x,
+        y,
+        width: plot_width,
+        height: plot_height,
+    };
+    let (pw, ph) = (plot.width, plot.height);
 
     let _ = write!(
         out,
@@ -243,127 +479,119 @@ fn picture(out: &mut String, chart: &Chart, width: f64, height: Option<f64>) {
         w = f.width,
         h = f.height,
         alt = esc(&chart.alt),
-        hover = esc(&hover(chart, &f, &at_x, &at_y, &inside)),
+        hover = esc(&hover(chart, &plot, (left, f.top), view.is_some())),
     );
 
     // The grid and the numbers along the axes.
     out.push_str("<g class=\"fig-grid\">");
-    for &value in &chart.y.ticks {
-        if value > chart.y.min {
-            let y = px(f.top + at_y(value));
-            let _ = write!(
-                out,
-                "<line x1=\"{}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\"/>",
-                px(f.left),
-                px(f.left + pw)
-            );
+    for &value in &y.ticks {
+        if value > y.min {
+            let at = px(f.top + plot.at_y(value));
+            let _ = write!(out, "<line x1=\"{}\" y1=\"{at}\" x2=\"{}\" y2=\"{at}\"/>", px(left), px(left + pw));
         }
     }
     out.push_str("</g><g class=\"fig-ticks\">");
-    for &value in &chart.y.ticks {
+    for &value in &y.ticks {
         let _ = write!(
             out,
             "<text x=\"{}\" y=\"{}\" text-anchor=\"end\">{}</text>",
-            px(f.left - 8.0),
-            px(f.top + at_y(value) + 4.0),
+            px(left - 8.0),
+            px(f.top + plot.at_y(value) + 4.0),
             tick(value)
         );
     }
-    for &value in &chart.x.ticks {
+    for &value in &x.ticks {
         let _ = write!(
             out,
             "<text x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
-            px(f.left + at_x(value)),
+            px(left + plot.at_x(value)),
             px(f.top + ph + 18.0),
             tick(value)
         );
     }
     out.push_str("</g>");
 
-    // The data, in a nested picture that cuts off what leaves the plot. It is a little larger
-    // than the plot at the sides and below, so that a dot on the edge is drawn whole.
+    // The data, in nested pictures that cut off what leaves the plot: curves and areas at the
+    // plot itself, give or take the width of a line, and dots a little farther out at the
+    // sides and below, so that a dot on the edge is drawn whole.
     let _ = write!(
         out,
-        "<svg class=\"fig-plot\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"><g transform=\"translate({EDGE} 0)\">",
-        px(f.left - EDGE),
+        "<svg class=\"fig-plot\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"><svg x=\"{}\" width=\"{}\" height=\"{}\"><g transform=\"translate(1 0)\">",
+        px(left - EDGE),
         px(f.top),
         px(pw + 2.0 * EDGE),
-        px(ph + EDGE)
+        px(ph + EDGE),
+        EDGE - 1.0,
+        px(pw + 2.0),
+        px(ph + 1.5)
     );
-    marks(out, chart, (pw, ph), &at_x, &at_y, &inside, 4.0);
+    curves(out, chart, &plot);
+    let _ = write!(out, "</g></svg><g transform=\"translate({EDGE} 0)\">");
+    dots(out, chart, &plot, 4.0);
     out.push_str("</g></svg>");
 
     // The axis, and the words: what the axes measure, what the reference lines are, and the
-    // names written on the data.
+    // names written on the data. A word is written only where its place is in view.
     let _ = write!(
         out,
-        "<line class=\"fig-axis\" x1=\"{}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\"/>",
-        px(f.left),
-        px(f.left + pw),
-        y = px(f.top + ph)
+        "<line class=\"fig-axis\" x1=\"{}\" y1=\"{at}\" x2=\"{}\" y2=\"{at}\"/>",
+        px(left),
+        px(left + pw),
+        at = px(f.top + ph)
     );
     let _ = write!(
         out,
         "<text class=\"fig-axis-title\" x=\"0\" y=\"13\">{}</text>",
-        marked(&chart.y.title, "<tspan class=\"var\">", "</tspan>")
+        marked(&y.title, "<tspan class=\"var\">", "</tspan>")
     );
     let _ = write!(
         out,
         "<text class=\"fig-axis-title\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
-        px(f.left + pw / 2.0),
+        px(left + pw / 2.0),
         px(f.top + ph + 40.0),
-        marked(&chart.x.title, "<tspan class=\"var\">", "</tspan>")
+        marked(&x.title, "<tspan class=\"var\">", "</tspan>")
     );
     for rule in chart.rules.iter().filter(|rule| !rule.label.is_empty()) {
         let label = marked(&rule.label, "<tspan class=\"var\">", "</tspan>");
-        if rule.vertical {
+        if rule.vertical && plot.holds_x(rule.at) {
             let _ = write!(
                 out,
                 "<text class=\"fig-rule-label\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{label}</text>",
-                px(f.left + at_x(rule.at)),
+                px(left + plot.at_x(rule.at)),
                 px(f.top - 8.0)
             );
-        } else {
+        } else if !rule.vertical && plot.holds_y(rule.at) {
             let _ = write!(
                 out,
                 "<text class=\"fig-rule-label fig-halo\" x=\"{}\" y=\"{}\">{label}</text>",
-                px(f.left + 6.0),
-                px(f.top + at_y(rule.at) - 6.0)
+                px(left + 6.0),
+                px(f.top + plot.at_y(rule.at) - 6.0)
             );
         }
     }
     // A name is written on the data only where the picture is wide enough to hold it. The
     // legend has every name at any width.
     let labels = chart.series.iter().filter_map(|series| series.label.as_ref());
-    for label in labels.filter(|_| f.width >= LABELLED) {
+    for label in labels.filter(|label| f.width >= LABELLED && plot.holds_x(label.x) && plot.holds_y(label.y)) {
         let _ = write!(
             out,
             "<text class=\"fig-label\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
-            px(f.left + at_x(label.x)),
-            px(f.top + at_y(label.y) + 4.0),
+            px(left + plot.at_x(label.x)),
+            px(f.top + plot.at_y(label.y) + 4.0),
             marked(&label.text, "<tspan class=\"var\">", "</tspan>")
         );
     }
     out.push_str("</svg>");
 }
 
-/// The data itself: areas, reference lines, curves and dots, with the origin at the top left
-/// corner of a plot that is `pw` wide and `ph` high.
-fn marks(
-    out: &mut String,
-    chart: &Chart,
-    (pw, ph): (f64, f64),
-    at_x: &dyn Fn(f64) -> f64,
-    at_y: &dyn Fn(f64) -> f64,
-    inside: &dyn Fn(f64) -> bool,
-    radius: f64,
-) {
+/// The data that runs across the plot: areas, reference lines and curves.
+fn curves(out: &mut String, chart: &Chart, plot: &Plot) {
     for series in chart.series.iter().filter(|s| s.mark == Mark::Area) {
         for (range, piece) in pieces(&series.curve) {
-            let mut d = path(piece, at_x, at_y);
+            let mut d = path(piece, plot);
             for (i, &(x, _)) in piece.iter().enumerate().rev() {
-                let base = series.base.get(range.start + i).copied().unwrap_or(chart.y.min);
-                let _ = write!(d, "L{} {}", px(at_x(x)), px(at_y(base)));
+                let base = series.base.get(range.start + i).copied().unwrap_or(plot.y.min);
+                let _ = write!(d, "L{} {}", px(plot.at_x(x)), px(plot.at_y(base)));
             }
             let _ = write!(out, "<path class=\"fig-area s{}\" d=\"{d}Z\"/>", series.slot);
             if !series.base.is_empty() {
@@ -371,7 +599,12 @@ fn marks(
                 let mut edge = String::new();
                 for (i, &(x, _)) in piece.iter().enumerate() {
                     let command = if i == 0 { 'M' } else { 'L' };
-                    let _ = write!(edge, "{command}{} {}", px(at_x(x)), px(at_y(series.base[range.start + i])));
+                    let _ = write!(
+                        edge,
+                        "{command}{} {}",
+                        px(plot.at_x(x)),
+                        px(plot.at_y(series.base[range.start + i]))
+                    );
                 }
                 let _ = write!(out, "<path class=\"fig-gap\" d=\"{edge}\"/>");
             }
@@ -379,9 +612,9 @@ fn marks(
     }
     for rule in &chart.rules {
         let (x1, y1, x2, y2) = if rule.vertical {
-            (at_x(rule.at), 0.0, at_x(rule.at), ph)
+            (plot.at_x(rule.at), 0.0, plot.at_x(rule.at), plot.height)
         } else {
-            (0.0, at_y(rule.at), pw, at_y(rule.at))
+            (0.0, plot.at_y(rule.at), plot.width, plot.at_y(rule.at))
         };
         let _ = write!(
             out,
@@ -393,18 +626,22 @@ fn marks(
         );
     }
     for series in chart.series.iter().filter(|s| s.mark == Mark::Line) {
-        let d: String = pieces(&series.curve).map(|(_, piece)| path(piece, at_x, at_y)).collect();
+        let d: String = pieces(&series.curve).map(|(_, piece)| path(piece, plot)).collect();
         let _ = write!(out, "<path class=\"fig-line s{}\" d=\"{d}\"/>", series.slot);
     }
+}
+
+/// The data that stands at single places: a dot for each value that is in view.
+fn dots(out: &mut String, chart: &Chart, plot: &Plot, radius: f64) {
     for series in chart.series.iter().filter(|s| s.mark == Mark::Dots) {
         let _ = write!(out, "<g class=\"fig-dots s{}\">", series.slot);
         for (column, value) in chart.columns.iter().zip(&series.values) {
-            if let Some(value) = value.filter(|&v| inside(v)) {
+            if let Some(value) = value.filter(|&v| plot.holds_x(column.x) && plot.holds_y(v)) {
                 let _ = write!(
                     out,
                     "<circle cx=\"{}\" cy=\"{}\" r=\"{radius}\"/>",
-                    px(at_x(column.x)),
-                    px(at_y(value))
+                    px(plot.at_x(column.x)),
+                    px(plot.at_y(value))
                 );
             }
         }
@@ -412,24 +649,34 @@ fn marks(
     }
 }
 
-/// The data alone, small and without words: what a link to the figure shows of it.
-pub fn thumbnail(chart: &Chart) -> String {
-    let (width, height, pad) = (168.0, 96.0, 6.0);
-    let (pw, ph) = (width - 2.0 * pad, height - 2.0 * pad);
-    let at_x = |x: f64| chart.x.place(x) * pw;
-    let at_y = |y: f64| ((1.0 - chart.y.place(y)) * ph).clamp(-4.0 * ph, 5.0 * ph);
-    let inside = |y: f64| y.is_finite() && (-1e-9..=1.0 + 1e-9).contains(&chart.y.place(y));
+/// The data alone, without words, in a picture of the given size: what stands for the figure
+/// where a page links to it.
+pub fn still(chart: &Chart, width: f64, height: f64) -> String {
+    let pad = 6.0;
+    let plot = Plot {
+        x: &chart.x,
+        y: &chart.y,
+        width: width - 2.0 * pad,
+        height: height - 2.0 * pad,
+    };
+    let (pw, ph) = (plot.width, plot.height);
     let mut out = format!(
         "<svg class=\"fig fig-thumb\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" aria-hidden=\"true\"><svg class=\"fig-plot\" x=\"{pad}\" y=\"{pad}\" width=\"{pw}\" height=\"{ph}\">"
     );
-    marks(&mut out, chart, (pw, ph), &at_x, &at_y, &inside, 1.5);
+    curves(&mut out, chart, &plot);
+    dots(&mut out, chart, &plot, 1.5 * width / 168.0);
     let _ = write!(
         out,
-        "</svg><line class=\"fig-axis\" x1=\"{pad}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\"/></svg>",
+        "</svg><line class=\"fig-axis\" x1=\"{pad}\" y1=\"{at}\" x2=\"{}\" y2=\"{at}\"/></svg>",
         pad + pw,
-        y = pad + ph
+        at = pad + ph
     );
     out
+}
+
+/// The small picture of a figure.
+pub fn thumbnail(chart: &Chart) -> String {
+    still(chart, 168.0, 96.0)
 }
 
 /// The pieces of a curve between the points that are not numbers, each with the range of
@@ -451,27 +698,41 @@ fn pieces(curve: &[(f64, f64)]) -> impl Iterator<Item = (std::ops::Range<usize>,
     ranges.into_iter().map(move |range| (range.clone(), &curve[range]))
 }
 
-fn path(piece: &[(f64, f64)], at_x: &dyn Fn(f64) -> f64, at_y: &dyn Fn(f64) -> f64) -> String {
+fn path(piece: &[(f64, f64)], plot: &Plot) -> String {
     let mut d = String::new();
     for (i, &(x, y)) in piece.iter().enumerate() {
         let command = if i == 0 { 'M' } else { 'L' };
-        let _ = write!(d, "{command}{} {}", px(at_x(x)), px(at_y(y)));
+        let _ = write!(d, "{command}{} {}", px(plot.at_x(x)), px(plot.at_y(y)));
     }
     d
 }
 
-/// What the site's script needs to answer the pointer: where the plot is, which series there
-/// are, and at each column where each value sits and how it is written.
-fn hover(chart: &Chart, f: &Frame, at_x: &dyn Fn(f64) -> f64, at_y: &dyn Fn(f64) -> f64, inside: &dyn Fn(f64) -> bool) -> String {
-    let mut out = String::new();
+/// The ends of an axis as the script needs them: what is shown, what the figure shows itself
+/// and how far the reader can go.
+fn ends(out: &mut String, name: &str, shown: &Axis, home: &Axis, reach: (f64, f64)) {
     let _ = write!(
         out,
-        "{{\"plot\":[{},{},{},{}],\"series\":[",
-        px(f.left),
-        px(f.top),
-        px(f.plot_width),
-        px(f.plot_height)
+        "\"{name}\":{{\"log\":{},\"at\":[{},{}],\"home\":[{},{}],\"reach\":[{},{}]}},",
+        shown.scale == Scale::Log,
+        shown.min,
+        shown.max,
+        home.min,
+        home.max,
+        reach.0,
+        reach.1
     );
+}
+
+/// What the site's script needs to answer the pointer: where the plot is and what part of
+/// the plane it shows, which series there are, and at each column in view where each value
+/// sits and how it is written.
+fn hover(chart: &Chart, plot: &Plot, (left, top): (f64, f64), moved: bool) -> String {
+    let mut out = String::new();
+    let _ = write!(out, "{{\"plot\":[{},{},{},{}],", px(left), px(top), px(plot.width), px(plot.height));
+    let reach = chart.reach();
+    ends(&mut out, "x", plot.x, &chart.x, reach.x);
+    ends(&mut out, "y", plot.y, &chart.y, reach.y);
+    let _ = write!(out, "\"moved\":{moved},\"series\":[");
     for (i, series) in chart.series.iter().enumerate() {
         if i > 0 {
             out.push(',');
@@ -486,11 +747,13 @@ fn hover(chart: &Chart, f: &Frame, at_x: &dyn Fn(f64) -> f64, at_y: &dyn Fn(f64)
         let _ = write!(out, ",\"slot\":{},\"mark\":\"{mark}\"}}", series.slot);
     }
     out.push_str("],\"rows\":[");
-    for (c, column) in chart.columns.iter().enumerate() {
-        if c > 0 {
+    let mut first = true;
+    for (c, column) in chart.columns.iter().enumerate().filter(|(_, column)| plot.holds_x(column.x)) {
+        if !first {
             out.push(',');
         }
-        let _ = write!(out, "{{\"x\":{},\"label\":", px(f.left + at_x(column.x)));
+        first = false;
+        let _ = write!(out, "{{\"x\":{},\"label\":", px(left + plot.at_x(column.x)));
         let heading: Vec<String> = chart
             .lead
             .iter()
@@ -507,8 +770,8 @@ fn hover(chart: &Chart, f: &Frame, at_x: &dyn Fn(f64) -> f64, at_y: &dyn Fn(f64)
                 None => out.push_str("null"),
                 Some(value) => {
                     out.push('[');
-                    if inside(value) {
-                        out.push_str(&px(f.top + at_y(value)));
+                    if plot.holds_y(value) {
+                        out.push_str(&px(top + plot.at_y(value)));
                     } else {
                         out.push_str("null");
                     }
@@ -647,7 +910,13 @@ mod tests {
             .replace("&lt;", "<")
             .replace("&gt;", ">")
             .replace("&amp;", "&");
-        assert!(data.starts_with("{\"plot\":[38,46,448,186],\"series\":[{\"name\":\"Error of <a> & \\\"b\\\"\""));
+        assert!(
+            data.starts_with(
+                "{\"plot\":[38,46,448,186],\"x\":{\"log\":true,\"at\":[1,100],\"home\":[1,100],\"reach\":[1,100]},\"y\":{\"log\":false,\"at\":[0,2],\"home\":[0,2],\"reach\":[0,7.28"
+            ),
+            "{data}"
+        );
+        assert!(data.contains("\"moved\":false,\"series\":[{\"name\":\"Error of <a> & \\\"b\\\"\""));
         assert!(data.contains("\"label\":\"p = 10\""));
         // The value outside the plot has no position but keeps its text.
         assert!(data.contains("[null,\"7.00\"]"));
@@ -669,5 +938,104 @@ mod tests {
         assert!(small.starts_with("<svg class=\"fig fig-thumb\" viewBox=\"0 0 168 96\""));
         assert!(small.contains("class=\"fig-line") && !small.contains("<text") && !small.contains("data-hover"));
         assert_eq!(small.matches("<svg").count(), small.matches("</svg>").count());
+    }
+
+    #[test]
+    fn round_numbers_are_found_for_any_stretch() {
+        assert_eq!(ticks(Scale::Linear, 0.0, 2.0, 4), [0.0, 0.5, 1.0, 1.5, 2.0]);
+        assert_eq!(ticks(Scale::Linear, -0.3, 0.3, 3), [-0.2, 0.0, 0.2]);
+        let close: Vec<String> = ticks(Scale::Linear, 1.2341, 1.2349, 4).into_iter().map(tick).collect();
+        assert_eq!(close, ["1.2342", "1.2344", "1.2346", "1.2348"]);
+        // On a logarithmic axis: 1, 2 and 5 in every decade, the powers of ten when those are
+        // too many, and even steps within a decade.
+        assert_eq!(ticks(Scale::Log, 0.2, 5.0, 6), [0.2, 0.5, 1.0, 2.0, 5.0]);
+        assert_eq!(ticks(Scale::Log, 1.0, 100.0, 5), [1.0, 10.0, 100.0]);
+        assert_eq!(ticks(Scale::Log, 1e-8, 1.0, 4), [1e-8, 1e-5, 1e-2]);
+        let within: Vec<String> = ticks(Scale::Log, 2.0, 3.0, 5).into_iter().map(tick).collect();
+        assert_eq!(within, ["2", "2.2", "2.4", "2.6", "2.8", "3"]);
+        for (min, max) in [(0.2, 5.0), (0.93, 1.07), (3.0, 4.0), (1e-3, 2e-3), (40.0, 41.0)] {
+            for most in 2..12 {
+                let found = ticks(Scale::Log, min, max, most);
+                assert!(found.len() >= 2, "{min} to {max} with {most}: {found:?}");
+                assert!(found.iter().all(|&value| value >= min * 0.999 && value <= max * 1.001));
+                assert!(found.windows(2).all(|pair| pair[0] < pair[1]));
+            }
+        }
+    }
+
+    #[test]
+    fn a_view_stays_within_reach_and_is_never_too_close() {
+        let chart = example();
+        // The figure shows 0 to 2; a dot at 7 lies above, and the view can go up to it.
+        let reach = chart.reach();
+        assert_eq!(reach.x, (1.0, 100.0));
+        assert_eq!(reach.y.0, 0.0);
+        assert!((reach.y.1 - 7.28).abs() < 1e-9);
+        let near = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9;
+        let asked = View {
+            x: (5.0, 50.0),
+            y: (0.4, 1.2),
+        };
+        let fit = chart.fit(asked);
+        assert!(near(fit.x, asked.x) && near(fit.y, asked.y), "{fit:?}");
+        // Too far out: as far as the data goes. Off to one side: moved back, with its length kept.
+        let far = chart.fit(View {
+            x: (0.001, 1e6),
+            y: (-50.0, 50.0),
+        });
+        assert!(near(far.x, reach.x) && near(far.y, reach.y), "{far:?}");
+        let aside = chart.fit(View {
+            x: (1.0, 100.0),
+            y: (6.5, 8.5),
+        });
+        assert!(near(aside.y, (5.28, 7.28)), "{aside:?}");
+        // Too close: a thousandth of the axis, around the same middle.
+        let close = chart.fit(View {
+            x: (1.0, 100.0),
+            y: (1.0, 1.0 + 1e-9),
+        });
+        assert!((close.y.1 - close.y.0 - 0.002).abs() < 1e-9 && (close.y.0 + close.y.1 - 2.0).abs() < 1e-6);
+        // What is not a stretch of the axis gives the axis.
+        for bad in [(f64::NAN, 1.0), (0.0, 5.0), (-1.0, 5.0), (3.0, 3.0)] {
+            assert_eq!(chart.fit(View { x: bad, y: (0.0, 2.0) }).x, (1.0, 100.0), "{bad:?}");
+        }
+        assert!(chart.is_home(chart.fit(chart.home())));
+    }
+
+    #[test]
+    fn another_view_is_drawn_with_numbers_of_its_own() {
+        let chart = example();
+        let home = draw(&chart, 720.0, None, None).picture;
+        assert_eq!(draw(&chart, 720.0, None, Some(chart.home())).picture, home);
+
+        let view = View {
+            x: (5.0, 50.0),
+            y: (0.4, 1.2),
+        };
+        let moved = draw(&chart, 720.0, None, Some(view)).picture;
+        assert!(moved.contains("viewBox=\"0 0 720 403\""));
+        assert!(moved.contains("&quot;moved&quot;:true") && home.contains("&quot;moved&quot;:false"));
+        // Round numbers for this stretch, and only the column that is in view.
+        for number in ["0.4", "0.6", "0.8", "1.2", "5", "10", "20", "50"] {
+            assert!(moved.contains(&format!(">{number}</text>")), "{number}");
+        }
+        assert!(!moved.contains(">100</text>"));
+        assert!(moved.contains("p = 10") && !moved.contains("p = 1&quot;"));
+        assert!(moved.contains(">threshold</text>"));
+        assert!(!moved.contains("inf") && !moved.contains("NaN"));
+        // A reference line that is out of view is not named.
+        let beside = View {
+            x: (20.0, 80.0),
+            y: (0.4, 1.2),
+        };
+        assert!(!draw(&chart, 720.0, None, Some(beside)).picture.contains("threshold"));
+        // Long numbers on the vertical axis get the room they need.
+        let close = View {
+            x: (5.0, 50.0),
+            y: (1.2341, 1.2349),
+        };
+        let picture = draw(&chart, 720.0, None, Some(close)).picture;
+        assert!(picture.contains(">1.2345</text>"), "{picture}");
+        assert!(picture.contains("{&quot;plot&quot;:[53,46,653,309]"), "{}", &picture[..400]);
     }
 }

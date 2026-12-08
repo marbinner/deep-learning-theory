@@ -80,6 +80,15 @@ pub struct FigureUse {
     pub id: String,
     pub note: usize,
     pub caption: String,
+    /// Whether the figure is the picture of the page, which the page shows at its top and
+    /// not in its text.
+    pub lead: bool,
+}
+
+/// Whether the first figure in the text of a note becomes the picture of its page. It does
+/// on a page with a box at the margin to hold it, unless the note names its picture itself.
+pub fn leads_with_its_figure(note: &crate::vault::Note) -> bool {
+    note.image.is_none() && (note.kind.is_knowledge() || note.kind.is_statement())
 }
 
 /// What a rendering pass works with.
@@ -91,6 +100,9 @@ struct Env<'a> {
     /// The meaning of every symbol, once it is known. Without it the pass only reads the
     /// note (links, embeds, formulas) and compiles no mathematics.
     notation: Option<&'a Notation>,
+    /// The note whose first figure is the picture of the page being written, if it has one:
+    /// the page shows that figure at its top, and the text goes on without it.
+    leads: Option<usize>,
 }
 
 /// What is being rendered, which decides what is allowed in it.
@@ -227,8 +239,13 @@ fn is_image(file: &str) -> bool {
 /// on the notes it builds on, which is only known once every note has been read. The first
 /// pass, without `notation`, collects links, embeds and formulas. The second writes the page.
 pub fn render(vault: &Vault, idx: usize, prefix: &str, notation: Option<&Notation>) -> Rendered {
-    let env = Env { vault, prefix, notation };
     let note = &vault.notes[idx];
+    let env = Env {
+        vault,
+        prefix,
+        notation,
+        leads: leads_with_its_figure(note).then_some(idx),
+    };
     let mut r = Rendered::default();
     if note.kind.is_statement() {
         let parts = note.statement_parts();
@@ -249,6 +266,7 @@ pub fn render_inline(vault: &Vault, idx: usize, text: &str, prefix: &str, notati
         vault,
         prefix,
         notation: Some(notation),
+        leads: None,
     };
     let mut scratch = Rendered::default();
     let html = render_source(&mut scratch, env, idx, text, 0, Mode::Embedded);
@@ -265,6 +283,7 @@ pub fn render_statement(vault: &Vault, idx: usize, prefix: &str, notation: &Nota
         vault,
         prefix,
         notation: Some(notation),
+        leads: None,
     };
     let note = &vault.notes[idx];
     let mut scratch = Rendered::default();
@@ -819,12 +838,18 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                             // title and the caption. The figure itself has a page of its own,
                             // which the card opens. The first pass only reads the note, and
                             // does without the picture.
-                            let href = format!("{}figures/{id}/", env.prefix);
-                            out.push(Event::Html(figure.card(&href, caption, env.notation.is_some()).into()));
+                            // The first figure of a page is its picture. The page shows it
+                            // at its top, so the text has no card for it.
+                            let lead = env.leads == Some(idx) && r.figures.iter().all(|shown| shown.note != idx);
+                            if !lead {
+                                let href = format!("{}figures/{id}/", env.prefix);
+                                out.push(Event::Html(figure.card(&href, caption, env.notation.is_some()).into()));
+                            }
                             r.figures.push(FigureUse {
                                 id: id.to_string(),
                                 note: idx,
                                 caption: text.to_string(),
+                                lead,
                             });
                         }
                     }

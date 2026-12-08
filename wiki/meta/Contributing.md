@@ -71,7 +71,9 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Every formula compiles, every symbol in it has a declared meaning, and none of the unwanted spellings is used.
 - No note redeclares a symbol of the whole wiki, and no symbol has two meanings on one page (a warning).
 - Notes are listed on their home hub and are linked from somewhere.
+- No two notes would get the same web address, through their names or their aliases.
 - A figure block names a figure that exists, and gives it a caption.
+- Every article has a picture: a figure in its text, or one named with `image` (a warning; a stub needs none).
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
 A second check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It runs on every pull request that changes a paper note, and once a week on all of them.

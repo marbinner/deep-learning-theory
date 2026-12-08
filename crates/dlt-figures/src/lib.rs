@@ -13,9 +13,10 @@ mod linalg;
 mod random_features;
 mod rng;
 
+use std::cell::RefCell;
 use std::fmt::Write as _;
 
-use chart::{Chart, esc, marked};
+use chart::{Chart, Drawing, View, esc, marked};
 
 /// What a control lets the reader choose.
 pub enum Kind {
@@ -59,6 +60,8 @@ pub struct Figure {
     pub controls: &'static [Control],
     /// Whether the figure shows a random sample, which the reader can draw again.
     pub sampled: bool,
+    /// The data of the figure, from the values of the controls and the seed alone: the size
+    /// of the picture and the part of it that is shown are the business of the drawing.
     build: fn(&Args) -> Chart,
 }
 
@@ -72,7 +75,14 @@ pub struct Args {
     pub width: f64,
     /// Its height, where the page gives the figure a space to fill.
     pub height: Option<f64>,
+    /// The part of the plane to show, once the reader has moved away from what the figure
+    /// shows itself.
+    pub view: Option<View>,
 }
+
+/// The names under which a request gives the ends of the view: the horizontal axis from `x0`
+/// to `x1` and the vertical axis from `y0` to `y1`.
+pub const VIEW: [&str; 4] = ["x0", "x1", "y0", "y1"];
 
 /// The width for which a figure is drawn when the site is built.
 pub const WIDTH: f64 = 720.0;
@@ -93,11 +103,13 @@ impl Figure {
         self.args(&[]).expect("the defaults of a figure are valid")
     }
 
-    /// The figure for the given positions of its controls, `seed`, `width` and `height`. What is not
-    /// given keeps its default; a name that the figure does not have is an error.
+    /// The figure for the given positions of its controls, `seed`, `width`, `height` and the
+    /// four ends of the view. What is not given keeps its default; a name that the figure
+    /// does not have is an error.
     pub fn args(&self, given: &[(&str, &str)]) -> Result<Args, String> {
         let mut positions: Vec<f64> = self.controls.iter().map(|control| control.default).collect();
         let (mut seed, mut width, mut height) = (0, WIDTH, None);
+        let mut ends = [None; 4];
         for &(name, text) in given {
             let number = || {
                 text.trim()
@@ -110,6 +122,8 @@ impl Figure {
                 width = number()?;
             } else if name == "height" {
                 height = Some(number()?);
+            } else if let Some(i) = VIEW.iter().position(|end| *end == name) {
+                ends[i] = Some(number()?);
             } else if let Some(i) = self.controls.iter().position(|control| control.name == name) {
                 positions[i] = number()?;
             } else {
@@ -122,17 +136,29 @@ impl Figure {
             .zip(positions)
             .map(|(control, position)| control.value(position))
             .collect::<Result<_, _>>()?;
+        let view = match ends {
+            [Some(x0), Some(x1), Some(y0), Some(y1)] => Some(View { x: (x0, x1), y: (y0, y1) }),
+            _ => None,
+        };
         Ok(Args {
             values,
             seed,
             width,
             height,
+            view,
         })
     }
 
-    /// The part of the figure that changes with its controls: legend, picture and table.
+    /// The parts of the figure that change with its controls and with the view: the legend,
+    /// the picture and the table.
+    pub fn drawing(&self, args: &Args) -> Drawing {
+        chart::draw(&(self.build)(args), args.width, args.height, args.view)
+    }
+
+    /// The same as one fragment.
     pub fn body(&self, args: &Args) -> String {
-        chart::html(&(self.build)(args), args.width, args.height)
+        let drawing = self.drawing(args);
+        drawing.legend + &drawing.picture + &drawing.table
     }
 
     /// What kind of figure it is, as a page names it.
@@ -166,6 +192,11 @@ impl Figure {
     /// The data alone, small: what a link to the figure shows of it.
     pub fn thumbnail(&self) -> String {
         chart::thumbnail(&(self.build)(&self.defaults()))
+    }
+
+    /// The data alone in a picture of the given size, for a page that the figure stands for.
+    pub fn still(&self, width: f64, height: f64) -> String {
+        chart::still(&(self.build)(&self.defaults()), width, height)
     }
 
     /// The figure as a page shows it among its text: a small picture, the title and `words`,
@@ -224,17 +255,47 @@ impl Figure {
     }
 }
 
+thread_local! {
+    /// The data of the figure that was drawn last, with what it was computed for. A reader who
+    /// moves the view, or whose window changes its size, is shown the same data again, and the
+    /// data is not computed again for that.
+    static LAST: RefCell<Option<(String, Chart)>> = const { RefCell::new(None) };
+}
+
 /// Answers a request from the page: the name of a figure on the first line, then one
-/// `name=value` on each line. The answer is the body of the figure.
+/// `name=value` on each line. The answer is the body of the figure, or with `part=picture`
+/// the picture alone.
 pub fn respond(request: &str) -> Result<String, String> {
     let mut lines = request.lines();
     let id = lines.next().unwrap_or("").trim();
     let figure = find(id).ok_or_else(|| format!("there is no figure `{id}`"))?;
-    let given: Vec<(&str, &str)> = lines
-        .filter(|line| !line.trim().is_empty())
-        .map(|line| line.split_once('=').ok_or_else(|| format!("expected `name=value`, found `{line}`")))
-        .collect::<Result<_, _>>()?;
-    Ok(figure.body(&figure.args(&given)?))
+    let mut part = "all";
+    let mut given = Vec::new();
+    for line in lines.filter(|line| !line.trim().is_empty()) {
+        let (name, value) = line
+            .split_once('=')
+            .ok_or_else(|| format!("expected `name=value`, found `{line}`"))?;
+        if name == "part" {
+            part = value.trim();
+        } else {
+            given.push((name, value));
+        }
+    }
+    let args = figure.args(&given)?;
+    let key = format!("{id} {:?} {}", args.values, args.seed);
+    LAST.with(|last| {
+        let mut last = last.borrow_mut();
+        if !matches!(&*last, Some((computed, _)) if *computed == key) {
+            *last = Some((key, (figure.build)(&args)));
+        }
+        let chart = &last.as_ref().expect("the data was just computed").1;
+        let drawing = chart::draw(chart, args.width, args.height, args.view);
+        match part {
+            "all" => Ok(drawing.legend + &drawing.picture + &drawing.table),
+            "picture" => Ok(drawing.picture),
+            other => Err(format!("a figure has no part `{other}`")),
+        }
+    })
 }
 
 #[cfg(test)]
@@ -251,7 +312,12 @@ mod tests {
             );
             assert!(all()[..i].iter().all(|other| other.id != id), "{id} is listed twice");
             for control in figure.controls {
-                assert!(!["seed", "width"].contains(&control.name), "{id}: {} is reserved", control.name);
+                let reserved = ["seed", "width", "height", "part"];
+                assert!(
+                    !reserved.contains(&control.name) && !VIEW.contains(&control.name),
+                    "{id}: {} is reserved",
+                    control.name
+                );
                 match control.kind {
                     Kind::Range { min, max, step } => {
                         assert!(
@@ -350,5 +416,31 @@ mod tests {
         assert_eq!(steps.value(1.0), Ok(20.0));
         assert_eq!(steps.value(9.0), Ok(20.0));
         assert_eq!(steps.value(-3.0), Ok(10.0));
+    }
+
+    #[test]
+    fn a_request_can_name_the_view_and_the_part() {
+        let figure = all()[0];
+        let id = figure.id;
+        let whole = respond(&format!("{id}\nwidth=900\nheight=500")).unwrap();
+        let picture = respond(&format!("{id}\nwidth=900\nheight=500\npart=picture")).unwrap();
+        assert!(picture.starts_with("<svg class=\"fig\"") && picture.ends_with("</svg>"));
+        assert!(whole.contains(&picture) && whole.starts_with("<ul class=\"fig-legend\">"));
+        assert!(picture.contains("&quot;moved&quot;:false"));
+        // All four ends make a view; fewer are no view at all.
+        let chart = (figure.build)(&figure.defaults());
+        let (x, y) = (chart.x.min, chart.y.min);
+        let (x1, y1) = ((chart.x.min * chart.x.max).sqrt(), (chart.y.min + chart.y.max) / 2.0);
+        let moved = respond(&format!(
+            "{id}\nwidth=900\nheight=500\npart=picture\nx0={x}\nx1={x1}\ny0={y}\ny1={y1}"
+        ))
+        .unwrap();
+        assert!(moved.contains("&quot;moved&quot;:true"));
+        assert_ne!(moved, picture);
+        let some = respond(&format!("{id}\nwidth=900\nheight=500\npart=picture\nx0={x}\nx1={x1}")).unwrap();
+        assert_eq!(some, picture);
+        // The same request has the same answer, whatever was asked in between.
+        assert_eq!(respond(&format!("{id}\nwidth=900\nheight=500\npart=picture")).unwrap(), picture);
+        assert_eq!(respond(&format!("{id}\npart=half")).unwrap_err(), "a figure has no part `half`");
     }
 }

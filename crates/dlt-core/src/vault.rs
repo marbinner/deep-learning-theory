@@ -50,6 +50,9 @@ pub struct Note {
     pub checked_by: Option<String>,
     /// The experiment behind a result or conjecture, by its name in `dlt-experiments`.
     pub experiment: Option<String>,
+    /// The figure that stands for the page where the page shows none itself, by its name in
+    /// `dlt-figures`.
+    pub image: Option<String>,
     pub authors: Vec<String>,
     pub year: Option<i64>,
     pub venue: Option<String>,
@@ -229,6 +232,43 @@ impl Vault {
                 slugs.insert(note.slug.clone(), i);
             }
         }
+        // Another name of a note keeps a web address too, which leads to the note. It must not
+        // be the address of another note, nor of another note's other name.
+        for i in 0..self.notes.len() {
+            let note = &self.notes[i];
+            for alias in &note.aliases {
+                let slug = slugify(alias);
+                match slugs.get(&slug) {
+                    Some(&other) if other != i => self.diagnostics.push(Diagnostic::error(
+                        "slug-collision",
+                        &note.display_path,
+                        Some(1),
+                        format!(
+                            "the alias \"{alias}\" would get the same web address as {}",
+                            self.notes[other].display_path
+                        ),
+                    )),
+                    Some(_) => {}
+                    None if slug.is_empty() => {}
+                    None => {
+                        slugs.insert(slug, i);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The web addresses that lead to a note besides its own: one for each of its other names.
+    pub fn old_slugs(&self, note: &Note) -> Vec<String> {
+        let mut slugs: Vec<String> = note
+            .aliases
+            .iter()
+            .map(|alias| slugify(alias))
+            .filter(|slug| !slug.is_empty() && *slug != note.slug)
+            .collect();
+        slugs.sort();
+        slugs.dedup();
+        slugs
     }
 
     fn assign_citations(&mut self) {
@@ -693,6 +733,19 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         );
     }
 
+    // The picture of the page.
+    let image = p.string("image");
+    if let Some(id) = &image
+        && dlt_figures::find(id).is_none()
+    {
+        let known: Vec<&str> = dlt_figures::all().iter().map(|figure| figure.id).collect();
+        p.error(
+            "unknown-image",
+            "image",
+            format!("there is no figure `{id}`; `dlt figures` lists them: {}", known.join(", ")),
+        );
+    }
+
     // Bibliographic data.
     let authors = p.strings("authors");
     let year = p.int("year");
@@ -764,6 +817,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         date,
         checked_by,
         experiment,
+        image,
         authors,
         year,
         venue,
@@ -824,9 +878,17 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
     Some(Note { raw, ..note })
 }
 
+/// Whether pages of this type have a picture: the articles, the statements and the hubs.
+pub fn has_picture(kind: NoteType) -> bool {
+    kind.is_knowledge() || kind.is_statement() || kind == NoteType::Hub
+}
+
 fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
     let mut keys = vec!["type", "title", "aliases", "summary", "tags"];
     keys.extend(LINK_PROPS.iter().filter(|prop| prop.on.contains(&kind)).map(|prop| prop.key));
+    if has_picture(kind) {
+        keys.push("image");
+    }
     if kind.is_knowledge() {
         keys.extend(["status", "review", "checked-by"]);
     }

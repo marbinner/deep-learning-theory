@@ -328,6 +328,51 @@ fn review_notice(note: &Note) -> Markup {
     html! { p.notice { (text) } }
 }
 
+/// The page at an address that a note used to have, or has under another name. It sends the
+/// reader on to the note, with the place in the page that the address named.
+pub fn moved(title: &str, slug: &str) -> String {
+    let to = format!("../{slug}/");
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            head {
+                meta charset="utf-8";
+                title { (title) }
+                link rel="canonical" href=(to);
+                meta name="robots" content="noindex";
+                script { (PreEscaped(format!("location.replace({:?} + location.search + location.hash);", to))) }
+                meta http-equiv="refresh" content={ "0; url=" (to) };
+            }
+            body { p { "This page is at " a href=(to) { (title) } "." } }
+        }
+    }
+    .into_string()
+}
+
+/// The picture of a page, for the top of the box at its margin: the figure small and without
+/// words, its title, and the caption where the page gives it one. It opens the figure's page.
+fn lead_picture(ctx: &Ctx, i: usize) -> Markup {
+    let Some(picture) = &ctx.an.pictures[i] else { return html! {} };
+    let Some(figure) = dlt_figures::find(&picture.figure) else {
+        return html! {};
+    };
+    let href = format!("{}figures/{}/", ctx.prefix, figure.id);
+    html! {
+        figure.infobox-image data-widget=(figure.id) {
+            a.infobox-picture href=(href) tabindex="-1" aria-hidden="true" {
+                (PreEscaped(crate::figures::still(figure, 288, 176)))
+            }
+            figcaption {
+                span.fig-kind { (figure.kind()) }
+                a.fig-title href=(href) { (PreEscaped(figure.title_html())) }
+                @if let Some(caption) = &picture.caption {
+                    span.infobox-caption { (PreEscaped(render_inline(ctx.vault, i, caption, ctx.prefix, &ctx.an.notation))) }
+                }
+            }
+        }
+    }
+}
+
 fn infobox(ctx: &Ctx, i: usize) -> Markup {
     let note = &ctx.vault.notes[i];
     if note.kind == NoteType::Paper {
@@ -404,6 +449,7 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
     html! {
         aside.infobox aria-label="At a glance" {
             h2 { (heading) }
+            (lead_picture(ctx, i))
             dl {
                 @if let Some(status) = &note.status {
                     @if note.kind == NoteType::Conjecture {
@@ -1040,8 +1086,12 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
         NoteType::Conjecture => note.status.as_deref().and_then(|s| value_label(&CONJECTURE_STATUS_VALUES, s)),
         _ => note.status.as_deref().and_then(|s| value_label(&STATUS_VALUES, s)),
     };
+    let picture = ctx.an.pictures[i].as_ref().and_then(|picture| dlt_figures::find(&picture.figure));
     html! {
         div.card {
+            @if let Some(figure) = picture {
+                span.card-image { (PreEscaped(crate::figures::still(figure, 168, 96))) }
+            }
             div.card-kind {
                 (kind)
                 @if let Some(paper) = source {

@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use dlt_core::analyze::{Analysis, analyze};
+use dlt_core::analyze::{Analysis, Picture, analyze};
 use dlt_core::config::Config;
 use dlt_core::model::{LINK_PROPS, Severity};
 use dlt_core::vault::Vault;
@@ -13,7 +13,8 @@ struct Fixture {
     dir: PathBuf,
 }
 
-const ARTICLE: &str = "---\ntype: concept\nsummary: An article.\nhome: \"[[Topic]]\"\nstatus: partial\nreview: draft\n---\n";
+/// An article names its picture, so that it has one whatever its text holds.
+const ARTICLE: &str = "---\ntype: concept\nsummary: An article.\nhome: \"[[Topic]]\"\nstatus: partial\nreview: draft\nimage: double-descent-least-squares\n---\n";
 const RESULT: &str = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\n";
 
 impl Fixture {
@@ -574,4 +575,98 @@ fn a_figure_is_named_captioned_and_part_of_the_page() {
         fixture.write("concepts/Article.md", &article(&block));
         assert_eq!(fixture.codes(), [code], "{block}");
     }
+}
+
+#[test]
+fn the_first_figure_of_a_page_is_its_picture() {
+    let fixture = Fixture::new("pictures");
+    let (figure, other) = (dlt_figures::all()[0].id, dlt_figures::all()[1].id);
+    let plain = ARTICLE.replace("image: double-descent-least-squares\n", "");
+    let two = format!(
+        "Introduction.\n\n![[Main theorem]]\n\n```widget\nid: {figure}\ncaption: The [[risk]] in a simulation.\n```\n\nMore.\n\n```widget\nid: {other}\ncaption: Another.\n```\n"
+    );
+
+    // An article that names no picture: its first figure is the picture, which the page shows
+    // at its top. The text has a card for the second figure only.
+    fixture.write("concepts/Article.md", &format!("{plain}{two}"));
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(found.is_empty(), "{found:#?}");
+    let page = index(&vault, "Article");
+    let html = &an.rendered[page].html;
+    assert_eq!(html.matches("<figure class=\"widget\"").count(), 1, "{html}");
+    assert!(html.contains(&format!("data-widget=\"{other}\"")), "{html}");
+    let uses = &an.rendered[page].figures;
+    assert!(uses.len() == 2 && uses[0].lead && !uses[1].lead);
+    let picture = |figure: &str, caption: Option<&str>| {
+        Some(Picture {
+            figure: figure.to_string(),
+            caption: caption.map(str::to_string),
+        })
+    };
+    assert_eq!(an.pictures[page], picture(figure, Some("The [[risk]] in a simulation.")));
+    // A statement shows no figure. It takes the one whose caption links to it, and has none
+    // when no caption does. A paper and a hub have no picture unless the hub names one.
+    assert_eq!(an.pictures[index(&vault, "Risk")], picture(figure, None));
+    assert_eq!(an.pictures[index(&vault, "Main theorem")], None);
+    assert_eq!(an.pictures[index(&vault, "smith2020result")], None);
+    assert_eq!(an.pictures[index(&vault, "Topic")], None);
+
+    // A note that names its picture keeps every figure in its text.
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{}{two}", ARTICLE.replace("double-descent-least-squares", other)),
+    );
+    let (vault, an) = fixture.analyze();
+    let page = index(&vault, "Article");
+    assert_eq!(an.rendered[page].html.matches("<figure class=\"widget\"").count(), 2);
+    assert_eq!(an.pictures[page], picture(other, None));
+
+    // An article without a picture is told so, unless it is a stub. A picture is a figure
+    // that exists, and only pages with a picture may name one.
+    fixture.write("concepts/Article.md", &format!("{plain}Introduction.\n\n![[Main theorem]]\n"));
+    assert_eq!(fixture.codes(), vec!["no-picture"]);
+    fixture.write(
+        "concepts/Article.md",
+        &format!(
+            "{}Introduction.\n\n![[Main theorem]]\n",
+            plain.replace("review: draft", "review: stub")
+        ),
+    );
+    assert!(fixture.codes().is_empty());
+    fixture.write(
+        "concepts/Article.md",
+        &format!(
+            "{}Introduction.\n\n![[Main theorem]]\n",
+            ARTICLE.replace("double-descent-least-squares", "no-such-figure")
+        ),
+    );
+    assert_eq!(fixture.codes(), vec!["unknown-image"]);
+    fixture.write("concepts/Article.md", &format!("{ARTICLE}Introduction.\n\n![[Main theorem]]\n"));
+    fixture.write(
+        "papers/smith2020result.md",
+        &fs::read_to_string(fixture.dir.join("papers/smith2020result.md"))
+            .unwrap()
+            .replace("review: draft", "review: draft\nimage: double-descent-least-squares"),
+    );
+    assert_eq!(fixture.codes(), vec!["unknown-property"]);
+}
+
+#[test]
+fn two_notes_cannot_share_a_web_address_through_their_other_names() {
+    let fixture = Fixture::new("addresses");
+    let risk = |aliases: &str| {
+        format!(
+            "---\ntype: definition\naliases: [{aliases}]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n"
+        )
+    };
+    // Other names are fine as long as each leads to one note.
+    fixture.write("definitions/Risk.md", &risk("Expected loss, Population risk"));
+    assert!(fixture.codes().is_empty());
+    let (vault, _) = fixture.analyze();
+    let note = &vault.notes[index(&vault, "Risk")];
+    assert_eq!(vault.old_slugs(note), ["expected-loss", "population-risk"]);
+    // "Main-theorem" is not the name of the theorem, but it would have the theorem's address.
+    fixture.write("definitions/Risk.md", &risk("Main-theorem"));
+    assert_eq!(fixture.codes(), vec!["slug-collision"]);
 }

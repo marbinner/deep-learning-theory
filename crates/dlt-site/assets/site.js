@@ -379,29 +379,44 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
 });
 
 // Figures. An article shows a figure as a card that opens the figure's own page. There the
-// figure is drawn when the site is built; this script adds the readout under the pointer and
-// the controls, which draw the figure again with the same code, compiled to WebAssembly, for
-// the room that the window has.
+// window holds the whole figure, and this script gives the picture all the room that is left.
+// It adds the readout under the pointer, lets the reader move the picture and zoom it, and
+// works the controls. Whatever changes is drawn by the code that drew the figure when the site
+// was built, compiled to WebAssembly.
 (() => {
   const view = document.querySelector(".fv[data-figure]");
   if (!view) return;
-  const stage = view.querySelector(".fv-stage");
   const body = view.querySelector(".fig-body");
-  if (!stage || !body) return;
+  if (!body) return;
   const SVG = "http://www.w3.org/2000/svg";
   const shape = (name, attributes) => {
     const element = document.createElementNS(SVG, name);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
     return element;
   };
+  const picture = () => body.querySelector("svg.fig");
+  // A point of the window in the coordinates of the picture.
+  const local = (svg, x, y) => {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return [0, 0];
+    const point = new DOMPoint(x, y).matrixTransform(matrix.inverse());
+    return [point.x, point.y];
+  };
+
+  // What the picture says about itself: where the plot is, which part of the plane it shows,
+  // and the values at each position. While the reader moves the picture there is no readout.
+  let data = null;
+  let moving = false;
+  let hide = () => {};
 
   // The readout: a line at the nearest position on the horizontal axis, a dot on each series
   // and a box with every value there. It also follows the arrow keys when the picture has
-  // the focus. Everything it shows is in the table under the figure as well.
+  // the focus. Everything it shows is in the table of the figure as well.
   const attach = () => {
-    const svg = body.querySelector("svg.fig");
+    const svg = picture();
+    data = null;
+    hide = () => {};
     if (!svg) return;
-    let data;
     try {
       data = JSON.parse(svg.dataset.hover);
     } catch {
@@ -409,6 +424,7 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
     }
     if (!data.rows.length) return;
     const [, top, , height] = data.plot;
+    const rows = data.rows;
     const cross = shape("g", { class: "fig-cross", visibility: "hidden" });
     const line = shape("line", { y1: top, y2: top + height });
     cross.append(line);
@@ -424,7 +440,7 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
     body.append(tip);
 
     let current = -1;
-    const hide = () => {
+    hide = () => {
       current = -1;
       cross.setAttribute("visibility", "hidden");
       tip.hidden = true;
@@ -432,7 +448,7 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
     const show = (index) => {
       if (index === current) return;
       current = index;
-      const row = data.rows[index];
+      const row = rows[index];
       line.setAttribute("x1", row.x);
       line.setAttribute("x2", row.x);
       const head = document.createElement("div");
@@ -461,37 +477,34 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
       });
       cross.setAttribute("visibility", "visible");
       tip.hidden = false;
-      // Beside the line, on the side that has room; over the plot where neither side has.
-      const box = svg.getBoundingClientRect();
+      // Beside the line, on the side that has room; over the line where neither side has.
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
       const frame = body.getBoundingClientRect();
-      const scale = box.width / svg.viewBox.baseVal.width;
-      const x = box.left - frame.left + row.x * scale;
+      const at = new DOMPoint(row.x, top + 6).matrixTransform(matrix);
+      const x = at.x - frame.left;
       const room = frame.width - tip.offsetWidth;
       const beside = x + 14 <= room ? x + 14 : x - 14 - tip.offsetWidth;
-      if (beside >= 0) {
-        tip.style.left = beside + "px";
-        tip.style.top = box.top - frame.top + (top + 6) * scale + "px";
-      } else {
-        // No room on either side: under the picture, so that the data stays in view.
-        tip.style.left = Math.max(0, Math.min(x - tip.offsetWidth / 2, room)) + "px";
-        tip.style.top = box.bottom - frame.top + 4 + "px";
-      }
+      tip.style.left = Math.max(0, Math.min(beside >= 0 ? beside : x - tip.offsetWidth / 2, room)) + "px";
+      tip.style.top = Math.max(0, at.y - frame.top) + "px";
     };
     const nearest = (event) => {
-      const box = svg.getBoundingClientRect();
-      const x = ((event.clientX - box.left) / box.width) * svg.viewBox.baseVal.width;
+      const [x] = local(svg, event.clientX, event.clientY);
       let best = 0;
-      data.rows.forEach((row, i) => {
-        if (Math.abs(row.x - x) < Math.abs(data.rows[best].x - x)) best = i;
+      rows.forEach((row, i) => {
+        if (Math.abs(row.x - x) < Math.abs(rows[best].x - x)) best = i;
       });
       return best;
     };
-    svg.addEventListener("pointermove", (event) => show(nearest(event)));
+    svg.addEventListener("pointermove", (event) => {
+      if (!moving) show(nearest(event));
+    });
     svg.addEventListener("pointerdown", (event) => show(nearest(event)));
     svg.addEventListener("pointerleave", hide);
     svg.addEventListener("blur", hide);
     svg.addEventListener("keydown", (event) => {
-      const last = data.rows.length - 1;
+      if (event.shiftKey) return;
+      const last = rows.length - 1;
       const from = current < 0 ? Math.floor(last / 2) : current;
       const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: last }[event.key];
       if (event.key === "Escape") hide();
@@ -501,10 +514,34 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
     });
   };
   attach();
+
+  // From here on the window holds the whole figure. What does not fit beside the picture is
+  // on a sheet that the reader opens.
+  view.classList.add("fv-live");
+  const sheet = view.querySelector(".fv-sheet");
+  const more = view.querySelector(".fv-more");
+  if (sheet && more) {
+    const open = (yes) => {
+      sheet.classList.toggle("open", yes);
+      more.setAttribute("aria-expanded", yes);
+      (yes ? sheet : more).focus({ preventScroll: true });
+    };
+    more.addEventListener("click", () => open(!sheet.classList.contains("open")));
+    const close = sheet.querySelector(".fv-close");
+    if (close) {
+      close.addEventListener("click", () => open(false));
+      close.hidden = false;
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && sheet.classList.contains("open")) open(false);
+    });
+    more.hidden = false;
+  }
   if (!window.WebAssembly) return;
 
   // The controls: a slider for a range, and a choice among a few steps. The address of the
-  // page carries what they are set to, so that a figure can be linked to as it is shown.
+  // page carries what they are set to and the part of the picture that is shown, so that a
+  // figure can be linked to as the reader sees it.
   const form = view.querySelector(".fig-controls");
   const sliders = form ? [...form.querySelectorAll("input[type=range]")] : [];
   const choices = form ? [...form.querySelectorAll("input[type=radio]")] : [];
@@ -522,70 +559,220 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
     ...sliders.map((input) => [input.name, input.value, input.defaultValue]),
     ...choices.filter((input) => input.checked).map((input) => [input.name, input.value, input.defaultChecked ? input.value : null]),
   ];
+  // The part of the plane that the reader asked for, as the ends of the horizontal and of the
+  // vertical axis, or null for what the figure shows itself.
+  const ENDS = ["x0", "x1", "y0", "y1"];
+  let want = ENDS.map((name) => Number(asked.get(name) || NaN));
+  if (!want.every(Number.isFinite)) want = null;
   const remember = () => {
     const query = new URLSearchParams();
     settings().forEach(([name, value, usual]) => {
       if (value !== usual) query.set(name, value);
     });
     if (seed) query.set("seed", seed);
+    if (want) ENDS.forEach((name, i) => query.set(name, Number(want[i].toPrecision(6))));
     const text = query.toString();
     window.history.replaceState(null, "", window.location.pathname + (text ? "?" + text : ""));
   };
-
-  // The room for the picture. In a wide window the figure has a part of the window to itself,
-  // and the picture takes the height that the legend and the line of the table leave. In a
-  // narrow window the page scrolls and the picture has the proportions it has in a column.
-  const wide = window.matchMedia("(min-width: 62rem)");
-  const room = () => {
-    const width = Math.round(body.clientWidth);
-    if (!wide.matches) return [width, 0];
-    const style = window.getComputedStyle(stage);
-    const free = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    const legend = body.querySelector(".fig-legend");
-    const table = body.querySelector(".fig-table > summary");
-    const other = (legend ? legend.offsetHeight + 8 : 0) + (table ? table.offsetHeight + 10 : 0);
-    return [width, Math.max(240, Math.floor(free - other))];
+  let pending = 0;
+  const later = () => {
+    clearTimeout(pending);
+    pending = setTimeout(remember, 250);
   };
 
   wasmModule
     .load()
     .then((wasm) => {
-      let drawn = "";
-      let waiting = false;
+      const legend = view.querySelector(".fv-legend");
+      const table = view.querySelector(".fv-table");
+      const buttons = view.querySelector(".fv-zoom");
+      const whole = buttons && buttons.querySelector("[data-zoom=home]");
+
+      // Every change is drawn once, with the next frame: the picture alone when the view or
+      // the room has changed, and the legend and the table with it when a control has.
+      let size = "";
+      let due = 0;
       const draw = () => {
-        waiting = false;
-        if (!body.clientWidth) return;
-        const [width, height] = room();
-        const request = ["figure", view.dataset.figure, "seed=" + seed, "width=" + width];
-        if (height) request.push("height=" + height);
+        const part = due > 1 ? "all" : "picture";
+        due = 0;
+        if (!body.clientWidth || !body.clientHeight) return;
+        const request = ["figure", view.dataset.figure, "part=" + part, "seed=" + seed];
+        request.push("width=" + body.clientWidth, "height=" + body.clientHeight);
         settings().forEach(([name, value]) => request.push(name + "=" + value));
+        if (want) ENDS.forEach((name, i) => request.push(name + "=" + want[i]));
         let answer;
         try {
           answer = wasmModule.call(wasm, request.join("\n"));
         } catch {
           return;
         }
-        drawn = width + " " + height;
-        const table = body.querySelector(".fig-table");
-        const open = table && table.open;
-        const focused = document.activeElement === body.querySelector("svg.fig");
+        size = body.clientWidth + " " + body.clientHeight;
+        const focused = body.contains(document.activeElement);
         // The answer is markup that the module wrote and escaped itself.
-        body.innerHTML = answer;
-        if (open) body.querySelector(".fig-table").open = true;
+        const parts = document.createElement("template");
+        parts.innerHTML = answer;
+        const key = parts.content.querySelector(".fig-legend");
+        const numbers = parts.content.querySelector(".fig-table");
+        if (key && legend) legend.replaceChildren(key);
+        if (numbers && table) {
+          numbers.open = !!table.querySelector("details[open]");
+          table.replaceChildren(numbers);
+        }
+        body.replaceChildren(...parts.content.querySelectorAll("svg.fig"));
         attach();
-        if (focused) body.querySelector("svg.fig").focus();
+        // What was asked for is not always what can be shown: the picture says what it shows.
+        if (data) want = data.moved ? [...data.x.at, ...data.y.at] : null;
+        if (whole) whole.disabled = !want;
+        if (focused && picture()) picture().focus({ preventScroll: true });
       };
-      const redraw = () => {
-        if (waiting) return;
-        waiting = true;
-        requestAnimationFrame(draw);
+      const redraw = (all) => {
+        if (!due) requestAnimationFrame(draw);
+        due = Math.max(due, all ? 2 : 1);
       };
+
+      // Moving and zooming. A stretch of an axis is scaled by `k` around the point at the
+      // fraction `u` of it, and then moved by the fraction `d` of its new length. On a
+      // logarithmic axis all of this happens to the logarithms.
+      const stretch = (axis, at, u, k, d) => {
+        const [to, from] = axis.log ? [Math.log, Math.exp] : [(value) => value, (value) => value];
+        const [low, high] = [to(at[0]), to(at[1])];
+        const length = (high - low) * k;
+        const start = low + u * (high - low) - (u + d) * length;
+        return [from(start), from(start + length)];
+      };
+      const now = () => {
+        const at = want || [...data.x.at, ...data.y.at];
+        return { x: at.slice(0, 2), y: at.slice(2) };
+      };
+      const go = (from, [u, v], [kx, ky], [dx, dy]) => {
+        want = [...stretch(data.x, from.x, u, kx, dx), ...stretch(data.y, from.y, v, ky, dy)];
+        hide();
+        redraw(false);
+      };
+      const zoom = (k) => {
+        if (data) go(now(), [0.5, 0.5], [k, k], [0, 0]);
+        later();
+      };
+      const home = () => {
+        want = null;
+        redraw(false);
+        later();
+      };
+
+      // The wheel zooms around the pointer. Over the numbers of an axis it changes that axis alone.
+      body.addEventListener(
+        "wheel",
+        (event) => {
+          const svg = picture();
+          if (!svg || !data) return;
+          event.preventDefault();
+          const [x, y] = local(svg, event.clientX, event.clientY);
+          const [left, top, width, height] = data.plot;
+          const turned = event.deltaY * (event.deltaMode === 1 ? 16 : 1) * (event.ctrlKey ? 0.01 : 0.0015);
+          const k = Math.exp(Math.max(-0.7, Math.min(0.7, turned)));
+          const [beside, below] = [x < left, y > top + height];
+          const u = Math.min(1, Math.max(0, (x - left) / width));
+          const v = Math.min(1, Math.max(0, 1 - (y - top) / height));
+          go(now(), [u, v], [beside && !below ? 1 : k, below && !beside ? 1 : k], [0, 0]);
+          later();
+        },
+        { passive: false },
+      );
+
+      // Dragging moves the picture; two fingers zoom it around the point between them. The
+      // view is always worked out from where the gesture began, so that it cannot drift.
+      const fingers = new Map();
+      let grip = null;
+      const between = () => {
+        const points = [...fingers.values()];
+        const centre = [0, 1].map((i) => points.reduce((sum, point) => sum + point[i], 0) / points.length);
+        const apart = points.length < 2 ? 0 : Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]);
+        return [centre, apart];
+      };
+      const hold = () => {
+        const svg = picture();
+        const matrix = svg && svg.getScreenCTM();
+        if (!matrix || !data) return (grip = null);
+        const [centre, apart] = between();
+        const [x, y] = local(svg, centre[0], centre[1]);
+        const [left, top, width, height] = data.plot;
+        grip = {
+          from: now(),
+          centre,
+          apart,
+          at: [(x - left) / width, 1 - (y - top) / height],
+          size: [width * matrix.a, height * matrix.d],
+          dragged: !!grip && grip.dragged,
+        };
+      };
+      body.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || !event.target.closest("svg.fig")) return;
+        fingers.set(event.pointerId, [event.clientX, event.clientY]);
+        hold();
+      });
+      body.addEventListener("pointermove", (event) => {
+        if (!grip || !fingers.has(event.pointerId)) return;
+        fingers.set(event.pointerId, [event.clientX, event.clientY]);
+        const [centre, apart] = between();
+        const [dx, dy] = [centre[0] - grip.centre[0], centre[1] - grip.centre[1]];
+        if (!grip.dragged && fingers.size < 2 && Math.hypot(dx, dy) < 4) return;
+        if (!grip.dragged) {
+          grip.dragged = true;
+          moving = true;
+          view.classList.add("moving");
+          try {
+            body.setPointerCapture(event.pointerId);
+          } catch {
+            // The pointer is gone already; its release ends the gesture.
+          }
+        }
+        const k = grip.apart && apart ? grip.apart / apart : 1;
+        go(grip.from, grip.at, [k, k], [dx / grip.size[0], -dy / grip.size[1]]);
+      });
+      const release = (event) => {
+        if (!fingers.delete(event.pointerId)) return;
+        if (fingers.size) return hold();
+        if (grip && grip.dragged) later();
+        grip = null;
+        moving = false;
+        view.classList.remove("moving");
+      };
+      body.addEventListener("pointerup", release);
+      body.addEventListener("pointercancel", release);
+      body.addEventListener("dblclick", (event) => {
+        if (event.target.closest("svg.fig")) home();
+      });
+
+      // The keyboard: + and - zoom, Shift with an arrow key moves, 0 shows the whole figure.
+      // The arrow keys alone step along the values, as above.
+      body.addEventListener("keydown", (event) => {
+        if (!data || event.ctrlKey || event.metaKey || event.altKey) return;
+        const step = event.shiftKey && { ArrowLeft: [0.15, 0], ArrowRight: [-0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[event.key];
+        if (step) {
+          go(now(), [0, 0], [1, 1], step);
+          later();
+        } else if (event.key === "+" || event.key === "=") zoom(1 / 1.4);
+        else if (event.key === "-" || event.key === "_") zoom(1.4);
+        else if (event.key === "0") home();
+        else return;
+        event.preventDefault();
+      });
+      if (buttons) {
+        buttons.addEventListener("click", (event) => {
+          const button = event.target.closest("button[data-zoom]");
+          if (!button) return;
+          if (button.dataset.zoom === "home") home();
+          else zoom(button.dataset.zoom === "in" ? 1 / 1.5 : 1.5);
+        });
+        buttons.hidden = false;
+      }
+
       if (form) {
         form.addEventListener("input", (event) => {
           const output = event.target.parentElement.querySelector("output");
           if (output) output.textContent = event.target.value;
           remember();
-          redraw();
+          redraw(true);
         });
         form.addEventListener("submit", (event) => event.preventDefault());
         const again = form.querySelector(".fig-resample");
@@ -593,15 +780,16 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
           again.addEventListener("click", () => {
             seed += 1;
             remember();
-            redraw();
+            redraw(true);
           });
         form.hidden = false;
       }
       // The picture is drawn for the room it is given, so that its text keeps its size.
+      due = 2;
       draw();
       new ResizeObserver(() => {
-        if (body.clientWidth && room().join(" ") !== drawn) redraw();
-      }).observe(stage);
+        if (body.clientWidth + " " + body.clientHeight !== size) redraw(false);
+      }).observe(body);
     })
     .catch(() => {});
 })();

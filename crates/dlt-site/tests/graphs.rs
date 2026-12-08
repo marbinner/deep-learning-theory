@@ -51,7 +51,7 @@ impl Site {
         );
         site.write(
             "definitions/Risk.md",
-            "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+            "---\ntype: definition\naliases: [Expected loss, RISK, Population risk]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
         );
         site.write(
             "definitions/Margin.md",
@@ -143,13 +143,23 @@ fn the_graph_shows_every_linked_page_once() {
 fn a_figure_has_a_page_of_its_own() {
     let site = Site::new("figure");
     let id = "double-descent-least-squares";
-    // The article holds a card: a small picture, the title and the caption. It opens the
-    // figure's page and has neither the drawing nor the controls.
+    // The first figure of the article is its picture. It stands at the top of the box at the
+    // margin: the figure small and without words, its title and the caption. It opens the
+    // figure's page, and has neither the drawing nor the controls. The text has no card for it.
     let article = site.page("wiki/article/index.html");
-    let card = part(&article, "<figure class=\"widget\"", "</figure>");
-    assert_eq!(card.matches(&format!("href=\"../../figures/{id}/\"")).count(), 2, "{card}");
-    assert!(card.contains("<svg class=\"fig fig-thumb\"") && card.contains("<figcaption>The <a "));
+    let lead = part(&article, "<figure class=\"infobox-image\"", "</figure>");
+    assert_eq!(lead.matches(&format!("href=\"../../figures/{id}/\"")).count(), 2, "{lead}");
+    assert!(lead.contains("<svg class=\"fig fig-thumb\" viewBox=\"0 0 288 176\""), "{lead}");
+    assert!(lead.contains("<span class=\"infobox-caption\">The <a "), "{lead}");
+    assert!(!article.contains("<figure class=\"widget\""));
     assert!(!article.contains("fig-controls") && !article.contains("data-hover"));
+    // The preview of a page has its picture too: the article, and the statements that the
+    // caption says the figure illustrates. A paper has none.
+    let small = "<span class=\"card-image\"><svg class=\"fig fig-thumb\" viewBox=\"0 0 168 96\"";
+    assert!(site.page("cards/n/article.html").contains(small));
+    assert!(site.page("cards/n/risk.html").contains(small) && site.page("cards/n/main-theorem.html").contains(small));
+    assert!(site.page("wiki/risk/index.html").contains("<figure class=\"infobox-image\""));
+    assert!(!site.page("cards/n/smith2020result.html").contains("card-image"));
     // The page of the figure fills the window. It has the controls, the drawing at the size
     // of a wide window, the caption with its links, and the way back to the article.
     let page = site.page(&format!("figures/{id}/index.html"));
@@ -158,6 +168,11 @@ fn a_figure_has_a_page_of_its_own() {
     assert!(part(&page, "<a class=\"view-back\"", "</a>").ends_with("Article"));
     assert!(page.contains("<form class=\"fig-controls\" hidden>") && page.contains("<fieldset class=\"fig-control fig-steps\">"));
     assert!(page.contains("viewBox=\"0 0 1040 600\"") && page.contains("<table>"));
+    // The caption stands under the drawing. The buttons that zoom and the sheet with the
+    // rest wait for the script.
+    assert!(part(&page, "<p class=\"fv-caption\">", "</p>").contains("href=\"../../wiki/risk/\""));
+    assert!(page.contains("<div class=\"fv-zoom\" hidden>") && page.contains("<aside class=\"fv-sheet\" id=\"fv-sheet\""));
+    assert!(page.contains("<button class=\"fv-more\" type=\"button\" hidden"));
     let shows = part(&page, "What it shows", "How it is computed");
     assert!(
         shows.contains("href=\"../../wiki/risk/\"") && shows.contains("href=\"../../wiki/main-theorem/\""),
@@ -290,4 +305,22 @@ fn a_statement_shows_the_experiment_it_names() {
     assert!(listed.contains("Risk of minimum-norm least squares") && listed.contains("href=\"../wiki/key-lemma/\""));
     // A statement that names none has no such section.
     assert!(!site.page("wiki/main-theorem/index.html").contains("class=\"listing experiment\""));
+}
+
+#[test]
+fn another_name_of_a_note_has_an_address_that_leads_to_it() {
+    let site = Site::new("moved");
+    // A note that was renamed keeps its old name as an alias, and with it the old address.
+    for old in ["expected-loss", "population-risk"] {
+        let page = site.page(&format!("wiki/{old}/index.html"));
+        assert!(page.contains("<link rel=\"canonical\" href=\"../risk/\">"), "{page}");
+        assert!(page.contains("<meta http-equiv=\"refresh\" content=\"0; url=../risk/\">"), "{page}");
+        assert!(
+            page.contains("location.replace(\"../risk/\" + location.search + location.hash);"),
+            "{page}"
+        );
+        assert!(page.contains("<a href=\"../risk/\">Risk</a>"), "{page}");
+    }
+    // A name that differs from the note's own only in its case has the note's own address.
+    assert!(site.page("wiki/risk/index.html").contains("<h1 class=\"page-title\">Risk</h1>"));
 }

@@ -36,7 +36,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 - A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
 - When a definition would have the name of an article, add `(definition)`.
 - Paper notes are named by citation key: the first author's surname, the year and the first significant word of the title, in lower case, as in `belkin2019reconciling.md`.
-- When you rename a note, keep the old name in `aliases` so that links and web addresses keep working.
+- When you rename a note, keep the old name in `aliases` so that links and web addresses keep working. Every alias has a web address of its own, which leads to the note, so an alias must not spell the address of another note: `Main-theorem` would take the address of `Main theorem`.
 
 ## Properties of every note
 
@@ -57,6 +57,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `explains` | The phenomena it explains. |
 | `status` | How well the field understands the subject. Required for concepts, phenomena and open problems. |
 | `review` | How far the page has been checked. Required. See [[Contributing]]. |
+| `image` | The figure that is the picture of the page, by the name that `dlt figures` lists. Needed only when the page shows no figure in its text. See [Figures](#Figures). |
 
 The values of `status` for articles:
 
@@ -222,8 +223,19 @@ The block has two lines and nothing else.
 - `id` names the figure. `dlt figures` lists the figures that exist, with their controls.
 - `caption` is one line of Markdown. It says what the figure shows, and it links to the statements that the figure illustrates. Its links, citations and formulas are checked like those of any other text on the page.
 
-The site replaces the block with a card: a small picture of the figure, its title and the first lines of the caption. The card opens the figure on a page of its own, which fills the window and has the controls, the whole caption, how the figure is computed and its numbers as a table. Write the caption so that it can be read there, away from the article: name a statement with a link and not as "the theorem above", and put first what the figure shows. Obsidian shows the block as it is. A reader without scripts sees the figure as it was built.
+The first figure in the text of a page is the picture of that page (see below), and the site shows it at the top of the page. It replaces any further block with a card: a small picture of the figure, its title and the first lines of the caption. Both open the figure on a page of its own. That page fills the window, with nothing to scroll to: the controls, the drawing, which the reader can move and zoom, and the caption. A sheet on it has the whole caption, how the figure is computed and its numbers as a table. Write the caption so that it can be read there, away from the article: name a statement with a link and not as "the theorem above", and put first what the figure shows. Obsidian shows the block as it is. A reader without scripts sees the figure as it was built.
 
 A figure illustrates what the page already states with a source: the curve of a theorem, or a simulation of the model that the theorem is about. Its caption says exactly what was computed, and calls a simulation a simulation. A figure that shows something which no cited statement says is original research; it belongs with an original statement note and not in an article.
+
+### The picture of a page
+
+Every article has a picture: one figure that says at a glance what the page is about. The site shows it at the top of the box at the margin of the page, and in the preview that appears when a link to the page is pointed at.
+
+- The picture is the first figure in the text of the page. Its `widget` block is written where the figure belongs in the argument, usually directly after the lead paragraph, and its caption is the caption of the picture.
+- A page that shows no figure in its text names its picture with `image: double-descent-random-features` in the front matter. Statements and hubs may name one too. A page that names its picture keeps all of its figure blocks as cards in the text.
+- A statement that neither shows nor names a figure takes the first figure whose caption links to it: that is the figure which illustrates the statement.
+- The linter warns about an article without a picture, unless it is a stub.
+
+A picture is a figure of this wiki, as it is built with every control at its default. Do not copy a figure from a paper or from a website: draw what it shows.
 
 A figure is not a file in the vault. It is a small program in the crate `dlt-figures`, which computes the data and draws it. The same program runs when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add one is described in `AGENTS.md` under "Adding a figure".

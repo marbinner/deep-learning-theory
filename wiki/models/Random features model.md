@@ -7,6 +7,7 @@ prerequisites: ["[[Linear regression]]", "[[Kernel methods]]"]
 frameworks: ["[[Random matrix theory]]", "[[High-dimensional asymptotics]]"]
 explains: ["[[Double descent]]"]
 review: draft
+image: double-descent-random-features
 ---
 
 > [!claim]
