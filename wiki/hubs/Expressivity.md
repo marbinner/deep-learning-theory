@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: What functions can a neural network represent, and what does it cost in width, depth and parameters?
+symbol: '\mathcal{F}'
 ---
 
 Expressivity asks what a network *can* compute, leaving aside whether training finds it. The classical answer, universal approximation, says that almost any function is representable. The questions that remain are about cost (how many units, how deep), about which structure in a target makes it cheap, and about the gap between what is representable and what is learnable.

@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The mathematics and basic machine learning that the rest of the wiki assumes, stated in the notation used here.
+symbol: '\mathbb{R}^d'
 lists: foundation
 ---
 

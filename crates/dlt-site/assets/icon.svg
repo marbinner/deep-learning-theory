@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>.ground{fill:#202122}.mark{fill:#fff}@media(prefers-color-scheme:dark){.ground{fill:#eaecf0}.mark{fill:#101418}}</style>
+  <rect class="ground" width="64" height="64" rx="14"/>
+  <path class="mark" fill-rule="evenodd" d="M11 16H53L32 53ZM22.84 21H46.66L34.75 42Z"/>
+</svg>

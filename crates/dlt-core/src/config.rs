@@ -37,8 +37,97 @@ pub struct Config {
 #[serde(deny_unknown_fields)]
 pub struct NavSection {
     pub title: String,
-    /// Note names, resolved like wikilinks.
-    pub items: Vec<String>,
+    pub items: Vec<NavItem>,
+}
+
+/// An item of the sidebar: a note, or one of the pages that the site builds itself.
+#[derive(Deserialize, Clone, Debug)]
+#[serde(untagged)]
+pub enum NavItem {
+    /// A note, by a name that resolves like a wikilink.
+    Note(String),
+    /// A page of the site, by its key in [`SITE_PAGES`], written `page: graph`.
+    Page { page: String },
+}
+
+/// A page that the site builds itself, from all the notes together.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SitePage {
+    /// How `site.yaml` names it.
+    pub key: &'static str,
+    /// Its address, relative to the root of the site.
+    pub path: &'static str,
+    pub title: &'static str,
+    /// What it is, in a sentence.
+    pub about: &'static str,
+}
+
+pub const SITE_PAGES: [SitePage; 10] = [
+    SitePage {
+        key: "graph",
+        path: "graph/",
+        title: "Graph",
+        about: "Every page and every link between two pages, to move through.",
+    },
+    SitePage {
+        key: "map",
+        path: "map/",
+        title: "Map of statements",
+        about: "Definitions, assumptions, results and conjectures, each to the right of what it depends on.",
+    },
+    SitePage {
+        key: "figures",
+        path: "figures/",
+        title: "Figures",
+        about: "The interactive figures, drawn again in your browser as you move the controls.",
+    },
+    SitePage {
+        key: "all",
+        path: "all/",
+        title: "All pages",
+        about: "Every page of the wiki, by type.",
+    },
+    SitePage {
+        key: "recent",
+        path: "recent/",
+        title: "Recent changes",
+        about: "Which pages were written or edited last, and by whom.",
+    },
+    SitePage {
+        key: "research",
+        path: "research/",
+        title: "Original research",
+        about: "What was first published here, kept apart from published work.",
+    },
+    SitePage {
+        key: "bibliography",
+        path: "bibliography/",
+        title: "Bibliography",
+        about: "Every paper the wiki cites, with search, and as BibTeX.",
+    },
+    SitePage {
+        key: "authors",
+        path: "authors/",
+        title: "Authors",
+        about: "The authors of the papers the wiki cites.",
+    },
+    SitePage {
+        key: "symbols",
+        path: "symbols/",
+        title: "Symbol index",
+        about: "What every symbol stands for, and where that is declared.",
+    },
+    SitePage {
+        key: "wanted",
+        path: "wanted/",
+        title: "Wanted pages",
+        about: "Planned pages that nobody has written yet. Each one is an invitation.",
+    },
+];
+
+/// The page of the site with this key.
+pub fn site_page(key: &str) -> Option<&'static SitePage> {
+    SITE_PAGES.iter().find(|page| page.key == key)
 }
 
 fn default_branch() -> String {

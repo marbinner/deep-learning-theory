@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: Questions the field has not answered, stated precisely enough to work on.
+symbol: '\overset{?}{=}'
 lists: open-problem
 ---
 

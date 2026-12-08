@@ -79,6 +79,11 @@ a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 .brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--border); border-radius: 50%; }
 
 .search { position: relative; flex: 1; max-width: 32rem; margin: 0; }
+.topnav { display: flex; align-items: center; gap: 1.25rem; margin-left: auto; font-size: 0.9rem; white-space: nowrap; }
+.topnav-text { color: var(--muted); }
+.topnav-text:hover { color: var(--link); }
+.topnav-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--fg); }
+.topnav-icon:hover { background: var(--surface); color: var(--link); }
 .search input {
   width: 100%;
   height: 2.25rem;
@@ -136,12 +141,49 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
 .nav-section h2 { margin: 0 0 0.25rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .nav-section ul { margin: 0 0 1.1rem; padding: 0; list-style: none; }
 .nav-section li { padding: 0.12rem 0; }
+.nav-section a { display: flex; align-items: baseline; }
+
+/* ---- The symbols of the hubs ------------------------------------------------------- */
+
+/* A hub is named with its symbol: a short formula, set as the page's formulas are. It is
+   decoration beside the name, in the colour of text and not of a link. */
+.hub-symbol { display: inline-block; color: var(--fg); white-space: nowrap; }
+.hub-symbol .katex { font-size: 1em; }
+.nav-symbol { order: 2; flex: none; margin-left: auto; padding-left: 0.6em; color: var(--muted); font-size: 1.02em; }
+.nav-section a:hover .nav-symbol { color: var(--fg); }
+.link-symbol { margin-right: 0.35em; font-size: 0.92em; }
+.title-symbol { margin-right: 0.45em; padding: 0 0.4em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 0.8em; vertical-align: 0.08em; }
+.card-symbol { float: right; margin: 0 0 0.3rem 0.7rem; padding: 0.15rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg); font-size: 1.3rem; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.9rem 0 0.1rem; font-size: 0.85rem; }
+.page-changed { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.8rem; }
 
 .shell > main { min-width: 0; max-width: 60rem; }
 article::after { content: ""; display: block; clear: both; }
 
 .footer { padding: 1rem 1.25rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
 .footer p { margin: 0.25rem 0; }
+.footer-data { font-size: 0.8rem; }
+
+/* ---- Recent changes ---------------------------------------------------------------- */
+
+.changes h2 { margin: 1.6rem 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border-soft); font-family: var(--serif); font-size: 1.3rem; font-weight: 400; }
+.change-list { margin: 0; padding: 0; list-style: none; }
+.change { padding: 0.55rem 0; border-bottom: 1px solid var(--border-soft); }
+.change:last-child { border-bottom: 0; }
+.change-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.75rem; }
+.change-time { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.change-subject { font-weight: 600; }
+.change-by { color: var(--muted); font-size: 0.85rem; }
+.change-id { font-family: var(--mono); font-size: 0.78rem; }
+.change-pages { margin: 0.25rem 0 0 3.3rem; font-size: 0.9rem; line-height: 1.55; }
+.change-kind { display: inline-block; min-width: 4.2rem; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.change-new { color: var(--ok); }
+.change-removed { color: var(--bad); }
+.change-gone { color: var(--muted); }
+.change-more { display: inline; }
+.change-more summary { display: inline; margin-left: 0.4rem; color: var(--link); cursor: pointer; }
+.change-more[open] summary { display: none; }
+.change-all { margin-top: 1.5rem; font-size: 0.9rem; }
 
 /* ---- Article head ----------------------------------------------------------------- */
 
@@ -588,10 +630,6 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
 .home-title { margin: 0; font-family: var(--serif); font-size: 2.6rem; font-weight: 400; line-height: 1.15; }
 .home-lede { margin: 0.5rem 0 0.75rem; font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; }
 .home-words .body { color: var(--muted); }
-.home-numbers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
-.home-numbers a { display: block; padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
-.home-numbers a:hover { border-color: var(--link); color: var(--link); text-decoration: none; }
-.home-numbers strong { color: var(--fg); font-variant-numeric: tabular-nums; }
 .home-graph { display: block; padding: 0.5rem 0.5rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 0.8125rem; text-align: center; }
 .home-graph:hover { border-color: var(--link); color: var(--link); text-decoration: none; }
 .home-graph svg { max-height: 15rem; margin-bottom: 0.3rem; }
@@ -608,6 +646,9 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
 .way-words, .tool-words { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
 .way-words::first-letter { text-transform: uppercase; }
 .way-words a { position: relative; z-index: 1; }
+.way-symbol { position: absolute; top: 0.7rem; right: 0.85rem; color: var(--muted); font-size: 1.15rem; }
+.ways li:hover .way-symbol { color: var(--fg); }
+.way-name { padding-right: 4.2rem; }
 .way-count { margin-top: auto; padding-top: 0.25rem; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .tools { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 .tools li { background: var(--surface); }
@@ -617,6 +658,8 @@ svg.gx.hide-hub .g-hub, svg.gx.hide-hub line.a-hub, svg.gx.hide-hub line.b-hub {
 /* ---- Narrow screens --------------------------------------------------------------- */
 
 @media (max-width: 56rem) {
+  .topnav-text { display: none; }
+  .change-pages { margin-left: 0; }
   .shell { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .sidebar { position: static; order: 2; max-height: none; padding-top: 1rem; border-top: 1px solid var(--border); columns: 2 10rem; }
   .nav-section { break-inside: avoid; }

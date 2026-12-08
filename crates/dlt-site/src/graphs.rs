@@ -10,7 +10,7 @@ use dlt_graph::draw::{self, Group, Link, Node};
 use dlt_graph::force::Simulation;
 use dlt_graph::layered;
 
-use crate::page::{Ctx, layout, view};
+use crate::page::{Ctx, Page, layout, view};
 
 /// The families of notes, which the drawings tell apart by colour, with their names.
 const FAMILIES: [(&str, &str); 4] = [
@@ -308,7 +308,7 @@ pub fn graph_page(ctx: &Ctx) -> String {
         a href="../map/" { "Map of statements" }
         a href="../graph.json" { "Data" }
     };
-    view(ctx, "Graph", summary, ("../", "Back to the wiki"), tools, main)
+    view(ctx, &Page::of("Graph", summary, "graph/"), ("../", "Back to the wiki"), tools, main)
 }
 
 /// The statements in layers, each to the right of everything that it depends on.
@@ -377,5 +377,5 @@ pub fn map_page(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Map of statements", summary, main)
+    layout(ctx, &Page::of("Map of statements", summary, "map/"), main)
 }

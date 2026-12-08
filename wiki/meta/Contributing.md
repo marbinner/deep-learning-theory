@@ -90,6 +90,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - No two notes would get the same web address, through their names or their aliases.
 - A figure block names a figure that exists, and gives it a caption.
 - Every article has a picture: a figure in its text, or one named with `image` (a warning; a stub needs none).
+- A hub's `symbol` is a short formula that renders, and no two hubs have the same one. A hub without a symbol gets a warning.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
 A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the linter still gives on the pages of the change. It points out a page that is removed, and a change to the rules.

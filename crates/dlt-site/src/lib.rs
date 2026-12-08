@@ -3,6 +3,7 @@
 
 pub mod figures;
 pub mod graphs;
+pub mod history;
 pub mod page;
 pub mod serve;
 pub mod site;

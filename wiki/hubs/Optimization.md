@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: Why does gradient-based training reach low loss on a non-convex objective, and what makes a network trainable at all?
+symbol: '\nabla\mathcal{L}'
 ---
 
 Training minimizes a non-convex loss in millions of dimensions with a first-order method, and it works. This hub covers the shape of the loss landscape, the settings in which convergence can be guaranteed, how signals propagate through very deep networks, and what the choice of optimizer changes. Where the trajectory leads once training does work is the subject of [[Training dynamics]].

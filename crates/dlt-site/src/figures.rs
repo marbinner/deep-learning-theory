@@ -9,7 +9,7 @@ use maud::{PreEscaped, html};
 use dlt_core::render::render_inline;
 use dlt_figures::Figure;
 
-use crate::page::{Ctx, layout, view};
+use crate::page::{Ctx, Page, layout, view};
 
 /// Where each figure is shown: the note, and the caption that the note gives it.
 pub type Uses = BTreeMap<&'static str, Vec<(usize, String)>>;
@@ -134,7 +134,8 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
         }
     };
     let tools = html! { a href="../" { "All figures" } };
-    view(ctx, &figure.title_text(), &figure.about_text(), (&back.0, &back.1), tools, main)
+    let (title, about, path) = (figure.title_text(), figure.about_text(), format!("figures/{}/", figure.id));
+    view(ctx, &Page::of(&title, &about, &path), (&back.0, &back.1), tools, main)
 }
 
 /// Every figure, with where it is shown.
@@ -171,5 +172,5 @@ pub fn figures_page(ctx: &Ctx, uses: &Uses) -> String {
             }
         }
     };
-    layout(ctx, "Figures", summary, main)
+    layout(ctx, &Page::of("Figures", summary, "figures/"), main)
 }

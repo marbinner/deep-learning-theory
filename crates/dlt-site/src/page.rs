@@ -5,13 +5,15 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dlt_core::analyze::{Analysis, Wanted};
+use dlt_core::analyze::{Analysis, NavEntry, Wanted};
 use dlt_core::bib::{self, Author, Name};
-use dlt_core::config::Config;
+use dlt_core::config::{Config, SITE_PAGES};
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
 use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
 use dlt_core::vault::{Note, Vault, display_author, slugify};
+
+use crate::history::{Change, History, Moment};
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,
@@ -22,7 +24,34 @@ pub struct Ctx<'a> {
     /// What the page adds to the addresses of the stylesheet, the script and the module, so
     /// that a browser fetches them again when they have changed.
     pub stamp: &'a str,
+    /// Which commit changed which note, as far as git can say.
+    pub history: &'a History,
 }
+
+/// What a page says about itself in its head.
+pub struct Page<'a> {
+    pub title: &'a str,
+    pub description: &'a str,
+    /// Its address from the root of the site, "" for the front page. A page without one, as
+    /// the page for an address that does not exist, asks search engines to leave it out.
+    pub path: Option<&'a str>,
+    /// The note that the page shows, if it shows one.
+    pub note: Option<usize>,
+}
+
+impl<'a> Page<'a> {
+    pub fn of(title: &'a str, description: &'a str, path: &'a str) -> Page<'a> {
+        Page {
+            title,
+            description,
+            path: Some(path),
+            note: None,
+        }
+    }
+}
+
+/// The mark of GitHub, for the link to the repository.
+const GITHUB_MARK: &str = r#"<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>"#;
 
 impl Ctx<'_> {
     pub(crate) fn href(&self, i: usize) -> String {
@@ -31,7 +60,7 @@ impl Ctx<'_> {
 
     pub(crate) fn note_link(&self, i: usize) -> Markup {
         let note = &self.vault.notes[i];
-        html! { a.wikilink href=(self.href(i)) title=(note.summary) { (note.title) } }
+        html! { a.wikilink href=(self.href(i)) title=(note.summary) { (emblem(note, "link-symbol")) (note.title) } }
     }
 
     /// Link for a wikilink target that may or may not exist.
@@ -82,12 +111,25 @@ impl Ctx<'_> {
     }
 }
 
-fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
+fn head(ctx: &Ctx, page: &Page) -> Markup {
     let pre = ctx.prefix;
     let cfg = ctx.cfg;
     // The stylesheet and the script are named with the stamp of this build, so that a browser
     // never shows the page with the ones it kept from an earlier build.
     let stamp = ctx.stamp;
+    let (title, description) = (page.title, page.description);
+    // What a search engine, a link preview and a program need: where the page lives, what it
+    // is, and where the same text is as Markdown.
+    let address = page
+        .path
+        .filter(|_| !cfg.base_url.is_empty())
+        .map(|path| format!("{}{path}", cfg.base_url));
+    let note = page.note.map(|i| &ctx.vault.notes[i]);
+    let markdown = note.map(|note| match note.kind {
+        NoteType::Home => format!("{pre}home.md"),
+        _ => format!("{pre}wiki/{}.md", note.slug),
+    });
+    let structured = address.as_deref().and_then(|address| structured(ctx, page, address));
     html! {
         head {
             meta charset="utf-8";
@@ -96,6 +138,30 @@ fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
                 @if title == cfg.title { (title) } @else { (title) " · " (cfg.title) }
             }
             meta name="description" content=(description);
+            @if page.path.is_none() { meta name="robots" content="noindex"; }
+            @if let Some(address) = &address {
+                link rel="canonical" href=(address);
+                meta property="og:url" content=(address);
+                meta property="og:image" content={ (cfg.base_url) "assets/card.png" };
+            }
+            meta property="og:site_name" content=(cfg.title);
+            meta property="og:title" content=(title);
+            meta property="og:description" content=(description);
+            meta property="og:type" content=(if note.is_some_and(|note| note.kind != NoteType::Home) { "article" } else { "website" });
+            meta name="twitter:card" content="summary_large_image";
+            link rel="icon" type="image/svg+xml" href={ (pre) "assets/icon.svg" };
+            link rel="icon" type="image/png" sizes="32x32" href={ (pre) "assets/icon-32.png" };
+            link rel="apple-touch-icon" href={ (pre) "assets/icon-180.png" };
+            link rel="manifest" href={ (pre) "site.webmanifest" };
+            meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)";
+            meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)";
+            @if let Some(markdown) = &markdown {
+                link rel="alternate" type="text/markdown" title="This page as Markdown" href=(markdown);
+            }
+            link rel="alternate" type="application/atom+xml" title={ (cfg.title) ": recent changes" } href={ (pre) "feed.xml" };
+            @if let Some(structured) = &structured {
+                script type="application/ld+json" { (PreEscaped(structured)) }
+            }
             link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css" };
             link rel="stylesheet" href={ (pre) "assets/style.css?v=" (stamp) };
             script defer src={ (pre) "assets/site.js?v=" (stamp) } {}
@@ -107,13 +173,13 @@ fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
 /// narrow bar with the way back, so that what it shows has all the room. `back` is the page
 /// to go back to and its name, `tools` stands at the end of the bar, and `main` is the
 /// `main` element with the id `content`.
-pub fn view(ctx: &Ctx, title: &str, description: &str, back: (&str, &str), tools: Markup, main: Markup) -> String {
+pub fn view(ctx: &Ctx, page: &Page, back: (&str, &str), tools: Markup, main: Markup) -> String {
     let pre = ctx.prefix;
     let home = if pre.is_empty() { "./" } else { pre };
     html! {
         (DOCTYPE)
         html lang="en" {
-            (head(ctx, title, description))
+            (head(ctx, page))
             body.view data-prefix=(pre) data-stamp=(ctx.stamp) {
                 a.skip href="#content" { "Skip to content" }
                 header.viewbar {
@@ -135,14 +201,14 @@ pub fn view(ctx: &Ctx, title: &str, description: &str, back: (&str, &str), tools
     .into_string()
 }
 
-pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String {
+pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
     let pre = ctx.prefix;
     let home = if pre.is_empty() { "./" } else { pre };
     let cfg = ctx.cfg;
     html! {
         (DOCTYPE)
         html lang="en" {
-            (head(ctx, title, description))
+            (head(ctx, page))
             body data-prefix=(pre) data-stamp=(ctx.stamp) {
                 a.skip href="#content" { "Skip to content" }
                 header.topbar {
@@ -154,6 +220,17 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                         input #search-input type="search" placeholder="Search the wiki" aria-label="Search the wiki";
                         ul #search-results hidden {}
                     }
+                    nav.topnav aria-label="About the wiki" {
+                        @if let Some(i) = ctx.vault.resolve("Contributing") {
+                            a.topnav-text href=(ctx.href(i)) { "Contribute" }
+                        }
+                        a.topnav-text href={ (pre) "recent/" } { "Recent changes" }
+                        @if !cfg.repo_url.is_empty() {
+                            a.topnav-icon href=(cfg.repo_url) title="The repository on GitHub" aria-label="The repository on GitHub" {
+                                (PreEscaped(GITHUB_MARK))
+                            }
+                        }
+                    }
                 }
                 div.shell {
                     nav.sidebar aria-label="Site" {
@@ -161,25 +238,29 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                             div.nav-section {
                                 h2 { (section) }
                                 ul {
-                                    @for &i in items {
-                                        li { a href=(ctx.href(i)) { (ctx.vault.notes[i].title) } }
+                                    @for item in items {
+                                        @match item {
+                                            NavEntry::Note(i) => {
+                                                @let note = &ctx.vault.notes[*i];
+                                                li { a href=(ctx.href(*i)) title=(note.summary) { (emblem(note, "nav-symbol")) (note.title) } }
+                                            }
+                                            NavEntry::Page(page) => {
+                                                li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
-                        div.nav-section {
-                            h2 { "Tools" }
-                            ul {
-                                li { a href={ (pre) "bibliography/" } { "Bibliography" } }
-                                li { a href={ (pre) "graph/" } { "Graph" } }
-                                li { a href={ (pre) "map/" } { "Map of statements" } }
-                                li { a href={ (pre) "figures/" } { "Figures" } }
-                                li { a href={ (pre) "all/" } { "All pages" } }
-                                li { a href={ (pre) "wanted/" } { "Wanted pages" } }
-                                li { a href={ (pre) "symbols/" } { "Symbol index" } }
-                                li { a href={ (pre) "research/" } { "Original research" } }
-                                li { a href={ (pre) "graph.json" } { "Graph data (JSON)" } }
-                                li { a href={ (pre) "llms.txt" } { "llms.txt" } }
+                        // A site whose configuration names none of its own pages still shows them.
+                        @if !ctx.an.nav.iter().flat_map(|(_, items)| items).any(|item| matches!(item, NavEntry::Page(_))) {
+                            div.nav-section {
+                                h2 { "The wiki" }
+                                ul {
+                                    @for page in &SITE_PAGES {
+                                        li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                    }
+                                }
                             }
                         }
                     }
@@ -192,6 +273,15 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
                     }
                     @if !cfg.repo_url.is_empty() {
                         p { a.external href=(cfg.repo_url) { "Source and contributions on GitHub" } }
+                    }
+                    p.footer-data {
+                        "For programs and language models: "
+                        a href={ (pre) "llms.txt" } { "llms.txt" } " · "
+                        a href={ (pre) "llms-full.txt" } { "the whole wiki as one text" } " · "
+                        a href={ (pre) "graph.json" } { "graph.json" } " · "
+                        a href={ (pre) "bibliography.bib" } { "BibTeX" } " · "
+                        a href={ (pre) "sitemap.xml" } { "sitemap" } " · "
+                        a href={ (pre) "feed.xml" } { "feed of changes" }
                     }
                 }
             }
@@ -549,6 +639,226 @@ fn sections(html: &str) -> (&str, Vec<(&str, &str)>) {
     (lead, parts)
 }
 
+/// The symbol of a hub, as an emblem beside its name. Nothing for a note that has none.
+fn emblem(note: &Note, class: &str) -> Markup {
+    match note.symbol.as_deref().and_then(|tex| dlt_core::math::render_emblem(tex).ok()) {
+        Some(drawn) => html! { span class={ "hub-symbol " (class) } aria-hidden="true" { (PreEscaped(drawn)) } },
+        None => html! {},
+    }
+}
+
+/// The hubs that a page belongs to, above its title.
+fn crumbs(ctx: &Ctx, note: &Note) -> Markup {
+    let homes = note.linked("home");
+    if homes.is_empty() {
+        return html! {};
+    }
+    html! {
+        nav.crumbs aria-label="Part of" {
+            @for link in homes { (ctx.target_link(&link.target)) }
+        }
+    }
+}
+
+/// When the page was last changed, and by what.
+fn last_changed(ctx: &Ctx, note: &Note) -> Markup {
+    let Some(commit) = ctx.history.last_change(&note.display_path) else {
+        return html! {};
+    };
+    let when = Moment::of(commit.time);
+    html! {
+        p.page-changed {
+            "Last changed on "
+            time datetime=(when.iso()) { (when.date()) }
+            " by " (commit.author) ": “" (commit.subject) "”. "
+            a href={ (ctx.prefix) "recent/" } { "Recent changes" }
+        }
+    }
+}
+
+/// What the head of a page tells search engines and programs about it, as JSON-LD.
+fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
+    let cfg = ctx.cfg;
+    let site = serde_json::json!({ "@type": "WebSite", "name": cfg.title, "url": cfg.base_url });
+    let note = &ctx.vault.notes[page.note?];
+    let mut data = match note.kind {
+        NoteType::Home => serde_json::json!({ "@type": "WebSite", "name": cfg.title, "description": note.summary, "url": cfg.base_url }),
+        NoteType::Hub => serde_json::json!({ "@type": "CollectionPage", "name": note.title }),
+        NoteType::Paper => {
+            let mut same: Vec<String> = Vec::new();
+            if let Some(id) = &note.arxiv {
+                same.push(format!("https://arxiv.org/abs/{id}"));
+            }
+            if let Some(doi) = &note.doi {
+                same.push(format!("https://doi.org/{doi}"));
+            }
+            let authors: Vec<_> = note
+                .authors
+                .iter()
+                .map(|author| serde_json::json!({ "@type": "Person", "name": display_author(author) }))
+                .collect();
+            let mut paper = serde_json::json!({ "@type": "ScholarlyArticle", "name": note.title, "author": authors, "sameAs": same });
+            if let Some(year) = note.year {
+                paper["datePublished"] = year.to_string().into();
+            }
+            serde_json::json!({ "@type": "WebPage", "name": note.title, "about": paper })
+        }
+        kind if kind.is_knowledge() => serde_json::json!({ "@type": "Article", "headline": note.title }),
+        _ => serde_json::json!({ "@type": "WebPage", "name": note.title }),
+    };
+    data["@context"] = "https://schema.org".into();
+    data["inLanguage"] = "en".into();
+    if note.kind != NoteType::Home {
+        data["description"] = note.summary.clone().into();
+        data["url"] = address.into();
+        data["isPartOf"] = site;
+        data["license"] = "https://creativecommons.org/licenses/by/4.0/".into();
+        if let Some(commit) = ctx.history.last_change(&note.display_path) {
+            data["dateModified"] = Moment::of(commit.time).iso().into();
+        }
+    }
+    // The way from the front page to this page, through the first hub it belongs to.
+    let mut graph = vec![data];
+    if let Some(hub) = note.linked("home").first().and_then(|link| ctx.vault.resolve(&link.target)) {
+        let hub = &ctx.vault.notes[hub];
+        let step = |position: usize, name: &str, url: String| serde_json::json!({ "@type": "ListItem", "position": position, "name": name, "item": url });
+        graph.push(serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                step(1, &cfg.title, cfg.base_url.clone()),
+                step(2, &hub.title, format!("{}wiki/{}/", cfg.base_url, hub.slug)),
+                step(3, &note.title, address.to_string()),
+            ],
+        }));
+    }
+    let text = if graph.len() == 1 {
+        graph.remove(0).to_string()
+    } else {
+        serde_json::Value::Array(graph).to_string()
+    };
+    // Inside a script element, "</" would end it.
+    Some(text.replace("</", "<\\/"))
+}
+
+/// The newest changes to the wiki: for each commit, the pages it added, edited, renamed or
+/// removed. The history is git's, as it was when the site was built.
+pub fn recent(ctx: &Ctx) -> String {
+    /// How many commits the page shows, and how many pages of one kind a commit names before
+    /// the rest is folded away.
+    const COMMITS: usize = 150;
+    const NAMED: usize = 12;
+    let description = "Which pages were written or edited last, and by whom, from the history of the repository. Times are in UTC.";
+    let history = ctx.history;
+    let cfg = ctx.cfg;
+    let by_path: BTreeMap<&str, usize> = ctx
+        .vault
+        .notes
+        .iter()
+        .enumerate()
+        .map(|(i, note)| (note.display_path.as_str(), i))
+        .collect();
+    // A file as the page it is now, or as the name it had.
+    let name_of = |path: &str| path.rsplit('/').next().unwrap_or(path).trim_end_matches(".md").to_string();
+    let shown = |path: &str| -> Markup {
+        match by_path.get(path) {
+            Some(&i) if ctx.vault.notes[i].kind == NoteType::Paper => ctx.cite_link(i),
+            Some(&i) if ctx.vault.notes[i].kind == NoteType::Home => html! { a.wikilink href=(ctx.prefix) { "Front page" } },
+            Some(&i) => ctx.note_link(i),
+            None => html! { span.change-gone { (name_of(path)) } },
+        }
+    };
+    let listed = |items: &[Markup]| -> Markup {
+        html! {
+            @for (k, item) in items.iter().take(NAMED).enumerate() {
+                @if k > 0 { ", " }
+                (item)
+            }
+            @if items.len() > NAMED {
+                details.change-more {
+                    summary { "and " (items.len() - NAMED) " more" }
+                    @for (k, item) in items.iter().skip(NAMED).enumerate() {
+                        @if k > 0 { ", " }
+                        (item)
+                    }
+                }
+            }
+        }
+    };
+    // The commits of each day, newest day first.
+    let mut days: Vec<(String, Vec<&crate::history::Commit>)> = Vec::new();
+    for commit in history.commits.iter().take(COMMITS) {
+        let day = Moment::of(commit.time).date();
+        match days.last_mut() {
+            Some((last, commits)) if *last == day => commits.push(commit),
+            _ => days.push((day, vec![commit])),
+        }
+    }
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Recent changes" }
+                p.page-summary { (description) }
+            }
+            @if history.is_empty() {
+                p.notice { "This build of the site could not read the history of the repository, so there is nothing to list." }
+            } @else if !history.complete {
+                p.notice { "This build saw only the newest commits of the repository. Older changes are missing from the list." }
+            }
+            @for (day, commits) in &days {
+                section.changes {
+                    h2 { (day) }
+                    ul.change-list {
+                        @for commit in commits {
+                            @let when = Moment::of(commit.time);
+                            @let of = |wanted: fn(&Change) -> bool| -> Vec<Markup> {
+                                commit.files.iter().filter(|(_, change)| wanted(change)).map(|(path, change)| match change {
+                                    Change::Renamed(from) => html! { (shown(path)) " (was “" (name_of(from)) "”)" },
+                                    _ => shown(path),
+                                }).collect()
+                            };
+                            @let kinds = [
+                                ("New", "new", of(|change| *change == Change::Added)),
+                                ("Edited", "edited", of(|change| *change == Change::Edited)),
+                                ("Renamed", "renamed", of(|change| matches!(change, Change::Renamed(_)))),
+                                ("Removed", "removed", of(|change| *change == Change::Removed)),
+                            ];
+                            li.change {
+                                div.change-head {
+                                    time.change-time datetime=(when.iso()) { (when.clock()) }
+                                    span.change-subject { (commit.subject) }
+                                    span.change-by { (commit.author) }
+                                    @if !cfg.repo_url.is_empty() {
+                                        a.change-id href={ (cfg.repo_url) "/commit/" (commit.id) } title="This change on GitHub" {
+                                            (commit.id.chars().take(7).collect::<String>())
+                                        }
+                                    }
+                                }
+                                @for (label, class, items) in &kinds {
+                                    @if !items.is_empty() {
+                                        p.change-pages {
+                                            span class={ "change-kind change-" (class) } { (label) }
+                                            " "
+                                            (listed(items))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            @if !history.is_empty() && !cfg.repo_url.is_empty() {
+                p.change-all {
+                    @if history.commits.len() > COMMITS { "These are the newest " (COMMITS) " changes. " }
+                    a.external href={ (cfg.repo_url) "/commits/" (cfg.branch) "/" (cfg.vault) } { "The whole history on GitHub" }
+                }
+            }
+        }
+    };
+    layout(ctx, &Page::of("Recent changes", description, "recent/"), main)
+}
+
 /// A section that ends in a list whose every item is a link, a dash and a description: ways
 /// into the wiki. Gives what stands before the list, and the link and the description of
 /// each item.
@@ -587,17 +897,13 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
     let planned = ctx.an.wanted.values().filter(|wanted| !wanted.listed_on.is_empty()).count();
     let originals = count(Note::is_original);
     let figures = dlt_figures::all().len();
-    let numbers = [
-        (count(|note| note.kind.is_knowledge()), "article", "articles", "all/"),
-        (count(|note| note.kind.is_statement()), "statement", "statements", "map/"),
-        (count(|note| note.kind == NoteType::Paper), "paper", "papers", "bibliography/"),
-        (figures, "figure", "figures", "figures/"),
-        (planned, "page to write", "pages to write", "wanted/"),
-    ];
     // What a hub holds: the pages that name it as their home, and the planned pages it lists.
-    let holds = |link: &str| -> Option<String> {
+    let hub_of = |link: &str| -> Option<usize> {
         let href = link.split("href=\"").nth(1)?.split('"').next()?;
-        let hub = (0..notes.len()).find(|&n| ctx.href(n) == href)?;
+        (0..notes.len()).find(|&n| ctx.href(n) == href)
+    };
+    let holds = |link: &str| -> Option<String> {
+        let hub = hub_of(link)?;
         let written = notes
             .iter()
             .filter(|note| note.linked("home").iter().any(|home| ctx.vault.resolve(&home.target) == Some(hub)))
@@ -659,6 +965,11 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             ),
         ),
         ("all/", "All pages", "Every page of the wiki, by type.".to_string()),
+        (
+            "recent/",
+            "Recent changes",
+            "Which pages were written or edited last, and by whom.".to_string(),
+        ),
     ];
     let tools = html! {
         section.home-section {
@@ -679,11 +990,6 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                     h1.home-title { (ctx.cfg.title) }
                     p.home-lede { (note.summary) }
                     div.body { (PreEscaped(lead)) }
-                    ul.home-numbers {
-                        @for (number, one, many, href) in numbers {
-                            li { a href={ (pre) (href) } { strong { (number) } " " @if number == 1 { (one) } @else { (many) } } }
-                        }
-                    }
                 }
                 a.home-graph href={ (pre) "graph/" } {
                     (crate::graphs::sketch(ctx))
@@ -699,6 +1005,7 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                         ul.ways {
                             @for (link, words) in items {
                                 li {
+                                    @if let Some(hub) = hub_of(link) { (emblem(&notes[hub], "way-symbol")) }
                                     span.way-name { (PreEscaped(link)) }
                                     span.way-words { (PreEscaped(words)) }
                                     @if let Some(holds) = holds(link) { span.way-count { (holds) } }
@@ -713,7 +1020,13 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             }
         }
     };
-    layout(ctx, &ctx.cfg.title, &note.summary, main)
+    let page = Page {
+        title: &ctx.cfg.title,
+        description: &note.summary,
+        path: Some(""),
+        note: Some(i),
+    };
+    layout(ctx, &page, main)
 }
 
 pub fn article(ctx: &Ctx, i: usize) -> String {
@@ -745,7 +1058,8 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         article {
             header.page-head {
                 (tabs(ctx, note))
-                h1.page-title { (title) }
+                (crumbs(ctx, note))
+                h1.page-title { (emblem(note, "title-symbol")) (title) }
                 p.page-summary { (note.summary) }
                 @if note.kind != NoteType::Meta { (badges(note)) }
             }
@@ -795,9 +1109,17 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
                 @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
             }
+            (last_changed(ctx, note))
         }
     };
-    layout(ctx, title, &note.summary, main)
+    let path = format!("wiki/{}/", note.slug);
+    let page = Page {
+        title,
+        description: &note.summary,
+        path: Some(&path),
+        note: Some(i),
+    };
+    layout(ctx, &page, main)
 }
 
 /// The authors of a paper, each linked to the author index; at most `limit` are named.
@@ -926,7 +1248,7 @@ pub fn bibliography(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Bibliography", summary, main)
+    layout(ctx, &Page::of("Bibliography", summary, "bibliography/"), main)
 }
 
 /// Every author of a cited paper, by family name, with their papers.
@@ -980,7 +1302,7 @@ pub fn authors(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Authors", summary, main)
+    layout(ctx, &Page::of("Authors", summary, "authors/"), main)
 }
 
 /// The whole bibliography as one BibTeX file, in the order of the citation keys.
@@ -1022,7 +1344,11 @@ pub fn all_pages(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "All pages", "Every page in the wiki, grouped by type.", main)
+    layout(
+        ctx,
+        &Page::of("All pages", "Every page in the wiki, grouped by type.", "all/"),
+        main,
+    )
 }
 
 pub fn wanted_pages(ctx: &Ctx) -> String {
@@ -1071,7 +1397,7 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Wanted pages", description, main)
+    layout(ctx, &Page::of("Wanted pages", description, "wanted/"), main)
 }
 
 // ---- Cards --------------------------------------------------------------------------------
@@ -1099,6 +1425,7 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
             @if let Some(figure) = picture {
                 span.card-image { (PreEscaped(crate::figures::still(figure, 168, 96))) }
             }
+            (emblem(note, "card-symbol"))
             div.card-kind {
                 (kind)
                 @if let Some(paper) = source {
@@ -1265,7 +1592,7 @@ pub fn symbols(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Symbol index", description, main)
+    layout(ctx, &Page::of("Symbol index", description, "symbols/"), main)
 }
 
 /// Every original contribution, newest first.
@@ -1343,7 +1670,7 @@ pub fn research(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Original research", description, main)
+    layout(ctx, &Page::of("Original research", description, "research/"), main)
 }
 
 pub fn not_found(ctx: &Ctx) -> String {
@@ -1355,5 +1682,11 @@ pub fn not_found(ctx: &Ctx) -> String {
             }
         }
     };
-    layout(ctx, "Page not found", "There is no page at this address.", main)
+    let page = Page {
+        title: "Page not found",
+        description: "There is no page at this address.",
+        path: None,
+        note: None,
+    };
+    layout(ctx, &page, main)
 }

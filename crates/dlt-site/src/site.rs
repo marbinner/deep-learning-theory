@@ -10,15 +10,27 @@ use serde_json::{Value, json};
 
 use crate::figures;
 use crate::graphs;
+use crate::history::{Change, History, Moment};
 use crate::page::{self, Ctx};
 use dlt_core::analyze::{Analysis, prefix_for};
-use dlt_core::config::Config;
+use dlt_core::config::{Config, SITE_PAGES};
 use dlt_core::model::{LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault};
 
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
 const STYLE: &str = include_str!("../assets/style.css");
 const SCRIPT: &str = include_str!("../assets/site.js");
+
+/// The icon of the site, as a drawing and at the sizes that browsers and phones ask for, and
+/// the picture that a link to the site is shown with.
+const ICON: &str = include_str!("../assets/icon.svg");
+const ICON_PNG: [(&str, &[u8]); 4] = [
+    ("assets/icon-32.png", include_bytes!("../assets/icon-32.png")),
+    ("assets/icon-180.png", include_bytes!("../assets/icon-180.png")),
+    ("assets/icon-192.png", include_bytes!("../assets/icon-192.png")),
+    ("assets/icon-512.png", include_bytes!("../assets/icon-512.png")),
+];
+const CARD: &[u8] = include_bytes!("../assets/card.png");
 
 /// Marks a directory as ours, so that a rebuild never deletes anything else.
 const MARKER: &str = ".dlt-site";
@@ -62,6 +74,14 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     if let Some(module) = module {
         write(MODULE, module)?;
     }
+    write("assets/icon.svg", ICON.as_bytes())?;
+    for (path, bytes) in ICON_PNG {
+        write(path, bytes)?;
+    }
+    write("assets/card.png", CARD)?;
+    write("site.webmanifest", manifest(cfg).as_bytes())?;
+    let history = History::read(cfg);
+    let history = &history;
     fs::create_dir_all(out.join("assets/katex"))?;
     KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
     copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;
@@ -72,6 +92,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             vault,
             an,
             stamp,
+            history,
             prefix: prefix_for(note),
         };
         let html = page::article(&ctx, i);
@@ -94,6 +115,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         vault,
         an,
         stamp,
+        history,
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
@@ -105,6 +127,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         vault,
         an,
         stamp,
+        history,
         prefix: "../../",
     };
     let shown = figures::uses(&two_up);
@@ -117,6 +140,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("figures/index.html", figures::figures_page(&one_up, &shown).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
+    write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
@@ -129,6 +153,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         vault,
         an,
         stamp,
+        history,
         prefix: "",
     };
     for (i, note) in vault.notes.iter().enumerate() {
@@ -154,6 +179,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             vault,
             an,
             stamp,
+            history,
             prefix: &base,
         })
         .as_bytes(),
@@ -162,6 +188,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("search.json", serde_json::to_string(&search_index(vault, an))?.as_bytes())?;
     write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
+    write("llms-full.txt", llms_full(cfg, vault).as_bytes())?;
+    write("feed.xml", feed(cfg, vault, history).as_bytes())?;
+    write("sitemap.xml", sitemap(cfg, vault, history).as_bytes())?;
+    write("robots.txt", robots(cfg).as_bytes())?;
     Ok(())
 }
 
@@ -233,6 +263,11 @@ fn search_index(vault: &Vault, an: &Analysis) -> Value {
             json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": kind })
         })
         .collect();
+    entries.extend(
+        SITE_PAGES
+            .iter()
+            .map(|page| json!({ "t": page.title, "a": [], "s": page.about, "u": page.path, "k": "Page of the site" })),
+    );
     entries.extend(dlt_figures::all().iter().map(|figure| {
         json!({ "t": figure.title_text(), "a": [], "s": figure.about_text(), "u": format!("figures/{}/", figure.id), "k": figure.kind() })
     }));
@@ -388,6 +423,158 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
     })
 }
 
+/// The text of an XML document: the five characters that XML reserves, escaped.
+fn xml(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+/// Every page of the site, for search engines, with the day each note was last changed.
+fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
+    let base = &cfg.base_url;
+    let mut out =
+        String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+    let mut entry = |path: &str, changed: Option<i64>| {
+        out.push_str(&format!("  <url><loc>{}</loc>", xml(&format!("{base}{path}"))));
+        if let Some(time) = changed {
+            out.push_str(&format!("<lastmod>{}</lastmod>", Moment::of(time).iso_date()));
+        }
+        out.push_str("</url>\n");
+    };
+    let newest = history.commits.first().map(|commit| commit.time);
+    for note in &vault.notes {
+        let changed = history.last_change(&note.display_path).map(|commit| commit.time);
+        match note.kind {
+            NoteType::Home => entry("", changed.or(newest)),
+            _ => entry(&page_path(note), changed),
+        }
+    }
+    for page in &SITE_PAGES {
+        entry(page.path, newest);
+    }
+    for figure in dlt_figures::all() {
+        entry(&format!("figures/{}/", figure.id), None);
+    }
+    out.push_str("</urlset>\n");
+    out
+}
+
+/// What a crawler may fetch, and where the sitemap is. A crawler reads this file at the root of
+/// a host only: it takes effect when the site has a host of its own.
+fn robots(cfg: &Config) -> String {
+    let mut out = String::from("User-agent: *\nAllow: /\n");
+    if !cfg.base_url.is_empty() {
+        out.push_str(&format!("\nSitemap: {}sitemap.xml\n", cfg.base_url));
+    }
+    out
+}
+
+/// What a phone or a browser shows when the site is kept as an application.
+fn manifest(cfg: &Config) -> String {
+    serde_json::to_string_pretty(&json!({
+        "name": cfg.title,
+        "short_name": cfg.title,
+        "description": cfg.tagline,
+        "start_url": "./",
+        "display": "minimal-ui",
+        "background_color": "#ffffff",
+        "theme_color": "#202122",
+        "icons": [
+            { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+            { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+            { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+        ],
+    }))
+    .unwrap_or_default()
+}
+
+/// The newest changes as an Atom feed: one entry for each commit, naming the pages it touched.
+fn feed(cfg: &Config, vault: &Vault, history: &History) -> String {
+    const ENTRIES: usize = 50;
+    let base = &cfg.base_url;
+    let by_path: std::collections::HashMap<&str, &Note> = vault.notes.iter().map(|note| (note.display_path.as_str(), note)).collect();
+    let updated = history
+        .commits
+        .first()
+        .map_or_else(|| Moment::of(0).iso(), |commit| Moment::of(commit.time).iso());
+    let mut out = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>{}: recent changes</title>\n  <subtitle>{}</subtitle>\n  <id>{base}recent/</id>\n  <link href=\"{base}recent/\"/>\n  <link rel=\"self\" href=\"{base}feed.xml\"/>\n  <updated>{updated}</updated>\n",
+        xml(&cfg.title),
+        xml(&cfg.tagline),
+        base = xml(base),
+    );
+    for commit in history.commits.iter().take(ENTRIES) {
+        let when = Moment::of(commit.time).iso();
+        let address = if cfg.repo_url.is_empty() {
+            format!("{base}recent/")
+        } else {
+            format!("{}/commit/{}", cfg.repo_url, commit.id)
+        };
+        // The pages of the commit, as a list with a link for each page that still exists.
+        let mut pages = String::from("<ul>");
+        for (path, change) in &commit.files {
+            let what = match change {
+                Change::Added => "new",
+                Change::Edited => "edited",
+                Change::Removed => "removed",
+                Change::Renamed(_) => "renamed",
+            };
+            let name = path.rsplit('/').next().unwrap_or(path).trim_end_matches(".md");
+            match by_path.get(path.as_str()) {
+                Some(note) if note.kind == NoteType::Home => {
+                    pages.push_str(&format!("<li><a href=\"{}\">Front page</a> ({what})</li>", xml(base)))
+                }
+                Some(note) => pages.push_str(&format!(
+                    "<li><a href=\"{}\">{}</a> ({what})</li>",
+                    xml(&format!("{base}{}", page_path(note))),
+                    xml(&note.title)
+                )),
+                None => pages.push_str(&format!("<li>{} ({what})</li>", xml(name))),
+            }
+        }
+        pages.push_str("</ul>");
+        out.push_str(&format!(
+            "  <entry>\n    <title>{}</title>\n    <id>{}</id>\n    <link href=\"{}\"/>\n    <updated>{when}</updated>\n    <author><name>{}</name></author>\n    <content type=\"html\">{}</content>\n  </entry>\n",
+            xml(&commit.subject),
+            xml(&address),
+            xml(&address),
+            xml(&commit.author),
+            xml(&pages),
+        ));
+    }
+    out.push_str("</feed>\n");
+    out
+}
+
+/// The whole wiki as one text file, for a language model that reads it in one piece: every
+/// note as it is in the vault, front matter included, under its title and its address.
+fn llms_full(cfg: &Config, vault: &Vault) -> String {
+    let base = &cfg.base_url;
+    let mut out = format!(
+        "# {}\n\n> {}\n\nThis file holds every page of the wiki as Markdown with YAML front matter, one after the other. \
+         [[Name]] links to the page of that name. The index of the pages, with one line for each, is {base}llms.txt.\n",
+        cfg.title, cfg.tagline
+    );
+    for kind in NoteType::ALL {
+        let mut notes: Vec<&Note> = vault.notes.iter().filter(|note| note.kind == kind).collect();
+        notes.sort_by_key(|note| note.title.to_lowercase());
+        for note in notes {
+            out.push_str(&format!(
+                "\n\n----------\n\n# {}\n\nPage: {base}{}\nMarkdown: {base}{}\nType: {}\n\n{}\n",
+                note.title,
+                page_path(note),
+                markdown_path(note),
+                note.kind.label(),
+                note.raw.trim()
+            ));
+        }
+    }
+    out
+}
+
 /// Index for language models, following the llms.txt convention.
 fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     let base = &cfg.base_url;
@@ -409,10 +596,32 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     out.push_str(&format!(
         "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, every declared symbol, and the list of planned pages\n"
     ));
+    out.push_str(&format!(
+        "- [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
+         - [sitemap.xml]({base}sitemap.xml): the address of every page, with the day it was last changed\n\
+         - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"
+    ));
+    out.push_str(
+        "\nThe text of the wiki is under Creative Commons Attribution 4.0: it may be reused for any purpose, \
+         the training of models included, with attribution.\n",
+    );
+    out.push_str(
+        "\nEvery page of the site names its Markdown source in its head, as `<link rel=\"alternate\" type=\"text/markdown\">`: \
+         for the page at `wiki/<name>/` it is `wiki/<name>.md`.\n",
+    );
     if !cfg.repo_url.is_empty() {
+        let raw = cfg.repo_url.replace("https://github.com/", "https://raw.githubusercontent.com/");
         out.push_str(&format!(
-            "- [Repository]({}): the vault under `{}/`, the contribution rules in AGENTS.md, and the `dlt check` linter\n",
-            cfg.repo_url, cfg.vault
+            "\n## Contributing\n\n\
+             The wiki is written by people and by language models, through pull requests. An agent that can run commands, \
+             read papers and open a pull request can write a page.\n\n\
+             - [Repository]({repo}): the vault under `{vault}/`, and the `dlt` tool that checks it and builds this site\n\
+             - [AGENTS.md]({raw}/{branch}/AGENTS.md): the rules for agents, and one contribution from start to pull request\n\
+             - [Wanted pages]({base}wanted/): the pages that are planned and not written, each with its type; \
+             the same list is `wanted` in graph.json\n",
+            repo = cfg.repo_url,
+            vault = cfg.vault,
+            branch = cfg.branch,
         ));
     }
     for kind in NoteType::ALL {

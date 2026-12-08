@@ -4,7 +4,8 @@ use std::fs;
 use std::path::PathBuf;
 
 use dlt_core::analyze::analyze;
-use dlt_core::config::Config;
+use dlt_core::config::{Config, NavItem, NavSection};
+use dlt_core::model::Severity;
 use dlt_core::vault::Vault;
 
 const RESULT: &str = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\n";
@@ -27,7 +28,7 @@ impl Site {
         );
         site.write(
             "hubs/Topic.md",
-            "---\ntype: hub\nsummary: A hub.\n---\n- [[Article]] — an article.\n",
+            "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n",
         );
         site.write("meta/Rules.md", "---\ntype: meta\nsummary: Rules.\n---\nSee [[Article]].\n");
         site.write(
@@ -67,7 +68,12 @@ impl Site {
 
     /// Builds the site into a directory of its own, with or without the module of the figures.
     fn build(&self, out: &str, module: Option<&[u8]>) {
-        let cfg = Config {
+        self.build_as(&self.config(), out, module);
+    }
+
+    /// A site that knows neither its address nor its repository, and has no sidebar of its own.
+    fn config(&self) -> Config {
+        Config {
             title: "Test".to_string(),
             tagline: String::new(),
             base_url: String::new(),
@@ -77,10 +83,40 @@ impl Site {
             nav: Vec::new(),
             root: self.dir.clone(),
             file: "site.yaml".to_string(),
-        };
+        }
+    }
+
+    fn build_as(&self, cfg: &Config, out: &str, module: Option<&[u8]>) {
         let vault = Vault::load(&self.dir.join("wiki"), "wiki").unwrap();
-        let an = analyze(&cfg, &vault);
-        dlt_site::site::build(&cfg, &vault, &an, &self.dir.join(out), module).unwrap();
+        let an = analyze(cfg, &vault);
+        // The vault of the test has a page that nothing links to, which is a warning.
+        assert!(an.diagnostics.iter().all(|d| d.severity != Severity::Error), "{:?}", an.diagnostics);
+        dlt_site::site::build(cfg, &vault, &an, &self.dir.join(out), module).unwrap();
+    }
+
+    /// Runs git in the folder of the site, as an author of the test and without the
+    /// configuration of whoever runs it.
+    fn git(&self, arguments: &[&str]) {
+        let done = std::process::Command::new("git")
+            .current_dir(&self.dir)
+            .args([
+                "-c",
+                "user.name=Ann Smith",
+                "-c",
+                "user.email=ann@example.org",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(arguments)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .output()
+            .expect("git runs");
+        assert!(
+            done.status.success(),
+            "git {arguments:?}: {}",
+            String::from_utf8_lossy(&done.stderr)
+        );
     }
 
     fn write(&self, rel: &str, content: &str) {
@@ -206,15 +242,8 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
     let hero = part(&page, "<header class=\"home-hero\">", "</header>");
     assert!(hero.contains("<h1 class=\"home-title\">Test</h1>") && hero.contains("<p class=\"home-lede\">Home.</p>"));
     assert!(hero.contains("See <a ") && hero.contains("<svg class=\"gs\"") && hero.contains("href=\"graph/\""));
-    // What is counted: one article, five statements, one paper, the figures.
-    for number in [
-        "<strong>1</strong> article<",
-        "<strong>5</strong> statements<",
-        "<strong>1</strong> paper<",
-    ] {
-        assert!(hero.contains(number), "{number}: {hero}");
-    }
-    assert!(hero.contains(&format!("<strong>{}</strong> figures<", dlt_figures::all().len())));
+    // It counts nothing: how much the wiki holds is on the pages that list it.
+    assert!(!hero.contains("<strong>") && !page.contains("home-numbers"));
     // A list of links with descriptions is a grid of boxes. A box says how much its hub holds.
     let ways = part(&page, "<ul class=\"ways\">", "</ul>");
     assert_eq!(ways.matches("<li>").count(), 1);
@@ -224,6 +253,11 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
         "{ways}"
     );
     assert!(ways.contains("<span class=\"way-count\">1 page</span>"), "{ways}");
+    // The box of a hub shows the hub's symbol, set as a formula and hidden from a screen reader.
+    assert!(
+        ways.contains("<li><span class=\"hub-symbol way-symbol\" aria-hidden=\"true\"><span class=\"katex\">"),
+        "{ways}"
+    );
     // The section keeps its heading and what it says before the list, and the list is not
     // shown a second time.
     assert!(page.contains("<h2 id=\"ways-in\">Ways in</h2>") && page.contains("<p>Where to start.</p>"));
@@ -245,6 +279,7 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
         "research/",
         "wanted/",
         "all/",
+        "recent/",
     ] {
         assert!(
             tools.contains(&format!("<a class=\"tool-name\" href=\"{href}\">")),
@@ -360,4 +395,184 @@ fn a_page_names_the_stylesheet_and_the_script_of_its_own_build() {
     site.build("other", Some(b"module"));
     let page = site.page("../other/index.html");
     assert!(page.contains("assets/style.css?v=") && !page.contains(&format!("assets/style.css?v={stamp}\"")));
+}
+
+#[test]
+fn the_site_says_what_changed_last() {
+    let site = Site::new("history");
+    // Two commits: the first writes the wiki, the second edits the article and adds a page.
+    site.git(&["init", "-q", "-b", "main"]);
+    site.git(&["add", "wiki"]);
+    site.git(&["commit", "-q", "-m", "Write the wiki", "--date", "2026-03-01T10:00:00Z"]);
+    let article = fs::read_to_string(site.dir.join("wiki/concepts/Article.md")).unwrap();
+    site.write("concepts/Article.md", &(article + "\nMore.\n"));
+    site.write(
+        "definitions/Width.md",
+        "---\ntype: definition\nsummary: A size.\nreview: draft\n---\nThe **width** is a size. See [[Article]].\n",
+    );
+    site.write(
+        "concepts/Article.md",
+        &(fs::read_to_string(site.dir.join("wiki/concepts/Article.md")).unwrap() + "\nSee [[width]].\n"),
+    );
+    site.git(&["add", "wiki"]);
+    site.git(&["commit", "-q", "-m", "Say <more> & add the width", "--date", "2026-03-02T11:30:00Z"]);
+    let cfg = Config {
+        base_url: "https://example.org/dlt/".to_string(),
+        repo_url: "https://example.org/repo".to_string(),
+        ..site.config()
+    };
+    site.build_as(&cfg, "out", None);
+
+    // The page of recent changes: the newest commit first, each with its pages by what happened
+    // to them, and a link to the commit.
+    let recent = site.page("recent/index.html");
+    let (second, first) = (
+        recent.find("Say &lt;more&gt; &amp; add the width").unwrap(),
+        recent.find("Write the wiki").unwrap(),
+    );
+    assert!(second < first);
+    assert!(recent.contains("<span class=\"change-by\">Ann Smith</span>"));
+    assert!(recent.contains("href=\"https://example.org/repo/commit/"));
+    let newest = &recent[second..first];
+    let edited = part(newest, "change-kind change-edited", "</p>");
+    assert!(
+        edited.contains("href=\"../wiki/article/\"") && !edited.contains("wiki/width/"),
+        "{edited}"
+    );
+    let added = part(newest, "change-kind change-new", "</p>");
+    assert!(
+        added.contains("href=\"../wiki/width/\"") && !added.contains("wiki/article/"),
+        "{added}"
+    );
+    // The first commit added every page; its hub is named with its symbol and its paper as it is cited.
+    let oldest = &recent[first..];
+    assert!(oldest.contains("change-kind change-new") && !oldest.contains("change-kind change-edited"));
+    assert!(oldest.contains("<span class=\"hub-symbol link-symbol\"") && oldest.contains(">Smith 2020<"));
+    assert!(oldest.contains("href=\"../\">Front page</a>"));
+
+    // A page says when it was last changed, and a page of the first commit says that.
+    let article = site.page("wiki/article/index.html");
+    let changed = part(&article, "<p class=\"page-changed\">", "</p>");
+    assert!(changed.contains("add the width") && changed.contains("Ann Smith") && changed.contains("href=\"../../recent/\""));
+    assert!(part(&site.page("wiki/risk/index.html"), "<p class=\"page-changed\">", "</p>").contains("Write the wiki"));
+
+    // The sitemap gives each page the day of its last change, and the feed has an entry for each commit.
+    let sitemap = site.page("sitemap.xml");
+    assert!(
+        sitemap.contains("<url><loc>https://example.org/dlt/wiki/article/</loc><lastmod>"),
+        "{sitemap}"
+    );
+    assert!(sitemap.contains("<loc>https://example.org/dlt/</loc>") && sitemap.contains("<loc>https://example.org/dlt/recent/</loc>"));
+    assert!(sitemap.contains("<loc>https://example.org/dlt/figures/double-descent-least-squares/</loc>"));
+    let feed = site.page("feed.xml");
+    assert_eq!(feed.matches("<entry>").count(), 2);
+    assert!(feed.contains("<title>Say &lt;more&gt; &amp; add the width</title>") && feed.contains("<name>Ann Smith</name>"));
+    assert!(feed.contains("https://example.org/dlt/wiki/width/"));
+
+    // Without a repository there is no history, and the site says so and is built all the same.
+    let bare = Site::new("no-history");
+    assert!(bare.page("recent/index.html").contains("could not read the history"));
+    assert!(!bare.page("wiki/article/index.html").contains("page-changed"));
+    assert_eq!(bare.page("feed.xml").matches("<entry>").count(), 0);
+}
+
+#[test]
+fn a_page_tells_search_engines_and_programs_what_it_is() {
+    let site = Site::new("discovery");
+    let cfg = Config {
+        tagline: "A test of a wiki.".to_string(),
+        base_url: "https://example.org/dlt/".to_string(),
+        repo_url: "https://example.org/repo".to_string(),
+        nav: vec![NavSection {
+            title: "Section".to_string(),
+            items: vec![
+                NavItem::Note("Topic".to_string()),
+                NavItem::Page {
+                    page: "recent".to_string(),
+                },
+            ],
+        }],
+        ..site.config()
+    };
+    site.build_as(&cfg, "out", None);
+
+    // An article: its address, what a link to it shows, its Markdown, and what it is as data.
+    let article = site.page("wiki/article/index.html");
+    let head = part(&article, "<head>", "</head>");
+    assert!(
+        head.contains("<link rel=\"canonical\" href=\"https://example.org/dlt/wiki/article/\">"),
+        "{head}"
+    );
+    assert!(head.contains("<meta property=\"og:title\" content=\"Article\">"));
+    assert!(head.contains("<meta property=\"og:type\" content=\"article\">"));
+    assert!(head.contains("<meta property=\"og:image\" content=\"https://example.org/dlt/assets/card.png\">"));
+    assert!(head.contains("type=\"text/markdown\"") && head.contains("href=\"../../wiki/article.md\""));
+    assert!(head.contains("type=\"application/atom+xml\"") && head.contains("href=\"../../feed.xml\""));
+    assert!(head.contains("href=\"../../assets/icon.svg\"") && head.contains("href=\"../../site.webmanifest\""));
+    let data = part(head, "<script type=\"application/ld+json\">", "</script>");
+    let data: serde_json::Value = serde_json::from_str(
+        data.trim_start_matches("<script type=\"application/ld+json\">")
+            .replace("<\\/", "</")
+            .as_str(),
+    )
+    .unwrap();
+    assert_eq!(data[0]["@type"], "Article");
+    assert_eq!(data[0]["url"], "https://example.org/dlt/wiki/article/");
+    assert_eq!(data[1]["@type"], "BreadcrumbList");
+    assert_eq!(data[1]["itemListElement"][1]["item"], "https://example.org/dlt/wiki/topic/");
+    // The front page is the site itself, and the Markdown it names exists.
+    let home = site.page("index.html");
+    assert!(home.contains("<link rel=\"canonical\" href=\"https://example.org/dlt/\">"));
+    assert!(home.contains("\"@type\":\"WebSite\"") && home.contains("href=\"home.md\""));
+    assert!(site.page("home.md").contains("Ways in") && site.page("wiki/article.md").contains("Introduction."));
+    // A paper is described as the paper it is.
+    let paper = site.page("wiki/smith2020result/index.html");
+    assert!(paper.contains("\"@type\":\"ScholarlyArticle\"") && paper.contains("https://arxiv.org/abs/2001.00001"));
+    // The page for an address that does not exist is not for a search engine.
+    let missing = site.page("404.html");
+    assert!(missing.contains("<meta name=\"robots\" content=\"noindex\">") && !missing.contains("rel=\"canonical\""));
+    assert!(!article.contains("noindex"));
+
+    // The top bar leads to the repository, and the sidebar shows a hub with its symbol and a
+    // page of the site by its title.
+    let bar = part(&article, "<nav class=\"topnav\"", "</nav>");
+    assert!(bar.contains("href=\"https://example.org/repo\"") && bar.contains("href=\"../../recent/\""));
+    let side = part(&article, "<nav class=\"sidebar\"", "</nav>");
+    assert!(
+        side.contains("<h2>Section</h2>") && side.contains("<span class=\"hub-symbol nav-symbol\""),
+        "{side}"
+    );
+    assert!(side.contains("href=\"../../recent/\"") && side.contains(">Recent changes</a>"));
+    // A sidebar that names the pages of the site does not list them a second time.
+    assert!(!side.contains("<h2>The wiki</h2>"));
+    assert!(part(&site.page("404.html"), "<nav class=\"sidebar\"", "</nav>").contains("Section"));
+    // The hub is named with its symbol on its own page and where a page says that it belongs to it.
+    assert!(
+        site.page("wiki/topic/index.html")
+            .contains("<span class=\"hub-symbol title-symbol\"")
+    );
+    assert!(part(&article, "<nav class=\"crumbs\"", "</nav>").contains("<span class=\"hub-symbol link-symbol\""));
+
+    // The files for crawlers and language models.
+    assert!(site.page("robots.txt").contains("Sitemap: https://example.org/dlt/sitemap.xml"));
+    let manifest: serde_json::Value = serde_json::from_str(&site.page("site.webmanifest")).unwrap();
+    assert_eq!(manifest["name"], "Test");
+    for icon in manifest["icons"].as_array().unwrap() {
+        assert!(site.dir.join("out").join(icon["src"].as_str().unwrap()).is_file(), "{icon}");
+    }
+    assert!(site.dir.join("out/assets/card.png").is_file() && site.dir.join("out/assets/icon-180.png").is_file());
+    let index = site.page("llms.txt");
+    assert!(index.contains("https://example.org/dlt/llms-full.txt") && index.contains("## Contributing") && index.contains("AGENTS.md"));
+    let whole = site.page("llms-full.txt");
+    assert!(whole.contains("# Article\n\nPage: https://example.org/dlt/wiki/article/\nMarkdown: https://example.org/dlt/wiki/article.md"));
+    assert!(whole.contains("Introduction.") && whole.contains("The **margin** is a distance."));
+    // The search finds the pages that the site builds itself.
+    assert!(site.page("search.json").contains("\"t\":\"Recent changes\""));
+
+    // A site without a sidebar of its own lists its pages all the same.
+    let plain = Site::new("discovery-plain");
+    let page = plain.page("wiki/article/index.html");
+    assert!(part(&page, "<nav class=\"sidebar\"", "</nav>").contains("<h2>The wiki</h2>"));
+    // And one that does not know its address claims none.
+    assert!(!page.contains("rel=\"canonical\"") && !page.contains("application/ld+json"));
 }

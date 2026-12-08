@@ -4,11 +4,18 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
-use crate::config::Config;
+use crate::config::{Config, NavItem, SITE_PAGES, SitePage, site_page};
 use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, article_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
+
+/// An item of the sidebar: a note, or a page that the site builds itself.
+#[derive(Clone, Copy, Debug)]
+pub enum NavEntry {
+    Note(usize),
+    Page(&'static SitePage),
+}
 
 /// A page that is linked to but not written yet.
 pub struct Wanted {
@@ -54,7 +61,7 @@ pub struct Analysis {
     /// Every declared symbol, and what each symbol means in each note.
     pub notation: Notation,
     /// Sidebar sections with their items resolved to notes.
-    pub nav: Vec<(String, Vec<usize>)>,
+    pub nav: Vec<(String, Vec<NavEntry>)>,
     /// For each note, the picture of its page, if it has one.
     pub pictures: Vec<Option<Picture>>,
     pub diagnostics: Vec<Diagnostic>,
@@ -581,20 +588,63 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     for section in &cfg.nav {
         let mut items = Vec::new();
         for item in &section.items {
-            match vault.resolve(item) {
-                Some(i) => {
-                    items.push(i);
-                    in_nav.insert(i);
-                }
-                None => diags.push(Diagnostic::error(
-                    "unknown-nav-item",
-                    &cfg.file,
-                    None,
-                    format!("navigation item \"{item}\" matches no note"),
-                )),
+            match item {
+                NavItem::Note(name) => match vault.resolve(name) {
+                    Some(i) => {
+                        items.push(NavEntry::Note(i));
+                        in_nav.insert(i);
+                    }
+                    None => diags.push(Diagnostic::error(
+                        "unknown-nav-item",
+                        &cfg.file,
+                        None,
+                        format!("navigation item \"{name}\" matches no note"),
+                    )),
+                },
+                NavItem::Page { page } => match site_page(page) {
+                    Some(page) => items.push(NavEntry::Page(page)),
+                    None => diags.push(Diagnostic::error(
+                        "unknown-nav-item",
+                        &cfg.file,
+                        None,
+                        format!(
+                            "navigation item `page: {page}` names no page of the site; the pages are {}",
+                            SITE_PAGES.iter().map(|page| page.key).collect::<Vec<_>>().join(", ")
+                        ),
+                    )),
+                },
             }
         }
         nav.push((section.title.clone(), items));
+    }
+
+    // The symbols of the hubs: each hub has one, and no two have the same.
+    let mut symbols: BTreeMap<&str, usize> = BTreeMap::new();
+    for (i, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind == NoteType::Hub) {
+        match note.symbol.as_deref() {
+            None => diags.push(Diagnostic::warning(
+                "no-symbol",
+                &note.display_path,
+                Some(1),
+                "the hub has no symbol; give it one with `symbol:`, a short formula in LaTeX that stands for it beside its name"
+                    .to_string(),
+            )),
+            Some(symbol) => {
+                if let Some(&first) = symbols.get(symbol) {
+                    diags.push(Diagnostic::error(
+                        "symbol-twice",
+                        &note.display_path,
+                        Some(1),
+                        format!(
+                            "the hub [[{}]] has the symbol `{symbol}` already; a symbol tells the hubs apart, so choose another",
+                            vault.notes[first].name
+                        ),
+                    ));
+                } else {
+                    symbols.insert(symbol, i);
+                }
+            }
+        }
     }
 
     let pictures = pictures(vault, &rendered);

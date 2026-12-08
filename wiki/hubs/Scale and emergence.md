@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: How does a network's behaviour change with model size, data and compute, and why do new abilities appear?
+symbol: '\infty'
 ---
 
 Much of the progress in deep learning has come from making models and datasets larger, and the results are strikingly regular: loss falls as a power law, and some abilities appear only beyond a certain scale. This hub covers scaling laws and their theory, abrupt transitions, learning from context instead of from weight updates, and the theory of pretraining, transfer and language modelling.

@@ -3,8 +3,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-use dlt_core::analyze::{Analysis, Picture, analyze};
-use dlt_core::config::Config;
+use dlt_core::analyze::{Analysis, NavEntry, Picture, analyze};
+use dlt_core::config::{Config, NavItem, NavSection};
 use dlt_core::model::{LINK_PROPS, NoteType, Severity};
 use dlt_core::vault::Vault;
 
@@ -27,7 +27,7 @@ impl Fixture {
         fixture.write("Home.md", "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]].\n");
         fixture.write(
             "hubs/Topic.md",
-            "---\ntype: hub\nsummary: A hub.\n---\n- [[Article]] — an article.\n",
+            "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n",
         );
         fixture.write(
             "papers/smith2020result.md",
@@ -66,6 +66,11 @@ impl Fixture {
     }
 
     fn analyze(&self) -> (Vault, Analysis) {
+        self.analyze_with(Vec::new())
+    }
+
+    /// The analysis of the vault for a site with this sidebar.
+    fn analyze_with(&self, nav: Vec<NavSection>) -> (Vault, Analysis) {
         let cfg = Config {
             title: "Test".to_string(),
             tagline: String::new(),
@@ -73,7 +78,7 @@ impl Fixture {
             repo_url: String::new(),
             branch: "main".to_string(),
             vault: "wiki".to_string(),
-            nav: Vec::new(),
+            nav,
             root: self.dir.clone(),
             file: "site.yaml".to_string(),
         };
@@ -678,7 +683,9 @@ fn the_hubs_say_what_type_a_page_has() {
         "Home.md",
         "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]] and [[Catalogue]].\n",
     );
-    let hub = |properties: &str, list: &str| format!("---\ntype: hub\nsummary: A catalogue.\n{properties}---\n{list}");
+    let hub = |properties: &str, list: &str| format!("---\ntype: hub\nsummary: A catalogue.\nsymbol: '\\kappa'\n{properties}---\n{list}");
+    // A second hub has a symbol of its own.
+    let second = |properties: &str, list: &str| hub(properties, list).replace("\\kappa", "\\sigma");
     // A page about which no hub says anything is a concept, as the article of the fixture is.
     fixture.write("hubs/Catalogue.md", &hub("", "- [[Planned thing]] — a page to come.\n"));
     let (_, an) = fixture.analyze();
@@ -720,17 +727,23 @@ fn the_hubs_say_what_type_a_page_has() {
         "hubs/Catalogue.md",
         &hub("lists: phenomenon\n", "- [[Planned thing]] — a page to come.\n"),
     );
-    fixture.write("hubs/Second.md", &hub("lists: model\n", "- [[Planned thing]] — a page to come.\n"));
+    fixture.write(
+        "hubs/Second.md",
+        &second("lists: model\n", "- [[Planned thing]] — a page to come.\n"),
+    );
     assert!(fixture.codes().contains(&"planned-as-two-types"));
     fixture.write(
         "hubs/Second.md",
-        &hub("lists: model\n", "- [[Planned thing]] (phenomenon) — a page to come.\n"),
+        &second("lists: model\n", "- [[Planned thing]] (phenomenon) — a page to come.\n"),
     );
     assert!(!fixture.codes().contains(&"planned-as-two-types"));
     // Only an article has a type that a hub can give.
-    fixture.write("hubs/Second.md", &hub("lists: result\n", "- [[Planned thing]] — a page to come.\n"));
+    fixture.write(
+        "hubs/Second.md",
+        &second("lists: result\n", "- [[Planned thing]] — a page to come.\n"),
+    );
     assert!(fixture.codes().contains(&"bad-lists"));
-    fixture.write("hubs/Second.md", &hub("", "- [[Planned thing]] (result) — a page to come.\n"));
+    fixture.write("hubs/Second.md", &second("", "- [[Planned thing]] (result) — a page to come.\n"));
     assert!(fixture.codes().contains(&"bad-planned-type"));
 }
 
@@ -771,4 +784,62 @@ fn an_article_has_the_sections_of_its_template() {
         ),
     );
     assert!(fixture.codes().is_empty());
+}
+
+#[test]
+fn a_hub_has_a_symbol_of_its_own() {
+    let fixture = Fixture::new("hub-symbols");
+    let (vault, an) = fixture.analyze();
+    assert_eq!(vault.notes[index(&vault, "Topic")].symbol.as_deref(), Some("\\tau"));
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+
+    // A hub without a symbol is told so, and the vault is still valid.
+    fixture.write("hubs/Other.md", "---\ntype: hub\nsummary: Another hub.\n---\nSee [[Topic]].\n");
+    fixture.write("Home.md", "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]] and [[Other]].\n");
+    let (_, an) = fixture.analyze();
+    let found: Vec<_> = an.diagnostics.iter().map(|d| (d.code, d.severity)).collect();
+    assert_eq!(found, [("no-symbol", Severity::Warning)]);
+
+    // Two hubs cannot have one symbol, since it is what tells them apart.
+    let other = |symbol: &str| format!("---\ntype: hub\nsummary: Another hub.\nsymbol: '{symbol}'\n---\nSee [[Topic]].\n");
+    fixture.write("hubs/Other.md", &other("\\tau"));
+    assert_eq!(fixture.codes(), ["symbol-twice"]);
+
+    // A symbol is a formula that can be set, and a short one.
+    fixture.write("hubs/Other.md", &other("\\notacommand{"));
+    assert_eq!(fixture.codes(), ["bad-symbol"]);
+    fixture.write("hubs/Other.md", &other(&"x+".repeat(20)));
+    assert_eq!(fixture.codes(), ["bad-symbol"]);
+    fixture.write("hubs/Other.md", &other("\\mathbb{R}^d"));
+    assert!(fixture.codes().is_empty());
+
+    // Only a hub has one.
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nsummary: Expected loss.\nsymbol: 'R'\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+    );
+    assert_eq!(fixture.codes(), ["unknown-property"]);
+}
+
+#[test]
+fn the_sidebar_names_notes_and_pages_of_the_site() {
+    let fixture = Fixture::new("sidebar");
+    let section = |items: Vec<NavItem>| {
+        vec![NavSection {
+            title: "Section".to_string(),
+            items,
+        }]
+    };
+    let page = |key: &str| NavItem::Page { page: key.to_string() };
+    let (vault, an) = fixture.analyze_with(section(vec![NavItem::Note("Topic".to_string()), page("recent")]));
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    let (title, items) = &an.nav[0];
+    assert_eq!(title, "Section");
+    assert!(matches!(items[0], NavEntry::Note(i) if i == index(&vault, "Topic")));
+    assert!(matches!(items[1], NavEntry::Page(page) if page.path == "recent/" && page.title == "Recent changes"));
+
+    // What names neither a note nor a page of the site is an error in the configuration.
+    let (_, an) = fixture.analyze_with(section(vec![NavItem::Note("Nothing".to_string()), page("nothing")]));
+    let found: Vec<_> = an.diagnostics.iter().map(|d| (d.code, d.path.as_str())).collect();
+    assert_eq!(found, [("unknown-nav-item", "site.yaml"), ("unknown-nav-item", "site.yaml")]);
 }

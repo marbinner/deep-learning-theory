@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: What representations do networks build, by what mechanism, and when do learned features beat fixed ones?
+symbol: '\phi(x)'
 ---
 
 A kernel method uses features fixed in advance; a neural network changes its features during training. Most of the gap between the two on real data is attributed to this, yet feature learning is the least understood part of deep learning theory. This hub covers the separation between kernels and networks, the solvable models in which a feature must be found, the structure of the representations that training produces, and the learning signals that shape them.

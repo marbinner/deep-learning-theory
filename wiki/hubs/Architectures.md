@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: "Theory that is specific to an architecture: what its structure assumes, enables and limits."
+symbol: 'f\circ g'
 ---
 
 Most results in this wiki are stated for generic networks. The pages listed here are about what changes when the architecture is fixed: the assumptions about data that a design encodes, the failure modes it has, and the analyses that exist only for it.

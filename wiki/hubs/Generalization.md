@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: Why do networks with enough capacity to fit anything generalize from the data they are trained on?
+symbol: 'R-\hat R'
 ---
 
 Classical learning theory explains generalization by limiting capacity: a model that cannot fit noise cannot be fooled by it. Deep networks can fit noise and generalize anyway. This hub covers the puzzle, what classical bounds do and do not say, the implicit preferences of the training algorithm, the behaviour of models that interpolate their data, and the roles of flatness, simplicity and the structure of the data.

@@ -125,6 +125,13 @@ fn weave(tex: &str, marks: &[Mark], with_marks: bool) -> String {
     out
 }
 
+/// A formula as an emblem: only what is drawn, for a place where the words beside it say what
+/// it stands for. A screen reader and a search engine then do not get the formula as text.
+pub fn render_emblem(tex: &str) -> Result<String, String> {
+    let markup = render(tex, false)?;
+    Ok(format!("<span class=\"katex\">{}", visual(&markup)))
+}
+
 /// The part of KaTeX's output that is drawn, as opposed to the MathML for screen readers.
 fn visual(markup: &str) -> &str {
     markup.find("<span class=\"katex-html\"").map(|at| &markup[at..]).unwrap_or(markup)

@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The mathematical toolkits used to analyse neural networks, and what each one can and cannot reach.
+symbol: '\vdash'
 lists: framework
 ---
 

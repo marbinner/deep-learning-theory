@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: What path does training take through weight space and function space, and what does that path select?
+symbol: '\theta_t'
 ---
 
 Knowing that training converges says little about which of the many solutions it converges to, or what happens on the way. This hub covers the regimes a network can train in, the models in which the trajectory can be solved exactly, the effects of large learning rates and of gradient noise, and the distinct phases that real training runs pass through.

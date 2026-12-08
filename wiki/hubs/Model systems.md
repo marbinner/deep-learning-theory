@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The small, solvable settings in which deep learning theory is actually worked out.
+symbol: '\models'
 lists: model
 ---
 

@@ -61,6 +61,13 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `title` | Display title, if it differs from the file name. Required for papers. |
 | `aliases` | Other names that should resolve to this note: abbreviations, synonyms, plurals. |
 
+## Properties of hubs
+
+| Property | Meaning |
+|---|---|
+| `lists` | The type of the pages that the hub lists, if it is a catalogue of one type. See [What a page is](#What a page is, is decided where it is planned). |
+| `symbol` | A short formula that stands for the hub, as LaTeX and at most 32 characters, written in single quotes: `symbol: '\nabla\mathcal{L}'`. The site shows it beside the hub's name: in the sidebar, on the front page, on the hub's own page and wherever a page links to the hub. It is an emblem and declares no symbol; it has to render, and no two hubs have the same one. A hub without one gets a warning. |
+
 ## Properties of articles
 
 | Property | Meaning |

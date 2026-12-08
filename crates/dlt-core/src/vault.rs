@@ -12,6 +12,9 @@ use crate::model::{
     STATUS_VALUES, article_keys, link_prop, value_label,
 };
 
+/// The longest formula that a hub may have as its symbol, in characters of LaTeX.
+const SYMBOL_LENGTH: usize = 32;
+
 /// A wikilink written in a front matter property.
 #[derive(Clone, Debug)]
 pub struct LinkRef {
@@ -55,6 +58,8 @@ pub struct Note {
     pub image: Option<String>,
     /// For a hub: the type of the pages on its list, unless an entry of the list names another.
     pub lists: Option<NoteType>,
+    /// For a hub: the formula that stands for it wherever the site names it, as LaTeX.
+    pub symbol: Option<String>,
     pub authors: Vec<String>,
     pub year: Option<i64>,
     pub venue: Option<String>,
@@ -801,6 +806,22 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         kind
     });
 
+    // The symbol of a hub: a short formula, shown beside its name.
+    let symbol = p.string("symbol").map(|tex| tex.trim().to_string());
+    if let Some(tex) = &symbol {
+        if tex.is_empty() || tex.chars().count() > SYMBOL_LENGTH {
+            p.error(
+                "bad-symbol",
+                "symbol",
+                format!(
+                    "`symbol` is a short formula in LaTeX, of at most {SYMBOL_LENGTH} characters and without dollar signs, such as \\nabla"
+                ),
+            );
+        } else if let Err(why) = crate::math::render(tex, false) {
+            p.error("bad-symbol", "symbol", format!("`symbol` is not a formula that can be set: {why}"));
+        }
+    }
+
     // Bibliographic data.
     let authors = p.strings("authors");
     let year = p.int("year");
@@ -874,6 +895,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         experiment,
         image,
         lists,
+        symbol,
         authors,
         year,
         venue,
@@ -946,7 +968,7 @@ fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
         keys.push("image");
     }
     if kind == NoteType::Hub {
-        keys.push("lists");
+        keys.extend(["lists", "symbol"]);
     }
     if kind.is_knowledge() {
         keys.extend(["status", "review", "checked-by"]);
