@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use maud::{Markup, PreEscaped, html};
 
-use dlt_core::model::{DEPENDENCY_PROPS, LINK_PROPS, NoteType, link_prop};
+use dlt_core::model::{DEPENDENCY_PROPS, LINK_PROPS, NoteType, REVIEW_VALUES, link_prop};
 use dlt_graph::draw::{self, Group, Link, Node};
 use dlt_graph::force::Simulation;
 use dlt_graph::layered;
@@ -42,6 +42,7 @@ fn node(ctx: &Ctx, i: usize) -> Node {
         },
         href: ctx.href(i),
         family: family(note.kind),
+        data: Vec::new(),
     }
 }
 
@@ -128,6 +129,40 @@ pub fn neighbourhood(ctx: &Ctx, i: usize) -> Markup {
     }
 }
 
+/// The topics of every note: the hubs that it names as its home. A hub is its own topic. A
+/// note that names none, such as a statement or a paper, has the topics of the notes that
+/// link to it.
+fn topics(ctx: &Ctx) -> Vec<Vec<usize>> {
+    let notes = &ctx.vault.notes;
+    let mut topics: Vec<Vec<usize>> = notes
+        .iter()
+        .enumerate()
+        .map(|(i, note)| match note.kind {
+            NoteType::Hub => vec![i],
+            _ => note
+                .linked("home")
+                .iter()
+                .filter_map(|link| ctx.vault.resolve(&link.target))
+                .collect(),
+        })
+        .collect();
+    // Passed on along the links, a few steps at most: from an article to the theorem that it
+    // shows, and from the theorem to its assumptions and its source.
+    for _ in 0..3 {
+        let before = topics.clone();
+        for i in 0..notes.len() {
+            if !before[i].is_empty() || matches!(notes[i].kind, NoteType::Home | NoteType::Meta) {
+                continue;
+            }
+            let mut found: Vec<usize> = ctx.an.backlinks[i].iter().flat_map(|&from| before[from].iter().copied()).collect();
+            found.sort_unstable();
+            found.dedup();
+            topics[i] = found;
+        }
+    }
+    topics
+}
+
 /// The whole graph: every page except the pages about the wiki itself, and every link.
 pub fn graph_page(ctx: &Ctx) -> String {
     // One link for each pair of pages. A typed relation names it; otherwise it is a plain
@@ -155,7 +190,26 @@ pub fn graph_page(ctx: &Ctx) -> String {
     for (place, &i) in shown.iter().enumerate() {
         position[i] = place;
     }
-    let nodes: Vec<Node> = shown.iter().map(|&i| node(ctx, i)).collect();
+    let topics = topics(ctx);
+    let nodes: Vec<Node> = shown
+        .iter()
+        .map(|&i| {
+            let slugs: Vec<&str> = topics[i].iter().map(|&hub| ctx.vault.notes[hub].slug.as_str()).collect();
+            let review = ctx.vault.notes[i].review.clone().unwrap_or_default();
+            Node {
+                data: vec![("topic", slugs.join(" ")), ("review", review)],
+                ..node(ctx, i)
+            }
+        })
+        .collect();
+    // What the reader can narrow the graph to: the topics and the review states that occur.
+    let hubs: BTreeSet<usize> = shown.iter().flat_map(|&i| topics[i].iter().copied()).collect();
+    let mut hubs: Vec<usize> = hubs.into_iter().collect();
+    hubs.sort_by_key(|&hub| ctx.vault.notes[hub].title.to_lowercase());
+    let states: Vec<(&str, &str)> = REVIEW_VALUES
+        .into_iter()
+        .filter(|(key, _)| shown.iter().any(|&i| ctx.vault.notes[i].review.as_deref() == Some(key)))
+        .collect();
     let links: Vec<Link> = pairs
         .into_iter()
         .map(|(from, to, kind)| Link {
@@ -175,18 +229,33 @@ pub fn graph_page(ctx: &Ctx) -> String {
                 p.page-summary { (summary) }
             }
             div.body {
-                form.gx-bar hidden {
-                    input #gx-find type="search" placeholder="Find a page" aria-label="Find a page in the graph";
-                    @for (key, name) in FAMILIES {
-                        label { input type="checkbox" name=(key) checked; span class={ "graph-key g-" (key) } {} (name) }
+                div.gx-box {
+                    form.gx-bar hidden {
+                        input #gx-find type="search" placeholder="Find a page" aria-label="Find a page in the graph";
+                        @for (key, name) in FAMILIES {
+                            label { input type="checkbox" name=(key) checked; span class={ "graph-key g-" (key) } {} (name) }
+                        }
+                        @if hubs.len() > 1 {
+                            select name="topic" aria-label="Show one topic" {
+                                option value="" { "All topics" }
+                                @for &hub in &hubs { option value=(ctx.vault.notes[hub].slug) { (ctx.vault.notes[hub].title) } }
+                            }
+                        }
+                        @if states.len() > 1 {
+                            select name="review" aria-label="Show the pages in one state of review" {
+                                option value="" { "Checked or not" }
+                                @for (key, label) in &states { option value=(key) { (label) } }
+                            }
+                        }
+                        span.gx-zoom {
+                            button type="button" data-zoom="in" aria-label="Zoom in" { "+" }
+                            button type="button" data-zoom="out" aria-label="Zoom out" { "−" }
+                            button type="button" data-zoom="fit" { "Show all" }
+                            button type="button" data-zoom="wide" aria-pressed="false" { "Full window" }
+                        }
                     }
-                    span.gx-zoom {
-                        button type="button" data-zoom="in" aria-label="Zoom in" { "+" }
-                        button type="button" data-zoom="out" aria-label="Zoom out" { "−" }
-                        button type="button" data-zoom="fit" { "Show all" }
-                    }
+                    div.gx-frame { (PreEscaped(draw::explorer(&nodes, &links, &simulation.at))) }
                 }
-                div.gx-frame { (PreEscaped(draw::explorer(&nodes, &links, &simulation.at))) }
                 p.graph-note {
                     "Each dot is a page that is linked with another, larger the more links it has. Click a page to open it. "
                     "Drag the background to move, and a page to rearrange the graph around it. "
@@ -239,6 +308,7 @@ pub fn map_page(ctx: &Ctx) -> String {
                 label: note.title.clone(),
                 href: ctx.href(i),
                 family: note.kind.key(),
+                data: Vec::new(),
             }
         })
         .collect();

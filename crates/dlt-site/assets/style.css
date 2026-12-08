@@ -391,6 +391,7 @@ svg.nb .nb-title { font-weight: 600; }
 .gx-bar[hidden] { display: none; }
 .gx-bar input[type="search"] { width: 14rem; max-width: 100%; padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
 .gx-bar label { display: inline-flex; align-items: center; gap: 0.35em; }
+.gx-bar select { max-width: 100%; padding: 0.25rem 0.4rem; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
 .gx-bar label .graph-key { margin: 0; }
 .gx-zoom { display: inline-flex; gap: 0.3rem; margin-left: auto; }
 .gx-zoom button { min-width: 2rem; padding: 0.2rem 0.6rem; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
@@ -407,6 +408,10 @@ svg.gx.dim .gn:not(.lit) { opacity: 0.2; }
 svg.gx.dim .gx-links line:not(.lit) { opacity: 0.25; }
 svg.gx .gx-links line.lit { stroke: var(--muted); }
 svg.gx .gn.found circle { stroke: var(--fg); }
+/* Over the whole window: above the page, below the cards. */
+.gx-box.wide { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; padding: 0.75rem; background: var(--bg); }
+.gx-box.wide .gx-frame { flex: 1; height: auto; min-height: 0; }
+svg.gx .off { display: none; }
 svg.gx.hide-article .g-article, svg.gx.hide-article line.a-article, svg.gx.hide-article line.b-article,
 svg.gx.hide-statement .g-statement, svg.gx.hide-statement line.a-statement, svg.gx.hide-statement line.b-statement,
 svg.gx.hide-paper .g-paper, svg.gx.hide-paper line.a-paper, svg.gx.hide-paper line.b-paper,

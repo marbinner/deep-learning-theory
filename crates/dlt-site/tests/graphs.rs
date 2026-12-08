@@ -118,6 +118,14 @@ fn the_graph_shows_every_linked_page_once() {
     assert_eq!(svg.matches("<line class=\"k-proof-uses ").count(), 1);
     assert!(svg.contains("<line class=\"k-link "));
     assert!(!svg.contains("NaN"));
+    // A page can be asked for by its topic and by how far it has been checked. The theorem
+    // names no topic of its own: it has that of the article that shows it.
+    let theorem = part(svg, "href=\"../wiki/main-theorem/\"", ">");
+    assert!(theorem.contains("data-topic=\"topic\" data-review=\"draft\""), "{theorem}");
+    assert!(part(svg, "href=\"../wiki/smith2020result/\"", ">").contains("data-topic=\"topic\""));
+    // With one topic and one state there is nothing to choose between.
+    assert!(!page.contains("<select"));
+    assert!(page.contains("data-zoom=\"wide\""));
     // The page lists the graph in its sidebar and offers the data.
     assert!(page.contains("href=\"../graph/\"") && page.contains("href=\"../graph.json\""));
 }

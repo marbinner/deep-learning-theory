@@ -11,6 +11,9 @@ pub struct Node {
     pub href: String,
     /// The family of the note, which decides the colour: `article`, `statement`, `paper` or `hub`.
     pub family: &'static str,
+    /// What else the page's script may ask about the node, as names and values: each becomes
+    /// a `data-` attribute of the node in the whole graph.
+    pub data: Vec<(&'static str, String)>,
 }
 
 pub struct Link {
@@ -167,11 +170,15 @@ pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
         let r = radius(degree[i]);
         let _ = write!(
             out,
-            "<a class=\"wikilink gn g-{}{}\" href=\"{}\" data-i=\"{i}\" data-name=\"{}\" transform=\"translate({} {})\"><g><circle r=\"{}\"/><text y=\"{}\" text-anchor=\"middle\">{}</text></g></a>",
+            "<a class=\"wikilink gn g-{}{}\" href=\"{}\" data-i=\"{i}\" data-name=\"{}\"{} transform=\"translate({} {})\"><g><circle r=\"{}\"/><text y=\"{}\" text-anchor=\"middle\">{}</text></g></a>",
             node.family,
             if quiet[i] { " quiet" } else { "" },
             esc(&node.href),
             esc(&node.label.to_lowercase()),
+            node.data
+                .iter()
+                .map(|(name, value)| format!(" data-{name}=\"{}\"", esc(value)))
+                .collect::<String>(),
             px(at[i].0),
             px(at[i].1),
             px(r),
@@ -424,6 +431,7 @@ mod tests {
             label: label.to_string(),
             href: format!("../{}/", label.to_lowercase().replace(' ', "-")),
             family: "statement",
+            data: Vec::new(),
         }
     }
 
@@ -461,8 +469,18 @@ mod tests {
                 "<line class=\"k-uses a-statement b-statement\" data-a=\"0\" data-b=\"1\" x1=\"0\" y1=\"0\" x2=\"50\" y2=\"10\"/>"
             )
         );
-        assert!(svg.contains("data-i=\"1\" data-name=\"b\""));
+        assert!(svg.contains("data-i=\"1\" data-name=\"b\" transform="));
         assert!(svg.contains("A &lt;b&gt;") && !svg.contains("<b>"));
+        // What the page's script filters by is written on the node.
+        let tagged = [Node {
+            data: vec![("topic", "a \"b\"".to_string()), ("review", "draft".to_string())],
+            ..node("A")
+        }];
+        let svg = explorer(&tagged, &[], &[(0.0, 0.0)]);
+        assert!(
+            svg.contains("data-name=\"a\" data-topic=\"a &quot;b&quot;\" data-review=\"draft\" transform="),
+            "{svg}"
+        );
         assert!(explorer(&[], &[], &[]).contains("0 pages and 0 links"));
 
         // Of two names that would lie over each other, the page with more links keeps its own.

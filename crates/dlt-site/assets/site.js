@@ -547,7 +547,7 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   ]);
   const names = () => {
     const scale = Math.max(view.w / svg.clientWidth, view.h / svg.clientHeight) || 1;
-    const shown = order.filter((i) => !svg.classList.contains("hide-" + family[i]));
+    const shown = order.filter((i) => !svg.classList.contains("hide-" + family[i]) && !nodes[i].classList.contains("off"));
     // What is in the way: first every dot.
     const kept = shown.map((i) => {
       const r = (room[i][1] - 2) * scale;
@@ -766,9 +766,38 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
       }),
     );
     search.addEventListener("input", () => find(search.value));
+    // One topic, one state of review: the pages outside it are left out, with their links.
+    const narrow = () => {
+      const want = {};
+      bar.querySelectorAll("select").forEach((select) => (want[select.name] = select.value));
+      const off = nodes.map(
+        (node) =>
+          (want.topic && !(node.dataset.topic || "").split(" ").includes(want.topic)) ||
+          (want.review && node.dataset.review !== want.review),
+      );
+      nodes.forEach((node, i) => node.classList.toggle("off", !!off[i]));
+      lines.forEach((line) => line.classList.toggle("off", !!(off[+line.dataset.a] || off[+line.dataset.b])));
+      names();
+      find(search.value);
+    };
+    bar.querySelectorAll("select").forEach((select) => select.addEventListener("change", narrow));
+    // The graph over the whole window, until the button is pressed again or Escape is.
+    const box = svg.closest(".gx-box");
+    const wide = bar.querySelector("[data-zoom=wide]");
+    const widen = (on) => {
+      box.classList.toggle("wide", on);
+      wide.setAttribute("aria-pressed", on);
+      wide.textContent = on ? "Back to the page" : "Full window";
+      show();
+    };
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && box.classList.contains("wide")) widen(false);
+    });
     bar.querySelectorAll("[data-zoom]").forEach((button) =>
       button.addEventListener("click", () => {
-        if (button.dataset.zoom === "fit") {
+        if (button.dataset.zoom === "wide") {
+          widen(!box.classList.contains("wide"));
+        } else if (button.dataset.zoom === "fit") {
           view = { ...whole };
           show();
         } else {
