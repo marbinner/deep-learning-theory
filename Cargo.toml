@@ -5,7 +5,22 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 repository = "https://github.com/marbinner/deep-learning-theory"
+
+[workspace.dependencies]
+dlt-core = { path = "crates/dlt-core" }
+dlt-site = { path = "crates/dlt-site" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+include_dir = "0.7"
+katex = "0.4"
+maud = "0.27"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+tiny_http = "0.12"
 
 # Dependencies are slow unoptimised, notably the QuickJS engine that runs KaTeX.
 [profile.dev.package."*"]

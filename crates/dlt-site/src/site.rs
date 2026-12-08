@@ -8,11 +8,11 @@ use anyhow::{Context, Result, bail};
 use include_dir::{Dir, include_dir};
 use serde_json::{Value, json};
 
-use crate::analyze::{Analysis, prefix_for};
-use crate::config::Config;
-use crate::model::NoteType;
 use crate::page::{self, Ctx};
-use crate::vault::{LinkRef, Note, Vault};
+use dlt_core::analyze::{Analysis, prefix_for};
+use dlt_core::config::Config;
+use dlt_core::model::NoteType;
+use dlt_core::vault::{LinkRef, Note, Vault};
 
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
 const STYLE: &str = include_str!("../assets/style.css");

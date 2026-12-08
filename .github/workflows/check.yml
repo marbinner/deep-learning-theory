@@ -1,9 +1,9 @@
 name: Check
 
+# Every branch is checked when it is pushed, and every pull request when it is opened or updated.
 on:
   pull_request:
   push:
-    branches: [main]
 
 permissions:
   contents: read

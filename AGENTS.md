@@ -45,4 +45,10 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 
 ## Changing the tool
 
-The generator is plain Rust in `crates/dlt/src/`: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `analyze.rs` (link graph and cross-note checks), `page.rs` (HTML templates), `site.rs` (output files), `serve.rs` (preview server). Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before finishing. A change to what the linter accepts must be reflected in `wiki/meta/Note types and properties.md` and `wiki/meta/Contributing.md`.
+The tool is plain Rust in three crates under `crates/`.
+
+- `dlt-core` treats the wiki as data: `vault.rs` (loading and front matter), `render.rs` (Markdown, wikilinks, maths, callouts), `analyze.rs` (link graph and cross-note checks). It writes no files.
+- `dlt-site` is the website: `page.rs` (HTML templates), `site.rs` (output files), `serve.rs` (preview server), and the stylesheet and script in `assets/`.
+- `dlt` is the command-line program.
+
+Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before finishing. A change to what the linter accepts must be reflected in `wiki/meta/Note types and properties.md` and `wiki/meta/Contributing.md`.

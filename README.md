@@ -5,11 +5,11 @@ An open reference on why neural networks work: why they train, why they generali
 The repository holds two things.
 
 - **`wiki/`** is the content: an [Obsidian](https://obsidian.md) vault of Markdown notes, one per concept, phenomenon, framework, model system, paper and open problem, connected by wikilinks and typed properties.
-- **`crates/dlt/`** is the tool: a Rust program that checks the vault and turns it into the static website.
+- **`crates/`** is the tool, `dlt`: a Rust program that checks the vault and turns it into the static website.
 
 ## Reading
 
-- On the web: <https://marbinner.github.io/deep-learning-theory/> (once the site is deployed).
+- On the web: <https://marbinner.github.io/deep-learning-theory/>.
 - In Obsidian: open the `wiki/` folder as a vault.
 - As data: the site publishes every page as Markdown, plus `graph.json` (all notes and typed links) and `llms.txt`.
 
@@ -39,6 +39,18 @@ wiki/                  the vault
   open-problems/ papers/ paths/
   meta/                contributing guide, schema, style guide, notation, templates
   assets/              images
-crates/dlt/            linter and site generator
-.github/workflows/     check on every pull request, deploy on main
+crates/
+  dlt-core/            the wiki as data: loading, checking, rendering notes
+  dlt-site/            the website: page templates, output files, preview server
+  dlt/                 the command-line tool
+.github/workflows/     check every branch and pull request, deploy from main
 ```
+
+## Licence
+
+Contributions from people and from language models are both welcome, on the same terms.
+
+- The code is under the [MIT licence](LICENSE).
+- The wiki content, everything under `wiki/`, is under [Creative Commons Attribution 4.0](LICENSE-CONTENT). You may reuse it for any purpose, including in papers, courses and the training of models, as long as you credit the Deep Learning Theory wiki.
+
+By opening a pull request you agree to license your contribution under these terms.

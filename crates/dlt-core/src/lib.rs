@@ -1,0 +1,9 @@
+//! The wiki as data. This crate loads the vault, checks it, and renders each note to an HTML
+//! fragment. It writes no files and knows nothing about page layout; `dlt-site` does that.
+
+pub mod analyze;
+pub mod config;
+pub mod math;
+pub mod model;
+pub mod render;
+pub mod vault;

@@ -1,0 +1,16 @@
+[package]
+name = "dlt-core"
+description = "The wiki as data: loading the vault, checking it, and rendering notes to HTML fragments"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+katex.workspace = true
+pulldown-cmark.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true

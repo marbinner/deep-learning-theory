@@ -1,0 +1,16 @@
+[package]
+name = "dlt-site"
+description = "The website: page templates, output files and the local preview server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+dlt-core.workspace = true
+anyhow.workspace = true
+include_dir.workspace = true
+maud.workspace = true
+serde_json.workspace = true
+tiny_http.workspace = true

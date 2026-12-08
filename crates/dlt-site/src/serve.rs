@@ -7,11 +7,11 @@ use std::time::{Duration, Instant, SystemTime};
 use anyhow::{Result, anyhow};
 use tiny_http::{Header, Response, Server};
 
-use crate::analyze::analyze;
-use crate::config::Config;
-use crate::model::Severity;
 use crate::site;
-use crate::vault::Vault;
+use dlt_core::analyze::analyze;
+use dlt_core::config::Config;
+use dlt_core::model::Severity;
+use dlt_core::vault::Vault;
 
 pub fn serve(config_path: &Path, out: &Path, host: &str, port: u16) -> Result<()> {
     let mut built_at = rebuild(config_path, out)?;

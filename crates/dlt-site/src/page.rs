@@ -3,11 +3,11 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
-use crate::analyze::Analysis;
-use crate::config::Config;
-use crate::model::{NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
-use crate::render::{TocEntry, note_href, wanted_href};
-use crate::vault::{LinkRef, Note, Vault, display_author};
+use dlt_core::analyze::Analysis;
+use dlt_core::config::Config;
+use dlt_core::model::{NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
+use dlt_core::render::{TocEntry, note_href, wanted_href};
+use dlt_core::vault::{LinkRef, Note, Vault, display_author};
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,

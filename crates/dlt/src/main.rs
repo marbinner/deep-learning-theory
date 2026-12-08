@@ -1,15 +1,5 @@
 //! `dlt`: linter and static-site generator for the deep learning theory wiki.
 
-mod analyze;
-mod config;
-mod math;
-mod model;
-mod page;
-mod render;
-mod serve;
-mod site;
-mod vault;
-
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,10 +8,11 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
-use crate::analyze::{Analysis, analyze};
-use crate::config::Config;
-use crate::model::{NoteType, Severity};
-use crate::vault::Vault;
+use dlt_core::analyze::{Analysis, analyze};
+use dlt_core::config::Config;
+use dlt_core::model::{NoteType, Severity};
+use dlt_core::vault::Vault;
+use dlt_site::{serve, site};
 
 #[derive(Parser)]
 #[command(

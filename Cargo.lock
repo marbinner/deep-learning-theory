@@ -219,13 +219,32 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "include_dir",
+ "dlt-core",
+ "dlt-site",
+ "serde_json",
+]
+
+[[package]]
+name = "dlt-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
  "katex",
- "maud",
  "pulldown-cmark",
  "serde",
  "serde_json",
  "serde_yaml_ng",
+]
+
+[[package]]
+name = "dlt-site"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dlt-core",
+ "include_dir",
+ "maud",
+ "serde_json",
  "tiny_http",
 ]
 
