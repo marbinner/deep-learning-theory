@@ -26,10 +26,27 @@ const MARKER: &str = ".dlt-site";
 /// Where the script looks for the WebAssembly module.
 const MODULE: &str = "assets/dlt.wasm";
 
+/// What every page adds to the address of the stylesheet, the script and the module: a number
+/// that changes whenever one of the three does. A browser keeps such files for a while after
+/// it has fetched them. A page that names the files it was written for is never shown with
+/// those of an earlier build, which can leave it in pieces.
+fn stamp_of(parts: &[&[u8]]) -> String {
+    // FNV-1a over all the bytes: enough to tell two builds apart.
+    let hash = parts
+        .iter()
+        .flat_map(|part| part.iter())
+        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+    format!("{:010x}", hash & 0xff_ffff_ffff)
+}
+
 /// Writes the site. `module` is the WebAssembly module that redraws the figures; without it
 /// they are shown as they were built, without controls.
 pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Option<&[u8]>) -> Result<()> {
     prepare(out)?;
+    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default()]);
+    let stamp = stamp.as_str();
     let write = |rel: &str, content: &[u8]| -> Result<()> {
         let path = out.join(rel);
         if let Some(parent) = path.parent() {
@@ -54,6 +71,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             cfg,
             vault,
             an,
+            stamp,
             prefix: prefix_for(note),
         };
         let html = page::article(&ctx, i);
@@ -75,6 +93,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         cfg,
         vault,
         an,
+        stamp,
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
@@ -85,6 +104,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         cfg,
         vault,
         an,
+        stamp,
         prefix: "../../",
     };
     let shown = figures::uses(&two_up);
@@ -108,6 +128,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         cfg,
         vault,
         an,
+        stamp,
         prefix: "",
     };
     for (i, note) in vault.notes.iter().enumerate() {
@@ -132,6 +153,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             cfg,
             vault,
             an,
+            stamp,
             prefix: &base,
         })
         .as_bytes(),

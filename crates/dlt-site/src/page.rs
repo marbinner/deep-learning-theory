@@ -19,6 +19,9 @@ pub struct Ctx<'a> {
     pub an: &'a Analysis,
     /// Path from the page being written back to the site root: "", "../" or "../../".
     pub prefix: &'a str,
+    /// What the page adds to the addresses of the stylesheet, the script and the module, so
+    /// that a browser fetches them again when they have changed.
+    pub stamp: &'a str,
 }
 
 impl Ctx<'_> {
@@ -82,6 +85,9 @@ impl Ctx<'_> {
 fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
     let pre = ctx.prefix;
     let cfg = ctx.cfg;
+    // The stylesheet and the script are named with the stamp of this build, so that a browser
+    // never shows the page with the ones it kept from an earlier build.
+    let stamp = ctx.stamp;
     html! {
         head {
             meta charset="utf-8";
@@ -91,8 +97,8 @@ fn head(ctx: &Ctx, title: &str, description: &str) -> Markup {
             }
             meta name="description" content=(description);
             link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css" };
-            link rel="stylesheet" href={ (pre) "assets/style.css" };
-            script defer src={ (pre) "assets/site.js" } {}
+            link rel="stylesheet" href={ (pre) "assets/style.css?v=" (stamp) };
+            script defer src={ (pre) "assets/site.js?v=" (stamp) } {}
         }
     }
 }
@@ -108,7 +114,7 @@ pub fn view(ctx: &Ctx, title: &str, description: &str, back: (&str, &str), tools
         (DOCTYPE)
         html lang="en" {
             (head(ctx, title, description))
-            body.view data-prefix=(pre) {
+            body.view data-prefix=(pre) data-stamp=(ctx.stamp) {
                 a.skip href="#content" { "Skip to content" }
                 header.viewbar {
                     a.brand href=(home) title={ (ctx.cfg.title) ": front page" } {
@@ -137,7 +143,7 @@ pub fn layout(ctx: &Ctx, title: &str, description: &str, main: Markup) -> String
         (DOCTYPE)
         html lang="en" {
             (head(ctx, title, description))
-            body data-prefix=(pre) {
+            body data-prefix=(pre) data-stamp=(ctx.stamp) {
                 a.skip href="#content" { "Skip to content" }
                 header.topbar {
                     a.brand href=(home) {

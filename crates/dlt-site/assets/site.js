@@ -114,14 +114,16 @@ const cards = (() => {
     return null;
   };
 
+  // A card that did not arrive is forgotten, so that it is asked for again the next time.
   const load = (address) => {
     if (!cache.has(address)) {
-      cache.set(
-        address,
-        fetch(prefix + address)
-          .then((response) => (response.ok ? response.text() : ""))
-          .catch(() => ""),
-      );
+      const asked = fetch(prefix + address)
+        .then((response) => (response.ok ? response.text() : ""))
+        .catch(() => "");
+      cache.set(address, asked);
+      asked.then((html) => {
+        if (!html && cache.get(address) === asked) cache.delete(address);
+      });
     }
     return cache.get(address);
   };
@@ -145,13 +147,18 @@ const cards = (() => {
   pop.hidden = true;
   document.body.append(pop);
 
-  let anchor = null; // the element whose card is shown or about to be
+  let anchor = null; // the element whose card is shown, or is being fetched to be shown
+  let waiting = null; // in the graph: the element whose card is shown once the pointer rests
+  let closed = null; // the element whose card the reader closed while pointing at it
+  let focused = null; // the link whose card is shown because the link has the focus
   let showTimer = 0;
   let hideTimer = 0;
 
+  // What has a card: a symbol, and a link to a page of the wiki, wherever the link stands.
+  const SOURCES = "[data-sym], a[href]";
   const target = (node) => {
     if (!(node instanceof Element) || node.closest(".card-pop")) return null;
-    const el = node.closest("[data-sym], a.wikilink");
+    const el = node.closest(SOURCES);
     // The page that is selected in the graph has its card in the panel beside the graph.
     if (!el || (el.classList.contains("found") && el.closest("svg.gx"))) return null;
     return cards.addressOf(el) ? el : null;
@@ -170,7 +177,7 @@ const cards = (() => {
         }),
       { rootMargin: "100% 0px" },
     );
-    document.querySelectorAll("[data-sym], a.wikilink").forEach((el) => {
+    document.querySelectorAll(SOURCES).forEach((el) => {
       if (!el.closest("svg.gx") && cards.addressOf(el)) ahead.observe(el);
     });
   }
@@ -182,74 +189,119 @@ const cards = (() => {
     const margin = 8;
     const width = pop.offsetWidth;
     const height = pop.offsetHeight;
-    const left = Math.max(margin, Math.min((x ?? box.left) - 24, window.innerWidth - width - margin));
-    const below = box.bottom + 6;
-    const above = box.top - 6 - height;
-    const top = below + height > window.innerHeight - margin && above > margin ? above : below;
+    const side = el.closest("nav.sidebar");
+    let left = (x ?? box.left) - 24;
+    let top = box.bottom + 6;
+    if (side && side.getBoundingClientRect().right + width + margin < window.innerWidth) {
+      // A link of the sidebar has its card beside the sidebar, and the links under it stay free.
+      left = side.getBoundingClientRect().right;
+      top = Math.max(margin, Math.min(box.top - 12, window.innerHeight - height - margin));
+    } else if (top + height > window.innerHeight - margin) {
+      // Under the link, or over it if there is more room.
+      const above = box.top - 6 - height;
+      if (above > margin || box.top > window.innerHeight - box.bottom) top = Math.max(margin, above);
+    }
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
     pop.style.left = left + window.scrollX + "px";
     pop.style.top = top + window.scrollY + "px";
   };
 
-  const hide = () => {
+  const unwait = () => {
     clearTimeout(showTimer);
+    waiting = null;
+  };
+  const stay = () => {
     clearTimeout(hideTimer);
+    hideTimer = 0;
+  };
+
+  const hide = () => {
+    unwait();
+    stay();
     if (anchor) anchor.removeAttribute("aria-describedby");
     anchor = null;
+    focused = null;
     pop.hidden = true;
   };
 
-  const show = (el, x) => {
-    clearTimeout(hideTimer);
-    if (anchor && anchor !== el) anchor.removeAttribute("aria-describedby");
-    anchor = el;
-    cards.load(cards.addressOf(el)).then((html) => {
-      if (anchor !== el || !html) return;
-      cards.fill(pop, html);
-      // The browser's own tooltip would cover the card.
-      if (el.title) {
-        el.dataset.title = el.title;
-        el.removeAttribute("title");
-      }
-      pop.hidden = false;
-      place(el, x);
-      el.setAttribute("aria-describedby", pop.id);
-    });
+  // The pointer is on nothing that has a card. A card that is shown stays for a moment, so
+  // that the pointer can cross over to it. There is only ever one such wait, and it ends when
+  // the pointer reaches a link or the card.
+  const leave = (ms) => {
+    unwait();
+    if (!hideTimer && (anchor || !pop.hidden)) hideTimer = setTimeout(hide, ms);
   };
 
-  const later = (fn, ms) => setTimeout(fn, ms);
+  const show = (el, x) => {
+    unwait();
+    stay();
+    if (anchor && anchor !== el) anchor.removeAttribute("aria-describedby");
+    anchor = el;
+    const address = cards.addressOf(el);
+    cards
+      .load(address)
+      // A card that did not arrive is asked for once more.
+      .then((html) => html || cards.load(address))
+      .then((html) => {
+        if (anchor !== el) return;
+        if (!html) return hide();
+        cards.fill(pop, html);
+        // The browser's own tooltip would cover the card.
+        if (el.title) {
+          el.dataset.title = el.title;
+          el.removeAttribute("title");
+        }
+        pop.hidden = false;
+        pop.scrollTop = 0;
+        place(el, x);
+        el.setAttribute("aria-describedby", pop.id);
+      });
+  };
 
-  document.addEventListener("mouseover", (event) => {
-    if (pop.contains(event.target)) return clearTimeout(hideTimer);
+  // The pointer has come onto something, or has moved on it. Whatever it is on decides what
+  // is shown: the card of that link or symbol, the card that is open (the pointer is on it),
+  // or nothing. A move counts like an arrival, so that a link which lost its card while the
+  // pointer stayed on it gets it back as soon as the pointer moves.
+  const point = (event) => {
+    if (pop.contains(event.target)) return stay();
     // While a button is down the reader is dragging or selecting, not asking.
     const el = event.buttons ? null : target(event.target);
-    if (!el) return;
-    clearTimeout(hideTimer);
-    if (el === anchor) return;
-    clearTimeout(showTimer);
+    if (el !== closed) closed = null;
+    if (!el) return leave(220);
+    stay();
+    if (el === anchor || el === waiting || el === closed) return;
+    unwait();
     const x = event.clientX;
     // A card appears at once. In the graph of all pages the pointer crosses many pages on
-    // its way, so there a card waits until the pointer rests.
+    // its way, so there a card waits until the pointer has been on a page for a moment.
     if (!el.closest("svg.gx")) return show(el, x);
     cards.load(cards.addressOf(el));
-    showTimer = later(() => show(el, x), 250);
-  });
+    waiting = el;
+    showTimer = setTimeout(() => show(el, x), 250);
+  };
+  document.addEventListener("mouseover", point);
+  document.addEventListener("mousemove", point);
+  // The pointer has left the window.
   document.addEventListener("mouseout", (event) => {
-    const to = event.relatedTarget;
-    if (to instanceof Node && (pop.contains(to) || (anchor && anchor.contains(to)))) return;
-    clearTimeout(showTimer);
-    hideTimer = later(hide, 220);
+    if (!event.relatedTarget) leave(220);
   });
   // Keyboard: a link shows its card while it has the focus. A link that was clicked has the
   // focus too, and is being followed, not asked about.
   document.addEventListener("focusin", (event) => {
     const el = target(event.target);
-    if (el && el.matches(":focus-visible")) show(el);
+    if (!el || !el.matches(":focus-visible")) return;
+    show(el);
+    focused = el;
   });
   document.addEventListener("focusout", (event) => {
-    if (anchor && !pop.contains(event.relatedTarget)) hideTimer = later(hide, 150);
+    if (focused && focused === anchor && !pop.contains(event.relatedTarget)) leave(150);
+    focused = null;
   });
+  // Escape closes the card, and it stays closed until the pointer has been somewhere else.
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hide();
+    if (event.key !== "Escape") return;
+    closed = anchor;
+    hide();
   });
   // A page of the graph that is pressed is about to be dragged or selected.
   document.addEventListener("pointerdown", (event) => {
@@ -259,12 +311,8 @@ const cards = (() => {
   document.addEventListener("click", (event) => {
     if (pop.contains(event.target)) return;
     const el = target(event.target);
-    if (el && el.dataset.sym !== undefined) {
-      clearTimeout(showTimer);
-      show(el, event.clientX);
-    } else {
-      hide();
-    }
+    if (el && el.dataset.sym !== undefined) show(el, event.clientX);
+    else hide();
   });
   window.addEventListener("resize", hide);
 })();
@@ -339,7 +387,7 @@ const wasmModule = (() => {
   let module = null;
   const load = () =>
     module ||
-    (module = fetch((document.body.dataset.prefix || "") + "assets/dlt.wasm")
+    (module = fetch((document.body.dataset.prefix || "") + "assets/dlt.wasm?v=" + (document.body.dataset.stamp || ""))
       .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("no module"))))
       .then((bytes) => WebAssembly.instantiate(bytes, {}))
       .then((result) => result.instance.exports));

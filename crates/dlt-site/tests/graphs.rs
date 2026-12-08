@@ -61,6 +61,12 @@ impl Site {
             "assumptions/Gaussian inputs.md",
             "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
         );
+        site.build("out", None);
+        site
+    }
+
+    /// Builds the site into a directory of its own, with or without the module of the figures.
+    fn build(&self, out: &str, module: Option<&[u8]>) {
         let cfg = Config {
             title: "Test".to_string(),
             tagline: String::new(),
@@ -69,13 +75,12 @@ impl Site {
             branch: "main".to_string(),
             vault: "wiki".to_string(),
             nav: Vec::new(),
-            root: site.dir.clone(),
+            root: self.dir.clone(),
             file: "site.yaml".to_string(),
         };
-        let vault = Vault::load(&site.dir.join("wiki"), "wiki").unwrap();
+        let vault = Vault::load(&self.dir.join("wiki"), "wiki").unwrap();
         let an = analyze(&cfg, &vault);
-        dlt_site::site::build(&cfg, &vault, &an, &site.dir.join("out"), None).unwrap();
-        site
+        dlt_site::site::build(&cfg, &vault, &an, &self.dir.join(out), module).unwrap();
     }
 
     fn write(&self, rel: &str, content: &str) {
@@ -323,4 +328,36 @@ fn another_name_of_a_note_has_an_address_that_leads_to_it() {
     }
     // A name that differs from the note's own only in its case has the note's own address.
     assert!(site.page("wiki/risk/index.html").contains("<h1 class=\"page-title\">Risk</h1>"));
+}
+
+#[test]
+fn a_page_names_the_stylesheet_and_the_script_of_its_own_build() {
+    let site = Site::new("stamp");
+    // A browser keeps the stylesheet and the script for a while. Their addresses carry a number
+    // that changes with them, so that a new page is never shown with the old ones.
+    let page = site.page("index.html");
+    let stamp = part(&page, "assets/style.css?v=", "\"")
+        .trim_start_matches("assets/style.css?v=")
+        .to_string();
+    assert!(stamp.len() == 10 && stamp.chars().all(|c| c.is_ascii_hexdigit()), "{stamp}");
+    for rel in [
+        "index.html",
+        "wiki/article/index.html",
+        "figures/double-descent-least-squares/index.html",
+        "graph/index.html",
+    ] {
+        let page = site.page(rel);
+        assert!(page.contains(&format!("assets/style.css?v={stamp}\"")), "{rel}");
+        assert!(page.contains(&format!("assets/site.js?v={stamp}\"")), "{rel}");
+        // The script asks for the module of the same build.
+        assert!(page.contains(&format!("data-stamp=\"{stamp}\"")), "{rel}");
+    }
+    assert!(
+        site.page("assets/site.js")
+            .contains("\"assets/dlt.wasm?v=\" + (document.body.dataset.stamp || \"\")")
+    );
+    // With another module the stamp is another one.
+    site.build("other", Some(b"module"));
+    let page = site.page("../other/index.html");
+    assert!(page.contains("assets/style.css?v=") && !page.contains(&format!("assets/style.css?v={stamp}\"")));
 }

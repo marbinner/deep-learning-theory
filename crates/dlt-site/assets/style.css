@@ -263,6 +263,11 @@ details.callout > summary { cursor: pointer; }
 
 .card-pop { position: absolute; z-index: 30; width: min(27rem, calc(100vw - 16px)); max-height: min(26rem, 80vh); overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); font-size: 0.9rem; line-height: 1.5; }
 .card { padding: 0.65rem 0.85rem 0.6rem; }
+/* In a formula only the symbols take the pointer. What holds a formula together (the two
+   rows of a fraction, the room under an index) has boxes of its own, and they lie over the
+   symbols: a pointer that looks to be on a symbol would be on one of them instead. */
+.katex { pointer-events: none; }
+.katex [data-sym], .katex a { pointer-events: auto; }
 .card::after { content: ""; display: block; clear: both; }
 .card-image { float: right; width: 7.5rem; margin: 0.15rem 0 0.4rem 0.8rem; border: 1px solid var(--border-soft); border-radius: 3px; background: var(--bg); line-height: 0; }
 .card-kind { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
@@ -392,6 +397,21 @@ svg.fig-thumb { width: 100%; height: auto; }
 .fv-live .fv-caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 .fv-live .fv-sheet { position: absolute; z-index: 6; top: 0.75rem; right: 0.75rem; bottom: 0.75rem; box-sizing: border-box; width: min(27rem, calc(100% - 1.5rem)); overflow: auto; padding: 0.2rem 1.2rem 1.2rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); box-shadow: 0 4px 24px rgb(0 0 0 / 0.18); }
 .fv-live .fv-sheet:not(.open) { display: none; }
+/* A short window: the drawing keeps the room. The caption goes down to a line and then
+   leaves, and what it says is on the sheet. */
+@media (max-height: 40rem) {
+  .fv-head { padding-top: 0.5rem; padding-bottom: 0.3rem; }
+  .fv-live .fv-stage { min-height: 11rem; }
+  .fv-live .fv-caption { -webkit-line-clamp: 1; line-clamp: 1; }
+  .fv-foot { padding-top: 0.3rem; padding-bottom: 0.5rem; }
+}
+@media (max-height: 30rem) {
+  .fv .fig-kind { display: none; }
+  .fv-title { font-size: 1.2rem; }
+  .fv-live .fv-stage { min-height: 8rem; }
+  .fv-live .fv-caption { display: none; }
+  .fv-live .fv-foot { padding-top: 0.2rem; padding-bottom: 0.35rem; }
+}
 @media (max-width: 40rem) {
   .fv-head { padding: 0.7rem 0.75rem 0.4rem; }
   .fv-title { font-size: 1.25rem; }
