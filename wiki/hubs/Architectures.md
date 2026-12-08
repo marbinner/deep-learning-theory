@@ -7,11 +7,11 @@ Most results in this wiki are stated for generic networks. The pages listed here
 
 ## Fully connected networks
 
-- [[Multilayer perceptron]] — the baseline architecture, to which most general theory applies.
+- [[Multilayer perceptron]] (architecture) — the baseline architecture, to which most general theory applies.
 
 ## Convolutional networks
 
-- [[Convolutional networks]] — theory specific to networks with local, shared filters.
+- [[Convolutional networks]] (architecture) — theory specific to networks with local, shared filters.
 - [[Inductive bias of convolution]] — locality and weight sharing reduce the samples needed on tasks with matching structure.
 - [[Scattering transform]] — a fixed, mathematically analysed cascade of wavelets with the invariances of a convolutional network.
 - [[Convolutional kernels]] — the kernels obtained from infinitely wide convolutional networks.
@@ -20,13 +20,13 @@ Most results in this wiki are stated for generic networks. The pages listed here
 
 - [[Residual connections]] — why skip connections make very deep networks trainable.
 - [[Neural ordinary differential equations]] — residual networks as discretizations of a continuous-depth flow.
-- [[Recurrent networks]] — theory specific to networks that reuse their weights across time.
+- [[Recurrent networks]] (architecture) — theory specific to networks that reuse their weights across time.
 - [[Chaos in recurrent networks]] — random recurrent networks undergo a transition to chaotic dynamics as the weight scale grows.
 - [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
 
 ## Transformers
 
-- [[Transformers]] — theory specific to attention-based sequence models.
+- [[Transformers]] (architecture) — theory specific to attention-based sequence models.
 - [[Attention mechanism]] — attention as kernel smoothing, as retrieval from an associative memory and as learned routing of information.
 - [[Expressivity of transformers]] — universality for sequence-to-sequence maps, and the limits set by depth, precision and circuit complexity.
 - [[Rank collapse in transformers]] — without skip connections and feed-forward layers, stacked attention drives the token representations towards rank one.
@@ -39,21 +39,21 @@ Most results in this wiki are stated for generic networks. The pages listed here
 
 ## Graph and equivariant networks
 
-- [[Graph neural networks]] — theory specific to message passing on graphs.
+- [[Graph neural networks]] (architecture) — theory specific to message passing on graphs.
 - [[Expressivity of graph neural networks]] — message passing distinguishes graphs no better than the Weisfeiler-Leman test.
 - [[Oversmoothing]] — node representations become indistinguishable as message-passing layers are stacked.
 - [[Oversquashing]] — information from distant nodes is compressed through bottlenecks in the graph.
-- [[Equivariant networks]] — architectures constrained to respect a symmetry group.
+- [[Equivariant networks]] (architecture) — architectures constrained to respect a symmetry group.
 - [[Universality of invariant and equivariant networks]] — which symmetric functions an architecture that respects a symmetry can represent.
 - [[Sample complexity of invariance]] — how much data a built-in symmetry saves.
 - [[Data augmentation theory]] — augmentation as approximate invariance and as regularization.
 
 ## Generative models
 
-- [[Diffusion models]] — theory specific to models that generate by reversing a noising process.
+- [[Diffusion models]] (architecture) — theory specific to models that generate by reversing a noising process.
 - [[Score matching]] — learning the gradient of the log-density from samples.
 - [[Sampling guarantees for diffusion models]] — an accurate score implies an accurate sampler, under weak assumptions on the data.
 - [[Generalization and memorization in diffusion models]] — when a diffusion model reproduces its training set and when it generates new samples.
-- [[Generative adversarial networks]] — min-max training, its instabilities, and what the discriminator's capacity implies for what is learned.
-- [[Variational autoencoders]] — the evidence lower bound and posterior collapse.
+- [[Generative adversarial networks]] (architecture) — min-max training, its instabilities, and what the discriminator's capacity implies for what is learned.
+- [[Variational autoencoders]] (architecture) — the evidence lower bound and posterior collapse.
 - [[Next-token prediction]] — what the autoregressive objective forces a model to learn.

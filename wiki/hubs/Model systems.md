@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The small, solvable settings in which deep learning theory is actually worked out.
+lists: model
 ---
 
 Almost every precise statement in deep learning theory is proved in a simplified model: a network with a frozen layer, a linear network, a synthetic task. A model-system page defines the setting, says what can be computed in it, lists the phenomena it reproduces, and says plainly what it leaves out.

@@ -26,8 +26,22 @@ The wiki has two layers. **Statements** are notes that hold exactly one definiti
 | `paper` | `papers/` | One publication: its bibliographic data and what it shows. |
 | `notation` | `notation/` | A list of symbols that mean the same thing on every page. |
 | `path` | `paths/` | A guided route through several notes. |
-| `hub` | `hubs/` | A curated list of articles on one question or facet. |
+| `hub` | `hubs/` | A curated list of articles on one question or facet. It may say what type of page it lists, with `lists`. |
 | `meta` | `meta/` | A page about the wiki itself. |
+
+## What a page is, is decided where it is planned
+
+The type of an article is not chosen by whoever writes it. The hubs plan the articles, and they say what each one is:
+
+- A hub that is a catalogue of one type says so with `lists:` in its properties. [[Phenomena]] has `lists: phenomenon`, and every page on its list is a phenomenon.
+- An entry of a list says it for itself, in brackets after the link: `- [[Transformers]] (architecture) — theory specific to attention-based sequence models.`
+- A page about which no hub says anything is a `concept`.
+
+A page has one type: two hubs cannot give it two. A note has the type that the hubs give it, and the linter reports a note that has another. `dlt wanted` shows the type of every planned page, and `dlt new "Name of the page"` creates it with that type, in the right folder, with the hubs that list it as its `home`.
+
+## The sections of an article
+
+Each type of article has an outline: the headings of its template in `meta/templates/`. A concept has *Intuition*, *The smallest model that shows it*, *Formal statement*, *Evidence and limits* and *Relation to other ideas*, and so on for each type. Every article has the sections of its type, in that order, and each of them holds something. It may have further sections of its own between them. A section that has nothing to report says so in a sentence. Only a `stub` may lack sections or leave them empty. What a template tells the author to write, in its placeholder sentences and its comments, does not stay in the page.
 
 ## File names
 

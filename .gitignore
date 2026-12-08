@@ -4,3 +4,6 @@
 wiki/.obsidian/workspace*.json
 wiki/.obsidian/cache
 wiki/.trash/
+# Keys and other secrets of whoever works in this folder. They are never committed.
+.env
+.env.*

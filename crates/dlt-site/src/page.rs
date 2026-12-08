@@ -1048,6 +1048,7 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
                     @for w in &wanted {
                         li id=(w.slug) {
                             strong { (w.name) }
+                            " " span.wanted-kind { (w.kind.label().to_lowercase()) }
                             @if let Some(gloss) = &w.gloss { span.gloss { " — " (gloss) } }
                             span.where {
                                 " Listed on "
@@ -1155,7 +1156,7 @@ pub fn symbol_card(ctx: &Ctx, e: usize) -> String {
 pub fn wanted_card(ctx: &Ctx, wanted: &Wanted) -> String {
     html! {
         div.card.card-wanted {
-            div.card-kind { "Planned page, not written yet" }
+            div.card-kind { "Planned " (wanted.kind.label().to_lowercase()) ", not written yet" }
             div.card-title { (wanted.name) }
             @if let Some(gloss) = &wanted.gloss { p.card-summary { (gloss) } }
             div.card-foot {

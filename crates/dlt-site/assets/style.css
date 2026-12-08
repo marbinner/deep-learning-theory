@@ -315,6 +315,7 @@ a.card-title:hover { color: var(--link); }
 .page-list li { margin: 0.35rem 0; }
 .page-list li:target { background: var(--mark); outline: 0.4rem solid var(--mark); }
 .gloss { color: var(--muted); }
+.wanted-kind { padding: 0 0.4rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 .where { display: block; color: var(--muted); font-size: 0.8rem; }
 .count { color: var(--muted); font-family: var(--sans); font-size: 0.8em; }
 

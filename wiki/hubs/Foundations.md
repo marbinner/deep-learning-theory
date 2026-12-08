@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The mathematics and basic machine learning that the rest of the wiki assumes, stated in the notation used here.
+lists: foundation
 ---
 
 Foundation pages are short and self-contained. They exist so that articles can link to a definition instead of repeating it, and so that the whole wiki uses one [[Notation|notation]]. They are not a substitute for a textbook.

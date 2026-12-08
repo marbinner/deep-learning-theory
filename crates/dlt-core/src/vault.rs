@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 
 use crate::model::{
     CONJECTURE_STATUS_VALUES, Diagnostic, LINK_PROPS, NoteType, PROVENANCE_VALUES, RESULT_KIND_VALUES, REVIEW_VALUES, RIGOR_VALUES,
-    STATUS_VALUES, link_prop, value_label,
+    STATUS_VALUES, article_keys, link_prop, value_label,
 };
 
 /// A wikilink written in a front matter property.
@@ -53,6 +53,8 @@ pub struct Note {
     /// The figure that stands for the page where the page shows none itself, by its name in
     /// `dlt-figures`.
     pub image: Option<String>,
+    /// For a hub: the type of the pages on its list, unless an entry of the list names another.
+    pub lists: Option<NoteType>,
     pub authors: Vec<String>,
     pub year: Option<i64>,
     pub venue: Option<String>,
@@ -157,6 +159,10 @@ pub struct Vault {
     pub notes: Vec<Note>,
     /// Normalised name, title or alias, mapped to the note it denotes.
     names: HashMap<String, usize>,
+    /// The outline of each type of article: the headings of its template, in their order.
+    outlines: Vec<(NoteType, Vec<String>)>,
+    /// The lines of each template that tell the author what to write.
+    placeholders: Vec<(NoteType, Vec<String>)>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -171,8 +177,26 @@ impl Vault {
             root: root.to_path_buf(),
             notes: Vec::new(),
             names: HashMap::new(),
+            outlines: Vec::new(),
+            placeholders: Vec::new(),
             diagnostics: Vec::new(),
         };
+        // The template of a type of article is its outline too: a page of that type has the
+        // sections of the template. And what a template tells the author to write is not left
+        // standing in a page. Both are checked with the links.
+        for kind in NoteType::ALL {
+            let Ok(template) = fs::read_to_string(root.join("meta/templates").join(format!("{}.md", kind.key()))) else {
+                continue;
+            };
+            if kind.is_knowledge() {
+                let headings = template
+                    .lines()
+                    .filter_map(|line| line.strip_prefix("## "))
+                    .map(|title| title.trim().to_string());
+                vault.outlines.push((kind, headings.collect()));
+            }
+            vault.placeholders.push((kind, placeholders(&template)));
+        }
         for rel in files {
             let raw = fs::read_to_string(root.join(&rel)).with_context(|| format!("cannot read {rel}"))?;
             let display_path = format!("{display_prefix}/{rel}");
@@ -183,6 +207,21 @@ impl Vault {
         vault.index_names();
         vault.assign_citations();
         Ok(vault)
+    }
+
+    /// The sections that an article of this type has, in their order. Empty if the vault has
+    /// no template for the type.
+    pub fn outline(&self, kind: NoteType) -> &[String] {
+        self.outlines
+            .iter()
+            .find(|(of, _)| *of == kind)
+            .map_or(&[], |(_, headings)| headings)
+    }
+
+    /// The lines of the template of this type that tell the author what to write, with
+    /// `{{title}}` where the name of the note goes.
+    pub fn placeholders(&self, kind: NoteType) -> &[String] {
+        self.placeholders.iter().find(|(of, _)| *of == kind).map_or(&[], |(_, lines)| lines)
     }
 
     fn index_names(&mut self) {
@@ -746,6 +785,22 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         );
     }
 
+    // What a hub plans the pages on its list to be.
+    let lists = p.string("lists").and_then(|key| {
+        let kind = NoteType::from_key(&key).filter(|kind| kind.is_knowledge());
+        if kind.is_none() {
+            p.error(
+                "bad-lists",
+                "lists",
+                format!(
+                    "`lists` names the type of the pages that the hub lists, and \"{key}\" is no type of article; the types are {}",
+                    article_keys()
+                ),
+            );
+        }
+        kind
+    });
+
     // Bibliographic data.
     let authors = p.strings("authors");
     let year = p.int("year");
@@ -818,6 +873,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         checked_by,
         experiment,
         image,
+        lists,
         authors,
         year,
         venue,
@@ -889,6 +945,9 @@ fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
     if has_picture(kind) {
         keys.push("image");
     }
+    if kind == NoteType::Hub {
+        keys.push("lists");
+    }
     if kind.is_knowledge() {
         keys.extend(["status", "review", "checked-by"]);
     }
@@ -903,6 +962,29 @@ fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
         _ => {}
     }
     keys
+}
+
+/// The lines of a template that are instructions to the author: its sentences of text, and the
+/// first line of each of its comments. Headings, short lines and the properties are not.
+fn placeholders(template: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut dashes = 0;
+    let mut comment = false;
+    for line in template.lines() {
+        let text = line.trim();
+        if dashes < 2 {
+            dashes += usize::from(text == "---");
+            continue;
+        }
+        let opens = !comment && text.starts_with("<!--");
+        if (opens || !comment) && text.len() >= 20 && !text.starts_with('#') {
+            out.push(text.to_string());
+        }
+        if opens || comment {
+            comment = !text.contains("-->");
+        }
+    }
+    out
 }
 
 /// Whether `s` is a calendar date written as YYYY-MM-DD.

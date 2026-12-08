@@ -10,10 +10,11 @@ use serde_json::json;
 
 use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
-use dlt_core::model::{NoteType, Severity};
-use dlt_core::vault::Vault;
+use dlt_core::model::{Diagnostic, NoteType, Severity};
+use dlt_core::vault::{Vault, norm};
 use dlt_site::{serve, site};
 
+mod change;
 mod verify;
 mod wasm;
 
@@ -63,14 +64,30 @@ enum Command {
         /// Show at most this many.
         #[arg(long)]
         limit: Option<usize>,
+        /// Show only the pages of this type, for example: phenomenon.
+        #[arg(long = "type")]
+        kind: Option<String>,
     },
-    /// Create a note from its template, for example: dlt new concept "Neural tangent kernel".
+    /// Create a note from its template: dlt new result "Name of the result". For a page that a
+    /// hub plans, the name is enough: dlt new "Grokking".
     New {
         /// Note type: concept, phenomenon, framework, model, architecture, foundation, open-problem,
-        /// definition, assumption, result, conjecture, paper, path, notation.
+        /// definition, assumption, result, conjecture, paper, path, notation. A planned page has
+        /// its type from the hub that plans it, and the type can be left out.
         kind: String,
         /// File name of the note (for papers, the citation key).
         name: Vec<String>,
+    },
+    /// Compare the work with the branch it is meant for: what a pull request of it adds, and
+    /// whether it keeps the rules for a change. With `--description`, the text of the pull
+    /// request is checked as well.
+    Change {
+        /// The branch or commit to compare with. By default the main branch as the remote has it.
+        #[arg(long)]
+        base: Option<String>,
+        /// A file that holds the description of the pull request.
+        #[arg(long)]
+        description: Option<PathBuf>,
     },
     /// Print the note graph as JSON.
     Graph,
@@ -107,9 +124,29 @@ fn load(cli: &Cli) -> Result<(Config, Vault, Analysis)> {
     Ok((cfg, vault, an))
 }
 
+/// Prints a finding. Where GitHub runs the tool, the finding is marked for it as well, and
+/// GitHub shows it beside the line of the file in the pull request.
+fn show(d: &Diagnostic) {
+    println!("{d}");
+    if std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true") {
+        let data = |text: &str| text.replace('%', "%25").replace('\r', "%0D").replace('\n', "%0A");
+        let property = |text: &str| data(text).replace(':', "%3A").replace(',', "%2C");
+        let level = match d.severity {
+            Severity::Error => "error",
+            Severity::Warning => "warning",
+        };
+        let place = if std::path::Path::new(&d.path).is_file() {
+            format!("file={},line={},", property(&d.path), d.line.unwrap_or(1))
+        } else {
+            String::new()
+        };
+        println!("::{level} {place}title={}::{}", property(d.code), data(&d.message));
+    }
+}
+
 fn report(vault: &Vault, an: &Analysis) {
     for d in &an.diagnostics {
-        println!("{d}");
+        show(d);
     }
     let planned = an.wanted.values().filter(|w| !w.listed_on.is_empty()).count();
     println!(
@@ -133,7 +170,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
             let found = verify::run(&vault, papers)?;
             for d in &found {
-                println!("{d}");
+                show(d);
             }
             let errors = found.iter().filter(|d| d.severity == Severity::Error).count();
             println!("citations: {errors} errors, {} warnings", found.len() - errors);
@@ -222,9 +259,21 @@ fn run(cli: Cli) -> Result<ExitCode> {
             println!("experiments run: {}; findings not as expected: {failed}", chosen.len());
             Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
         }
-        Command::Wanted { json, limit } => {
-            let (_, vault, an) = load(&cli)?;
-            let mut wanted: Vec<_> = an.wanted.values().filter(|w| !w.listed_on.is_empty()).collect();
+        Command::Wanted { json, limit, kind } => {
+            let (cfg, vault, an) = load(&cli)?;
+            let only = match kind {
+                Some(key) => Some(
+                    NoteType::from_key(key)
+                        .filter(|kind| kind.is_knowledge())
+                        .with_context(|| format!("\"{key}\" is no type of article; the types are {}", dlt_core::model::article_keys()))?,
+                ),
+                None => None,
+            };
+            let mut wanted: Vec<_> = an
+                .wanted
+                .values()
+                .filter(|w| !w.listed_on.is_empty() && only.is_none_or(|kind| kind == w.kind))
+                .collect();
             wanted.sort_by(|a, b| {
                 (b.listed_on.len() + b.linked_from.len())
                     .cmp(&(a.listed_on.len() + a.linked_from.len()))
@@ -237,6 +286,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     .map(|w| {
                         json!({
                             "name": w.name,
+                            "type": w.kind.key(),
+                            "file": format!("{}/{}/{}.md", cfg.vault, w.kind.folder(), w.name),
+                            "sections": vault.outline(w.kind),
                             "description": w.gloss,
                             "listed_on": w.listed_on.iter().map(|&i| vault.notes[i].name.as_str()).collect::<Vec<_>>(),
                             "linked_from": w.linked_from.iter().map(|&i| vault.notes[i].name.as_str()).collect::<Vec<_>>(),
@@ -248,8 +300,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 for w in wanted {
                     let hubs: Vec<&str> = w.listed_on.iter().map(|&i| vault.notes[i].name.as_str()).collect();
                     println!(
-                        "{} [{}; {} links] {}",
+                        "{} ({}) [{}; {} links] {}",
                         w.name,
+                        w.kind.key(),
                         hubs.join(", "),
                         w.listed_on.len() + w.linked_from.len(),
                         w.gloss.as_deref().unwrap_or("")
@@ -259,28 +312,95 @@ fn run(cli: Cli) -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::New { kind, name } => {
-            let cfg = Config::load(&cli.config)?;
-            let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
-            let name = name.join(" ");
-            let Some(kind) = NoteType::from_key(kind).filter(|k| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta)) else {
-                bail!(
-                    "unknown note type \"{kind}\"; use concept, phenomenon, framework, model, architecture, foundation, open-problem, definition, assumption, result, conjecture, paper, path or notation"
-                );
-            };
-            if name.trim().is_empty() {
+            let (cfg, vault, an) = load(&cli)?;
+            let creatable = |k: &NoteType| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta);
+            // The type may be left out for a page that a hub plans: the hub says what it is.
+            let stated = NoteType::from_key(kind).filter(creatable);
+            let mut words = name.clone();
+            if stated.is_none() {
+                words.insert(0, kind.clone());
+            }
+            let name = words.join(" ").trim().to_string();
+            if name.is_empty() {
                 bail!("give the note a name, for example: dlt new concept \"Neural tangent kernel\"");
             }
             if let Some(existing) = vault.resolve(&name) {
                 bail!("\"{name}\" already exists as {}", vault.notes[existing].display_path);
             }
+            let planned = an.wanted.get(&norm(&name)).filter(|w| !w.listed_on.is_empty());
+            let kind = match (stated, planned) {
+                (Some(kind), Some(w)) if kind != w.kind => bail!(
+                    "\"{}\" is planned as {}, not as {}; create it with: dlt new \"{}\"",
+                    w.name,
+                    w.kind.with_article(),
+                    kind.with_article(),
+                    w.name
+                ),
+                (Some(kind), _) => kind,
+                (None, Some(w)) => w.kind,
+                (None, None) => bail!(
+                    "\"{kind}\" is neither a note type nor the first word of a page that a hub plans. The types are concept, phenomenon, framework, model, architecture, foundation, open-problem, definition, assumption, result, conjecture, paper, path and notation; `dlt wanted` lists the planned pages"
+                ),
+            };
+            // A planned page keeps the spelling of the hub that plans it.
+            let name = planned.map_or(name, |w| w.name.clone());
             let template_path = cfg.vault_dir().join("meta/templates").join(format!("{}.md", kind.key()));
             let template =
                 fs::read_to_string(&template_path).with_context(|| format!("cannot read the template {}", template_path.display()))?;
+            let mut text = template.replace("{{title}}", &name);
+            if let Some(w) = planned {
+                text = planned_properties(&text, w, &vault);
+            }
             let target = cfg.vault_dir().join(kind.folder()).join(format!("{name}.md"));
             fs::create_dir_all(target.parent().expect("note path has a folder"))?;
-            fs::write(&target, template.replace("{{title}}", &name))?;
-            println!("created {}; fill it in, then run `dlt check`", target.display());
+            fs::write(&target, text)?;
+            println!("created {} ({})", target.display(), kind.with_article());
+            if let Some(w) = planned {
+                let names = |notes: &[usize]| notes.iter().map(|&i| vault.notes[i].name.as_str()).collect::<Vec<_>>().join(", ");
+                println!("  planned on: {}", names(&w.listed_on));
+                if !w.linked_from.is_empty() {
+                    println!("  linked from: {}", names(&w.linked_from));
+                }
+            } else if kind.is_knowledge() {
+                println!(
+                    "  no hub plans this page: add `- [[{name}]] — one sentence.` to the right hub in {}/hubs/",
+                    cfg.vault
+                );
+            }
+            if !vault.outline(kind).is_empty() {
+                println!("  sections to write: {}", vault.outline(kind).join(", "));
+            }
+            println!("fill it in, then run `dlt check`");
             Ok(ExitCode::SUCCESS)
+        }
+        Command::Change { base, description } => {
+            let (cfg, vault, an) = load(&cli)?;
+            let change = change::read(&cfg, base.as_deref())?;
+            let description = match description {
+                Some(path) => Some(fs::read_to_string(path).with_context(|| format!("cannot read the description {}", path.display()))?),
+                None => None,
+            };
+            let found = change::examine(&cfg, &vault, &an, &change, description.as_deref());
+            for line in &found.summary {
+                println!("{line}");
+            }
+            if !found.sources.is_empty() {
+                println!("papers cited for the first time, to list under \"Sources opened and read\" once you have opened and read them:");
+                for source in &found.sources {
+                    println!("  - {source}");
+                }
+            }
+            for d in &found.diagnostics {
+                show(d);
+            }
+            let errors = found.diagnostics.iter().filter(|d| d.severity == Severity::Error).count();
+            println!(
+                "change: {errors} errors, {} warnings. The vault: {} errors, {} warnings (`dlt check` lists them)",
+                found.diagnostics.len() - errors,
+                an.errors(),
+                an.warnings()
+            );
+            Ok(if errors > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
         }
         Command::Graph => {
             let (_, vault, an) = load(&cli)?;
@@ -288,4 +408,42 @@ fn run(cli: Cli) -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
     }
+}
+
+/// Fills the properties of a template with what the hubs already say about a planned page:
+/// its description as the summary, and the hubs that list it as its home.
+fn planned_properties(template: &str, wanted: &dlt_core::analyze::Wanted, vault: &Vault) -> String {
+    let quoted = |text: &str| format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""));
+    let summary = wanted.gloss.as_deref().map(|gloss| {
+        let mut letters = gloss.chars();
+        let first = letters.next().map(|c| c.to_uppercase().collect::<String>()).unwrap_or_default();
+        format!("summary: {}", quoted(&format!("{first}{}", letters.as_str())))
+    });
+    let home = match wanted.listed_on.as_slice() {
+        [one] => format!("home: {}", quoted(&format!("[[{}]]", vault.notes[*one].name))),
+        hubs => {
+            let lines: Vec<String> = hubs
+                .iter()
+                .map(|&hub| format!("  - {}", quoted(&format!("[[{}]]", vault.notes[hub].name))))
+                .collect();
+            format!("home:\n{}", lines.join("\n"))
+        }
+    };
+    // Only the properties, which stand between the first two lines of dashes.
+    let mut dashes = 0;
+    let lines: Vec<String> = template
+        .lines()
+        .map(|line| {
+            if line == "---" {
+                dashes += 1;
+                return line.to_string();
+            }
+            match (dashes, line.trim_end()) {
+                (1, "summary:") => summary.clone().unwrap_or_else(|| line.to_string()),
+                (1, text) if text.starts_with("home:") => home.clone(),
+                _ => line.to_string(),
+            }
+        })
+        .collect();
+    lines.join("\n") + "\n"
 }

@@ -19,7 +19,7 @@ Every theory article has the same shape, so that a reader can stop at the depth 
 
 An article explains and connects. The definitions, results and conjectures it relies on are notes of their own, which it embeds (see [[Note types and properties]]). Introduce each embedded statement with a sentence that says why it is there, and follow it with what it means.
 
-The templates lay out these sections. A stub may leave most of them empty; a finished page has all of them or a reason for each omission.
+The templates lay out these sections, and the linter holds every page to them: a page that is not a stub has each section of its type's template, in the template's order, with something in it. A page may have further sections between them. A section that has nothing to report says so in a sentence.
 
 ## Writing
 

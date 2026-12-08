@@ -9,7 +9,7 @@ It is written for readers who already know how neural networks are built and tra
 
 ## Six questions
 
-The wiki is organized around six questions. Every article belongs to at least one of them.
+The wiki is organized around six questions.
 
 - [[Expressivity]] — what can a network represent, and at what cost?
 - [[Optimization]] — why does training reach low loss on a non-convex objective?
@@ -19,6 +19,8 @@ The wiki is organized around six questions. Every article belongs to at least on
 - [[Scale and emergence]] — how does behaviour change with size, data and compute?
 
 ## Other ways in
+
+Some pages serve several questions at once: a phenomenon that more than one theory tries to explain, a mathematical toolkit, a model in which results are derived. These are catalogued by what they are.
 
 - [[Phenomena]] — the empirical regularities a theory has to explain, such as [[double descent]].
 - [[Frameworks]] — the mathematical toolkits: kernels, mean-field limits, statistical physics, random matrices and others.

@@ -1,0 +1,15 @@
+# Whoever is named here is asked to review a pull request that changes these files. They are
+# the structure of the wiki: its rules, its taxonomy, the symbols of the whole wiki, and the
+# tool and the checks that hold pages to them. Pages themselves are open to everyone.
+/AGENTS.md        @marbinner
+/CLAUDE.md        @marbinner
+/.github/         @marbinner
+/site.yaml        @marbinner
+/wiki/Home.md     @marbinner
+/wiki/meta/       @marbinner
+/wiki/hubs/       @marbinner
+/wiki/notation/   @marbinner
+/crates/          @marbinner
+/Cargo.toml       @marbinner
+/Cargo.lock       @marbinner
+/rust-toolchain.toml @marbinner

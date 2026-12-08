@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: Questions the field has not answered, stated precisely enough to work on.
+lists: open-problem
 ---
 
 An open-problem page states a question, what is already known, what a solution would have to show, and which approaches have been tried. These pages are the natural entry points for anyone, human or model, who wants to contribute research and not only exposition. The list below is a seed, not a ranking, and it is far from complete.

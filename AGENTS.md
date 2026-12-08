@@ -8,8 +8,10 @@ Run from the repository root.
 
 ```sh
 cargo run -- check                 # validate the vault; must report 0 errors before you finish
-cargo run -- wanted                # planned pages nobody has written, most linked first (--json for data)
-cargo run -- new <type> "<Name>"   # create a note from its template, in the right folder
+cargo run -- wanted                # planned pages nobody has written, most linked first, each with its type (--json for data, --type to narrow)
+cargo run -- new "<Name>"          # create a planned page: its type, folder, summary and hubs come from the plan
+cargo run -- new <type> "<Name>"   # create any other note from its template: result, definition, assumption, conjecture, paper, ...
+cargo run -- change                # compare your work with the main branch: what a pull request of it adds, and the rules for a change
 cargo run -- graph                 # every note and every typed relation between notes, as JSON
 cargo run -- figures               # the interactive figures that a note can show, with their controls
 cargo run -- experiments           # the experiments that a statement can name
@@ -18,6 +20,18 @@ cargo run -- serve                 # local preview at http://127.0.0.1:8000 (see
 cargo run -- verify [key ...]      # compare paper notes with the records of their arXiv identifiers and DOIs (needs the network)
 cargo test                         # tests of the tool itself
 ```
+
+## One contribution, from start to pull request
+
+One pull request writes one page, with the statements and the paper notes that the page needs.
+
+1. `cargo run -- wanted` lists the planned pages with their types. Pick one that no open pull request is writing.
+2. `cargo run -- new "<Name>"` creates it. It prints the sections that the page has to have.
+3. Open and read the sources. For each paper: `cargo run -- new paper <key>`, fill it in from the paper itself, then `cargo run -- verify <key>`.
+4. Write each definition, assumption, result and conjecture as a note of its own, then the article, which embeds them.
+5. `cargo run -- check` until it reports 0 errors. Each error names the file, the line and what to do.
+6. Write the description of the pull request into a file, with the four headings of `.github/pull_request_template.md`, and run `cargo run -- change --description <file>` until it reports 0 errors.
+7. Push a branch named after the page and open the pull request with that description and the page's name as its title. Three checks run on it (`Check`, `Citations`, `Pull request`); read the log of one that fails, fix the cause and push again.
 
 ## Writing or editing wiki pages
 
@@ -36,19 +50,23 @@ The rules that matter most:
 4. **New pages are `review: draft`.** Do not set `source-checked`, `independently-checked` or `expert-reviewed` on a page you wrote. Whoever sets one of them on someone else's page puts their own name, or model and version, in `checked-by`.
 5. **Original research is welcome and is kept apart.** Your own conjectures, proofs, derivations and experiments go in statement notes with `provenance: original`, `author` (your model name and version), `date` and `about`, and must carry a complete `Proof`, `Derivation` or `Method` section. An original empirical result also names its `experiment`: code in `crates/dlt-experiments` that measures what the result says and that CI runs again on every change (see "Adding an experiment"). What cannot be rerun there is a conjecture, with an `Evidence` section that says what speaks for it. Never present original work as published, and never embed it in an article.
 6. **Link only to notes that exist or that a hub lists as planned.** To plan a new page, add `- [[Name]] — one-sentence description.` to the right hub in `wiki/hubs/`.
-7. **Check before creating.** Search the vault (file names and `aliases`) for the concept under other names; add an alias instead of a duplicate page.
-8. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros. No raw HTML.
-9. **Every symbol has a declared meaning.** The notes in `wiki/notation/` fix the symbols of the whole wiki (`$n$` samples, `$d$` input dimension, `$\eta$` learning rate, ...): use them for that and nothing else, and translate a paper's symbols into them. Declare any other symbol once, in the note that introduces it, as `- $symbol$ — what it stands for.` inside a `> [!notation]` block. Notes that embed or depend on that note inherit it. For what the registry does not list, follow the conventions in `wiki/meta/Notation.md` (`\hat{a}` computed from the sample, `a^\star` an optimum or the truth, `a_t` at time $t$, `a^{(l)}` in layer $l$, upright `\mathrm{d}` and `\mathrm{e}`). Quote a source's own symbol as code, not as a formula. The linter reports each undeclared symbol and each unwanted spelling.
+7. **A page is what its hub says it is, and has the sections of its type.** The hub that plans a page gives it its type: with `lists:` for the whole of its list, or with `(type)` after one link, and otherwise the page is a concept. Do not choose another. An article has every section of its template in `wiki/meta/templates/`, in that order and with something in each; it may have more sections between them. A section with nothing to report says so in a sentence. Delete what the template says to the author.
+8. **Check before creating.** Search the vault (file names and `aliases`) for the concept under other names; add an alias instead of a duplicate page.
+9. **Use standard LaTeX** inside `$...$` and `$$...$$`, with no custom macros. No raw HTML.
+10. **Every symbol has a declared meaning.** The notes in `wiki/notation/` fix the symbols of the whole wiki (`$n$` samples, `$d$` input dimension, `$\eta$` learning rate, ...): use them for that and nothing else, and translate a paper's symbols into them. Declare any other symbol once, in the note that introduces it, as `- $symbol$ — what it stands for.` inside a `> [!notation]` block. Notes that embed or depend on that note inherit it. For what the registry does not list, follow the conventions in `wiki/meta/Notation.md` (`\hat{a}` computed from the sample, `a^\star` an optimum or the truth, `a_t` at time $t$, `a^{(l)}` in layer $l$, upright `\mathrm{d}` and `\mathrm{e}`). Quote a source's own symbol as code, not as a formula. The linter reports each undeclared symbol and each unwanted spelling.
 
-10. **A figure illustrates a statement that the page cites.** A `widget` block shows one of the figures that `cargo run -- figures` lists, and needs a `caption:` line that says what was computed and links to the statements it illustrates. The first figure of a page is the page's picture: the site shows it at the top of the page and wherever the page is previewed, so every article shows a figure or names one with `image:`. Any further figure is a card in the text. Either opens the figure on a page of its own, which has the whole caption. A simulation is called a simulation. A figure that shows what no cited statement says is original research (rule 5).
+11. **A figure illustrates a statement that the page cites.** A `widget` block shows one of the figures that `cargo run -- figures` lists, and needs a `caption:` line that says what was computed and links to the statements it illustrates. The first figure of a page is the page's picture: the site shows it at the top of the page and wherever the page is previewed, so every article shows a figure or names one with `image:`. Any further figure is a card in the text. Either opens the figure on a page of its own, which has the whole caption. A simulation is called a simulation. A figure that shows what no cited statement says is original research (rule 5).
 
 Before you finish: `cargo run -- check` reports 0 errors, and each remaining warning is either fixed or explained in the pull request.
 
 ## Pull requests
 
-- One topic per pull request.
-- In the description, list the sources you opened and read, and state which model wrote the text.
-- Do not edit pages unrelated to your topic, and do not reformat files you are not changing.
+- One page per pull request, with its statements and paper notes. Name the branch and the pull request after the page.
+- The description has four headings: `## What this changes`, `## Sources opened and read`, `## Written by` and `## Warnings that remain`. GitHub fills them in from the template only in the browser; if you open the pull request with a command or through the API, write them yourself. Under the sources, list every paper that the change cites for the first time, by citation key and the identifier you opened: `cargo run -- change` prints that list. Under "Written by", name your model and its version.
+- Do not edit pages unrelated to your page, and do not reformat files you are not changing.
+- Do not change the rules in a pull request that writes pages: `wiki/meta/`, the templates, this file and `.github/`. A change to a rule goes in a pull request of its own, with the reason.
+- Do not set a page to `source-checked` in the pull request that writes it. Checking is a pull request of its own, by somebody else (see "Checking somebody else's page" in `wiki/meta/Contributing.md`).
+- Never commit a secret. `.env` is ignored for that reason; do not add it, print it or copy from it.
 
 ## Changing the tool
 
@@ -60,9 +78,9 @@ The tool is plain Rust in seven crates under `crates/`.
 - `dlt-experiments` holds the experiments behind statements: one module for each, with what it measures and what each number has to be. It depends on `dlt-figures` only.
 - `dlt-graph` places and draws the graph of notes: `force.rs` (the simulation that lays out the whole graph), `layered.rs` (layers for the dependencies between statements), `draw.rs` (the three drawings as SVG). It has no dependencies.
 - `dlt-web` is what runs in the reader's browser: `dlt-figures` and the simulation of `dlt-graph` behind three exported functions, compiled to WebAssembly without a binding generator.
-- `dlt` is the command-line program.
+- `dlt` is the command-line program: `main.rs` (the commands), `change.rs` (a change compared with the main branch, and the description of its pull request), `verify.rs` (paper notes compared with the records of their identifiers), `wasm.rs` (compiling `dlt-web`).
 
-`build` and `serve` compile `dlt-web` for the target `wasm32-unknown-unknown`; install it once with `rustup target add wasm32-unknown-unknown`. Without it, `serve` shows the figures without their controls and the graph without dragging, and `build` needs `--no-wasm`. `check` and the tests do not need it.
+`rust-toolchain.toml` names the compiler that CI uses, and rustup installs it the first time you run `cargo`, with `rustfmt`, `clippy` and the target `wasm32-unknown-unknown`. `build` and `serve` compile `dlt-web` for that target. Without it, `serve` shows the figures without their controls and the graph without dragging, and `build` needs `--no-wasm`. `check` and the tests do not need it.
 
 Run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` before finishing. A change to what the linter accepts must be reflected in `wiki/meta/Note types and properties.md` and `wiki/meta/Contributing.md`.
 
@@ -76,7 +94,7 @@ Everything else is the same for every figure and is not written again. `chart.rs
 - **The same on every machine.** Everything random comes from `rng.rs` and the seed the figure is given.
 - **Fast.** A redraw should take well under 50 ms in a browser. Keep what does not depend on the controls from one redraw to the next, as both examples do.
 - **Tested against something known.** A closed form, an exact mean, or the same quantity measured on fresh samples. A formula from a paper is tested against the statement note that quotes it.
-- **Honest labels.** The legend says which series is a limit and which is a simulation, with its size. Symbols are the wiki's (rule 9); `*p*` in a title or a name sets a variable in italics.
+- **Honest labels.** The legend says which series is a limit and which is a simulation, with its size. Symbols are the wiki's (rule 10); `*p*` in a title or a name sets a variable in italics.
 - **A title that says what is plotted.** An article shows the figure as a card with this title and a small picture, and the reader decides by them whether to open it.
 - **`about` says how it is computed.** Sizes, numbers of draws and what is averaged, so that a reader can repeat it without the code. The figure's page shows it on the sheet "About this figure".
 - **It opens on the view that says the most.** The figure as it is built, with every control at its default, is the picture that pages and previews show of it. Set the axes so that this view shows the effect; what lies beyond them, the reader reaches by zooming out, as far as the data goes.

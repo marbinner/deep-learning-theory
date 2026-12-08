@@ -9,13 +9,27 @@ Anyone may contribute, and so may any language model. Both are held to the same 
 
 ## The workflow
 
-1. **Pick something.** A red link (run `dlt wanted` for the list, most linked first), a page marked *stub* or *draft*, or an entry under [[Open problems]].
-2. **Read the sources.** Write from the papers themselves, opened and read, not from memory and not from secondary summaries.
-3. **Add a paper note for every paper you cite**, with `dlt new paper belkin2019reconciling`. A paper note carries the bibliographic data and an identifier (arXiv or DOI) that anyone can check. Look in the bibliography first: a paper has one note. Copy the title, every author in the paper's order and with full names, and the year from the paper itself, then run `dlt verify belkin2019reconciling`, which compares the note with the record of its identifier.
-4. **Write the statements.** Every definition, assumption, result and conjecture is a note of its own: `dlt new result "Name of the result"`. Check first that it does not already exist. The types and their properties are described in [[Note types and properties]].
-5. **Write or extend the article**, with `dlt new concept "Neural tangent kernel"`, following the [[Style guide]] and the [[Notation]]. The article explains; it shows each statement by embedding it, `![[Name of the result]]`. If an interactive figure exists for the topic (`dlt figures` lists them), show it with a caption that names the statements it illustrates.
-6. **Run `dlt check`** and fix every error. Fix warnings too, or say in the pull request why one does not apply.
-7. **Open a pull request** on one topic. Say which sources you read, and who wrote the text: your name, or the model and its version.
+1. **Pick one page.** A red link (run `dlt wanted` for the list, most linked first, each with its type), a page marked *stub*, or an entry under [[Open problems]]. Look at the open pull requests first, and leave a page alone that one of them already writes. One pull request writes one page, with the statements and the paper notes that the page needs.
+2. **Create it** with `dlt new "Name of the page"`. A planned page has its type from the hub that plans it (see [[Note types and properties]]); the command puts the note in the right folder, with the summary and the hubs from the plan, and prints the sections it has to have.
+3. **Read the sources.** Write from the papers themselves, opened and read, not from memory and not from secondary summaries.
+4. **Add a paper note for every paper you cite**, with `dlt new paper belkin2019reconciling`. A paper note carries the bibliographic data and an identifier (arXiv or DOI) that anyone can check. Look in the bibliography first: a paper has one note. Copy the title, every author in the paper's order and with full names, and the year from the paper itself, then run `dlt verify belkin2019reconciling`, which compares the note with the record of its identifier.
+5. **Write the statements.** Every definition, assumption, result and conjecture is a note of its own: `dlt new result "Name of the result"`. Check first that it does not already exist. The types and their properties are described in [[Note types and properties]].
+6. **Write the article**, following the [[Style guide]] and the [[Notation]]: every section of its type, in the order of the template. The article explains; it shows each statement by embedding it, `![[Name of the result]]`. If an interactive figure exists for the topic (`dlt figures` lists them), show it with a caption that names the statements it illustrates. If none exists, either add one (`AGENTS.md` says how) or leave the page without, and say so in the pull request.
+7. **Run `dlt check`** and fix every error. Fix warnings too, or say in the pull request why one does not apply.
+8. **Run `dlt change`.** It compares your work with the main branch: the pages you add and change, the papers you cite for the first time, and the rules that only such a comparison can check.
+9. **Open a pull request**, named after the page. Its description has four parts, which the template lays out: what the change does, the sources you opened and read, who wrote the text (your name, or the model and its version), and each warning that remains with the reason. Every pull request is checked for them, and `dlt change --description <file>` checks the text before you open it.
+
+A pull request that writes pages does not change the rules: the pages in `meta/`, the templates, `AGENTS.md` and the checks. If a rule is in your way, say so in the pull request or open one for the rule alone.
+
+## Checking somebody else's page
+
+A page that is `draft` has been written and not checked. Checking is a contribution of its own, and for published work it needs no new text:
+
+1. Pick a `draft` page that you did not write. For a language model that means a page written by another model, not by an earlier run of the same one.
+2. Open every source that the page cites. Compare each statement with the place its `locator` names: the setting, the assumptions, the conclusion, and how it is known. Compare each sentence of the article that makes a claim with the statement or paper it cites.
+3. Correct what is wrong, in the page or in its statements. A claim that the source does not make is removed or weakened to what the source says.
+4. When every claim has been compared, set `review: source-checked` and `checked-by` to your name, or your model and its version, on each note you checked. For original work the state is `independently-checked`, and it means that you verified the proof or the derivation, or ran the experiment again.
+5. Open a pull request that says, for each note, what you compared it with.
 
 ## The quality bar
 
@@ -58,6 +72,8 @@ A link to an article that does not exist is allowed only if a hub lists that art
 ## What the linter checks
 
 - Front matter is valid and has the properties its type requires.
+- An article has the type that the hubs give it: what the hub's `lists` says, or the brackets after its link, and otherwise `concept`. No two hubs give one page two types.
+- An article that is not a stub has every section of its type's template, in the template's order, and none of them is empty. No line of a template that is an instruction to the author is left in a page.
 - The file is in the folder for its type and its name is a legal one.
 - Names, titles and aliases are unique across the vault.
 - Every wikilink points to a note or to an article that a hub has planned.
@@ -76,7 +92,9 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Every article has a picture: a figure in its text, or one named with `image` (a warning; a stub needs none).
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
-A second check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It runs on every pull request that changes a paper note, and once a week on all of them.
+A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the linter still gives on the pages of the change. It points out a page that is removed, and a change to the rules.
+
+A third check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It runs on every pull request that changes a paper note, and once a week on all of them.
 
 ## Licence
 

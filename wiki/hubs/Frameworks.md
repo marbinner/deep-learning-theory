@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: The mathematical toolkits used to analyse neural networks, and what each one can and cannot reach.
+lists: framework
 ---
 
 Deep learning theory borrows its methods from statistics, physics, probability and computer science. A framework page explains the method itself: what it assumes, what kind of statement it produces (a worst-case bound, a typical-case formula, an exact limit), and where it stops working.

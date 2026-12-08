@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use dlt_core::analyze::{Analysis, Picture, analyze};
 use dlt_core::config::Config;
-use dlt_core::model::{LINK_PROPS, Severity};
+use dlt_core::model::{LINK_PROPS, NoteType, Severity};
 use dlt_core::vault::Vault;
 
 /// A vault in a temporary folder, removed when the test ends.
@@ -669,4 +669,106 @@ fn two_notes_cannot_share_a_web_address_through_their_other_names() {
     // "Main-theorem" is not the name of the theorem, but it would have the theorem's address.
     fixture.write("definitions/Risk.md", &risk("Main-theorem"));
     assert_eq!(fixture.codes(), vec!["slug-collision"]);
+}
+
+#[test]
+fn the_hubs_say_what_type_a_page_has() {
+    let fixture = Fixture::new("types");
+    fixture.write(
+        "Home.md",
+        "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]] and [[Catalogue]].\n",
+    );
+    let hub = |properties: &str, list: &str| format!("---\ntype: hub\nsummary: A catalogue.\n{properties}---\n{list}");
+    // A page about which no hub says anything is a concept, as the article of the fixture is.
+    fixture.write("hubs/Catalogue.md", &hub("", "- [[Planned thing]] — a page to come.\n"));
+    let (_, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(an.wanted["planned thing"].kind, NoteType::Concept);
+    // A hub says what all the pages on its list are, and an entry says it for itself.
+    fixture.write(
+        "hubs/Catalogue.md",
+        &hub(
+            "lists: phenomenon\n",
+            "- [[Planned thing]] — a page to come.\n- [[Other thing]] (model) — another.\n",
+        ),
+    );
+    let (_, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(an.wanted["planned thing"].kind, NoteType::Phenomenon);
+    assert_eq!(an.wanted["other thing"].kind, NoteType::Model);
+    // A note is of the type that the hubs give it.
+    fixture.write("hubs/Catalogue.md", &hub("lists: phenomenon\n", "- [[Article]] — the article.\n"));
+    assert_eq!(fixture.codes(), vec!["type-differs-from-plan"]);
+    fixture.write(
+        "hubs/Catalogue.md",
+        &hub("lists: phenomenon\n", "- [[Article]] (concept) — the article.\n"),
+    );
+    assert!(fixture.codes().is_empty());
+    // And a note that is no concept is listed as what it is.
+    fixture.write("hubs/Catalogue.md", &hub("", "- [[Planned thing]] — a page to come.\n"));
+    fixture.write(
+        "concepts/Article.md",
+        &format!(
+            "{}Introduction.\n\n![[Main theorem]]\n",
+            ARTICLE.replace("type: concept", "type: framework")
+        ),
+    );
+    assert!(fixture.codes().contains(&"type-differs-from-plan"));
+    fixture.write("concepts/Article.md", &format!("{ARTICLE}Introduction.\n\n![[Main theorem]]\n"));
+    // Two hubs cannot give one page two types.
+    fixture.write(
+        "hubs/Catalogue.md",
+        &hub("lists: phenomenon\n", "- [[Planned thing]] — a page to come.\n"),
+    );
+    fixture.write("hubs/Second.md", &hub("lists: model\n", "- [[Planned thing]] — a page to come.\n"));
+    assert!(fixture.codes().contains(&"planned-as-two-types"));
+    fixture.write(
+        "hubs/Second.md",
+        &hub("lists: model\n", "- [[Planned thing]] (phenomenon) — a page to come.\n"),
+    );
+    assert!(!fixture.codes().contains(&"planned-as-two-types"));
+    // Only an article has a type that a hub can give.
+    fixture.write("hubs/Second.md", &hub("lists: result\n", "- [[Planned thing]] — a page to come.\n"));
+    assert!(fixture.codes().contains(&"bad-lists"));
+    fixture.write("hubs/Second.md", &hub("", "- [[Planned thing]] (result) — a page to come.\n"));
+    assert!(fixture.codes().contains(&"bad-planned-type"));
+}
+
+#[test]
+fn an_article_has_the_sections_of_its_template() {
+    let fixture = Fixture::new("sections");
+    fixture.write(
+        "meta/templates/concept.md",
+        "---\ntype: concept\nsummary:\nreview: draft\n---\n\nLead paragraph: what **{{title}}** is, and why it matters.\n\n## Intuition\n\n<!-- Say it without a formula.\nOn two lines. -->\n\n## Formal statement\n",
+    );
+    let article = |body: &str| fixture.write("concepts/Article.md", &format!("{ARTICLE}{body}"));
+    let (vault, _) = fixture.analyze();
+    assert_eq!(vault.outline(NoteType::Concept), ["Intuition", "Formal statement"]);
+    assert!(vault.outline(NoteType::Model).is_empty());
+    // The article of the fixture has neither section.
+    assert_eq!(fixture.codes(), vec!["missing-section", "missing-section"]);
+    // With both, and one more between them, it is in order.
+    let good = "Introduction.\n\n## Intuition\n\nAn idea.\n\n## An aside\n\nWords.\n\n## Formal statement\n\n![[Main theorem]]\n";
+    article(good);
+    assert!(fixture.codes().is_empty());
+    // The sections come in the order of the template.
+    article("Introduction.\n\n## Formal statement\n\n![[Main theorem]]\n\n## Intuition\n\nAn idea.\n");
+    assert_eq!(fixture.codes(), vec!["section-order"]);
+    // A section holds something, and a comment is not something.
+    article("Introduction.\n\n## Intuition\n\n<!-- to do -->\n\n## Formal statement\n\n![[Main theorem]]\n");
+    assert_eq!(fixture.codes(), vec!["empty-section"]);
+    // What the template says to the author does not stay in the page.
+    article(&good.replace("Introduction.", "Lead paragraph: what **Article** is, and why it matters."));
+    assert_eq!(fixture.codes(), vec!["template-text"]);
+    article(&good.replace("An idea.", "<!-- Say it without a formula.\nOn two lines. -->\nAn idea."));
+    assert_eq!(fixture.codes(), vec!["template-text"]);
+    // A stub is an outline: it may lack sections, and its sections may be empty.
+    fixture.write(
+        "concepts/Article.md",
+        &format!(
+            "{}Introduction.\n\n![[Main theorem]]\n\n## Intuition\n",
+            ARTICLE.replace("review: draft", "review: stub")
+        ),
+    );
+    assert!(fixture.codes().is_empty());
 }

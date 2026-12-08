@@ -1,0 +1,7 @@
+# The compiler that the checks on GitHub use. rustup installs it on first use, with the parts
+# that the checks need and the target that the figures are compiled for, so that what passes
+# on your machine passes there.
+[toolchain]
+channel = "1.95.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

@@ -1,6 +1,7 @@
 ---
 type: hub
 summary: Empirical regularities of trained networks that any theory of deep learning has to explain.
+lists: phenomenon
 ---
 
 A phenomenon is something observed repeatedly in experiments, stated without reference to its explanation. Each page says how robust the observation is, in which settings it has been reproduced, and which explanations compete. Phenomena are listed here by the question they bear on.

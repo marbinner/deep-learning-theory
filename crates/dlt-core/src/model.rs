@@ -35,6 +35,11 @@ pub const ARTICLES: [NoteType; 7] = [
     NoteType::OpenProblem,
 ];
 
+/// The types of article as they are written in a note: "concept, phenomenon, ...".
+pub fn article_keys() -> String {
+    ARTICLES.iter().map(|kind| kind.key()).collect::<Vec<_>>().join(", ")
+}
+
 /// Notes that hold exactly one formal statement.
 pub const STATEMENTS: [NoteType; 4] = [NoteType::Definition, NoteType::Assumption, NoteType::Result, NoteType::Conjecture];
 
@@ -151,6 +156,13 @@ impl NoteType {
 
     pub fn from_key(s: &str) -> Option<NoteType> {
         NoteType::ALL.into_iter().find(|t| t.key() == s)
+    }
+
+    /// The type as it reads in a sentence: "a phenomenon", "an open problem".
+    pub fn with_article(self) -> String {
+        let name = self.label().to_lowercase();
+        let article = if name.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+        format!("{article} {name}")
     }
 
     pub fn from_folder(s: &str) -> Option<NoteType> {

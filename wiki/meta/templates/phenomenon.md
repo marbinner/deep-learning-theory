@@ -20,7 +20,9 @@ Lead paragraph: what **{{title}}** is, who reported it, and why it matters.
 
 ## The smallest model that shows it
 
-## Competing explanations
+## Explanations
+
+<!-- What explains it, as far as anything does: each explanation with the model in which it has been shown. Where two explanations compete, say what would tell them apart. -->
 
 ## How robust is it?
 

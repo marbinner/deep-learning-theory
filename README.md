@@ -15,14 +15,16 @@ The repository holds two things.
 
 ## Working on it
 
-You need a Rust toolchain and a C compiler. To build or preview the site with working figure controls you also need the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
+You need [rustup](https://rustup.rs) and a C compiler. `rust-toolchain.toml` names the compiler that the checks use and the WebAssembly target that the figures are compiled for, and rustup installs both the first time you run `cargo`.
 
 ```sh
 cargo run -- check                 # validate the vault; this is what CI runs
 cargo run -- serve                 # preview at http://127.0.0.1:8000, rebuilding on change
 cargo run -- build --out dist      # build the static site
-cargo run -- wanted                # pages that are planned but not written
-cargo run -- new concept "Name"    # start a note from its template (also: result, definition, ...)
+cargo run -- wanted                # pages that are planned but not written, each with its type
+cargo run -- new "Name"            # start a planned page: its type and folder come from the plan
+cargo run -- new result "Name"     # start any other note from its template (also: definition, paper, ...)
+cargo run -- change                # what a pull request of your work would add, and whether it keeps the rules
 cargo run -- graph                 # the note graph as JSON
 cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
@@ -30,6 +32,17 @@ cargo run -- verify                # compare the paper notes with arXiv and the 
 ```
 
 How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md).
+
+## Having a language model write a page
+
+Any agent that can run commands, read the web and open a pull request can contribute. Give it a checkout or a fork of this repository and one page:
+
+```text
+Write the page "Grokking" for the wiki in this repository. Read AGENTS.md first and follow it.
+Open a pull request when `cargo run -- check` and `cargo run -- change` report no errors.
+```
+
+`cargo run -- wanted` lists the pages that are planned, with their types; give each agent a different one. What the page has to be is fixed before the agent starts: the hub that plans it gives it its type, the template of that type gives it its sections, and the linter holds it to both. Three checks run on the pull request. `Check` runs the linter, the tests and the experiments. `Citations` compares every paper note with the record of its arXiv identifier or DOI. `Pull request` checks that a new page is a draft and that the description lists the sources that were opened and names the model that wrote the text. A page that is merged says *draft* until a different contributor has compared it with its sources.
 
 ## Layout
 
@@ -53,7 +66,8 @@ crates/
   dlt-graph/           the graph of notes: where its nodes go and how it is drawn
   dlt-web/             the figures and the graph's layout compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool
-.github/workflows/     check every branch and pull request, deploy from main
+.github/               the checks on every branch and pull request, the deployment from main,
+                       the template of a pull request, and who reviews changes to the rules
 ```
 
 ## Licence

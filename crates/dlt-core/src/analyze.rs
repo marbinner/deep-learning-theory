@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
 use crate::config::Config;
-use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, link_prop};
+use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, article_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
@@ -16,6 +16,8 @@ pub struct Wanted {
     pub slug: String,
     /// The one-line description given where a hub lists the page.
     pub gloss: Option<String>,
+    /// What the page is going to be: the type that the hubs give it, or a concept.
+    pub kind: NoteType,
     /// Hubs that list the page. A wanted page must be listed on at least one.
     pub listed_on: Vec<usize>,
     pub linked_from: Vec<usize>,
@@ -178,6 +180,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             name: written.to_string(),
             slug: slugify(written),
             gloss: None,
+            kind: NoteType::Concept,
             listed_on: Vec::new(),
             linked_from: Vec::new(),
         });
@@ -334,12 +337,175 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
 
     // One-line descriptions of planned pages, taken from the hub lists.
     for note in vault.notes.iter().filter(|note| note.kind == NoteType::Hub) {
-        for (target, gloss) in hub_glosses(&note.body) {
-            if let Some(entry) = wanted.get_mut(&norm(&target))
+        for listed in hub_entries(&note.body) {
+            if let Some(entry) = wanted.get_mut(&norm(&listed.target))
                 && entry.gloss.is_none()
+                && !listed.gloss.is_empty()
             {
-                entry.gloss = Some(gloss);
+                entry.gloss = Some(listed.gloss);
             }
+        }
+    }
+
+    // What the hubs plan each page to be. A hub says it for the whole of its list with
+    // `lists:`, and an entry says it for itself in brackets after its link. A page about
+    // which no hub says anything is a concept. The type of a page is thus decided where the
+    // page is planned, and whoever writes it finds it there.
+    let mut plan_of_note: Vec<Vec<(usize, NoteType)>> = vec![Vec::new(); n];
+    let mut plan_of_wanted: BTreeMap<String, Vec<(usize, NoteType)>> = BTreeMap::new();
+    for (hub, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind == NoteType::Hub) {
+        for entry in hub_entries(&note.body) {
+            let stated = match &entry.kind {
+                Some(key) => match NoteType::from_key(key).filter(|kind| kind.is_knowledge()) {
+                    Some(kind) => Some(kind),
+                    None => {
+                        diags.push(Diagnostic::error(
+                            "bad-planned-type",
+                            &note.display_path,
+                            Some(note.body_line + entry.line),
+                            format!(
+                                "[[{}]] is listed as \"{key}\", which is no type of article; the types are {}",
+                                entry.target,
+                                article_keys()
+                            ),
+                        ));
+                        None
+                    }
+                },
+                None => note.lists,
+            };
+            let Some(kind) = stated else { continue };
+            match vault.resolve(&entry.target) {
+                Some(to) => plan_of_note[to].push((hub, kind)),
+                None => plan_of_wanted.entry(norm(&entry.target)).or_default().push((hub, kind)),
+            }
+        }
+    }
+    // The one type that the hubs give a page, with the hub that gives it. Two hubs that give
+    // two types are reported once, on the page of the second hub.
+    let settle = |name: &str, plans: &[(usize, NoteType)], diags: &mut Vec<Diagnostic>| -> Option<(usize, NoteType)> {
+        let &(first, kind) = plans.first()?;
+        if let Some(&(other, another)) = plans.iter().find(|plan| plan.1 != kind) {
+            diags.push(Diagnostic::error(
+                "planned-as-two-types",
+                &vault.notes[other].display_path,
+                None,
+                format!(
+                    "[[{name}]] is listed as {} here and as {} on [[{}]]; a page has one type, so say the same on both hubs, with ({}) after the link where the hub lists another type",
+                    another.with_article(),
+                    kind.with_article(),
+                    vault.notes[first].name,
+                    kind.key()
+                ),
+            ));
+        }
+        Some((first, kind))
+    };
+    for (key, w) in wanted.iter_mut() {
+        if let Some((_, kind)) = plan_of_wanted.get(key).and_then(|plans| settle(&w.name, plans, &mut diags)) {
+            w.kind = kind;
+        }
+    }
+    for (i, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind.is_knowledge()) {
+        match settle(&note.name, &plan_of_note[i], &mut diags) {
+            Some((hub, kind)) if kind != note.kind => diags.push(Diagnostic::error(
+                "type-differs-from-plan",
+                &note.display_path,
+                Some(1),
+                format!(
+                    "the hub [[{}]] lists this page as {}, but its type is {}; change the type of the note, or what the hub says",
+                    vault.notes[hub].name,
+                    kind.with_article(),
+                    note.kind.key()
+                ),
+            )),
+            None if note.kind != NoteType::Concept => diags.push(Diagnostic::error(
+                "type-differs-from-plan",
+                &note.display_path,
+                Some(1),
+                format!(
+                    "this page is {}, but no hub lists it as one. A page is a concept unless a hub says otherwise: with `lists: {}` in the properties of the hub, or with ({}) after the link to this page",
+                    note.kind.with_article(),
+                    note.kind.key(),
+                    note.kind.key()
+                ),
+            )),
+            _ => {}
+        }
+    }
+
+    // What a template tells the author to write is replaced by what the author wrote.
+    for note in vault.notes.iter().filter(|note| note.review.as_deref() != Some("stub")) {
+        let placeholders: Vec<String> = vault
+            .placeholders(note.kind)
+            .iter()
+            .map(|line| line.replace("{{title}}", &note.name))
+            .collect();
+        for (line, text) in note.body.lines().enumerate() {
+            if text.trim().len() >= 20 && placeholders.iter().any(|placeholder| placeholder == text.trim()) {
+                diags.push(Diagnostic::error(
+                    "template-text",
+                    &note.display_path,
+                    Some(note.body_line + line),
+                    "this line is the template's instruction to the author; replace it with the text of the page, or delete it".to_string(),
+                ));
+            }
+        }
+    }
+
+    // The sections of an article. Each type of article has an outline, which is the list of
+    // headings in its template, and every page of that type has those sections in that
+    // order. A page may have more sections; a stub is an outline and need not have them yet.
+    for note in vault
+        .notes
+        .iter()
+        .filter(|note| note.kind.is_knowledge() && note.review.as_deref() != Some("stub"))
+    {
+        let outline = vault.outline(note.kind);
+        if outline.is_empty() {
+            continue;
+        }
+        let sections = sections(&note.body);
+        let template = format!("{}/meta/templates/{}.md", cfg.vault, note.kind.key());
+        let mut last: Option<(usize, &str)> = None;
+        for heading in outline {
+            let Some(at) = sections.iter().position(|section| section.title.eq_ignore_ascii_case(heading)) else {
+                diags.push(Diagnostic::error(
+                    "missing-section",
+                    &note.display_path,
+                    Some(1),
+                    format!(
+                        "{} has the section \"## {heading}\", and this page does not. The outline is in {template}: {}. A section that has nothing to report says so in a sentence",
+                        note.kind.with_article(),
+                        outline.join(", ")
+                    ),
+                ));
+                continue;
+            };
+            let section = &sections[at];
+            if let Some((before, earlier)) = last
+                && at < before
+            {
+                diags.push(Diagnostic::error(
+                    "section-order",
+                    &note.display_path,
+                    Some(note.body_line + section.line),
+                    format!(
+                        "\"## {heading}\" comes after \"## {earlier}\" in {}: the order is {}",
+                        note.kind.with_article(),
+                        outline.join(", ")
+                    ),
+                ));
+            }
+            if section.empty {
+                diags.push(Diagnostic::error(
+                    "empty-section",
+                    &note.display_path,
+                    Some(note.body_line + section.line),
+                    format!("the section \"## {heading}\" has no text; write it, or mark the page `review: stub`"),
+                ));
+            }
+            last = Some((at, heading));
         }
     }
 
@@ -492,20 +658,106 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     }
 }
 
-/// `- [[Name]] — description` lines of a hub, as (name, description).
-fn hub_glosses(body: &str) -> Vec<(String, String)> {
+/// A line of a hub that lists a page: `- [[Name]] (type) — description`. The type and the
+/// description may be missing.
+#[derive(Debug, PartialEq)]
+struct HubEntry {
+    target: String,
+    /// What the entry says the page is, as written.
+    kind: Option<String>,
+    gloss: String,
+    /// The line in the body, counted from 0.
+    line: usize,
+}
+
+fn hub_entries(body: &str) -> Vec<HubEntry> {
     let mut out = Vec::new();
-    for line in body.lines() {
-        let line = line.trim_start();
-        let Some(rest) = line.strip_prefix("- ").or_else(|| line.strip_prefix("* ")) else {
+    for (line, text) in body.lines().enumerate() {
+        let text = text.trim_start();
+        let Some(rest) = text.strip_prefix("- ").or_else(|| text.strip_prefix("* ")) else {
             continue;
         };
         let Some(rest) = rest.strip_prefix("[[") else { continue };
         let Some(end) = rest.find("]]") else { continue };
         let target = rest[..end].split(['|', '#']).next().unwrap_or("").trim();
-        let gloss = rest[end + 2..].trim_start().trim_start_matches(['—', '–', '-', ':']).trim();
-        if !target.is_empty() && !gloss.is_empty() {
-            out.push((target.to_string(), gloss.to_string()));
+        let mut rest = rest[end + 2..].trim_start();
+        // One word in brackets straight after the link says what the page is.
+        let mut kind = None;
+        if let Some(inner) = rest.strip_prefix('(')
+            && let Some(close) = inner.find(')')
+            && !inner[..close].is_empty()
+            && inner[..close].chars().all(|c| c.is_ascii_lowercase() || c == '-')
+        {
+            kind = Some(inner[..close].to_string());
+            rest = inner[close + 1..].trim_start();
+        }
+        let gloss = rest.trim_start_matches(['—', '–', '-', ':']).trim();
+        if !target.is_empty() {
+            out.push(HubEntry {
+                target: target.to_string(),
+                kind,
+                gloss: gloss.to_string(),
+                line,
+            });
+        }
+    }
+    out
+}
+
+/// A section of a page: a heading of the second level and what stands under it.
+struct Section {
+    title: String,
+    /// The line of the heading in the body, counted from 0.
+    line: usize,
+    /// Whether nothing stands under the heading but blank lines and comments.
+    empty: bool,
+}
+
+fn sections(body: &str) -> Vec<Section> {
+    let mut out: Vec<Section> = Vec::new();
+    let mut fenced = false;
+    let mut comment = false;
+    for (line, text) in body.lines().enumerate() {
+        let trimmed = text.trim();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fenced = !fenced;
+        }
+        if !fenced && let Some(title) = text.strip_prefix("## ") {
+            out.push(Section {
+                title: title.trim().to_string(),
+                line,
+                empty: true,
+            });
+            continue;
+        }
+        // What is written in a comment is a note to the author, not text of the page.
+        let mut rest = trimmed;
+        let mut said = false;
+        loop {
+            if comment {
+                match rest.find("-->") {
+                    Some(end) => {
+                        comment = false;
+                        rest = rest[end + 3..].trim();
+                    }
+                    None => break,
+                }
+            } else {
+                match rest.find("<!--") {
+                    Some(start) => {
+                        said |= !rest[..start].trim().is_empty();
+                        comment = true;
+                        rest = &rest[start + 4..];
+                    }
+                    None => {
+                        said |= !rest.is_empty();
+                        break;
+                    }
+                }
+            }
+        }
+        if said && let Some(section) = out.last_mut() {
+            section.empty = false;
         }
     }
     out
@@ -550,16 +802,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hub_lines_give_names_and_descriptions() {
-        let body = "## Section\n- [[Double descent]] — test error peaks at the interpolation threshold.\n- [[Grokking|grokking]]: late generalization.\n- plain item\n";
+    fn hub_lines_give_names_types_and_descriptions() {
+        let body = "## Section\n- [[Double descent]] — test error peaks at the interpolation threshold.\n- [[Grokking|grokking]]: late generalization.\n- plain item\n* [[Transformers]] (architecture) — attention-based models.\n- [[Bare]]\n- [[Aside]] (also known as an aside) — words.\n";
+        let entry = |target: &str, kind: Option<&str>, gloss: &str, line| HubEntry {
+            target: target.to_string(),
+            kind: kind.map(str::to_string),
+            gloss: gloss.to_string(),
+            line,
+        };
         assert_eq!(
-            hub_glosses(body),
+            hub_entries(body),
             vec![
-                (
-                    "Double descent".to_string(),
-                    "test error peaks at the interpolation threshold.".to_string()
-                ),
-                ("Grokking".to_string(), "late generalization.".to_string()),
+                entry("Double descent", None, "test error peaks at the interpolation threshold.", 1),
+                entry("Grokking", None, "late generalization.", 2),
+                entry("Transformers", Some("architecture"), "attention-based models.", 4),
+                entry("Bare", None, "", 5),
+                // Several words in brackets are part of the description.
+                entry("Aside", None, "(also known as an aside) — words.", 6),
+            ]
+        );
+    }
+
+    #[test]
+    fn sections_are_found_with_what_they_hold() {
+        let body = "Lead.\n\n## One\n\nText.\n\n## Two\n\n<!-- a note\nto the author -->\n\n## Three\n<!-- note --> word\n```\n## not a heading\n```\n### Deeper\n## Four\n";
+        let found: Vec<(String, usize, bool)> = sections(body).into_iter().map(|s| (s.title, s.line, s.empty)).collect();
+        assert_eq!(
+            found,
+            vec![
+                ("One".to_string(), 2, false),
+                ("Two".to_string(), 6, true),
+                ("Three".to_string(), 11, false),
+                ("Four".to_string(), 17, true),
             ]
         );
     }

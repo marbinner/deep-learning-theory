@@ -60,7 +60,7 @@ The divergence has a simple origin. Label noise enters $\hat\beta$ through the i
 > [!warning] What this model leaves out
 > Every feature carries signal and the model is correctly specified at every size, so there is no first descent: below the threshold the risk only rises. And although the risk falls beyond the peak, it tends to $r^2$, the risk of predicting zero, as $\gamma \to \infty$. The full curve, with a first descent and a second descent, needs a model in which adding parameters also improves the approximation of the target. The misspecified linear model analysed in the same paper is one, and the [[random features model]] is another ([[mei2022generalization]]).
 
-## Why the error comes back down
+## Explanations
 
 Past the threshold, infinitely many parameter vectors fit the training data exactly, and the outcome depends on which one the training algorithm returns. Gradient descent on least squares returns the one of minimum norm (see [[Implicit bias of gradient descent]]). As parameters are added, the norm needed to fit the data falls: the fit to the noise is spread over many directions, each of which matters little for prediction. For linear regression, [[bartlett2020benign]] characterize when the minimum-norm interpolant predicts almost as well as possible: the number of directions that are unimportant for prediction must significantly exceed the sample size. This is [[benign overfitting]], and it requires [[overparameterization]].
 
