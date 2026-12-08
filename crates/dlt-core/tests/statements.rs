@@ -545,7 +545,9 @@ fn a_figure_is_named_captioned_and_part_of_the_page() {
     let page = index(&vault, "Article");
     let html = &an.rendered[page].html;
     assert!(
-        html.contains(&format!("<figure class=\"widget\" data-widget=\"{figure}\">")),
+        html.contains(&format!(
+            "<details class=\"widget\" data-widget=\"{figure}\"><summary><span class=\"fig-kind\">Interactive figure</span> "
+        )),
         "{html}"
     );
     assert!(

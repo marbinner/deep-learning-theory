@@ -326,7 +326,8 @@ const wasmModule = (() => {
 })();
 
 // Figures: the readout under the pointer, and the controls. A figure is drawn when the site is
-// built; the controls draw it again with the same code, compiled to WebAssembly.
+// built; the controls draw it again with the same code, compiled to WebAssembly. A page shows
+// a figure closed, and nothing is set up or fetched for it until the reader opens it.
 (() => {
   const widgets = document.querySelectorAll(".widget[data-widget]");
   if (!widgets.length) return;
@@ -443,7 +444,7 @@ const wasmModule = (() => {
     });
   };
 
-  widgets.forEach((widget) => {
+  const setUp = (widget) => {
     const body = widget.querySelector(".fig-body");
     if (!body) return;
     attach(body);
@@ -458,6 +459,8 @@ const wasmModule = (() => {
         let waiting = false;
         const draw = () => {
           waiting = false;
+          // A figure that is closed has no width, and is drawn when it is opened again.
+          if (!body.clientWidth) return;
           width = Math.round(body.clientWidth);
           const request = ["figure", widget.dataset.widget, "seed=" + seed, "width=" + width];
           form.querySelectorAll("input").forEach((input) => request.push(input.name + "=" + input.value));
@@ -497,10 +500,19 @@ const wasmModule = (() => {
         form.hidden = false;
         // The picture is drawn for the width it is given, so that its text keeps its size.
         new ResizeObserver(() => {
-          if (Math.round(body.clientWidth) !== width) redraw();
+          if (body.clientWidth && Math.round(body.clientWidth) !== width) redraw();
         }).observe(body);
       })
       .catch(() => {});
+  };
+  widgets.forEach((widget) => {
+    if (widget.open) return setUp(widget);
+    const opened = () => {
+      if (!widget.open) return;
+      widget.removeEventListener("toggle", opened);
+      setUp(widget);
+    };
+    widget.addEventListener("toggle", opened);
   });
 })();
 

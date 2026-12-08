@@ -121,10 +121,24 @@ impl Figure {
         chart::html(&(self.build)(args), args.width)
     }
 
-    /// The whole figure as a page shows it before any control is moved. The controls are
-    /// hidden; the site's script shows them once it can redraw the figure.
+    /// The line that a page shows in place of the figure until the reader opens it: what kind
+    /// of figure it is, and its title.
+    pub fn summary(&self) -> String {
+        let kind = if self.controls.is_empty() && !self.sampled {
+            "Figure"
+        } else {
+            "Interactive figure"
+        };
+        format!(
+            "<span class=\"fig-kind\">{kind}</span> <span class=\"fig-title\">{}</span>",
+            marked(self.title, "<i>", "</i>")
+        )
+    }
+
+    /// The figure as a page holds it before any control is moved. The controls are hidden;
+    /// the site's script shows them once it can redraw the figure.
     pub fn frame(&self) -> String {
-        let mut out = format!("<p class=\"fig-title\">{}</p>", esc(self.title));
+        let mut out = String::new();
         if !self.controls.is_empty() || self.sampled {
             out.push_str("<form class=\"fig-controls\" hidden>");
             for control in self.controls {
@@ -202,6 +216,9 @@ mod tests {
                     Kind::Steps(steps) => assert!((control.default as usize) < steps.len(), "{id}: {}", control.name),
                 }
             }
+            let summary = figure.summary();
+            assert!(summary.starts_with("<span class=\"fig-kind\">Interactive figure</span> "), "{id}");
+            assert!(!summary.contains('*') && summary.contains("<span class=\"fig-title\">"), "{id}");
             let frame = figure.frame();
             assert!(frame.contains("<svg class=\"fig\"") && frame.contains("<table>"), "{id}");
             assert!(!frame.contains("NaN") && !frame.contains("inf"), "{id}");

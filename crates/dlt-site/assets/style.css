@@ -295,12 +295,14 @@ a.card-title:hover { color: var(--link); }
    apart for readers with a colour vision deficiency, and every figure also names its series
    in a legend and gives its numbers in a table. */
 :root { --fig-0: #868c94; --fig-1: #257de0; --fig-2: #f47230; --fig-3: #00b894; }
-.widget {
-  display: flow-root;
-  margin: 1.5rem 0;
-  padding: 0.9rem 1rem 0.8rem;
-  border: 1px solid var(--border-soft);
-}
+/* A figure is closed until the reader opens it: a line with its title. */
+/* It keeps to the column beside a box at the margin, as a paragraph does. */
+.widget { display: flow-root; margin: 1.25rem 0; border: 1px solid var(--border-soft); }
+.widget > summary { padding: 0.45rem 0.8rem; background: var(--surface); cursor: pointer; }
+.widget > summary:hover .fig-title { text-decoration: underline; }
+.widget[open] > summary { border-bottom: 1px solid var(--border-soft); }
+.widget > figure { display: flow-root; margin: 0; padding: 0.9rem 1rem 0.8rem; }
+.fig-kind { margin: 0 0.5em 0 0.2em; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
 @media (prefers-color-scheme: dark) {
   :root { --fig-0: #7f868e; --fig-1: #338ced; --fig-2: #e76624; --fig-3: #00a888; }
 }
@@ -309,7 +311,7 @@ a.card-title:hover { color: var(--link); }
 .widget .s2 { --c: var(--fig-2); }
 .widget .s3 { --c: var(--fig-3); }
 .widget figcaption { margin-top: 0.7rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
-.fig-title { margin: 0 0 0.5rem; font-weight: 600; }
+.fig-title { font-weight: 600; }
 
 .fig-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0 0 0.8rem; font-size: 0.875rem; }
 .fig-controls[hidden] { display: none; }

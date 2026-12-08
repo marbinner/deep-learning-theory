@@ -75,8 +75,9 @@ A figure is a module in `crates/dlt-figures/src/` with a `static FIGURE: Figure`
 - **Fast.** A redraw should take well under 50 ms in a browser. Keep what does not depend on the controls from one redraw to the next, as both examples do.
 - **Tested against something known.** A closed form, an exact mean, or the same quantity measured on fresh samples. A formula from a paper is tested against the statement note that quotes it.
 - **Honest labels.** The legend says which series is a limit and which is a simulation, with its size. Symbols are the wiki's (rule 9); `*p*` in a title or a name sets a variable in italics.
+- **A title that says what is plotted.** A page shows a figure closed, as one line with this title, and the reader opens it. The title is all they have to decide by.
 
-Look at the figure in the preview in a wide and a narrow window, in the light and the dark scheme, with the pointer and with the arrow keys.
+Open the figure in the preview and look at it in a wide and a narrow window, in the light and the dark scheme, with the pointer and with the arrow keys.
 
 ### Adding an experiment
 

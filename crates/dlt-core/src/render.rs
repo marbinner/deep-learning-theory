@@ -806,9 +806,14 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                             // The figure is computed for the page only, not for the pass
                             // that reads the note.
                             let frame = if env.notation.is_some() { figure.frame() } else { String::new() };
+                            // A figure is closed until the reader opens it, so that it does
+                            // not stand between two paragraphs of the text.
                             out.push(Event::Html(
-                                format!("<figure class=\"widget\" data-widget=\"{id}\">{frame}<figcaption>{caption}</figcaption></figure>")
-                                    .into(),
+                                format!(
+                                    "<details class=\"widget\" data-widget=\"{id}\"><summary>{}</summary><figure>{frame}<figcaption>{caption}</figcaption></figure></details>",
+                                    figure.summary()
+                                )
+                                .into(),
                             ));
                         }
                     }
