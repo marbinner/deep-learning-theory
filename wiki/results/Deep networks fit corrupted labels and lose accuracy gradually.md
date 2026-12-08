@@ -3,13 +3,13 @@ type: result
 summary: Standard image classifiers fit CIFAR-10 perfectly at every level of label corruption, and their test error rises gradually to chance as corruption increases.
 rigor: empirical
 provenance: published
-source: "[[zhang2017rethinking]]"
+source: "[[zhang2017understanding]]"
 locator: "Section 2.1 and Figure 1"
 about: ["[[Benign overfitting]]"]
 review: draft
 ---
 
-On CIFAR-10, the Inception network, AlexNet and a one-hidden-layer multilayer perceptron are trained after a fraction of the training labels is replaced, independently for each example, by a uniformly random class. At every fraction, from no corruption to complete random labels, the networks reach zero training error. The test error after convergence rises with the fraction of corrupted labels and approaches 90%, the error of random guessing on CIFAR-10, as the fraction tends to one. The curves are reported in Figure 1 of [[zhang2017rethinking]].
+On CIFAR-10, the Inception network, AlexNet and a one-hidden-layer multilayer perceptron are trained after a fraction of the training labels is replaced, independently for each example, by a uniformly random class. At every fraction, from no corruption to complete random labels, the networks reach zero training error. The test error after convergence rises with the fraction of corrupted labels and approaches 90%, the error of random guessing on CIFAR-10, as the fraction tends to one. The curves are reported in Figure 1 of [[zhang2017understanding]].
 
 Thus a perfect fit to partly corrupted labels is compatible with a test error well below chance: the harm from wrong labels grows steadily with their number. This is the empirical regularity that [[bartlett2020benign]] call benign overfitting and try to explain in linear regression.
 
