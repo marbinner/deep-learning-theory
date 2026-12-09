@@ -5,6 +5,7 @@ status: open
 provenance: published
 source: "[[nakkiran2021deep]]"
 locator: "Hypothesis 1"
+independent-of: [initialization, objective, algorithm, regime]
 uses: ["[[Effective model complexity]]"]
 about: ["[[Double descent]]"]
 review: draft
@@ -34,4 +35,5 @@ If $\mathrm{EMC}_{\mathcal{D},\epsilon}(\mathcal{T})\approx n$, then a perturbat
 
 ## Remarks
 
-The authors call the statement a hypothesis and say that it is informal: "sufficiently smaller" and "sufficiently larger" have no formal specification, and the width of the critical interval depends on the distribution and the training procedure in ways they do not completely understand. The evidence they give for it is experimental.
+- The hypothesis is stated for any training procedure, which takes in the initialization, the objective and the algorithm, and it speaks of every relation between the effective complexity and the number of samples. It restricts the data to natural distributions and the model to neural networks, and defines neither term, so this page names no condition on the data, the target or the architecture.
+- The authors call the statement a hypothesis and say that it is informal: "sufficiently smaller" and "sufficiently larger" have no formal specification, and the width of the critical interval depends on the distribution and the training procedure in ways they do not completely understand. The evidence they give for it is experimental.

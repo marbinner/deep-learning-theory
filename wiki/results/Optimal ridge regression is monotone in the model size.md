@@ -6,15 +6,26 @@ kind: theorem
 provenance: published
 source: "[[nakkiran2021optimal]]"
 locator: "Theorem 3"
-assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]"]
+assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]", "[[Linear regression (definition)]]", "[[Optimally tuned ridge penalty]]", "[[Exact minimizer of the training objective]]"]
+independent-of: [initialization, regime]
 about: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Let the inputs be [[isotropic Gaussian covariates]] in $\mathbb{R}^d$ and let the labels follow a [[linear model with additive noise]] in which the noise is Gaussian with variance $\sigma^2$. A model of size $p \le d$ multiplies each input by a random $p \times d$ matrix with orthonormal rows and fits ridge regression to the $n$ projected inputs. Let $\bar R$ be the expected test risk, averaged over the projection and the training set, and let $\hat\beta_p^{\mathrm{opt}}$ be the ridge estimator whose penalty $\lambda \ge 0$ minimizes $\bar R$ for that $p$. Then for every $d$, every $p < d$, every $n$, every $\sigma > 0$ and every coefficient vector,
+Let the inputs be [[isotropic Gaussian covariates]] in $\mathbb{R}^d$ and let the labels follow a [[linear model with additive noise]] in which the noise is Gaussian with variance $\sigma^2$. A model of size $p \le d$ multiplies each input by a random $p \times d$ matrix with orthonormal rows and fits ridge regression to the $n$ projected inputs. Let $\bar R$ be the expected test risk, averaged over the projection and the training set, and let $\hat\beta_p^{\mathrm{opt}}$ be the ridge estimator of [[Linear regression (definition)|linear regression]] on the projected inputs, the [[Exact minimizer of the training objective|exact minimizer]] of the penalized squared error, with the [[optimally tuned ridge penalty]]: the penalty $\lambda \ge 0$ that minimizes $\bar R$ for that $p$. Then for every $d$, every $p < d$, every $n$, every $\sigma > 0$ and every coefficient vector,
 
 $$\bar R\left(\hat\beta_{p+1}^{\mathrm{opt}}\right) \le \bar R\left(\hat\beta_p^{\mathrm{opt}}\right).$$
+
+```quote
+Theorem 3.
+
+In the setting above, the expected test risk of the optimally-regularized model is monotonic in the model size $d$.
+
+That is, for all $p\in\mathbb{N},\theta\in\mathbb{R}^{p},d\leq p,n\in\mathbb{N},\sigma>0$, we have
+
+$$\overline{R}(\hat{\beta}^{\textup{opt}}_{d+1})\leq\overline{R}(\hat{\beta}^{\textup{opt}}_{d})$$
+```
 
 ## Proof
 

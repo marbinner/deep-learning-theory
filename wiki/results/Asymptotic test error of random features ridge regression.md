@@ -6,15 +6,14 @@ kind: theorem
 provenance: published
 source: "[[mei2022generalization]]"
 locator: "Theorem 2"
-assumes: ["[[Inputs uniform on the sphere]]", "[[Proportional asymptotics]]"]
-uses: ["[[Random features model (definition)]]"]
+assumes: ["[[Inputs uniform on the sphere]]", "[[Linear target plus a Gaussian process]]", "[[Random features model (definition)]]", "[[First-layer weights uniform on the sphere]]", "[[Exact minimizer of the training objective]]", "[[Proportional asymptotics]]"]
 explains: ["[[Double descent]]"]
 models: ["[[Random features model]]"]
 frameworks: ["[[Random matrix theory]]"]
 review: draft
 ---
 
-Fit the [[Random features model (definition)|random features model]] with $m$ features by ridge regression with a fixed penalty $\lambda > 0$, on $n$ samples with [[inputs uniform on the sphere]] of radius $\sqrt{d}$. Draw the first-layer weights uniformly from the same sphere, and assume [[proportional asymptotics]] with $m/d \to \psi_1$ and $n/d \to \psi_2$. Let the labels be $y = f^\star(x) + \varepsilon$, where the noise $\varepsilon$ has mean zero, variance $\sigma^2$ and a finite fourth moment, and the target $f^\star$, which may change with $d$, is the sum of a constant, a linear function whose coefficient vector has squared norm tending to $F_1^2$, and a non-linear part that is a centred isotropic Gaussian process with variance tending to $F_\star^2$. Let the activation $\varphi$ be weakly differentiable, with $\varphi$ and its weak derivative bounded by an exponential.
+Fit the [[Random features model (definition)|random features model]] with $m$ features by ridge regression with a fixed penalty $\lambda > 0$, on $n$ samples with [[inputs uniform on the sphere]] of radius $\sqrt{d}$, and let the fitted coefficients be the [[Exact minimizer of the training objective|exact minimizer]] of the ridge objective. Take [[first-layer weights uniform on the sphere|first-layer weights that are uniform on the same sphere]], and assume [[proportional asymptotics]] with $m/d \to \psi_1$ and $n/d \to \psi_2$. Let the labels follow a [[linear target plus a Gaussian process]]: $y = f^\star(x) + \varepsilon$, where the noise $\varepsilon$ has mean zero, variance $\sigma^2$ and a finite fourth moment, and the target $f^\star$, which may change with $d$, is the sum of a constant, a linear function whose coefficient vector has squared norm tending to $F_1^2$, and a non-linear part that is a centred isotropic Gaussian process with variance tending to $F_\star^2$. Let the activation $\varphi$ be weakly differentiable, with $\varphi$ and its weak derivative bounded by an exponential.
 
 Then the test error $R_{\mathrm{RF}}$, the mean squared error of the fitted model against $f^\star$ on a new input, satisfies
 
