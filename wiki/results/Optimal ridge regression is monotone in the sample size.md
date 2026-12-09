@@ -8,7 +8,7 @@ source: "[[nakkiran2021optimal]]"
 locator: "Theorem 1"
 assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]", "[[Linear regression (definition)]]", "[[Optimally tuned ridge penalty]]", "[[Exact minimizer of the training objective]]"]
 independent-of: [initialization, regime]
-about: ["[[Double descent]]"]
+excludes: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---

@@ -7,7 +7,7 @@ source: "[[nakkiran2021deep]]"
 locator: "Sections 5 to 7"
 assumes: ["[[CIFAR-10]]", "[[CIFAR-100]]", "[[IWSLT 2014 German-English]]", "[[WMT 2014 English-French]]", "[[Uniform label noise]]", "[[PyTorch default initialization]]", "[[Cross-entropy loss]]", "[[Adam]]", "[[Stochastic gradient descent (definition)]]"]
 supports: ["[[Generalized double descent hypothesis]]"]
-about: ["[[Double descent]]"]
+shows: ["[[Double descent]]"]
 architectures: ["[[Convolutional networks]]", "[[Transformers]]"]
 review: draft
 ---

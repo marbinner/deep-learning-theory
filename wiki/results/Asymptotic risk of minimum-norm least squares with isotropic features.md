@@ -8,7 +8,8 @@ source: "[[hastie2022surprises]]"
 locator: "Theorem 1 and Proposition 2"
 assumes: ["[[Linear model with additive noise]]", "[[Isotropic features with independent entries]]", "[[Linear regression (definition)]]", "[[Minimum-norm least squares estimator]]", "[[Proportional asymptotics]]"]
 independent-of: [initialization]
-uses: ["[[Out-of-sample prediction risk]]"]
+quantity: ["[[Out-of-sample prediction risk]]"]
+shows: ["[[Double descent]]"]
 explains: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 frameworks: ["[[Random matrix theory]]"]
