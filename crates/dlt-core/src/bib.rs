@@ -190,7 +190,7 @@ pub fn bibtex(paper: &Note) -> String {
 
 /// Text as BibTeX wants it: the characters that TeX reads as commands are escaped, and a dash
 /// between page numbers is written as TeX writes it. Formulas are left alone.
-fn escape(text: &str) -> String {
+pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut in_math = false;
     for c in text.chars() {

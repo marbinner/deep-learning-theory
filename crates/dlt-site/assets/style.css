@@ -799,4 +799,6 @@ a.author:hover { color: var(--link); }
 .body .author-list ul { margin: 0.1rem 0 0; padding-left: 1.2rem; list-style: none; }
 .bibtex { margin-top: 1.5rem; font-size: 0.9rem; }
 .bibtex summary { color: var(--muted); cursor: pointer; }
+.cite-page p { margin: 0.5rem 0 0; overflow-wrap: anywhere; line-height: 1.5; }
+.cite-page .cite-words { color: var(--muted); }
 .bibtex pre { margin: 0.5rem 0 0; padding: 0.6rem 0.8rem; overflow-x: auto; border: 1px solid var(--border-soft); background: var(--surface); font-family: var(--mono); font-size: 0.8rem; line-height: 1.45; }

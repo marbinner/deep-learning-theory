@@ -81,6 +81,7 @@ impl Site {
             branch: "main".to_string(),
             vault: "wiki".to_string(),
             nav: Vec::new(),
+            doi: None,
             root: self.dir.clone(),
             file: "site.yaml".to_string(),
         }
@@ -654,6 +655,72 @@ fn the_site_says_what_is_known_and_in_which_setting() {
     assert!(table.contains(">Article</a>") && table.contains(">1 proved</span>"), "{table}");
     // A page with no result on its subject has no such table.
     assert!(!site.page("wiki/models/index.html").contains("id=\"known\""));
+}
+
+#[test]
+fn a_page_says_how_to_cite_the_version_that_was_read() {
+    let site = Site::new("cite");
+    // Without a history and an address there is no version to name: the citation is the title.
+    let page = site.page("wiki/article/index.html");
+    let cite = part(&page, "<summary>Cite this page</summary>", "</details>");
+    assert!(
+        cite.contains("<p>Test contributors. &quot;Article.&quot; Test. wiki/article/</p>"),
+        "{cite}"
+    );
+    assert!(cite.contains("@misc{dlt-article,") && !cite.contains("ersion"), "{cite}");
+
+    // With both, it names the commit and keeps the address of the file at that commit.
+    site.write(
+        "results/Our bound.md",
+        "---\ntype: result\nsummary: A new bound.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] is at most one.\n\n## Proof\n\nDirect.\n",
+    );
+    site.git(&["init", "-q", "-b", "main"]);
+    site.git(&["add", "wiki"]);
+    site.git(&["commit", "-q", "-m", "Write the wiki"]);
+    let cfg = Config {
+        base_url: "https://example.org/dlt/".to_string(),
+        repo_url: "https://example.org/repo".to_string(),
+        doi: Some("10.1234/dlt".to_string()),
+        ..site.config()
+    };
+    site.build_as(&cfg, "out", None);
+    let head = String::from_utf8(
+        std::process::Command::new("git")
+            .current_dir(&site.dir)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap();
+    let (head, short) = (head.trim(), &head[..7]);
+    let page = site.page("wiki/article/index.html");
+    let cite = part(&page, "<summary>Cite this page</summary>", "</details>");
+    assert!(
+        cite.contains(&format!("Test contributors. &quot;Article.&quot; Test, version {short} of ")),
+        "{cite}"
+    );
+    assert!(cite.contains("The wiki changes."), "{cite}");
+    assert!(cite.contains("https://example.org/dlt/wiki/article/ doi:10.1234/dlt."), "{cite}");
+    assert!(
+        cite.contains(&format!(
+            "This version: https://example.org/repo/blob/{head}/wiki/concepts/Article.md</p>"
+        )),
+        "{cite}"
+    );
+    assert!(cite.contains(&format!("  version      = {{{short}}},")), "{cite}");
+    assert!(cite.contains("  doi          = {10.1234/dlt},"), "{cite}");
+    assert!(cite.contains("cite the paper that it comes from as well"), "{cite}");
+    // Work that was first published here has an author, and its file name has a space.
+    let page = site.page("wiki/our-bound/index.html");
+    let cite = part(&page, "<summary>Cite this page</summary>", "</details>");
+    assert!(cite.contains("<p>A model 1.0. &quot;Our bound.&quot; Test, version"), "{cite}");
+    assert!(cite.contains("/wiki/results/Our%20bound.md"), "{cite}");
+    assert!(cite.contains("  author       = {{A model 1.0}},"), "{cite}");
+    assert!(cite.contains("has not been peer reviewed"), "{cite}");
+    // A paper is cited as the paper, and a hub is not cited.
+    assert!(!site.page("wiki/smith2020result/index.html").contains("Cite this page"));
+    assert!(!site.page("wiki/topic/index.html").contains("Cite this page"));
 }
 
 #[test]

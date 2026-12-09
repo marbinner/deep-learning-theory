@@ -695,6 +695,7 @@ mod tests {
                 branch: "main".to_string(),
                 vault: "wiki".to_string(),
                 nav: Vec::new(),
+                doi: None,
                 root: self.dir.clone(),
                 file: "site.yaml".to_string(),
             }

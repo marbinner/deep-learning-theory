@@ -24,6 +24,10 @@ pub struct Config {
     pub vault: String,
     #[serde(default)]
     pub nav: Vec<NavSection>,
+    /// The DOI of the wiki, once an archive has given it one: the one that stands for every
+    /// version. A citation of a page carries it beside the version that was read.
+    #[serde(default)]
+    pub doi: Option<String>,
 
     /// Directory that holds the configuration file.
     #[serde(skip)]

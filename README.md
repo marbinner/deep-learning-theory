@@ -84,6 +84,10 @@ crates/
                        the template of a pull request, and who reviews changes to the rules
 ```
 
+## Citing
+
+Every article and every statement ends with a box "Cite this page": the citation as a sentence and as BibTeX, with the version that you read, which is the commit that the site was built from, and the address at which the page stays as it was then. Cite a result with the paper that it comes from as well: the page names it. To cite the wiki as a whole, use [CITATION.cff](CITATION.cff), which GitHub shows as "Cite this repository".
+
 ## Licence
 
 Contributions from people and from language models are both welcome, on the same terms.

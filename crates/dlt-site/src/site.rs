@@ -644,7 +644,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          for the page at `wiki/<name>/` it is `wiki/<name>.md`. \
          Beside it, every article and every statement has `wiki/<name>.pack.md`: the page with what it depends on, in one file. \
          The statements that the page shows are written out where it shows them, and the definitions, assumptions and results that those rest on, \
-         the symbols, what is known on the subject and the references follow. To ask about one page, read its pack and not the whole wiki.\n",
+         the symbols, what is known on the subject and the references follow. To ask about one page, read its pack and not the whole wiki.\n\
+         \nTo cite a page, name the version that you read: the box \"Cite this page\" at the end of every article and statement \
+         has the citation with the commit and its day, as a sentence and as BibTeX. A result is cited with the paper that it comes from.\n",
     );
     if !cfg.repo_url.is_empty() {
         let raw = cfg.repo_url.replace("https://github.com/", "https://raw.githubusercontent.com/");

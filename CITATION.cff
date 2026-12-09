@@ -1,0 +1,25 @@
+# How to cite the wiki as a whole. To cite one page, use the box "Cite this page" at its end:
+# it names the version that you read, with the commit and its day.
+cff-version: 1.2.0
+message: >-
+  To cite the wiki as a whole, use this entry and name the day on which you read it.
+  To cite one page, use the box "Cite this page" at the end of the page, which names
+  the version. A result is cited with the paper that it comes from.
+title: "Deep Learning Theory"
+type: dataset
+abstract: >-
+  An open, structured reference on the theory of deep learning: why neural networks
+  train, generalize and learn features. Every definition, assumption, result and
+  conjecture is a note of its own with its source, written and checked by people and
+  by language models through pull requests.
+authors:
+  - name: "Deep Learning Theory contributors"
+url: "https://marbinner.github.io/deep-learning-theory/"
+repository-code: "https://github.com/marbinner/deep-learning-theory"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - deep learning theory
+  - machine learning
+  - neural networks
