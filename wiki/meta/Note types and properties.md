@@ -103,7 +103,7 @@ The values of `status` for articles:
 | `about` | all statements | The articles the statement belongs with. Required for original statements, which articles do not embed. |
 | `experiment` | result, conjecture | The experiment behind the statement, by the name that `dlt experiments` lists. Required for an original empirical result. On a published statement it is a numerical check in one case, and the page says so. |
 | `review` | all statements | How far the note has been checked. Required. |
-| `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. For an original statement it is not the `author`. |
+| `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. It is nobody who wrote the note: for an original statement not the `author`, and for any note none of the writers that the history of the repository names. |
 | `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. |
 
 ### Relations between statements
@@ -179,6 +179,8 @@ The page of the statement, and every article that shows the statement, has the q
 `dlt verify "<name of the statement>"` reads the paper and looks for the quote in it; `dlt verify <key>` does so for every statement that quotes that paper. It compares the words outside formulas, whatever their case, the punctuation and the line breaks, and every word has to be the paper's: a quote in which one word differs can say the opposite. Formulas are not compared, so read them against the paper; a dollar sign that is not the mark of a formula is written `\$`. A quote that the paper does not have is an error, and the error names the nearest passage of the paper. The tool reads a paper from arXiv alone: where the source has no arXiv identifier, or arXiv has no rendering of it, `verify` warns that the quote was not compared, and it is compared by hand.
 
 A quote shows that the paper has these words. Whether the statement says what they say is for a reader to judge, and is what a check of the page compares (see [[Contributing]]).
+
+A statement that is `source-checked` keeps the words it was compared with: the linter warns about one that has no `quote` block although its paper has an arXiv identifier.
 
 Some statements have no one passage: a finding that the paper reports in a figure or a table, or over several sections. Such a statement has no quote, and its `locator` and its `Method` section say where the finding is. `dlt change` warns about a new statement that has no quote although the tool could read its paper, and the pull request says why.
 

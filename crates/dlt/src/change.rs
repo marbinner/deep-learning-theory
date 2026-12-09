@@ -16,9 +16,10 @@ use anyhow::{Context, Result, bail};
 
 use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
-use dlt_core::model::{Diagnostic, NoteType, Severity};
+use dlt_core::model::{Diagnostic, NoteType, Severity, contributor};
 use dlt_core::quote;
 use dlt_core::vault::Vault;
+use dlt_site::history::History;
 
 /// Where a diagnostic about the description points.
 const DESCRIPTION: &str = "pull request description";
@@ -45,6 +46,8 @@ pub struct File {
     pub status: Status,
     /// What the file held before, for a note that was there before.
     pub before: Option<String>,
+    /// Who had written the note before the change, as far as the history says.
+    pub writers: Vec<String>,
 }
 
 /// A change: the files that differ from the branch the change is meant for.
@@ -114,6 +117,12 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
         }
     };
 
+    // Who wrote each note up to where the change starts: the change itself writes nothing yet.
+    let history = History::read_at(cfg, Some(start));
+    let writers = |path: &str| {
+        if is_note(path) { history.writers(path) } else { Vec::new() }
+    };
+
     let mut files = Vec::new();
     let listing = git(root, &["diff", "--name-status", "-M", "-z", start])?;
     let mut parts = listing.split('\0').filter(|part| !part.is_empty());
@@ -124,11 +133,13 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
                 path: path.to_string(),
                 status: Status::Added,
                 before: None,
+                writers: Vec::new(),
             },
             Some('D') => File {
                 path: path.to_string(),
                 status: Status::Removed,
                 before: before(path),
+                writers: writers(path),
             },
             Some('R') => {
                 // A rename is listed as the old path and then the new one.
@@ -137,12 +148,14 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
                     path: to.to_string(),
                     status: Status::Renamed(path.to_string()),
                     before: before(path),
+                    writers: writers(path),
                 }
             }
             _ => File {
                 path: path.to_string(),
                 status: Status::Modified,
                 before: before(path),
+                writers: writers(path),
             },
         };
         files.push(file);
@@ -156,6 +169,7 @@ pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
             path: path.to_string(),
             status: Status::Added,
             before: None,
+            writers: Vec::new(),
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
@@ -408,6 +422,22 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                         was.as_deref().unwrap_or("unset"),
                         note.checked_by.as_deref().unwrap_or("nobody named")
                     ));
+                    // Whoever checks a note opened what it was compared with, and says so.
+                    cited.extend(cites_of(i));
+                    // A note is checked by somebody other than those who wrote it.
+                    if let Some(checker) = note.checked_by.as_deref()
+                        && file.writers.iter().any(|writer| contributor(writer) == contributor(checker))
+                    {
+                        diagnostics.push(Diagnostic::error(
+                            "checked-by-writer",
+                            path,
+                            Some(1),
+                            format!(
+                                "`checked-by` names {checker}, and the history of the repository names the same as a writer of this note (it was written by {}). A note is checked by somebody other than its writers: another person, or another model. Leave `review` and `checked-by` as they were",
+                                file.writers.join(", ")
+                            ),
+                        ));
+                    }
                 }
                 // An edit to a page that somebody checked, by somebody else: what the check
                 // covered may not be what the page says now.
@@ -686,6 +716,7 @@ mod tests {
             path: path.to_string(),
             status,
             before: before.map(str::to_string),
+            writers: Vec::new(),
         }
     }
 
@@ -854,6 +885,34 @@ mod tests {
             "{:?}",
             report.summary
         );
+    }
+
+    #[test]
+    fn a_note_is_checked_by_somebody_who_did_not_write_it() {
+        let fixture = Fixture::new("checker");
+        fixture.article("source-checked", "checked-by: Model Two 2.0\n");
+        let before = "---\ntype: concept\nreview: draft\n---\nShown by [[smith2020result]].\n";
+        let checked = |writers: &[&str]| {
+            let mut file = file("wiki/concepts/Article.md", Status::Modified, Some(before));
+            file.writers = writers.iter().map(|name| name.to_string()).collect();
+            vec![file]
+        };
+        // Written by one model and checked by another. The description names what the note was
+        // compared with, although the note cited that paper before.
+        let report = fixture.examine(checked(&["Model One 1.0"]), None);
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        assert_eq!(report.sources, ["smith2020result: A result (arXiv:2001.00001)"]);
+        let unlisted = GOOD.replace("- smith2020result, arXiv:2001.00001", "none");
+        assert_eq!(
+            codes(&fixture.examine(checked(&["Model One 1.0"]), Some(&unlisted))),
+            ["source-not-listed"]
+        );
+        // Checked by the model that wrote it, whatever the history adds to its name.
+        let report = fixture.examine(checked(&["Model One 1.0", "model two 2.0 (a run) <two@example.org>"]), None);
+        assert_eq!(codes(&report), ["checked-by-writer"]);
+        assert!(report.diagnostics[0].message.contains("Model One 1.0, model two 2.0"));
+        // A history that names nobody cannot object.
+        assert!(codes(&fixture.examine(checked(&[]), None)).is_empty());
     }
 
     #[test]

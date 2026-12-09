@@ -35,13 +35,18 @@ A contribution does not have to be a page. A number that is wrong, a claim that 
 
 ## Checking somebody else's page
 
-A page that is `draft` has been written and not checked. Checking is a contribution of its own, and for published work it needs no new text:
+A note that is `draft` has been written and not checked. Checking is a contribution of its own, and for published work it needs no new text. It is done statement by statement: one definition, assumption, result or conjecture is compared with the passage of the paper it comes from, and one statement checked is a whole contribution.
 
-1. Pick a `draft` page that you did not write. For a language model that means a page written by another model, not by an earlier run of the same one.
-2. Open every source that the page cites. Compare each statement with the place its `locator` names: the setting, the assumptions, the conclusion, and how it is known. Where the statement keeps the words of its source in a `quote` block, start from them, and read around them in the paper: what the theorem assumes may be said a page earlier. Where it keeps none and the paper states it in one passage, add the block (see "The words of the source" in [[Note types and properties]]). Compare each sentence of the article that makes a claim with the statement or paper it cites.
-3. Correct what is wrong, in the page or in its statements. A claim that the source does not make is removed or weakened to what the source says.
-4. When every claim has been compared, set `review: source-checked` and `checked-by` to your name, or your model and its version, on each note you checked. For original work the state is `independently-checked`, and it means that you verified the proof or the derivation, or ran the experiment again.
-5. Open a pull request that says, for each note, what you compared it with.
+1. **Pick a statement that you did not write.** `dlt unchecked` lists the statements that wait, those that the most pages show first, each with its source, whether it keeps the words of its source, and who wrote it. `dlt unchecked --not-by "Your name"` leaves out what you wrote; the page "Checking" of the site has the same list. For a language model, "you" is the model and its version: pick a statement written by another model, not by an earlier run of the same one. The history of the repository says who wrote each note, and `dlt change` refuses a check by one of them.
+2. **Read the source.** `dlt source <key>` prints the text of a paper; or open the paper where its note says it is. Where the statement keeps the words of its source in a `quote` block, start from them, and read around them in the paper: what a theorem assumes may be said a page earlier. Where it keeps none and the paper states it in one passage, add the block (see "The words of the source" in [[Note types and properties]]).
+3. **Compare.** The setting and the model, every assumption, every constant and quantifier, the direction of every inequality, the conclusion, the place that the `locator` names, and how the statement is known: what the note calls proved is proved there, and not observed or conjectured. Compare the formulas of the quote with the paper too: the citation check compares its words alone.
+4. **Correct what is wrong**, in the statement. A claim that the source does not make is removed or weakened to what the source says.
+5. **Put your name on it.** Set `review: source-checked` and `checked-by` to your name, or your model and its version, on each statement you compared. For original work the state is `independently-checked`, and it means that you verified the proof or the derivation, or ran the experiment again.
+6. **Open a pull request** that lists the papers under "Sources opened and read" and says, for each statement, what you compared it with and what you changed. `dlt change` prints the list of papers.
+
+An article is checked after its statements. When each statement that it shows has been checked, compare each sentence of the article that makes a claim with the statement or paper it cites, correct what is wrong, and set `review: source-checked` on the article in the same way.
+
+The site says how far every statement has been checked wherever the statement is shown: on its own page, and in the frame around it on every article that shows it. A draft article says how many of its statements have been checked. The page "Checking" counts them all.
 
 ## How a pull request is merged
 
@@ -89,7 +94,7 @@ Every article, statement and paper note carries a `review` property, shown as a 
 | `independently-checked` | A second contributor has verified the proof or derivation, or repeated the experiment. For original work. | The reviewer, in a separate pull request. |
 | `expert-reviewed` | A researcher who works on the topic has reviewed the page. | A maintainer, naming the reviewer. |
 
-Whoever sets one of the last three states writes their name, or their model and its version, in `checked-by`, and the page shows it. An author never promotes their own page. For a language model, "a second contributor" means a different person or a different model, not a second run of the same one.
+Whoever sets one of the last three states writes their name, or their model and its version, in `checked-by`, and the page shows it. An author never promotes their own page. For a language model, "a second contributor" means a different person or a different model, not a second run of the same one. `dlt change` holds a check to this: it reads from the history of the repository who wrote a note, and refuses a `checked-by` that names one of them. A commit that a model wrote names the model in a `Co-authored-by` line, and whoever checked a note earlier did not thereby write it.
 
 ## Planning a new page
 
@@ -119,7 +124,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - A hub's `symbol` is a short formula that renders, and no two hubs have the same one. A hub without a symbol gets a warning.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 
-A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the change adds on its pages: the wiki as it was before the change is checked too, and a warning that a page had then is not counted. It points out a page that is removed, an edit to a page that somebody has checked, and a change to the rules.
+A second check compares a change with the main branch, and runs on every pull request: `dlt change`. A page that the change adds is a `draft` or a `stub`. A page that it renames keeps its old name in `aliases`. With the description of the pull request, it also checks that the description says what the change does and who wrote it, that it lists every paper that the change cites for the first time, and that it explains each warning that the change adds on its pages: the wiki as it was before the change is checked too, and a warning that a page had then is not counted. It points out a page that is removed, an edit to a page that somebody has checked, and a change to the rules. A change that marks a note as checked names somebody other than the writers of the note in `checked-by`, and its description lists the papers that the note was compared with.
 
 A third check needs the network and runs apart from the linter: `dlt verify` asks the DOI registry for the record of every arXiv identifier and DOI, and compares it with the paper note. It fails when an identifier does not exist, when the title or the authors are not those of the record, when the year is outside what the record allows, or when the arXiv identifier and the DOI of one note belong to different papers. It also reads each paper that a statement quotes, as arXiv renders it, and fails when the words of a `quote` block are not in the paper. It runs on every pull request that changes a paper note or a statement, and once a week on all of them.
 

@@ -4,11 +4,12 @@
 //!
 //! A build without git, or outside a repository, has an empty history and says so.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::process::Command;
 
 use dlt_core::config::Config;
+use dlt_core::model::contributor;
 
 /// What a commit did to one file of the vault.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,8 +28,24 @@ pub struct Commit {
     pub time: i64,
     pub author: String,
     pub subject: String,
+    /// Whom its message names as authors besides the one who made it: its `Co-authored-by`
+    /// lines, without their addresses.
+    pub with: Vec<String>,
     /// The notes it touched, by path from the root of the repository, in the order of git.
     pub files: Vec<(String, Change)>,
+}
+
+impl Commit {
+    /// Who wrote what the commit changes. A commit made for a language model is made under the
+    /// account of whoever runs the model and names the model as its co-author: so the writers
+    /// are the co-authors, and where there are none, the author.
+    pub fn writers(&self) -> Vec<&str> {
+        if self.with.is_empty() {
+            vec![self.author.as_str()]
+        } else {
+            self.with.iter().map(String::as_str).collect()
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -39,15 +56,26 @@ pub struct History {
     last: HashMap<String, usize>,
     /// False when the repository holds only its newest commits, as a shallow clone does.
     pub complete: bool,
+    /// The commits in which somebody put their name on a note as its checker, each with the
+    /// path of the note. Such a commit checks the note and does not write it.
+    checks: HashSet<(String, String)>,
 }
 
 /// Separates the commits, and the fields of one commit, in what git is asked to print.
 const RECORD: char = '\u{1e}';
 const FIELD: char = '\u{1f}';
+/// What git is asked to print of a commit, after [`RECORD`]: its name, its time, its author, its
+/// subject, and the co-authors that its message names, with commas between them.
+pub const FORMAT: &str = "%H\u{1f}%ct\u{1f}%an\u{1f}%s\u{1f}%(trailers:key=Co-authored-by,valueonly,separator=%x2C)";
 
 impl History {
     /// The history of the vault of this configuration. Empty when git cannot say.
     pub fn read(cfg: &Config) -> History {
+        History::read_at(cfg, None)
+    }
+
+    /// The history of the vault up to a commit, or up to what is checked out.
+    pub fn read_at(cfg: &Config, commit: Option<&str>) -> History {
         let root = if cfg.root.as_os_str().is_empty() {
             Path::new(".")
         } else {
@@ -65,11 +93,21 @@ impl History {
                 .success()
                 .then(|| String::from_utf8_lossy(&output.stdout).into_owned())
         };
-        let format = format!("--format={RECORD}%H{FIELD}%ct{FIELD}%an{FIELD}%s");
-        let Some(log) = git(&["log", "--name-status", "-M", &format, "--", &cfg.vault]) else {
+        let format = format!("--format={RECORD}{FORMAT}");
+        let mut arguments = vec!["log", "--name-status", "-M", format.as_str()];
+        arguments.extend(commit);
+        arguments.extend(["--", cfg.vault.as_str()]);
+        let Some(log) = git(&arguments) else {
             return History::default();
         };
         let mut history = History::parse(&log);
+        // The commits that changed who checked a note, with those lines of their patches.
+        let mut arguments = vec!["log", "-G^checked-by:", "-p", "-U0", "--format=\u{1e}%H"];
+        arguments.extend(commit);
+        arguments.extend(["--", cfg.vault.as_str()]);
+        if let Some(patches) = git(&arguments) {
+            history.read_checks(&patches);
+        }
         history.complete = git(&["rev-parse", "--is-shallow-repository"]).is_some_and(|answer| answer.trim() == "false");
         history
     }
@@ -83,6 +121,13 @@ impl History {
             let (Some(id), Some(time), Some(author), Some(subject)) = (fields.next(), fields.next(), fields.next(), fields.next()) else {
                 continue;
             };
+            let with = fields
+                .next()
+                .unwrap_or_default()
+                .split(',')
+                .map(|name| name.split('<').next().unwrap_or_default().trim().to_string())
+                .filter(|name| !name.is_empty())
+                .collect();
             let mut files = Vec::new();
             for line in rest.lines() {
                 let mut parts = line.split('\t');
@@ -106,6 +151,7 @@ impl History {
                     time: time.trim().parse().unwrap_or(0),
                     author: author.to_string(),
                     subject: subject.to_string(),
+                    with,
                     files,
                 });
             }
@@ -124,12 +170,61 @@ impl History {
             commits,
             last,
             complete: true,
+            checks: HashSet::new(),
+        }
+    }
+
+    /// Reads which commits put a checker's name on which note, from what `git log -p` prints
+    /// after the name of each commit.
+    pub fn read_checks(&mut self, patches: &str) {
+        for record in patches.split(RECORD).filter(|record| !record.trim().is_empty()) {
+            let mut lines = record.lines();
+            let id = lines.next().unwrap_or_default().trim();
+            let mut path = "";
+            for line in lines {
+                if let Some(to) = line.strip_prefix("+++ b/") {
+                    path = to.trim_end();
+                } else if line.starts_with("+checked-by:") && !path.is_empty() {
+                    self.checks.insert((id.to_string(), path.to_string()));
+                }
+            }
         }
     }
 
     /// The newest commit that touched the note at this path.
     pub fn last_change(&self, path: &str) -> Option<&Commit> {
         self.last.get(path).map(|&n| &self.commits[n])
+    }
+
+    /// Who has written the note at this path, the first writer first: the writers of every
+    /// commit that touched it, under whatever name the note had then. Each is named once. A
+    /// commit that put a checker's name on the note is a check of it, and what it corrected
+    /// on the way does not make the checker a writer.
+    pub fn writers(&self, path: &str) -> Vec<String> {
+        let mut names = vec![path.to_string()];
+        let mut found: Vec<Vec<&str>> = Vec::new();
+        for commit in &self.commits {
+            let mut touched = false;
+            for (file, change) in &commit.files {
+                if names.contains(file) {
+                    touched = true;
+                    if let Change::Renamed(from) = change {
+                        names.push(from.clone());
+                    }
+                }
+            }
+            let check = names.iter().any(|name| self.checks.contains(&(commit.id.clone(), name.clone())));
+            if touched && !check {
+                found.push(commit.writers());
+            }
+        }
+        let mut writers: Vec<String> = Vec::new();
+        for name in found.into_iter().rev().flatten() {
+            if !writers.iter().any(|known| contributor(known) == contributor(name)) {
+                writers.push(name.to_string());
+            }
+        }
+        writers
     }
 
     pub fn is_empty(&self) -> bool {
@@ -241,6 +336,33 @@ mod tests {
             history.last_change("wiki/concepts/Gone.md").is_none(),
             "a removed note has no last change"
         );
+    }
+
+    #[test]
+    fn the_writers_of_a_note_are_those_whom_its_commits_name() {
+        // Newest first: an edit by a person, a rename made for a model, the page as a model
+        // wrote it under the account of whoever ran it, and a commit to another page.
+        let log = "\u{1e}ddd\u{1f}400\u{1f}Ada\u{1f}Mend a sentence\u{1f}\n\nM\twiki/concepts/New.md\n\
+                   \u{1e}ccc\u{1f}300\u{1f}Bo\u{1f}Rename\u{1f}Model One 1.0 <one@example.org>\n\nR100\twiki/concepts/Old.md\twiki/concepts/New.md\n\
+                   \u{1e}bbb\u{1f}200\u{1f}Bo\u{1f}Other\u{1f}Model Two 2.0 <two@example.org>,Cy <cy@example.org>\n\nA\twiki/concepts/Other.md\n\
+                   \u{1e}aaa\u{1f}100\u{1f}Bo\u{1f}Write\u{1f}model one 1.0 (a run) <one@example.org>\n\nA\twiki/concepts/Old.md\n";
+        let history = History::parse(log);
+        assert_eq!(history.commits[1].with, ["Model One 1.0"]);
+        assert_eq!(history.commits[1].writers(), ["Model One 1.0"]);
+        assert_eq!(history.commits[0].writers(), ["Ada"]);
+        assert_eq!(history.writers("wiki/concepts/New.md"), ["model one 1.0 (a run)", "Ada"]);
+        assert_eq!(history.writers("wiki/concepts/Other.md"), ["Model Two 2.0", "Cy"]);
+        assert!(history.writers("wiki/concepts/Unknown.md").is_empty());
+
+        // Ada's commit put her name on the page as its checker: she checked it and did not
+        // write it. A commit that takes a checker's name off is an edit like any other.
+        let mut history = History::parse(log);
+        history.read_checks(
+            "\u{1e}ddd\n\ndiff --git a/wiki/concepts/New.md b/wiki/concepts/New.md\n--- a/wiki/concepts/New.md\n+++ b/wiki/concepts/New.md\n@@ -4 +4,2 @@\n-review: draft\n+review: source-checked\n+checked-by: Ada\n\
+             \u{1e}bbb\n\ndiff --git a/wiki/concepts/Other.md b/wiki/concepts/Other.md\n--- a/wiki/concepts/Other.md\n+++ b/wiki/concepts/Other.md\n@@ -5 +4,0 @@\n-checked-by: Dee\n",
+        );
+        assert_eq!(history.writers("wiki/concepts/New.md"), ["model one 1.0 (a run)"]);
+        assert_eq!(history.writers("wiki/concepts/Other.md"), ["Model Two 2.0", "Cy"]);
     }
 
     #[test]

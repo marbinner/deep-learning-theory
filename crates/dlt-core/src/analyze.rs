@@ -659,6 +659,20 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 "the article has no picture: show a figure in it with a `widget` block (the first one stands at the top of the page), or name a figure with `image:`. `dlt figures` lists the figures".to_string(),
             ));
         }
+        // A statement that was compared with its source keeps the words it was compared with.
+        let readable = note
+            .linked("source")
+            .first()
+            .and_then(|link| vault.resolve(&link.target))
+            .is_some_and(|paper| vault.notes[paper].arxiv.is_some());
+        if note.kind.is_statement() && note.review.as_deref() == Some("source-checked") && readable && !note.has_quote() {
+            diags.push(Diagnostic::warning(
+                "checked-without-quote",
+                &note.display_path,
+                Some(1),
+                "the statement is `source-checked` and does not keep the words of its source: add the passage it was compared with in a `quote` block, or say in the pull request why the source has no one passage for it".to_string(),
+            ));
+        }
         // The home hub should list the note, so that hubs stay complete.
         if note.kind.is_knowledge() {
             for home in note.linked("home") {
