@@ -6,6 +6,7 @@ provenance: published
 source: "[[zhang2017understanding]]"
 locator: "Section 2.1 and Figure 1"
 about: ["[[Benign overfitting]]"]
+architectures: ["[[Convolutional networks]]", "[[Multilayer perceptron]]"]
 review: draft
 ---
 

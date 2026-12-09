@@ -7,6 +7,7 @@ source: "[[nakkiran2021deep]]"
 locator: "Sections 5 to 7"
 supports: ["[[Generalized double descent hypothesis]]"]
 about: ["[[Double descent]]"]
+architectures: ["[[Convolutional networks]]", "[[Transformers]]"]
 review: draft
 ---
 
