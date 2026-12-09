@@ -19,7 +19,7 @@ $$y_{n+1} + \sum_{k=1}^{L} \Delta A_k x_{n+1},$$
 on the squared error loss of the examples, where $\Delta A_k$ is the weight change of step $k$. The construction is the one-layer construction stacked $L$ times, so each layer performs one further step.
 
 ```quote
-The construction we put forth in Proposition 1, can be immediately stacked up over $K$ layers; in this case, the final prediction can be read out from the last layer as before by negating the $y$-entry of the last test token: [...] where $y_{k,N+1}$ are the test token values at layer $k$, $\Delta y_{k,N+1}$ the change in the $y$-entry of the test token after applying the $k$-th step of self-attention, and $\Delta W_{k}$ the $k$-th implicit change in the underlying linear model parameters $W$.
+The construction we put forth in Proposition 1, can be immediately stacked up over $K$ layers; in this case, the final prediction can be read out from the last layer as before by negating the $y$-entry of the last test token: [...] where $y_{k,N+1}$ are the test token values at layer $k$, and $\Delta y_{k,N+1}$ the change in the $y$-entry of the test token after applying the $k$-th step of self-attention, and $\Delta W_{k}$ the $k$-th implicit change in the underlying linear model parameters $W$.
 ```
 
 ## Proof
