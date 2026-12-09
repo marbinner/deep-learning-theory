@@ -963,7 +963,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         println!("  {place}");
                         for how in How::ALL {
                             for &statement in row.cell(how) {
-                                println!("    {:<11} {} [{}]", how.key(), notes[statement].name, source(statement));
+                                // A proof that the subject does not occur is not one of it.
+                                let says = dlt_site::conditions::stance(&vault, statement, topic.note);
+                                let excludes = if says.excludes { ", excludes it" } else { "" };
+                                println!("    {:<11} {} [{}{excludes}]", how.key(), notes[statement].name, source(statement));
                             }
                         }
                     } else {
