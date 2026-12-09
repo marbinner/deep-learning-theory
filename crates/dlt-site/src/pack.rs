@@ -312,6 +312,17 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, i: usize) -> String {
     out.push_str(&body(cfg, vault, note));
     out.push_str("\n\n---\n\n");
 
+    // Where a result or a conjecture holds, a row for each part of the setup.
+    if crate::conditions::has_setting(note) {
+        out.push_str("# Where the statement holds\n\n");
+        out.push_str(
+            "A row for each part of the setup, with the conditions that the statement holds under there. \
+             \"Not recorded\" is a gap in the note and no claim.\n\n",
+        );
+        out.push_str(&crate::conditions::setting_markdown(vault, an, i));
+        out.push('\n');
+    }
+
     let rests = rests_on(vault, an, i);
     if !rests.is_empty() {
         out.push_str("# What the page rests on\n\n");

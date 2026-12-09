@@ -369,6 +369,30 @@ details.callout > summary { cursor: pointer; }
 .how-empirical { color: var(--ok); }
 .how-heuristic, .how-conjectured { color: var(--warn); }
 .known-gaps li { margin: 0.3rem 0; }
+
+/* Where a statement holds: a row for each part of the setup. */
+.setting { clear: both; margin: 2rem 0 1rem; }
+.setting h2 { margin: 0 0 0.5rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); font-family: var(--serif); font-size: 1.5rem; font-weight: 400; }
+.setting h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
+.setting ul.page-list { padding-left: 0; list-style: none; }
+.setting-table { display: block; overflow-x: auto; margin: 0.75rem 0 1rem; border-collapse: collapse; font-size: 0.9rem; line-height: 1.45; }
+.setting-table th, .setting-table td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.setting-table th { min-width: 8rem; background: var(--surface); font-weight: 400; white-space: nowrap; }
+.setting-table td { min-width: 14rem; }
+.setting-table .unrecorded td { color: var(--muted); font-style: italic; }
+.setting-table .about-the-run th, .setting-table .about-the-run td { border-top: 2px solid var(--warn); }
+.setting-note { color: var(--muted); }
+.setting-through { color: var(--muted); font-size: 0.9em; }
+/* The conditions on one part of the setup: the weaker above the stronger. */
+.body ul.condition-tree { margin: 0.25rem 0 0.25rem 0.35rem; padding-left: 1.1rem; border-left: 2px solid var(--border-soft); list-style: none; }
+.body ul.condition-tree.top { margin: 1rem 0; padding-left: 0; border-left: 0; }
+.condition-tree li { margin: 0.6rem 0; }
+.condition-holds { margin: 0.15rem 0 0.3rem; font-size: 0.9rem; }
+.condition-holds summary { color: var(--muted); cursor: pointer; }
+.condition-holds .how { font-weight: 400; }
+.condition-holds p { margin: 0.4rem 0 0.6rem; }
+.parts-table td.number { text-align: right; font-variant-numeric: tabular-nums; }
+.parts-table td { min-width: 4rem; }
 .body .front-list { margin: 0.75rem 0 1.25rem; padding: 0; list-style: none; }
 .front-item { margin: 0 0 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: 4px; }
 .front-item.planned { border-style: dashed; }

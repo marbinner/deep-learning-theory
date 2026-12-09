@@ -66,7 +66,7 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 13] = [
+pub const SITE_PAGES: [SitePage; 14] = [
     SitePage {
         key: "graph",
         path: "graph/",
@@ -84,6 +84,12 @@ pub const SITE_PAGES: [SitePage; 13] = [
         path: "known/",
         title: "What is known",
         about: "Each topic by the setting its results are stated in: what is proved, what is derived heuristically, what is observed and what is conjectured.",
+    },
+    SitePage {
+        key: "conditions",
+        path: "conditions/",
+        title: "Conditions",
+        about: "Every condition that a result holds under, by the part of the setup it restricts: the data, the target, the architecture, the initialization, the objective, the algorithm and the regime.",
     },
     SitePage {
         key: "open",

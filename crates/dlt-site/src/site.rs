@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail};
 use include_dir::{Dir, include_dir};
 use serde_json::{Value, json};
 
+use crate::conditions;
 use crate::figures;
 use crate::graphs;
 use crate::history::{Change, History, Moment};
@@ -15,7 +16,7 @@ use crate::page::{self, Ctx};
 use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::{Config, SITE_PAGES};
-use dlt_core::model::{LINK_PROPS, NoteType};
+use dlt_core::model::{Axis, LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault};
 use dlt_search::{Entry, Index};
 
@@ -152,6 +153,14 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("checking/index.html", page::checking(&one_up).as_bytes())?;
     write("known/index.html", page::known(&one_up).as_bytes())?;
+    // The conditions that statements hold under: the parts of a setup, and a page for each.
+    write("conditions/index.html", conditions::index_page(&one_up).as_bytes())?;
+    for axis in Axis::ALL {
+        write(
+            &format!("{}index.html", conditions::axis_path(axis)),
+            conditions::axis_page(&two_up, axis).as_bytes(),
+        )?;
+    }
     write("open/index.html", page::open(&one_up).as_bytes())?;
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
@@ -496,6 +505,9 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     for page in &SITE_PAGES {
         entry(page.path, newest);
     }
+    for axis in Axis::ALL {
+        entry(&conditions::axis_path(axis), newest);
+    }
     for figure in dlt_figures::all() {
         entry(&format!("figures/{}/", figure.id), None);
     }
@@ -631,6 +643,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          a check confirms on every change that the paper has those words. \
          A result names the model system or the architecture it is stated for in `models` and `architectures`; \
          the page \"What is known\" puts every topic's results side by side, by setting and by how they are known. \
+         A result holds under conditions, each an assumption or a definition whose `axis` names the part of the setup it restricts \
+         (data, target, architecture, initialization, objective, algorithm, regime); the page \"Conditions\" lists them by part, \
+         the weaker above the stronger, and the page of a result says how it stands to each part. \
          The page \"What is open\" lists the open problems and the open conjectures, each with what states it precisely, \
          what is known so far, what speaks for it and against it, and the experiment that runs again. \
          `provenance: original` marks work first published here, which is not peer reviewed. \
