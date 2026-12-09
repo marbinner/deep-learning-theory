@@ -9,7 +9,7 @@ review: draft
 ---
 
 > [!claim]
-> Gradient descent moves the parameters a step against the gradient of the training objective. On an objective whose curvature is bounded above and below it converges, and with a constant step size below two over the upper curvature bound its progress has an exact worst-case rate; above that bound the iteration can diverge, which is the [[Edge of stability]].
+> Gradient descent moves the parameters a step against the gradient of the training objective. On an objective whose curvature is bounded above and below it converges, and with a constant step size below two over the upper curvature bound its progress has an exact worst-case rate; above that bound the iteration can diverge, and the [[Edge of stability|edge of stability]] is training that stays at this threshold.
 
 **Gradient descent** is the iteration that a trained network follows when its parameters are moved, at every step, a little against the gradient of the training objective on the whole training sample. It is the optimizer that the rest of this wiki assumes unless it says otherwise, and the questions it raises are the ones every optimizer inherits: how large the step may be, whether the iteration converges, and how fast. The answers depend on the curvature of the objective, which a network objective does not have a global bound on, so the statements below say where each holds. The continuous-time version, [[Gradient flow (definition)|gradient flow]], is gradient descent with the step size sent to zero.
 
