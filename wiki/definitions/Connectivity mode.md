@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: For one singular mode of the input-output correlation matrix, the pair of weight vectors that carry that mode into and out of the hidden layer.
 source: "[[saxe2013exact]]"
 locator: "Section 1.1"

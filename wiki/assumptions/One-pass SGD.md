@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Each training example is drawn independently from the data distribution and is visited once, so SGD is driven by fresh noise at every step.
+axis: algorithm
 source: "[[mei2018mean]]"
 locator: "Section 1, One-pass assumption"
 review: draft

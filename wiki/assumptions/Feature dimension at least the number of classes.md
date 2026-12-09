@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The dimension of the last-layer feature space is at least the number of classes, and strictly larger for the landscape result.
+axis: architecture
 source: "[[zhu2021geometric]]"
 locator: "Theorem 3.1 and Theorem 3.2"
 assumes: ["[[Unconstrained last-layer features]]"]

@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: A symmetric matrix is aligned with another when each eigenspace of the second is contained in an eigenspace of the first.
 source: "[[maennel2020what]]"
 locator: "Definition 1"

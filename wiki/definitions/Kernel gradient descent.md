@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: procedure
 summary: The evolution of a function under the negative gradient of a loss measured with a kernel, which is gradient descent in the reproducing kernel Hilbert space of that kernel.
+axis: algorithm
 source: "[[jacot2018neural]]"
 locator: "Section 3"
 review: draft

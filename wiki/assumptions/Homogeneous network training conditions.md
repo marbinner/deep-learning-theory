@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The regularity, homogeneity, exponential-tail loss and separability conditions under which the margin results for homogeneous networks are proved.
+axis: [architecture, objective, algorithm, trajectory]
 source: "[[lyu2020gradient]]"
 locator: "Section 4.1, Assumptions (A1)–(A4), (S1) and (S5)"
 uses: ["[[Homogeneous network]]"]

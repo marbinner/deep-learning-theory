@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Each weight matrix has nearly the same non-zero singular values as its neighbours, in that the difference of their two Gram matrices is small in Frobenius norm.
+axis: initialization
 source: "[[arora2019convergence]]"
 locator: "Definition 1"
 uses: ["[[Deep linear network (definition)]]"]

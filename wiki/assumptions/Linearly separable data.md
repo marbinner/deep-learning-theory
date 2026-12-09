@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Some weight vector gives every training example a positive margin, so a linear predictor can classify the data without an error.
+axis: [data, target]
 source: "[[soudry2018implicit]]"
 locator: "Assumption 1"
 review: draft

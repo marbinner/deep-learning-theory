@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The training set contains the same number of examples in every class.
+axis: data
 source: "[[papyan2020prevalence]]"
 locator: "Section 2.4"
 review: source-checked

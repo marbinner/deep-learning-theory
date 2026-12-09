@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: A two-layer ReLU network with a large width and a small initialization, trained by gradient descent on the squared loss, stays close to its linearization around initialization.
+axis: [architecture, initialization, objective, algorithm, regime]
 source: "[[cao2021understanding]]"
 locator: "Section 3.2 and Theorem 4.2"
 models: ["[[Two-layer network]]"]

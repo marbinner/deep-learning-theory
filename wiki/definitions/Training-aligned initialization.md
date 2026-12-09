@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: property
 summary: An initialization in which the composite map of a deep linear network has the singular vectors of the training data and one small singular value on every mode.
+axis: initialization
 source: "[[lampinen2019analytic]]"
 locator: "Section 3.1"
 uses: ["[[Input-output correlation matrix]]", "[[Deep linear network (definition)]]"]

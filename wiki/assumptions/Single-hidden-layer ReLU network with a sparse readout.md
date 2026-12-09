@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: A one-hidden-layer ReLU network whose first-layer weight vectors have norm at most one and whose readout has an L1 penalty, evaluated by its risk on the data distribution.
+axis: [architecture, objective]
 source: "[[freeman2016topology]]"
 locator: "Section 2.3, Equations (2) and (5) to (8)"
 models: ["[[Two-layer network]]"]

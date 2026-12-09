@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The stationary set of the loss is a smooth manifold whose non-zero curvature is bounded away from zero; local minimality follows from these conditions.
+axis: objective
 source: "[[boursier2025theoretical]]"
 locator: "Assumption 2"
 about: ["[[Grokking]]"]

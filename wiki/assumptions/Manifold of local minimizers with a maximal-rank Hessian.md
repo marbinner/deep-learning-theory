@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The loss is four times differentiable and its minimizers form a manifold on which the Hessian has rank equal to the codimension.
+axis: objective
 source: "[[arora2022understanding]]"
 locator: "Assumption 4.1"
 about: ["[[Edge of stability]]"]

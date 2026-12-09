@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: The limit of the empirical distribution of a two-layer network's neurons as the width grows, together with the function that the distribution computes.
 source: "[[mei2018mean]]"
 locator: "Section 1, Eqs. (1) and (5)"

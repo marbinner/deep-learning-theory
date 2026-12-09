@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: In-context examples and the query are drawn from a linear function with isotropic Gaussian weight vector and isotropic Gaussian inputs.
+axis: [data, target]
 source: "[[garg2022what]]"
 locator: "Section 3, prompt distribution"
 models: ["[[Linear regression]]"]

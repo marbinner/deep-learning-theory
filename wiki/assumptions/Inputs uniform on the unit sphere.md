@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Training inputs are drawn from the uniform distribution on the unit sphere, so each has norm one.
+axis: data
 source: "[[basri2019convergence]]"
 locator: "Section 3.1 and Theorem 1"
 review: draft

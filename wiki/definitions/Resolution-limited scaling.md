@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: Resolution-limited scaling is the regime in which one of data or model size is effectively infinite and the loss falls as a power law whose exponent is set by the data, typically below one.
 source: "[[bahri2024explaining]]"
 locator: "Sections 1.2 and 2.2"

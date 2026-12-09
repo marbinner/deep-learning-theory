@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The trained network's output concentrates around its mean with moments of order a small parameter, and the loss is a polynomial, has a bounded second derivative, or is 2-Hölder.
+axis: [trajectory, objective]
 source: "[[bahri2024explaining]]"
 locator: "Theorem 1"
 review: draft

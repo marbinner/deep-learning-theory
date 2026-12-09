@@ -2,6 +2,7 @@
 type: assumption
 aliases: [Sub-Gaussian linear model]
 summary: Linear regression on a Hilbert space whose whitened inputs have independent sub-Gaussian coordinates and whose noise is sub-Gaussian with constant variance.
+axis: [data, target]
 source: "[[bartlett2020benign]]"
 locator: "Definition 1"
 models: ["[[Linear regression]]"]

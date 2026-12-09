@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: The centred Gaussian process on the inputs whose covariance is the deterministic recursion obtained by propagating the weight and bias variances through the activation, layer by layer.
 source: "[[lee2018deep]]"
 locator: "Section 2.3, Equations (4)–(6)"

@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: property
 summary: A network whose output scales as the L-th power of a positive factor applied to all its parameters, as a network without bias terms does.
+axis: architecture
 source: "[[lyu2020gradient]]"
 locator: "Eq. (1)"
 review: draft

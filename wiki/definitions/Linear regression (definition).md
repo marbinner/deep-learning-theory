@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: object
 summary: The model that predicts a label by a linear function of the input and fits its coefficients by least squares, with or without a ridge penalty.
+axis: [architecture, objective]
 source: "[[hastie2022surprises]]"
 locator: "Sections 2.1 and 2.2, Eqs. (2), (4) and (5)"
 models: ["[[Linear regression]]"]

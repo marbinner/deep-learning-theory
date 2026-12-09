@@ -2,6 +2,7 @@
 type: assumption
 aliases: [Well-specified linear model]
 summary: Labels are a linear function of the input plus independent noise with mean zero and fixed variance.
+axis: [data, target]
 source: "[[hastie2022surprises]]"
 locator: "Eqs. (1) and (2)"
 models: ["[[Linear regression]]"]

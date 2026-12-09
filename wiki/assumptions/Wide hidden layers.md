@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The widths of all hidden layers tend to infinity while the input dimension, the output dimension and the number of training samples stay fixed.
+axis: regime
 source: "[[jacot2018neural]]"
 locator: "Theorem 1"
 frameworks: ["[[Infinite-width limits]]"]

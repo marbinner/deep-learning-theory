@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: procedure
 summary: For linearly separable data and a linear predictor, the weight vector of smallest Euclidean norm that gives every training example a margin of at least one.
+axis: algorithm
 source: "[[soudry2018implicit]]"
 locator: "Eq. (4)"
 review: draft

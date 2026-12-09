@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The features are independent, each is zero with a fixed probability and otherwise uniform on an interval, and each carries an importance weight in the loss.
+axis: [data, objective]
 source: "[[elhage2022superposition]]"
 locator: "Experiment Setup and Computation in Superposition"
 review: draft

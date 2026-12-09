@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The relative difference between the Fourier coefficients of a network output and of the target at one frequency.
 source: "[[xu2020frequency]]"
 locator: "Section 2"

@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Inputs are independent draws from the uniform distribution on the sphere of radius root d in d dimensions.
+axis: data
 source: "[[mei2022generalization]]"
 locator: "Section 1"
 review: draft

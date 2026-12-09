@@ -1,7 +1,9 @@
 ---
 type: definition
+kind: object
 title: "Random features model (definition)"
 summary: A two-layer network with a fixed random first layer, whose output weights are fitted by ridge regression.
+axis: [architecture, objective]
 source: "[[mei2022generalization]]"
 locator: "Eqs. (1) and (2)"
 models: ["[[Random features model]]"]

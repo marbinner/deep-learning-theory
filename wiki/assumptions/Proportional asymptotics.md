@@ -2,6 +2,7 @@
 type: assumption
 aliases: [Proportional limit, Proportional regime]
 summary: The number of samples and the sizes of the model grow to infinity together, with their ratios converging to constants.
+axis: regime
 source: "[[hastie2022surprises]]"
 locator: "Section 2.4"
 frameworks: ["[[High-dimensional asymptotics]]"]

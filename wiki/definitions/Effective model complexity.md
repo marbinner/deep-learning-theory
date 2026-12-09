@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 aliases: [EMC]
 summary: The largest number of training samples on which a training procedure still reaches approximately zero training error.
 source: "[[nakkiran2021deep]]"

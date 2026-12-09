@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: The kernel that pairs two inputs by the inner product of the gradients of a network's output with respect to its parameters.
 source: "[[jacot2018neural]]"
 locator: "Section 4"

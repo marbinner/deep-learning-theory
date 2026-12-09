@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The loss decreases smoothly to zero and its negative derivative decays like an exponential, as the logistic and exponential losses do.
+axis: objective
 source: "[[soudry2018implicit]]"
 locator: "Assumptions 2 and 3, Definition 2"
 review: draft

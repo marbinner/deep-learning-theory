@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The Fourier coefficient of a function at a frequency, and the sense in which a component of a function is at low or high frequency.
 source: "[[xu2020frequency]]"
 locator: "Section 2"

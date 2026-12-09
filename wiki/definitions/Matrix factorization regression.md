@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: object
 summary: Fitting a positive semidefinite matrix, written as a product of a factor with its transpose, to linear measurements of the matrix by gradient methods on the factor.
+axis: [architecture, objective]
 source: "[[gunasekar2017implicit]]"
 locator: "Section 2, Eq. (2)"
 review: draft

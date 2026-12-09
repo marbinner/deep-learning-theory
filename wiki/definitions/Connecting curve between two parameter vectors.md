@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: A continuous curve in parameter space from one parameter vector to another, with the average training loss along it.
 source: "[[garipov2018loss]]"
 locator: "Sections 3.1 and 3.2"

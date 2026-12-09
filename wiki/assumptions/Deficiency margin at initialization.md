@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The product of the initial weight matrices is closer to the target than the smallest singular value of the target, so every matrix on the way stays full rank.
+axis: initialization
 source: "[[arora2019convergence]]"
 locator: "Definition 2 and Theorem 1"
 uses: ["[[Deficiency margin]]", "[[Input-output correlation matrix]]", "[[Deep linear network (definition)]]"]

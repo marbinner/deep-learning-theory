@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: The connected set of stationary points that a gradient flow reaches, with the Riemannian gradient on it.
 source: "[[boursier2025theoretical]]"
 locator: "Section 3.1"

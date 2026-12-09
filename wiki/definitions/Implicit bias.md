@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 aliases: [Implicit regularization]
 summary: The preference of an optimization algorithm for one of the many parameter values that minimize a training objective, which the objective itself does not distinguish.
 source: "[[soudry2018implicit]]"

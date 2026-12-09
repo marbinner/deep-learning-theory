@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The squared bias of a learned predictor is the squared gap between its average prediction over training samples and the target; its variance is the spread of its predictions over training samples.
 source: "[[adlam2020understanding]]"
 locator: "Section 2.1"
