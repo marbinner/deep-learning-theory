@@ -6,6 +6,7 @@ summary: The least squares solution of smallest Euclidean norm, which fits the t
 axis: algorithm
 source: "[[hastie2022surprises]]"
 locator: "Section 2.2, Eq. (4)"
+implies: ["[[Exact minimizer of the training objective]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---

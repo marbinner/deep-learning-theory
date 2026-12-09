@@ -6,13 +6,14 @@ kind: theorem
 provenance: published
 source: "[[nakkiran2021optimal]]"
 locator: "Theorem 1"
-assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]"]
+assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]", "[[Linear regression (definition)]]", "[[Optimally tuned ridge penalty]]", "[[Exact minimizer of the training objective]]"]
+independent-of: [initialization, regime]
 about: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Let the inputs be [[isotropic Gaussian covariates]] in $\mathbb{R}^d$ and let the labels follow a [[linear model with additive noise]] in which the noise is Gaussian with variance $\sigma^2$. For an estimator $\hat\beta_n$ computed from $n$ samples, let $\bar R(\hat\beta_n)$ be its expected test risk: the mean squared error on a new sample, averaged over the draw of the training set. Let $\hat\beta_n^{\mathrm{opt}}$ be the ridge estimator whose penalty $\lambda \ge 0$ minimizes $\bar R$ for that $n$. Then for every dimension $d$, every $n$, every $\sigma > 0$ and every coefficient vector $\beta$,
+Let the inputs be [[isotropic Gaussian covariates]] in $\mathbb{R}^d$ and let the labels follow a [[linear model with additive noise]] in which the noise is Gaussian with variance $\sigma^2$. For an estimator $\hat\beta_n$ computed from $n$ samples, let $\bar R(\hat\beta_n)$ be its expected test risk: the mean squared error on a new sample, averaged over the draw of the training set. Let $\hat\beta_n^{\mathrm{opt}}$ be the ridge estimator of [[Linear regression (definition)|linear regression]], the [[Exact minimizer of the training objective|exact minimizer]] of the penalized squared error, with the [[optimally tuned ridge penalty]]: the penalty $\lambda \ge 0$ that minimizes $\bar R$ for that $n$. Then for every dimension $d$, every $n$, every $\sigma > 0$ and every coefficient vector $\beta$,
 
 $$\bar R\left(\hat\beta_{n+1}^{\mathrm{opt}}\right) \le \bar R\left(\hat\beta_n^{\mathrm{opt}}\right).$$
 

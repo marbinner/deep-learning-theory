@@ -6,16 +6,28 @@ kind: proposition
 provenance: published
 source: "[[hastie2022surprises]]"
 locator: "Proposition 1"
+assumes: ["[[Linear regression (definition)]]", "[[Zero initialization]]", "[[Gradient descent (definition)]]", "[[Infinite training time]]"]
+independent-of: [data, target]
 uses: ["[[Minimum-norm least squares estimator]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Start gradient descent on the least squares loss from $\theta_0 = 0$ and iterate
+Run [[Gradient descent (definition)|gradient descent]] on the least squares loss of [[Linear regression (definition)|linear regression]], without a penalty, from [[zero initialization]], $\theta_0 = 0$:
 
 $$\theta_t = \theta_{t-1} + \eta \, X^\top \left( y - X \theta_{t-1} \right), \qquad t = 1, 2, 3, \dots,$$
 
-with a learning rate $0 < \eta \le 1 / \lambda_{\max}(X^\top X)$. Then $\theta_t$ converges to the [[minimum-norm least squares estimator]] as $t \to \infty$.
+with a learning rate $0 < \eta \le 1 / \lambda_{\max}(X^\top X)$. Then, for any training inputs $X$ and labels $y$, $\theta_t$ converges to the [[minimum-norm least squares estimator]] in the limit of [[infinite training time]], $t \to \infty$.
+
+```quote
+Proposition 1.
+
+Initialize $\beta^{(0)}=0$, and consider running gradient descent on the least squares loss, yielding iterates
+
+$$\beta^{(k)}=\beta^{(k-1)}+tX^{T}(y-X\beta^{(k-1)}),\quad k=1,2,3,\ldots,$$
+
+where we take $0<t\leq 1/\lambda_{\max}(X^{T}X)$ (and $\lambda_{\max}(X^{T}X)$ is the largest eigenvalue of $X^{T}X$). Then $\lim_{k\to\infty}\beta^{(k)}=\hat{\beta}$, the min-norm least squares solution in (4).
+```
 
 ## Proof
 

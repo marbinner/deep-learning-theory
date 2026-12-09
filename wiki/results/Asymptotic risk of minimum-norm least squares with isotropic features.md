@@ -6,8 +6,9 @@ kind: theorem
 provenance: published
 source: "[[hastie2022surprises]]"
 locator: "Theorem 1 and Proposition 2"
-assumes: ["[[Linear model with additive noise]]", "[[Isotropic features with independent entries]]", "[[Proportional asymptotics]]"]
-uses: ["[[Minimum-norm least squares estimator]]", "[[Out-of-sample prediction risk]]"]
+assumes: ["[[Linear model with additive noise]]", "[[Isotropic features with independent entries]]", "[[Linear regression (definition)]]", "[[Minimum-norm least squares estimator]]", "[[Proportional asymptotics]]"]
+independent-of: [initialization]
+uses: ["[[Out-of-sample prediction risk]]"]
 explains: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 frameworks: ["[[Random matrix theory]]"]
@@ -15,7 +16,7 @@ experiment: least-squares-risk-limit
 review: draft
 ---
 
-Assume the [[linear model with additive noise]] with signal strength $\lVert \beta \rVert^2 = r^2$, [[isotropic features with independent entries]], and [[proportional asymptotics]] with $p/n \to \gamma$. Then the [[out-of-sample prediction risk]] of the [[minimum-norm least squares estimator]] $\hat\beta$ converges almost surely:
+Assume the [[linear model with additive noise]] with signal strength $\lVert \beta \rVert^2 = r^2$, [[isotropic features with independent entries]], and [[proportional asymptotics]] with $p/n \to \gamma$. Then the [[out-of-sample prediction risk]] of the [[minimum-norm least squares estimator]] $\hat\beta$ of [[Linear regression (definition)|linear regression]] converges almost surely:
 
 $$R_X(\hat\beta; \beta) \to \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \text{for } \gamma < 1, \\[2ex] r^2 \left(1 - \dfrac{1}{\gamma}\right) + \sigma^2 \dfrac{1}{\gamma - 1} & \text{for } \gamma > 1. \end{cases}$$
 
