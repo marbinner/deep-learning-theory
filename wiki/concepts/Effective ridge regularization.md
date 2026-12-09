@@ -1,0 +1,72 @@
+---
+type: concept
+summary: "The unused directions of an overparameterized model act as ridge regularization on the rest."
+home: "[[Generalization]]"
+prerequisites: ["[[Ridge estimator]]", "[[Effective rank of a covariance]]"]
+frameworks: []
+models: ["[[Linear regression]]"]
+explains: ["[[Benign overfitting]]"]
+status: partial
+review: draft
+image: double-descent-random-features
+---
+
+> [!claim]
+> In a model with more parameters than samples, the directions in which the data carries little signal regularize the directions that carry signal, the way a ridge penalty would: in ridge regression on a covariance whose spectrum splits, the total variance of the unlearned tail acts as an extra penalty on the learned directions.
+
+**Effective ridge regularization** is what [[tsigler2022benign]] call the *implicit regularization* of the tail of the data: a direction whose variance is small contributes almost nothing to what the model can learn from the training data, so an estimate that uses it keeps close to zero there; and a tail of many such directions, with a large total variance, pulls the estimate towards zero in every direction, exactly as an added penalty would. The name comes from the bounds of the source: the bias of the [[ridge estimator]] on the learned directions is bounded as if the ridge penalty were not $\lambda$ but $\lambda+\sum_{i>k}\nu_i$, the explicit penalty plus the total variance of the tail beyond a split at $k$ directions. The effect is one mechanism behind [[benign overfitting]]: the same tail that absorbs the label noise without affecting prediction also regularizes the part of the signal that the data does measure. It is the mechanism that the source's Section 3.3 names and that its bounds make quantitative; nothing on this page is a claim about a network that learns its features.
+
+## Intuition
+
+The idea rests on a split of the covariance spectrum. Let $\nu_1 \ge \nu_2 \ge \cdots \ge \nu_p > 0$ be the eigenvalues of the covariance $\Sigma$ of the inputs, and split them after $k$ directions: the first $k$, which carry the signal that the data measures, and the rest, the *tail*. The tail has a large [[effective rank of a covariance|effective rank]] $r_k(\Sigma)$ compared with the number of samples $n$ when its total variance $\sum_{i>k}\nu_i$ is large compared with its largest eigenvalue.
+
+The source builds the picture from two easy scenarios (its Section 3.1). In the first, the data lives in $k \ll n$ dimensions: least squares gives the classical $k/n$ variance rate, and the model helps remove noise only because it projects the noise onto a low-dimensional subspace. In the second, the data is isotropic and $p \gg n$: the span of $n$ data points is almost orthogonal to any fixed direction, so almost the whole signal is lost, but the label noise, spread over $p$ directions, is damped by the factor $p/n$ and barely moves the prediction. The source's reading of the second scenario is the key sentence of this page: the model *learns a zero estimator out of sample* while it interpolates in sample, because the directions in which the signal is not learned are available to spread the noise over.
+
+Now put the two together. When the spectrum has a large tail, the fit separates into two parts. In the first $k$ directions the data behaves like the low-dimensional scenario: the signal there is learned, at the cost of the classical $k/n$ variance. In the tail the data behaves like the isotropic overparameterized scenario: the signal is not learned, and the noise that lives there is damped. And because the tail directions are nearly free — their coefficients can absorb the label noise without affecting prediction — the estimate can also be kept small in them at almost no cost. Keeping it small in the tail is what regularizes the rest: the estimate's deviation in the tail trades against its deviation in the first $k$ directions, and the total variance of the tail sets the scale of that trade. This is why the source calls the energy of the tail the *implicit* regularization: it is a penalty that no one adds, produced by the geometry of the data itself.
+
+```widget
+id: double-descent-random-features
+caption: The test error of a [[random features model]] with the ReLU activation, fitted by ridge regression, against the number of features per sample. With almost no penalty the error peaks where the number of features equals the number of samples. Raise the penalty and the peak shrinks. This is a simulation at a small size, with $n = 40$ samples in $d = 10$ dimensions and an average over 20 draws of the data and of the features; it is not the limiting formula of [[Asymptotic test error of random features ridge regression]]. The target is linear, and the inputs and the first-layer weights are uniform on spheres, as in that theorem. It illustrates [[The ridge penalty of the first directions is the explicit penalty plus the tail energy]]: an added penalty $\lambda$ plays the part of the tail energy $\sum_{i>k}\nu_i$ in the effective penalty $\lambda+\sum_{i>k}\nu_i$.
+```
+
+## The smallest model that shows it
+
+The smallest model in which the effect is computed rather than sketched is the source's: linear regression with $p > n$ samples and features, sub-Gaussian covariates with covariance $\Sigma$ (no independence of the coordinates is needed), and the [[ridge estimator]] $\hat\theta = X^\top(\lambda I_n + XX^\top)^{-1}y$ for any penalty $\lambda$ for which the matrix is positive definite, including $\lambda = 0$, the [[minimum-norm least squares estimator]].
+
+The quantity of interest is the [[out-of-sample prediction risk]], which splits into a squared bias $\mathcal{B}$ and a variance $\mathcal{V}$: the error made on the signal $\theta^\star$ and the error made on the label noise. The source proves sharp bounds on both for every penalty, under two conditions on the split at $k$: the penalty is not more negative than a fixed fraction of the tail energy ([[noncritical ridge regularization]]), and the Gram matrix of the tail, shifted by the penalty, has a bounded condition number ([[bounded condition number of the tail Gram matrix]]). The second is an explicit control of the tail: it says that the empirical spectrum of the tail concentrates, so that the tail directions are all on the same scale. The bounds are
+
+$$\frac{\mathcal{B}}{C} \le \lVert\theta^\star_{k:\infty}\rVert_{\Sigma_{k:\infty}}^2 + \lVert\theta^\star_{0:k}\rVert_{\Sigma_{0:k}^{-1}}^2 \left(\frac{\lambda+\sum_{i>k}\nu_i}{n}\right)^2 , \qquad \frac{\mathcal{V}}{C} \le \frac{k}{n} + \frac{n\sum_{i>k}\nu_i^2}{\left(\lambda+\sum_{i>k}\nu_i\right)^2} ,$$
+
+for a constant $C$ that depends only on the sub-Gaussian parameter of the inputs, the negative-penalty constant and the condition-number bound. Read them for the effect. The first bound on the bias has two terms: the energy of the signal that lies in the tail and is therefore not learned at all, and the energy of the signal in the first $k$ directions, shrunk by the factor $\bigl((\lambda+\sum_{i>k}\nu_i)/n\bigr)^2$ — the shrinkage of a ridge penalty of strength $\lambda+\sum_{i>k}\nu_i$, the explicit penalty *plus* the total variance of the tail. The first bound on the variance has two terms too: the classical $k/n$ rate of the first $k$ directions, and a tail term that the same effective penalty shrinks. Setting $\lambda = 0$ gives the source's reading of the ridgeless case: the estimate in the first $k$ directions is as if the ridge penalty were the energy of the tail alone. The whole statement is in the note below, which is Theorem 1 of the source, with the source's notation translated into this wiki's.
+
+![[The ridge penalty of the first directions is the explicit penalty plus the tail energy]]
+
+Two consequences of the same bounds make the point that the regularization is a property of the data and not of the penalty. First, it can be too much: if the tail is so regularizing that the optimal penalty is negative, then the effective penalty $\lambda+\sum_{i>k}\nu_i$ is smaller than the explicit one. The source gives sufficient conditions for this under independent coordinates and a random-sign signal: small noise, a small signal in the tail, and an abrupt jump in the effective rank of the tail.
+
+![[Negative regularization can be optimal when the tail is too regularizing]]
+
+Second, the effect is the one behind [[benign overfitting]]: when the split exists, the variance of the first $k$ directions is of order $k/n$, the tail term is small, and the unlearned tail signal is the only bias that remains. This is the statement that [[Benign overfitting]] shows, as Corollary 6 of the source:
+
+![[Ridge regularization preserves benign overfitting in the tail]]
+
+## Formal statement
+
+The effect is quantified by Theorem 1 of [[tsigler2022benign]], which holds under [[sub-Gaussian linear regression with correlated covariates]] with [[more parameters than samples]], [[noncritical ridge regularization]] and [[bounded condition number of the tail Gram matrix]]. The full statement, its proof location and the translation of the source's notation are in its note; the setting is [[Linear regression (definition)|linear regression]] fitted by the [[ridge estimator]].
+
+## Evidence and limits
+
+- **What is proved.** The bounds above are non-asymptotic and proved: they hold for every finite $n$ and $p$ under their conditions, with the stated probability, for a fixed feature map. The source is a theorem paper; no simulation or experiment supports the effect beyond the mathematics.
+- **Where the bounds are sharp.** The source proves matching lower bounds on the bias and the variance under [[independent coordinates]] and a [[sign-symmetric coefficient prior]], but the two sets of assumptions differ, so the upper bound is not proved to be tight in every case. The lower bounds show, however, that no general bound better than a constant is possible without further knowledge of the distribution (their Section 4).
+- **What the conditions cost.** The bounded condition number of the tail Gram matrix is a control of the empirical spectrum of the tail that holds, for example, when the tail is genuinely high-dimensional and its eigenvalues concentrate (their Section 5); it replaces the independence of the coordinates that [[Effective ranks characterize benign overfitting in linear regression]] assumes. Sub-Gaussianity is used to obtain that control, and the source shows that weaker moment assumptions suffice with more work (their Section 6.4).
+- **Where the picture breaks.** A covariance whose eigenvalues are all within a constant factor of each other, such as the isotropic model, has no tail to regularize: the source's own comparison with the asymptotic literature says that there the constant part of the signal is not learned and the variance is at least a constant (their Section 9). The effective ridge regularization is a statement about spectra with a large low-variance tail, not a universal mechanism. The source also notes that a misspecified setting, with noise that is not independent of the data, can break the picture even when the condition number is bounded (their Section 1.2, after Shamir).
+- **The negative case.** The conditions for an optimal penalty to be negative are sufficient and are not known to be necessary (their Section 8): the upper bound is achieved by some negative penalty, and a lower bound for every non-negative penalty, so the two cannot be matched in the critical regime, but the paper does not know whether the conditions are also necessary.
+- **What the theory does not cover.** The features are fixed: the model is [[Linear regression (definition)|linear regression]] with a fixed feature map, and the source motivates the work from networks but does not analyse one. Its own abstract names kernel regression as a setting its results apply to, once the spectrum of the kernel is computed; the paper does not carry that computation out. The extension to learned features is listed as open in [[Benign overfitting]].
+
+## Relation to other ideas
+
+- **[[Implicit bias]]** is the general phenomenon: an algorithm selects a particular solution among many minimizers of its objective. The source's *implicit regularization* is a different mechanism with a similar name: nothing in the estimator is selected from among minimizers, and the regularization comes from the geometry of the data, not from the path of an algorithm. The ridge estimator is defined by a formula, and the effect holds for every penalty that meets the conditions.
+- **[[Benign overfitting]]** is the phenomenon the effect explains. The two effective ranks of the covariance that its characterization uses are the same two quantities that set the split and the size of the tail term here.
+- **[[Double descent]]** is the curve the effect shapes. With an optimally tuned penalty the risk is monotone in the sample size and in the model size ([[Optimal ridge regression is monotone in the sample size]], [[Optimal ridge regression is monotone in the model size]]), and the peak of the unregularized curve is exactly the regime in which the tail is too small to regularize. The figure above shows the same effect: a penalty plays the part of the tail energy.
+- **[[Kernel ridge regression]]** is the model in which the effect is most directly a statement about the spectrum: the eigenvalues of the covariance operator of the kernel are the $\nu_i$, and the tail beyond the learned directions is the unlearned part of the spectrum. The source's abstract names kernel regression as within its scope; the wiki has no page for the computation yet.
+- **[[Minimum-norm interpolation]]** is the algorithmic side: the ridgeless estimator of the source is the [[minimum-norm least squares estimator]], the limit of the ridge estimator as the penalty vanishes, and the same tail energy is the penalty that the minimum-norm fit pays implicitly.
+- **What is open.** Whether the sufficient conditions for negative regularization are also necessary (their Section 8); whether the upper and lower bounds are tight under the same assumptions; and what plays the part of the tail in a model that learns its features, where no theorem of this kind is proved.
