@@ -24,8 +24,8 @@ $$R_X(\hat\beta; \beta) \to \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \t
 For $\gamma > 1$ the first term is the limit of the squared bias and the second is the limit of the variance. For $\gamma < 1$ there is no bias.
 
 > [!notation]
-> - $r$ — the signal strength: the norm $\lVert \beta \rVert$ of the coefficient vector.
-> - $\mathrm{SNR}$ — the signal-to-noise ratio, $r^2 / \sigma^2$.
+> - $r$ — the signal strength in the well-specified model: the norm $\lVert \beta \rVert$ of the coefficient vector.
+> - $\mathrm{SNR}$ — the signal-to-noise ratio in the well-specified model, $r^2 / \sigma^2$.
 
 ```quote
 Theorem 1. Assume the model (1), (2), where $x\sim P_{x}$ has i.i.d. entries with zero mean, unit variance, and a finite moment of order $4+\eta$, for some $\eta>0$. Also assume that $\|\beta\|_{2}^{2}=r^{2}$ for all $n,p$. Then for the min-norm least squares estimator $\hat{\beta}$ in (4), as $n,p\to\infty$, such that $p/n\to\gamma\in(0,\infty)$, it holds almost surely that
