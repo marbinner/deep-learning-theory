@@ -16,7 +16,7 @@ use anyhow::{Context, Result, bail};
 
 use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
-use dlt_core::model::{Diagnostic, NoteType, Severity, contributor};
+use dlt_core::model::{Axis, Diagnostic, NoteType, Severity, contributor};
 use dlt_core::quote;
 use dlt_core::vault::Vault;
 use dlt_site::history::History;
@@ -402,6 +402,28 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                         Some(1),
                         "a result or conjecture says where it holds: name the model system in `models` or the architecture in `architectures`, by the name of a page that is written or that the hubs \"Model systems\" and \"Architectures\" plan. An assumption that names one counts for the statements that hold under it. The tables of what is known (`dlt known`) put the statement in the row of its setting. If it holds for no one model system or architecture, say so under \"Warnings that remain\"".to_string(),
                     ));
+                }
+                // It also says how it stands to each part of the setup, so that it can be put
+                // beside every other statement part by part.
+                if dlt_site::conditions::has_setting(note) {
+                    let unrecorded = dlt_core::setting::setting(vault, &an.relations, i).unrecorded();
+                    if !unrecorded.is_empty() {
+                        let observed = note.rigor.as_deref() == Some("empirical");
+                        unquoted.push(Diagnostic::warning(
+                            "unrecorded-setting",
+                            path,
+                            Some(1),
+                            format!(
+                                "a result or a conjecture says how it stands to every part of the setup, and this one says nothing about: {}. For each part, name the condition that it holds under in `assumes` (`dlt conditions <part>` lists the conditions that exist, and `dlt new assumption \"<Name>\" --axis <part>` writes one from the source). List a part under `independent-of` only if the statement holds whatever is chosen there{}. Where the source does not let you tell, leave the part out and say so under \"Warnings that remain\": a part that is left out is a gap, and a part that is filled in wrongly is a false claim",
+                                Axis::keys(&unrecorded),
+                                if observed {
+                                    "; an observation shows no such thing, and lists under `unreported` the parts that its source does not report"
+                                } else {
+                                    ""
+                                }
+                            ),
+                        ));
+                    }
                 }
                 // Whoever writes a page cannot be the one who checks it.
                 if rank(note.review.as_deref()) > 1 {
@@ -793,14 +815,14 @@ mod tests {
         );
         fixture.write("results/A bound.md", RESULT);
         let report = fixture.examine(added(), None);
-        assert_eq!(codes(&report), ["no-setting"], "{:?}", report.diagnostics);
-        // It is mended by naming a model system that a hub plans, in the result itself,
+        assert_eq!(codes(&report), ["no-setting", "unrecorded-setting"], "{:?}", report.diagnostics);
+        // The first is mended by naming a model system that a hub plans, in the result itself,
         fixture.write(
             "results/A bound.md",
             &RESULT.replace("review:", "models: [\"[[A model]]\"]\nreview:"),
         );
         let report = fixture.examine(added(), None);
-        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        assert_eq!(codes(&report), ["unrecorded-setting"], "{:?}", report.diagnostics);
         // or in an assumption that it holds under.
         fixture.write(
             "assumptions/A setting.md",
@@ -809,6 +831,54 @@ mod tests {
         fixture.write(
             "results/A bound.md",
             &RESULT.replace("review:", "assumes: [\"[[A setting]]\"]\nreview:"),
+        );
+        let report = fixture.examine(added(), None);
+        assert_eq!(codes(&report), ["unrecorded-setting"], "{:?}", report.diagnostics);
+        // The result also says how it stands to each part of the setup. The warning names the
+        // parts that it leaves out, and the part that the assumption restricts is not one.
+        let unrecorded = report.diagnostics.iter().find(|d| d.code == "unrecorded-setting").unwrap();
+        assert!(
+            unrecorded
+                .message
+                .contains("says nothing about: target, architecture, initialization, objective, algorithm, regime."),
+            "{}",
+            unrecorded.message
+        );
+        assert!(!unrecorded.message.contains("`unreported`"), "{}", unrecorded.message);
+        // It is mended by a condition on each part, or by saying that the result does not
+        // depend on the part.
+        fixture.write(
+            "results/A bound.md",
+            &RESULT.replace(
+                "review:",
+                "assumes: [\"[[A setting]]\"]\nindependent-of: [target, architecture, initialization, objective, algorithm, regime]\nreview:",
+            ),
+        );
+        let report = fixture.examine(added(), None);
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        // An observation is run at the sizes it is run at, and says which parts its source
+        // does not report.
+        let observed = RESULT.replace("rigor: proved", "rigor: empirical");
+        fixture.write(
+            "results/A bound.md",
+            &observed.replace("review:", "assumes: [\"[[A setting]]\"]\nreview:"),
+        );
+        let report = fixture.examine(added(), None);
+        let unrecorded = report.diagnostics.iter().find(|d| d.code == "unrecorded-setting").unwrap();
+        assert!(
+            unrecorded
+                .message
+                .contains("says nothing about: target, architecture, initialization, objective, algorithm."),
+            "{}",
+            unrecorded.message
+        );
+        assert!(unrecorded.message.contains("`unreported`"), "{}", unrecorded.message);
+        fixture.write(
+            "results/A bound.md",
+            &observed.replace(
+                "review:",
+                "assumes: [\"[[A setting]]\"]\nunreported: [target, architecture, initialization, objective, algorithm]\nreview:",
+            ),
         );
         let report = fixture.examine(added(), None);
         assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);

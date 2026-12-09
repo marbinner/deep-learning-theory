@@ -35,6 +35,8 @@ cargo run -- schema                # the type system: note types, properties, re
 cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
 cargo run -- known                 # what is known on each topic, and in which setting: proved, heuristic, empirical, conjectured
+cargo run -- compare "<A>" "<B>"   # two results side by side, part by part of the setup: where one covers the other and where they differ
+cargo run -- conditions            # the conditions that results hold under, by the part of the setup they restrict
 cargo run -- pack "<Name>"         # a page with everything it depends on, as one Markdown file
 cargo run -- open                  # the open problems and open conjectures, with what bears on each
 cargo run -- inbox                 # new papers on arXiv that name a page of the wiki, by hub (needs the network)

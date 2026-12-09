@@ -66,7 +66,7 @@ impl Ctx<'_> {
     }
 
     /// Link for a wikilink target that may or may not exist.
-    fn target_link(&self, target: &str) -> Markup {
+    pub(crate) fn target_link(&self, target: &str) -> Markup {
         match self.vault.resolve(target) {
             Some(i) => self.note_link(i),
             None => html! {
@@ -82,7 +82,7 @@ impl Ctx<'_> {
     }
 
     /// Notes as a comma-separated line of links, in alphabetical order.
-    fn note_list(&self, notes: &[usize]) -> Markup {
+    pub(crate) fn note_list(&self, notes: &[usize]) -> Markup {
         let mut notes = notes.to_vec();
         notes.sort_by_key(|&i| self.vault.notes[i].title.to_lowercase());
         notes.dedup();
@@ -610,14 +610,6 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                     dt { "Part of the setup" }
                     dd { (axes_in_words(&note.axes)) }
                 }
-                @if !note.independent_of.is_empty() {
-                    dt { "Does not depend on" }
-                    dd { (axes_in_words(&note.independent_of)) }
-                }
-                @if !note.unreported.is_empty() {
-                    dt { "Not reported by the source" }
-                    dd { (axes_in_words(&note.unreported)) }
-                }
                 @if let Some(paper) = source {
                     dt { "Source" }
                     dd {
@@ -950,7 +942,7 @@ fn ways(content: &str) -> Option<(&str, Vec<(&str, &str)>)> {
 }
 
 /// "1 page", "3 pages".
-fn counted(count: usize, one: &str, many: &str) -> String {
+pub(crate) fn counted(count: usize, one: &str, many: &str) -> String {
     format!("{count} {}", if count == 1 { one } else { many })
 }
 
@@ -1158,6 +1150,8 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (review_notice(ctx, i))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            (crate::conditions::setting_section(ctx, i))
+            (crate::conditions::condition_section(ctx, i))
             (experiment(ctx, note))
             (known_section(ctx, i))
             @if !from_this_paper.is_empty() {

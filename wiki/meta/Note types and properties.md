@@ -163,7 +163,18 @@ Where two parts could claim a condition:
 
 For a statement, each of the seven parts of the setup therefore reads in one of four ways: under these conditions, whatever is chosen, not reported by the source, or not recorded. The last is a gap in the note and no claim.
 
+**Several conditions on one part** read differently for a claim and for an observation. A theorem, a derivation or a conjecture is about the setups that meet all of them: its conditions hold together. An observation names the setups that were tried, each on its own: one found on two datasets names both, and says nothing about data that is both. A run that needs two things on one part, such as an optimizer and a stopping rule, is therefore one condition, which `implies` each of the two.
+
 **Conditions are ordered.** A condition names in `implies` each weaker condition on the same part of the setup: every setup that meets the one meets the other. [[Isotropic Gaussian covariates]] implies [[Isotropic features with independent entries]]. In the same way a dataset implies the class of data it is one of, and an optimizer the family it belongs to. The order is written once, on the stronger condition, and `generalizes` is not used between two conditions. Two conditions that imply each other are one condition under two names, and the linter warns about them.
+
+**What the site makes of it.**
+
+- The page of a result or a conjecture has a table "Where this holds", with a row for each part of the setup. Its pack has the same table.
+- The page of a condition lists everything that holds under it, by how it is known, and so does the page of a named set.
+- The page "Conditions" has a page for each part of the setup: its conditions, the weaker above the stronger, each with the statements under it, and the statements that name no condition on the part. `dlt conditions [<part>]` prints the same, and `dlt conditions --unrecorded` the statements that leave a part out.
+- `dlt compare "<A>" "<B>"` puts two statements side by side. On each part it says one of five things: the two hold in the same setups; every setup of the first is one of the second, so the second covers the first there; the reverse; the conditions differ, and the wiki records no order between them; or it is not known, because a note does not record the part or its source does not report it. A theorem covers an observation on a part when every setup that was tried meets every condition of the theorem there, which the wiki knows from `implies`. An experiment that names no condition on the `regime` stands beside a statement about a regime as a run beside a limit, and the two differ. `dlt compare "<A>"` prints the setting of one statement.
+
+`dlt change` warns about a new result or conjecture that leaves a part of the setup out, and names the parts. Fill in what the source says. A part that is left out is a gap; a part that is filled in wrongly is a false claim, so where the source does not let you tell, leave it and say so in the pull request.
 
 **Model systems and architectures.** A result also says in which model system or for which architecture it holds, with `models` and `architectures`, which name the page of the model system or of the architecture. The page may be written, or planned on the hub [[Model systems]] or [[Architectures]]. An empirical finding names the architectures it was observed in. A result about a network that is trained on a task from a model system, as a transformer on linear regression, names both.
 

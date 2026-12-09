@@ -101,6 +101,31 @@ enum Command {
         #[arg(long)]
         unplaced: bool,
     },
+    /// Show where a statement holds, part by part of the setup, or put two statements side by
+    /// side: on which parts the two hold under the same conditions, on which the one is within
+    /// the other, on which they differ and on which a note does not say.
+    Compare {
+        /// A result or a conjecture, by name.
+        first: String,
+        /// Another one, to compare the first with. Without it, the setting of the first.
+        second: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// List the conditions that statements hold under, by the part of the setup they restrict
+    /// (data, target, architecture, initialization, objective, algorithm, regime, and
+    /// trajectory for what is assumed about the run), the weaker above the stronger, each
+    /// with the number of statements that hold under it.
+    Conditions {
+        /// One part of the setup. Without it, all of them.
+        part: Option<String>,
+        /// List instead the results and conjectures that do not say how they stand to every
+        /// part of the setup, each with the parts it leaves out.
+        #[arg(long)]
+        unrecorded: bool,
+        #[arg(long)]
+        json: bool,
+    },
     /// Show what is open: the open problems, written and planned, and the conjectures that
     /// nobody has proved or refuted, each with what states it precisely, what is known so far,
     /// what speaks for it and against it, and the experiment that runs again.
@@ -651,6 +676,150 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 front.problems.len(),
                 written,
                 front.conjectures.len() + front.own.len()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Compare { first, second, json } => {
+            use dlt_site::conditions;
+            let (_, vault, an) = load(&cli)?;
+            let statement = |name: &str| -> Result<usize> {
+                let note = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+                if !conditions::has_setting(&vault.notes[note]) {
+                    bail!(
+                        "{} is {}: a result or a conjecture says where it holds",
+                        vault.notes[note].title,
+                        vault.notes[note].kind.with_article()
+                    );
+                }
+                Ok(note)
+            };
+            let first = statement(first)?;
+            match second {
+                Some(second) => {
+                    let second = statement(second)?;
+                    if *json {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&conditions::compare_json(&vault, &an, first, second))?
+                        );
+                    } else {
+                        print!("{}", conditions::compare_text(&vault, &an, first, second));
+                    }
+                }
+                None if *json => println!("{}", serde_json::to_string_pretty(&conditions::setting_json(&vault, &an, first))?),
+                None => print!("{}", conditions::setting_text(&vault, &an, first)),
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Conditions { part, unrecorded, json } => {
+            use dlt_core::model::Axis;
+            use dlt_site::conditions::{self, Node, Statements};
+            let (_, vault, an) = load(&cli)?;
+            let notes = &vault.notes;
+            let axes: Vec<Axis> = match part {
+                Some(part) => {
+                    vec![Axis::from_key(part).with_context(|| format!("\"{part}\" is no part of a setup: {}", Axis::keys(&Axis::ALL)))?]
+                }
+                None => Axis::ALL.to_vec(),
+            };
+            let statements = Statements::new(&vault, &an);
+            if *unrecorded {
+                let listed: Vec<(usize, Vec<Axis>)> = statements
+                    .unrecorded()
+                    .into_iter()
+                    .map(|(statement, missing)| {
+                        (
+                            statement,
+                            missing.into_iter().filter(|axis| axes.contains(axis)).collect::<Vec<_>>(),
+                        )
+                    })
+                    .filter(|(_, missing)| !missing.is_empty())
+                    .collect();
+                if *json {
+                    let list: Vec<_> = listed
+                        .iter()
+                        .map(|(statement, missing)| {
+                            json!({
+                                "name": notes[*statement].name,
+                                "type": notes[*statement].kind.key(),
+                                "path": notes[*statement].display_path,
+                                "unrecorded": missing.iter().map(|axis| axis.key()).collect::<Vec<_>>(),
+                            })
+                        })
+                        .collect();
+                    println!("{}", serde_json::to_string_pretty(&list)?);
+                } else {
+                    for (statement, missing) in &listed {
+                        println!("{}\n  does not record: {}", notes[*statement].title, Axis::keys(missing));
+                    }
+                    println!(
+                        "{} of {} results and conjectures leave a part of the setup unrecorded. For each part, name a condition in `assumes`, or list the part under `independent-of` if the statement holds whatever is chosen there, or under `unreported` if it is an observation whose source does not say.",
+                        listed.len(),
+                        statements.notes.len()
+                    );
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            if *json {
+                fn data(vault: &dlt_core::vault::Vault, statements: &Statements, node: &Node) -> serde_json::Value {
+                    let note = &vault.notes[node.note];
+                    json!({
+                        "name": note.name,
+                        "type": note.kind.key(),
+                        "axis": note.axes.iter().map(|axis| axis.key()).collect::<Vec<_>>(),
+                        "summary": note.summary,
+                        "statements": statements.under(node.note).iter().map(|u| vault.notes[u.statement].name.clone()).collect::<Vec<_>>(),
+                        "stronger": node.stronger.iter().map(|stronger| data(vault, statements, stronger)).collect::<Vec<_>>(),
+                    })
+                }
+                let parts: serde_json::Map<String, serde_json::Value> = axes
+                    .iter()
+                    .map(|&axis| {
+                        let trees = conditions::tree(&vault, &an, axis);
+                        (
+                            axis.key().to_string(),
+                            json!({
+                                "fixes": axis.fixes(),
+                                "conditions": trees.iter().map(|node| data(&vault, &statements, node)).collect::<Vec<_>>(),
+                            }),
+                        )
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&parts)?);
+                return Ok(ExitCode::SUCCESS);
+            }
+            fn lines(vault: &dlt_core::vault::Vault, statements: &Statements, axis: Axis, node: &Node, depth: usize) {
+                let note = &vault.notes[node.note];
+                let others: Vec<Axis> = note.axes.iter().copied().filter(|other| *other != axis).collect();
+                let also = if others.is_empty() {
+                    String::new()
+                } else {
+                    format!(", also on the {}", Axis::keys(&others))
+                };
+                let under = statements.under(node.note).len();
+                println!(
+                    "{}{} ({}{also}; {under} {})",
+                    "  ".repeat(depth + 1),
+                    note.title,
+                    note.kind.key(),
+                    if under == 1 { "statement" } else { "statements" }
+                );
+                for stronger in &node.stronger {
+                    lines(vault, statements, axis, stronger, depth + 1);
+                }
+            }
+            for &axis in &axes {
+                let trees = conditions::tree(&vault, &an, axis);
+                println!("{}: {}", axis.key(), axis.fixes());
+                if trees.is_empty() {
+                    println!("  no condition yet");
+                }
+                for node in &trees {
+                    lines(&vault, &statements, axis, node, 0);
+                }
+            }
+            println!(
+                "A condition stands under each condition that it implies. `dlt compare \"<A>\" \"<B>\"` puts two statements side by side, and `dlt conditions --unrecorded` lists the statements that leave a part out."
             );
             Ok(ExitCode::SUCCESS)
         }

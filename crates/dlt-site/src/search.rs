@@ -178,6 +178,18 @@ pub fn entries(vault: &Vault, an: &Analysis) -> Vec<Entry> {
         weight: 0.9,
         ..Entry::default()
     }));
+    // The page of each part of a setup, with the conditions on it.
+    entries.extend(dlt_core::model::Axis::ALL.into_iter().map(|axis| Entry {
+        title: crate::conditions::axis_title(axis),
+        kind: "Page of the site".to_string(),
+        key: SITE.to_string(),
+        group: Some(Group::Site),
+        address: crate::conditions::axis_path(axis),
+        summary: crate::conditions::axis_about(axis),
+        names: vec![axis.key().to_string()],
+        weight: 0.9,
+        ..Entry::default()
+    }));
     entries
 }
 

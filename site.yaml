@@ -7,8 +7,8 @@ branch: main
 vault: wiki
 
 # Sidebar. An item is a note, by a name that resolves like a wikilink, or one of the pages that
-# the site builds itself, written `page: <key>`: graph, map, known, figures, all, recent, research,
-# bibliography, authors, symbols, wanted, checking.
+# the site builds itself, written `page: <key>`: graph, map, known, conditions, open, figures, all,
+# recent, research, bibliography, authors, symbols, wanted, checking.
 nav:
   - title: Questions
     items:
@@ -31,6 +31,7 @@ nav:
       - page: graph
       - page: map
       - page: known
+      - page: conditions
       - page: open
       - page: figures
       - page: all

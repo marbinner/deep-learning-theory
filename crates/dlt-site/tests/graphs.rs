@@ -1029,3 +1029,176 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     // And one that does not know its address claims none.
     assert!(!page.contains("rel=\"canonical\"") && !page.contains("application/ld+json"));
 }
+
+#[test]
+fn the_site_says_where_each_statement_holds_part_by_part() {
+    let site = Site::new("conditions");
+    site.write(
+        "hubs/Networks.md",
+        "---\ntype: hub\nsummary: Architectures.\nlists: architecture\n---\n- [[Deep nets]] — an architecture.\n",
+    );
+    // Gaussian inputs are isotropic inputs, and both are conditions on the data. The paper has
+    // standing assumptions, a named set of two conditions.
+    site.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nimplies: [\"[[Isotropic inputs]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    site.write(
+        "assumptions/Isotropic inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are isotropic.\nreview: draft\n---\nThe covariance of the inputs is the identity.\n",
+    );
+    site.write(
+        "assumptions/Small steps.md",
+        "---\ntype: assumption\naxis: algorithm\nsummary: Steps are small.\nreview: draft\n---\nThe learning rate is small.\n",
+    );
+    site.write(
+        "assumptions/Bounded run.md",
+        "---\ntype: assumption\naxis: trajectory\nsummary: The run is bounded.\nreview: draft\n---\nThe parameters stay bounded.\n",
+    );
+    site.write(
+        "assumptions/Standing setup.md",
+        "---\ntype: assumption\nsummary: What the paper assumes throughout.\nreview: draft\n---\nThe paper assumes [[small steps]] and a [[bounded run]] throughout.\n",
+    );
+    site.write(
+        "results/Main theorem.md",
+        &(RESULT.replace("review:", "independent-of: [initialization]\nreview:")
+            + "With [[Gaussian inputs]] and the [[standing setup]], the [[risk]] is small.\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    site.write(
+        "results/An observation.md",
+        &(RESULT.replace("rigor: proved", "rigor: empirical").replace(
+            "review:",
+            "assumes: [\"[[Isotropic inputs]]\"]\narchitectures: [\"[[Deep nets]]\"]\nunreported: [initialization]\nabout: [\"[[Article]]\"]\nreview:",
+        ) + "Deep nets do it too.\n"),
+    );
+    site.build("out", None);
+
+    // The page of a theorem: a row for each part of the setup.
+    let page = site.page("wiki/main-theorem/index.html");
+    let table = part(&page, "id=\"setting\"", "</section>");
+    assert!(table.contains("by the part of the setup that each restricts."), "{table}");
+    let rows: Vec<&str> = part(table, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
+    assert_eq!(rows.len(), 8, "{table}");
+    let row = |name: &str| -> &str {
+        rows.iter()
+            .find(|row| row.contains(&format!(">{name}</a></th>")))
+            .unwrap_or_else(|| panic!("no row {name}: {table}"))
+    };
+    assert!(row("Data").contains(">Gaussian inputs</a>"), "{}", row("Data"));
+    assert!(row("Data").contains("href=\"../../conditions/data/\""), "{}", row("Data"));
+    // A condition of the named set says through which note the theorem holds under it.
+    assert!(
+        row("Algorithm").contains(">Small steps</a>")
+            && row("Algorithm").contains("(through <a")
+            && row("Algorithm").contains(">Standing setup</a>)"),
+        "{}",
+        row("Algorithm")
+    );
+    assert!(row("Initialization").contains("<strong>Any.</strong>"), "{}", row("Initialization"));
+    assert!(
+        row("Target").contains("Not recorded.") && row("Target").contains("class=\"unrecorded\""),
+        "{}",
+        row("Target")
+    );
+    // What it assumes about the run is no part of the setup, and the page says what that means.
+    assert!(
+        row("About the run").contains(">Bounded run</a>") && row("About the run").contains("conditional on this"),
+        "{}",
+        row("About the run")
+    );
+    assert!(table.contains("is a gap in this page and no claim"), "{table}");
+    // The page of an observation: the setups that were tried, the sizes it was run at, and what
+    // its source does not report.
+    let page = site.page("wiki/an-observation/index.html");
+    let table = part(&page, "id=\"setting\"", "</section>");
+    assert!(table.contains("The setups in which this was observed"), "{table}");
+    assert!(
+        table.contains(">Isotropic inputs</a>") && table.contains(">Deep nets</a>"),
+        "{table}"
+    );
+    assert!(
+        table.contains("Not reported by the source.") && table.contains("The sizes at which the experiment was run."),
+        "{table}"
+    );
+    // A definition claims nothing and has no such table.
+    assert!(!site.page("wiki/risk/index.html").contains("id=\"setting\""));
+
+    // The page of a condition lists what holds under it, by how it is known; the page of a
+    // named set does too.
+    let page = site.page("wiki/gaussian-inputs/index.html");
+    let holds = part(&page, "id=\"holds\"", "</section>");
+    assert!(holds.contains(">Proved</h3>") && holds.contains(">Main theorem</a>"), "{holds}");
+    assert!(!holds.contains(">An observation</a>"), "{holds}");
+    let page = site.page("wiki/small-steps/index.html");
+    let holds = part(&page, "id=\"holds\"", "</section>");
+    assert!(holds.contains(">Main theorem</a>") && holds.contains("(through <a"), "{holds}");
+    let page = site.page("wiki/standing-setup/index.html");
+    assert!(
+        part(&page, "id=\"holds\"", "</section>").contains("this set of conditions"),
+        "{page}"
+    );
+
+    // The page of a part of the setup: the weaker condition above the stronger, each with
+    // what holds under it, and the statements that name no condition there.
+    let page = site.page("conditions/data/index.html");
+    assert!(
+        page.contains("<title>Conditions on the data"),
+        "{}",
+        part(&page, "<title>", "</title>")
+    );
+    let tree = part(&page, "class=\"condition-tree top\"", "</article>");
+    let (weak, strong) = (
+        tree.find(">Isotropic inputs</a>").unwrap(),
+        tree.find(">Gaussian inputs</a>").unwrap(),
+    );
+    assert!(weak < strong, "{tree}");
+    assert_eq!(tree.matches("<ul class=\"condition-tree\">").count(), 1, "{tree}");
+    assert!(
+        tree.contains("1 statement: <span class=\"how how-empirical\">1 empirical</span>"),
+        "{tree}"
+    );
+    assert!(tree.contains("The page does not record it yet: 1 statement"), "{tree}");
+    let page = site.page("conditions/initialization/index.html");
+    assert!(page.contains("The wiki holds no such condition yet."), "{page}");
+    assert!(
+        page.contains("Hold whatever is chosen there: 1 statement") && page.contains("The source does not report it: 1 statement"),
+        "{page}"
+    );
+    let page = site.page("conditions/trajectory/index.html");
+    assert!(
+        page.contains("<title>Assumptions about the run") && page.contains(">Bounded run</a>"),
+        "{page}"
+    );
+    assert!(!page.contains("id=\"without\""), "{page}");
+
+    // The page "Conditions": the parts with their numbers, and the named sets.
+    let page = site.page("conditions/index.html");
+    let rows: Vec<&str> = part(&page, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
+    assert_eq!(rows.len(), 8, "{page}");
+    let numbers = |row: &str| -> Vec<String> {
+        row.split("<td class=\"number\">")
+            .skip(1)
+            .map(|cell| cell[..cell.find('<').unwrap()].to_string())
+            .collect()
+    };
+    // Data: two conditions, two statements under one, none for any, one that does not say.
+    assert_eq!(numbers(rows[0]), ["2", "2", "0", "1"], "{}", rows[0]);
+    assert_eq!(numbers(rows[3]), ["0", "0", "1", "1"], "{}", rows[3]);
+    assert_eq!(numbers(rows[7]), ["1", "1", "", ""], "{}", rows[7]);
+    assert!(part(&page, "id=\"named\"", "</article>").contains(">Standing setup</a>"), "{page}");
+    assert!(
+        page.contains("<strong>0</strong> of them say how they stand to every part"),
+        "{page}"
+    );
+    // The page is in the list of pages of the site, and the pack of a statement has its table.
+    assert!(site.page("index.html").contains("href=\"conditions/\""));
+    let pack = site.page("wiki/main-theorem.pack.md");
+    assert!(
+        pack.contains("# Where the statement holds") && pack.contains("| data | [[Gaussian inputs]] |"),
+        "{pack}"
+    );
+    assert!(
+        pack.contains("| initialization | any: the statement does not depend on it |"),
+        "{pack}"
+    );
+}

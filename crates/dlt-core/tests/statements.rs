@@ -1231,3 +1231,134 @@ fn a_condition_says_which_part_of_the_setup_it_restricts() {
     );
     assert_eq!(codes(), ["wrong-link-type"]);
 }
+
+#[test]
+fn two_statements_are_compared_part_by_part() {
+    use dlt_core::model::Axis;
+    use dlt_core::setting::{self, Compared, Stand};
+
+    let condition = |axis: &str, more: &str, text: &str| {
+        format!("---\ntype: assumption\naxis: {axis}\nsummary: A condition.\n{more}review: draft\n---\n{text}\n")
+    };
+    let result = |properties: &str, text: &str| RESULT.replace("review:", &format!("{properties}review:")) + text + "\n";
+    let fixture = Fixture::new("compare");
+    fixture.write(
+        "hubs/Architectures.md",
+        "---\ntype: hub\nsummary: Networks.\nsymbol: '\\alpha'\nlists: architecture\n---\n- [[Residual network]] — a network.\n",
+    );
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        &condition("data", "implies: [\"[[Isotropic inputs]]\"]\n", "The inputs are standard normal."),
+    );
+    fixture.write(
+        "assumptions/Isotropic inputs.md",
+        &condition("data", "", "The covariance of the inputs is the identity."),
+    );
+    fixture.write(
+        "assumptions/Balanced classes.md",
+        &condition("data", "", "Every class has the same number of examples."),
+    );
+    for dataset in ["First dataset", "Second dataset"] {
+        fixture.write(
+            &format!("assumptions/{dataset}.md"),
+            &condition("data", "implies: [\"[[Balanced classes]]\"]\n", "The data is this dataset."),
+        );
+    }
+    fixture.write("assumptions/Skewed dataset.md", &condition("data", "", "The data is this dataset."));
+    fixture.write(
+        "assumptions/Small steps.md",
+        &condition("algorithm", "", "The learning rate is small."),
+    );
+    fixture.write(
+        "assumptions/Wide layers.md",
+        &condition("regime", "", "The width tends to infinity."),
+    );
+    fixture.write(
+        "results/Main theorem.md",
+        &result(
+            "assumes: [\"[[Small steps]]\"]\nindependent-of: [initialization]\n",
+            "With [[Gaussian inputs]], the [[risk]] is small.\n\n## Proof\n\nBy the [[key lemma]].",
+        ),
+    );
+    fixture.write(
+        "results/Wider theorem.md",
+        &result(
+            "assumes: [\"[[Isotropic inputs]]\"]\nindependent-of: [algorithm, initialization, regime]\n",
+            "The [[risk]] is small.",
+        ),
+    );
+    fixture.write(
+        "results/Balanced theorem.md",
+        &result(
+            "assumes: [\"[[Balanced classes]]\", \"[[Wide layers]]\"]\n",
+            "The [[risk]] is small.",
+        ),
+    );
+    let observation = |conditions: &str| {
+        result(
+            &format!("assumes: [{conditions}]\narchitectures: [\"[[Residual network]]\"]\nunreported: [initialization]\n"),
+            "The [[risk]] is small.",
+        )
+        .replace("rigor: proved", "rigor: empirical")
+    };
+    fixture.write(
+        "results/Observation.md",
+        &observation("\"[[First dataset]]\", \"[[Second dataset]]\""),
+    );
+    fixture.write("results/Smaller observation.md", &observation("\"[[First dataset]]\""));
+    let (vault, an) = fixture.analyze();
+    let problems: Vec<_> = an.diagnostics.iter().filter(|d| d.code != "orphan").collect();
+    assert!(problems.is_empty(), "{problems:?}");
+    let of = |name: &str| setting::setting(&vault, &an.relations, index(&vault, name));
+    let names = |stand: &Stand| match stand {
+        Stand::Under(held) => held.iter().map(|h| vault.notes[h.note].name.clone()).collect::<Vec<_>>(),
+        other => panic!("{other:?}"),
+    };
+
+    // A theorem holds under its conditions, each on its part; whatever is chosen on the parts
+    // it lists; and the note says nothing about the rest.
+    let main = of("Main theorem");
+    assert_eq!(names(main.stand(Axis::Data)), ["Gaussian inputs"]);
+    assert_eq!(names(main.stand(Axis::Algorithm)), ["Small steps"]);
+    assert_eq!(*main.stand(Axis::Initialization), Stand::Any);
+    assert_eq!(main.unrecorded(), [Axis::Target, Axis::Architecture, Axis::Objective, Axis::Regime]);
+    assert!(main.together && !main.is_empty());
+    // An observation names the setups that were tried, and is run at the sizes it is run at.
+    let observed = of("Observation");
+    assert_eq!(names(observed.stand(Axis::Data)), ["First dataset", "Second dataset"]);
+    assert_eq!(*observed.stand(Axis::Architecture), Stand::Under(Vec::new()));
+    assert_eq!(observed.architectures, ["Residual network"]);
+    assert_eq!(*observed.stand(Axis::Initialization), Stand::Unreported);
+    assert_eq!(*observed.stand(Axis::Regime), Stand::AsRun);
+    assert!(!observed.together);
+
+    // A condition that implies another is the narrower of the two, and a statement that does
+    // not depend on a part covers every statement on it.
+    let compare = |axis, first: &str, second: &str| setting::compare(&an.relations, axis, &of(first), &of(second));
+    assert_eq!(compare(Axis::Data, "Main theorem", "Wider theorem"), Compared::FirstWithin);
+    assert_eq!(compare(Axis::Data, "Wider theorem", "Main theorem"), Compared::SecondWithin);
+    assert_eq!(compare(Axis::Data, "Main theorem", "Main theorem"), Compared::Same);
+    assert_eq!(compare(Axis::Algorithm, "Main theorem", "Wider theorem"), Compared::FirstWithin);
+    assert_eq!(compare(Axis::Initialization, "Main theorem", "Wider theorem"), Compared::Same);
+    assert_eq!(compare(Axis::Target, "Main theorem", "Wider theorem"), Compared::Unknown);
+    assert_eq!(compare(Axis::Data, "Main theorem", "Balanced theorem"), Compared::Differ);
+    // A theorem covers an observation on a part when every setup that was tried meets its
+    // conditions there. A limit covers no run, and a source that does not report says nothing.
+    assert_eq!(compare(Axis::Data, "Observation", "Balanced theorem"), Compared::FirstWithin);
+    assert_eq!(compare(Axis::Regime, "Observation", "Balanced theorem"), Compared::Differ);
+    assert_eq!(compare(Axis::Regime, "Observation", "Wider theorem"), Compared::FirstWithin);
+    assert_eq!(compare(Axis::Initialization, "Observation", "Wider theorem"), Compared::Unknown);
+    assert_eq!(compare(Axis::Architecture, "Observation", "Balanced theorem"), Compared::Unknown);
+    assert_eq!(compare(Axis::Data, "Smaller observation", "Observation"), Compared::FirstWithin);
+    assert_eq!(compare(Axis::Architecture, "Smaller observation", "Observation"), Compared::Same);
+    fixture.write(
+        "results/Observation.md",
+        &observation("\"[[First dataset]]\", \"[[Skewed dataset]]\""),
+    );
+    let (vault, an) = fixture.analyze();
+    let of = |name: &str| setting::setting(&vault, &an.relations, index(&vault, name));
+    assert_eq!(
+        setting::compare(&an.relations, Axis::Data, &of("Observation"), &of("Balanced theorem")),
+        Compared::Differ
+    );
+}

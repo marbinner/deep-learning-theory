@@ -3,6 +3,7 @@
 
 pub mod checking;
 pub mod cite;
+pub mod conditions;
 pub mod figures;
 pub mod front;
 pub mod graphs;
