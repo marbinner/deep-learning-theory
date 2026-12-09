@@ -2,6 +2,7 @@
 type: assumption
 summary: Every training input has norm one, and the inputs follow some distribution on the unit sphere.
 axis: data
+implies: ["[[Inputs in the unit ball]]"]
 source: "[[cao2021understanding]]"
 locator: "Section 3.2"
 review: draft
