@@ -16,6 +16,12 @@ Let the inputs be [[isotropic Gaussian covariates]] in $\mathbb{R}^d$ and let th
 
 $$\bar R\left(\hat\beta_{n+1}^{\mathrm{opt}}\right) \le \bar R\left(\hat\beta_n^{\mathrm{opt}}\right).$$
 
+```quote
+Theorem 1. In the setting above, the expected test risk of optimally-regularized well-specified isotropic linear regression is monotonic in samples. That is, for all $\beta^{*}\in\mathbb{R}^{d}$ and all $d\in\mathbb{N},n\in\mathbb{N},\sigma>0$,
+
+$$\overline{R}(\hat{\beta}^{\textup{opt}}_{n+1})\leq\overline{R}(\hat{\beta}^{\textup{opt}}_{n})$$
+```
+
 ## Proof
 
 In the source, by writing the expected risk as an expectation over the singular values of the data matrix, coupling the data matrices with $n$ and $n + 1$ samples, and comparing their singular values through interlacing.

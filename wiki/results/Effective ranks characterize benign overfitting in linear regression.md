@@ -38,6 +38,20 @@ $$R(\hat\theta) \ge \frac{1}{a_1}\lVert\theta^\star\rVert^2 \lVert\Sigma\rVert\,
 > - $a_1$, $a_2$, $n_0$ — universal constants in the Gaussian lower bound.
 > - $\varrho$ — the norm of the coefficient vector in that lower bound.
 
+```quote
+Theorem 4. For any $\sigma_{x}$ there are $b,c,c_{1}>1$ for which the following holds. Consider a linear regression problem from Definition 1. Define
+
+$$k^{*}=\min\left\{k\geq 0:r_{k}(\Sigma)\geq bn\right\},$$
+
+where the minimum of the empty set is defined as $\infty$. Suppose $\delta<1$ with $\log(1/\delta)<n/c$. If $k^{*}\geq n/c_{1}$, then $\mathbb{E}R(\hat{\theta})\geq\sigma^{2}/c$. Otherwise,
+
+$\displaystyle R(\hat{\theta})$ $\displaystyle\leq c\left(\|\theta^{\ast}\|^{2}\left\|\Sigma\right\|\max\left\{\sqrt{\frac{r_{0}(\Sigma)}{n}},\frac{r_{0}(\Sigma)}{n},\sqrt{\frac{\log(1/\delta)}{n}}\right\}\right){}+c\log(1/\delta)\sigma^{2}_{y}\left(\frac{k^{*}}{n}+\frac{n}{R_{k^{*}}(\Sigma)}\right)$
+
+with probability at least $1-\delta$, and
+
+$$\mathbb{E}R(\hat{\theta})\geq\frac{\sigma^{2}}{c}\left(\frac{k^{*}}{n}+\frac{n}{R_{k^{*}}(\Sigma)}\right).$$
+```
+
 ## Proof
 
 In [[bartlett2020benign]], Section 5. The upper bound combines Lemmas 11 and 17 with the bound on the bias in Appendix J; the lower bound uses Lemma 16 and Appendix K. The last paragraph is proved in Appendix K.

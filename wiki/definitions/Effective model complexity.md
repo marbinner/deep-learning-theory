@@ -21,6 +21,14 @@ where $\mathrm{Error}_S(M)$ is the mean error of the model $M$ on the training s
 > - $\mathrm{Error}_S(M)$ — the mean error of the model $M$ on the samples $S$.
 > - $M$ — a trained model.
 
+```quote
+Definition 1 (Effective Model Complexity) The Effective Model Complexity (EMC) of a training procedure $\mathcal{T}$, with respect to distribution $\mathcal{D}$ and parameter $\epsilon>0$, is defined as:
+
+$\displaystyle\mathrm{EMC}_{\mathcal{D},{\epsilon}}(\mathcal{T}):=\max\left\{n~|~\mathbb{E}_{S\sim\mathcal{D}^{n}}[\mathrm{Error}_{S}(\mathcal{T}(S))]\leq{\epsilon}\right\}$
+
+where $\mathrm{Error}_{S}(M)$ is the mean error of model $M$ on train samples $S$.
+```
+
 ## Remarks
 
 - The procedure includes everything that affects the result: the architecture, its size, the optimizer and the length of training. Training for longer or widening the network both raise the effective model complexity.
