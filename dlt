@@ -5,8 +5,9 @@
 #
 # It fetches the program that the repository's own checks built for this kind of machine,
 # compares it with the checksum published beside it, keeps it in .dlt/ and runs it. Once a day
-# at most it asks whether there is a newer one. The program is the tool as it is on the main
-# branch, which is also what checks a pull request.
+# at most it asks whether there is a newer one, and at once when it is given a command that the
+# program it keeps does not know. The program is the tool as it is on the main branch, which is
+# also what checks a pull request.
 #
 # With Rust installed, `cargo run --` builds the same program from this checkout. A change to
 # the tool itself, to a figure or to an experiment needs that.
@@ -70,12 +71,22 @@ checksum() {
   fi
 }
 
-# Whether the program is there and was compared with the newest release within the last day.
-fresh() {
-  [ -x "$program" ] && [ -z "${DLT_FROM:-}" ] && [ -n "$(find "$home/asked" -mtime -1 2> /dev/null)" ]
+# Whether the program that is here knows the command it is given. The tool gains commands, and
+# a checkout that was brought up to date names them before the program was asked about again.
+knows() {
+  case "${1:-}" in
+    '' | -*) return 0 ;;
+  esac
+  "$program" "$1" --help > /dev/null 2>&1
 }
 
-if ! fresh; then
+# Whether the program is there, was compared with the newest release within the last day, and
+# knows the command.
+fresh() {
+  [ -x "$program" ] && [ -z "${DLT_FROM:-}" ] && [ -n "$(find "$home/asked" -mtime -1 2> /dev/null)" ] && knows "$@"
+}
+
+if ! fresh "$@"; then
   new="$home/new.$$"
   mkdir -p "$new"
   tidy() {
@@ -107,7 +118,7 @@ if ! fresh; then
         chmod +x "$new/$name"
         mv -f "$new/$name" "$program"
         printf '%s\n' "$want" > "$home/sum"
-        : > "$home/asked"
+        date > "$home/asked"
       elif [ -x "$program" ]; then
         # A release that is being replaced gives, for a moment, a package and a checksum that do
         # not belong together. The program that is here does for now, and the next run asks again.
@@ -116,7 +127,9 @@ if ! fresh; then
         fail "$wrong. Try again; if it happens twice, report it at $repo/issues"
       fi
     else
-      : > "$home/asked"
+      # The day is written into the file: emptying a file that is empty does not everywhere
+      # change the time that `fresh` reads.
+      date > "$home/asked"
     fi
   elif [ ! -x "$program" ]; then
     cat "$new/error" >&2
