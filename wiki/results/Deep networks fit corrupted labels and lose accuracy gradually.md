@@ -6,6 +6,9 @@ provenance: published
 source: "[[zhang2017understanding]]"
 locator: "Section 2.1 and Figure 1"
 about: ["[[Benign overfitting]]"]
+shows: ["[[Memorization of random labels]]"]
+assumes: ["[[CIFAR-10]]", "[[Uniform label noise]]", "[[No explicit regularization]]", "[[Stochastic gradient descent with momentum]]"]
+unreported: [initialization]
 architectures: ["[[Convolutional networks]]", "[[Multilayer perceptron]]"]
 review: draft
 ---
@@ -16,7 +19,7 @@ Thus a perfect fit to partly corrupted labels is compatible with a test error we
 
 ## Method
 
-The dataset is CIFAR-10. The architectures are Inception, AlexNet and a multilayer perceptron with one hidden layer of width 512. All are trained with stochastic gradient descent and the hyperparameters used for the uncorrupted data; the authors report that they did not tune them separately for each corruption level. For partially corrupted labels, each training label is replaced independently with probability equal to the corruption level by a label drawn uniformly from the ten classes. Training error is measured on the corrupted training set and test error on the uncorrupted test set. Because training error reaches zero in every run, the reported test error equals the generalization error.
+The dataset is [[CIFAR-10]], with each image scaled, cut at its centre to 28 by 28 pixels and normalized on its own. The architectures are smaller versions of Inception and AlexNet and a multilayer perceptron with one hidden layer of width 512, all with ReLU activations. All are trained with [[stochastic gradient descent with momentum]], with a momentum parameter of 0.9 and a learning rate that starts at 0.1 for Inception and at 0.01 for the other two and is multiplied by 0.95 after every epoch, and with [[no explicit regularization]]: no weight decay, no dropout and no data augmentation (Appendix A of the source). The hyperparameters are those used for the uncorrupted data; the authors report that they did not tune them separately for each corruption level. The source does not say how the weights are initialized. For partially corrupted labels, each training label is replaced independently with probability equal to the corruption level by a label drawn uniformly from the ten classes. Such a label is the correct one a tenth of the time, so a corruption level in the source's sense is [[uniform label noise]] at nine tenths of that level. Training error is measured on the corrupted training set and test error on the uncorrupted test set. Because training error reaches zero in every run, the reported test error equals the generalization error.
 
 ## Remarks
 
