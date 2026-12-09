@@ -1307,6 +1307,12 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
         "{list}"
     );
     assert!(second.contains(">excludes it</span>") && !second.contains("shows it"), "{list}");
+    // The table of what is known says it too, so that a proof that the phenomenon does not
+    // occur is not read as a proof of it.
+    let known = part(&page, "id=\"known\"", "</section>");
+    let (_, after) = known.split_once(">No peak</a>").expect("the statement is in the table");
+    assert!(after.contains(">excludes it</span>"), "{known}");
+    assert_eq!(known.matches("excludes it").count(), 1, "{known}");
     // The page of the phenomenon names both statements, and the page of the quantity the one
     // that determines it.
     assert!(page.contains("Shown by") && page.contains("Excluded by"), "{page}");

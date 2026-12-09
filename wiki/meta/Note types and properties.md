@@ -205,7 +205,7 @@ The setting says where a statement holds. Three properties say what it claims th
 
 A statement shows a thing or excludes it, and not both: if a phenomenon occurs in one setting and not in another, these are two statements with two settings. Name what the source says and no more. A theorem about a model shows the phenomenon in that model and not in deep networks, and the setting of the statement says which model that is.
 
-**What the site makes of it.** The table "Under which conditions" on the article of a phenomenon marks the statements that exclude it, so each row says under which condition the phenomenon is shown and under which it is ruled out. The list under the table says of each statement whether it shows, excludes or explains the subject. The page of a phenomenon, a property or a quantity lists the statements that name it, under "Shown by", "Excluded by" and "Statements about this quantity". `dlt known "<Name>"` prints the same.
+**What the site makes of it.** The table "Under which conditions" on the article of a phenomenon marks the statements that exclude it, so each row says under which condition the phenomenon is shown and under which it is ruled out. The list under the table says of each statement whether it shows, excludes or explains the subject, and the table of what is known marks a statement that excludes it. The page of a phenomenon, a property or a quantity lists the statements that name it, under "Shown by", "Excluded by" and "Statements about this quantity". `dlt known "<Name>"` prints the same.
 
 ### Relations between statements
 

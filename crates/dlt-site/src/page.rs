@@ -1638,7 +1638,16 @@ fn known_table(ctx: &Ctx, topic: &Topic) -> Markup {
                         @for &how in &columns {
                             td {
                                 @if !row.cell(how).is_empty() {
-                                    ul { @for &statement in row.cell(how) { li { (known_entry(ctx, statement)) } } }
+                                    ul {
+                                        @for &statement in row.cell(how) {
+                                            li {
+                                                (known_entry(ctx, statement))
+                                                @if crate::conditions::stance(ctx.vault, statement, topic.note).excludes {
+                                                    " " span.stance { "excludes it" }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
