@@ -5,7 +5,7 @@ summary: "A network with one hidden layer: the smallest architecture whose train
 home: "[[Model systems]]"
 prerequisites: ["[[Random features model]]", "[[Linear regression]]"]
 frameworks: ["[[Mean-field limit]]", "[[Neural tangent kernel]]"]
-explains: ["[[Lazy and rich regimes]]", "[[spectral bias]]"]
+explains: ["[[spectral bias]]"]
 review: draft
 ---
 
