@@ -920,6 +920,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         "type": notes[topic.note].kind.key(),
                         "file": notes[topic.note].display_path,
                         "settings": rows,
+                        "parts": dlt_site::conditions::topic_json(&vault, &an, topic),
                     })
                 };
                 let data = match name {
@@ -973,6 +974,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
                             .collect();
                         println!("  {place}: {}", numbers.join(", "));
                     }
+                }
+                if name.is_some() {
+                    print!("{}", dlt_site::conditions::topic_text(&vault, &an, topic));
                 }
             }
             if name.is_none() {
