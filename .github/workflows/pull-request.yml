@@ -30,9 +30,15 @@ jobs:
       - name: Check the change and its description
         # The description is written by the author of the pull request. It reaches the tool
         # as a file and is never part of a command.
+        #
+        # What is checked out is the pull request merged into its target branch as that branch
+        # is now. The first parent of this merge is the target branch, and the change is
+        # compared with it. The commit that GitHub names as the base of the pull request can
+        # be an older one: everything merged since then would count as part of this change,
+        # and its papers would be missing from the description.
         env:
           DESCRIPTION: ${{ github.event.pull_request.body }}
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           printf '%s' "$DESCRIPTION" > "$RUNNER_TEMP/description.md"
-          cargo run --locked -- change --base "$BASE" --description "$RUNNER_TEMP/description.md"
+          git rev-parse --verify --quiet "HEAD^2" > /dev/null || { echo "::error::What is checked out is not the pull request merged into its target branch."; exit 1; }
+          cargo run --locked -- change --base "HEAD^1" --description "$RUNNER_TEMP/description.md"

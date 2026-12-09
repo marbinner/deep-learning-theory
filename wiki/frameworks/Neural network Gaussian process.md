@@ -17,6 +17,11 @@ The **neural network Gaussian process**, derived by [[lee2018deep]] and proved t
 
 The limit is exact for the prior at initialization. It is not a statement about a network trained by gradient descent, and it is not a bound that holds at finite width. The kernel is fixed by the architecture and the initialization, which is what makes it tractable and also what leaves feature learning outside it. The single-hidden-layer case goes back to Neal, as [[lee2018deep]] and [[matthews2018gaussian]] both say.
 
+```widget
+id: wide-network-output-distribution
+caption: The probability density of the output of a ReLU network with one hidden layer at a single input, over its random weights, next to the normal density that [[Wide fully connected networks converge to a Gaussian process]] gives as the limit. The network has the [[Gaussian initialization of a fully connected network]] with $\sigma_w^2 = 2$ and no bias. The area is a simulation with 4000 random hidden layers of width $m$. At a small width the density has a sharp peak at zero and heavy tails; as the width grows it approaches the bell curve.
+```
+
 ## The idea
 
 The argument of [[lee2018deep]] is as follows. Write the pre-activation of unit $i$ in layer $1$ as

@@ -1,0 +1,113 @@
+---
+type: phenomenon
+summary: "Test loss falls as a power law in data, parameters and compute over many orders of magnitude."
+home:
+  - "[[Phenomena]]"
+  - "[[Scale and emergence]]"
+prerequisites: ["[[Bias-variance decomposition]]"]
+frameworks: ["[[Kernel methods]]"]
+models: ["[[Random features model]]"]
+status: partial
+review: draft
+---
+
+> [!claim]
+> The test loss of a trained network falls as a power law in the number of parameters, the size of the training set and the training compute over many orders of magnitude, and the exponent is set mainly by the data distribution, though the architecture can move it too.
+
+**Neural scaling laws** are the regularities that relate the loss of a trained model to the size of the model, of its training set and of the compute spent on training it. [[hestness2017deep]] reported them in 2017 for machine translation, language modelling, image classification and speech recognition; [[kaplan2020scaling]] made them quantitative for Transformer language models in 2020, fitting a single equation to the loss as a function of parameters and data. They matter for two reasons. They make the loss at a scale nobody has reached yet predictable from smaller runs, and they turn the question of how to spend a compute budget into a calculation. They are a phenomenon and not an explanation: the curves are measured, and why they have the slopes they do is a separate question, treated on [[Theory of neural scaling laws]].
+
+Classical learning theory makes a different prediction. [[hestness2017deep]] notes that bounds and statistical-mechanics calculations for simple models give exponents of one half or one, while the measured exponents are smaller, between about 0.07 and 0.49. Closing that gap is what the explanations below attempt.
+
+## The phenomenon
+
+The observation is a power law in one size at a time.
+
+![[Power-law scaling of the test loss]]
+
+The paper that first characterized the trends across several application domains compared the loss with the size of the training set, in domains where a state-of-the-art model could be retrained on shards of its data. [[hestness2017deep]] did this for four application domains and found a power law in every one.
+
+![[Power-law learning curves across four domains]]
+
+The exponent differs from domain to domain, and within a domain it is shared across architectures but not across metrics: in the word language models of [[hestness2017deep]] an LSTM and a recurrent highway network have the same exponent, and in its speech models a Deep Speech 2 network and an attention model have the same exponent to within the reported uncertainty, while the top-1 error, the top-5 error and the cross-entropy of its image models have exponents 0.309, 0.488 and 0.35. A better architecture moves the curve down; it does not make the curve steeper.
+
+For language models the measurement was made against each of the three sizes separately, and against two of them at once. [[kaplan2020scaling]] trained decoder-only Transformers from 768 to 1.5 billion non-embedding parameters on a corpus of 23 billion tokens.
+
+![[Power-law scaling of the loss with parameters, data and compute]]
+
+The exponents are small, so the improvement per doubling is small: doubling the number of parameters lowers the loss by about five per cent. [[kaplan2020scaling]] say they see no deviation from the trends at the upper end of their range, although the loss must flatten before it reaches zero.
+
+When the model size and the dataset size are varied together, one equation fits both.
+
+![[Joint dependence of the loss on model size and dataset size]]
+
+The equation of [[kaplan2020scaling]] has a consequence that is easy to use: the penalty for overfitting depends on the two sizes mainly through one combination, a power of the model size divided by the dataset size. Growing the model eightfold therefore needs about fivefold more data, not eightfold. Data may grow sublinearly in the model size while the loss stays near its converged value.
+
+The form is not specific to language. [[henighan2020scaling]] trained the same kind of Transformer on images, video, image–caption pairs and procedurally generated mathematics, and found a power law in each.
+
+![[Power-law scaling across data modalities]]
+
+Two things change from modality to modality: the exponent, and the height of the floor that the loss approaches. [[henighan2020scaling]] reads the floor as an estimate of the entropy of the data and the falling part as an estimate of how far the model still is from the data distribution. Neither reading is a theorem; both rest on the assumption that a large enough model trained on enough data would reproduce the distribution exactly.
+
+## The smallest model that shows it
+
+A model in which the exponent can be computed rather than fitted is linear regression on random features with a teacher–student target, the model of [[bahri2024explaining]] (Section 2.3). The features are drawn at random and held fixed, so the model is linear in its parameters, and the target is a linear combination of a larger pool of features from which the model's features are drawn. With the weights started at zero and the mean squared error, the test loss has a closed form in terms of the eigenvalues of the feature covariance.
+
+![[The kernel spectrum sets the resolution-limited exponent]]
+
+The exponent is the decay exponent of the kernel spectrum, and it is the same for the two sizes: the loss as a function of the number of features and the loss as a function of the number of samples have the same slope. The reason is an exact exchange in the linear model. One closed form projects the target onto the features the model has; the other projects it onto the training points it has. Exchanging one projection for the other turns one formula into the other, so growing the features and growing the data do the same thing to the loss ([[bahri2024explaining]], Section 2.4). Sample-wise [[Double descent]] is an instance of the same exchange.
+
+This model also shows where the exponent comes from: [[bahri2024explaining]] trace it to the spectrum of the kernel, which is a property of the data. For a smooth kernel on a $d$-dimensional manifold the spectrum must decay at least as fast as a rate set by $d$; in the generic case where it saturates this bound, the exponent is proportional to $1/d$. What the model leaves out is feature learning. Its features are fixed, so it describes a network only in the large-width limit, where the network's behaviour is that of a linear model in its random features. Everything that depends on the features changing during training is outside it; see [[Lazy and rich regimes]] and [[Limitations of the kernel regime]].
+
+## Explanations
+
+Two mechanisms have been proposed, one for each regime, and they apply in different limits.
+
+The first is variance, the argument of [[bahri2024explaining]] (Section 2.1). If the trained network's output concentrates around a limit, and the loss is smooth, then the loss also approaches its limit, with a correction of the order of the variance rather than of the standard deviation. The variance falls as one over the number of samples and as one over the width.
+
+![[Variance-limited scaling follows from concentration of the network output]]
+
+This gives an exponent of one without fitting. The resolution-limited exponent is also predicted, but only once the kernel spectrum or the manifold dimension is known. [[bahri2024explaining]] report measuring an exponent of one across architectures, datasets, batch sizes and losses (Section 3.2). The prediction is a statement about the approach to a limit, so it describes the loss when one of the two sizes is effectively infinite and the other is being grown.
+
+The second mechanism is resolution, the argument of [[bahri2024explaining]] (Section 2.2). When one size is effectively infinite, the remaining size decides how finely the model can resolve the data. If the data lie on a $d$-dimensional manifold, more data or more parameters let the model pin the target at more points, and the distance from a test point to the nearest pinned point falls as a power of the number of points.
+
+![[Resolution-limited scaling with dataset size]]
+
+![[Resolution-limited scaling with model size]]
+
+The two theorems are bounds, and the exponent they give is $1/d$. The argument is the same in both: the model and the target agree at the pinned points, both are Lipschitz, and the loss is Lipschitz, so the loss at a test point is bounded by the distance to the nearest pinned point. That distance falls as $n^{-1/d}$ for $n$ points on a $d$-dimensional manifold, which is where the exponent comes from. [[bahri2024explaining]] argue that the bound is generically attained, with the exponent multiplied by the order of the first non-vanishing term of the loss's expansion about a pinned point.
+
+The two mechanisms meet when the two sizes become comparable, and the power law holds only while the hierarchy between them is maintained. The exponents measured for language models are far below one; they lie in the range that the resolution-limited regime allows. The theory of [[bahri2024explaining]] does not say what the exponent of natural language should be; it says what sets the exponent when the data have a manifold structure, and it gives the rate rather than the constant.
+
+## How robust is it?
+
+The regularity has been reproduced across domains and modalities ([[hestness2017deep]]; [[henighan2020scaling]]), but its quantitative details depend on what is measured.
+
+- **Across domains.** [[hestness2017deep]] finds a power law in all four domains it tests, with exponents between 0.07 and 0.35 except for the top-5 error of its image models, where the exponent is 0.49, and [[henighan2020scaling]] finds one in every modality it tests. The exponent depends on the data distribution: it changes when the input distribution changes, and [[bahri2024explaining]] report that adding noise to the inputs changes it while changing the number of target classes does not (Section 3.3).
+- **Across metrics.** Within one domain the exponent depends on the metric. In the image experiments of [[hestness2017deep]] the top-1 error falls with exponent about 0.31 while the top-5 error falls with about 0.49, and the cross-entropy with about 0.35.
+- **Across architectures.** A change of architecture or optimizer moves the curve but not its slope, in the four domains of [[hestness2017deep]].
+
+In the domains where the grid of model sizes was fine enough, [[hestness2017deep]] finds that the model which best fits each shard grows sublinearly with the data, so the law for the loss and the law for the model size point the same way.
+
+![[Model size grows sublinearly with the training set]]
+
+Two studies fit different allocations of a compute budget. [[kaplan2020scaling]] obtain a model size that grows as the 0.73 power of compute and a number of training tokens that grows as the 0.27 power, and conclude that a growing budget should go mostly into larger models. [[hoffmann2022training]] obtain about 0.50 and 0.50 — 0.50/0.50, 0.49/0.51 and 0.46/0.54 — with three methods and conclude that parameters and tokens should grow in equal proportion, and they say that part of the difference comes from the fixed learning-rate schedule and the smaller models of the earlier study.
+
+![[Compute-optimal allocation of the training budget]]
+
+![[Compute-optimal allocation scales parameters and data equally]]
+
+What is robust is the form and the direction: a power law in each size and a sublinear growth of data with model size. [[kaplan2020scaling]] also find that the number of training steps grows much more slowly than the model size, as the 0.03 power of compute; [[hoffmann2022training]] report the allocation of parameters and data, not a count of steps. The exponents are fits, and the papers say so.
+
+## What is not understood
+
+- **Why the exponents have the values they do.** For language models the measured exponents are 0.076, 0.095 and 0.050, and no theory derives them. The resolution-limited theory gives an exponent in terms of the dimension of a data manifold, but the paper says that a precise definition of the manifold is lacking and that its measurements of it are proxies ([[bahri2024explaining]], Section 4.1). The theorems are bounds; the step from bound to exponent is an argument, not a proof.
+- **Whether the trends continue.** The loss must flatten before it reaches zero, and no experiment has reached the flattening. [[kaplan2020scaling]] extrapolate the three laws and find that they contradict one another at a scale several orders of magnitude beyond their data: the compute trend passes below the loss that the dataset trend allows, so at least one fit must break down before the crossing. [[henighan2020scaling]] reports the same inconsistency for images and says it does not know how it is resolved. Whether the crossing marks a real limit, as [[kaplan2020scaling]] conjecture, is open.
+- **Feature learning.** The derivations that give exponents exactly are for models whose features are fixed, or for networks in the large-width limit. A network whose features move during training is outside them, and the exponents of such networks are measured, not derived.
+- **Capabilities rather than loss.** A smooth decrease in the loss need not come with a qualitative change in what the model can do. [[kaplan2020scaling]] warn that smooth quantitative change can mask qualitative improvements, and [[henighan2020scaling]] find that downstream image classification improves smoothly with the size of the pretrained model. Which abilities follow the loss and which do not is the subject of [[Emergent capabilities]].
+
+## See also
+
+- [[Theory of neural scaling laws]], for the solvable models that derive exponents from the data spectrum.
+- [[Double descent]], for the shape of the loss when the model size crosses the number of samples.
+- [[Kernel regression learning curves]], for closed-form predictions of the loss from a kernel's spectrum.
+- [[Overparameterization]], for why more parameters than samples can help rather than hurt.

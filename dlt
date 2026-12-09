@@ -88,22 +88,36 @@ if ! fresh; then
     [ -n "$want" ] || fail "the newest release has no program for $target. Install Rust (https://rustup.rs) and write \`cargo run --\` in place of \`./dlt\`."
     if [ ! -x "$program" ] || [ "$want" != "$(cat "$home/sum" 2> /dev/null)" ]; then
       echo "dlt: fetching the program for $target" >&2
-      fetch "$package" "$new/$package" || fail "the package $package could not be fetched from $repo/releases/latest"
-      have=$(checksum "$new/$package")
-      if [ -z "$have" ]; then
-        echo "dlt: neither sha256sum nor shasum is installed, so the package was not compared with its checksum" >&2
-      elif [ "$have" != "$want" ]; then
-        fail "the package $package does not have the checksum that the release gives for it, and was not used. Try again; if it happens twice, report it at $repo/issues"
+      wrong=
+      if ! fetch "$package" "$new/$package"; then
+        wrong="the package $package could not be fetched from $repo/releases/latest"
+      else
+        have=$(checksum "$new/$package")
+        if [ -z "$have" ]; then
+          echo "dlt: neither sha256sum nor shasum is installed, so the package was not compared with its checksum" >&2
+        elif [ "$have" != "$want" ]; then
+          wrong="the package $package does not have the checksum that the release gives for it, and was not used"
+        fi
       fi
-      case "$package" in
-        *.zip) (cd "$new" && { unzip -q -o "$package" 2> /dev/null || tar -xf "$package"; }) ;;
-        *) (cd "$new" && tar -xzf "$package") ;;
-      esac
-      chmod +x "$new/$name"
-      mv -f "$new/$name" "$program"
-      printf '%s\n' "$want" > "$home/sum"
+      if [ -z "$wrong" ]; then
+        case "$package" in
+          *.zip) (cd "$new" && { unzip -q -o "$package" 2> /dev/null || tar -xf "$package"; }) ;;
+          *) (cd "$new" && tar -xzf "$package") ;;
+        esac
+        chmod +x "$new/$name"
+        mv -f "$new/$name" "$program"
+        printf '%s\n' "$want" > "$home/sum"
+        : > "$home/asked"
+      elif [ -x "$program" ]; then
+        # A release that is being replaced gives, for a moment, a package and a checksum that do
+        # not belong together. The program that is here does for now, and the next run asks again.
+        echo "dlt: $wrong. The program that is here is used." >&2
+      else
+        fail "$wrong. Try again; if it happens twice, report it at $repo/issues"
+      fi
+    else
+      : > "$home/asked"
     fi
-    : > "$home/asked"
   elif [ ! -x "$program" ]; then
     cat "$new/error" >&2
     fail "the program could not be fetched from $repo/releases/latest. With Rust installed (https://rustup.rs), \`cargo run --\` in place of \`./dlt\` builds it here."

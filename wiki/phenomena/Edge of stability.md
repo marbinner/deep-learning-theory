@@ -16,6 +16,11 @@ review: draft
 
 **Edge of stability** is the regime that full-batch gradient descent enters when the sharpness — the largest eigenvalue of the Hessian of the training loss — reaches the value $2/\eta$, where $\eta$ is the step size. [[cohen2021gradient]] reported it across fully connected, convolutional, residual and transformer networks, and the paper names the preceding rise [[progressive sharpening]]. The regime matters because classical analyses of gradient descent assume the sharpness is below $2/\eta$: at that value the descent lemma no longer guarantees that a step decreases the loss, and the usual rule for choosing a step size from the sharpness becomes nearly impossible to satisfy with a fixed step size. The observations are for full-batch gradient descent; the paper reports that stochastic gradient descent behaves differently.
 
+```widget
+id: edge-of-stability-sharpness
+caption: The sharpness of the training loss of a small tanh network during full-batch gradient descent, from one start and at three learning rates. With the smallest learning rate the sharpness keeps rising. With each of the other two it rises past the threshold $2/\eta$ of that learning rate, falls back when the loss rises, and climbs again: a saw-tooth around the threshold. [[Full-batch gradient descent reaches the edge of stability]] reports that the sharpness rises to $2/\eta$ and then hovers at or just above it, for many architectures and tasks, among them a one-hidden-layer tanh network on a synthetic regression task. The threshold is the one of [[Gradient descent diverges on a quadratic above the stability threshold]]. This is a simulation of a network with 16 hidden units on 12 training points. The switch shows the training loss, which no longer falls at every step once the threshold is reached.
+```
+
 ## The phenomenon
 
 The empirical finding of [[cohen2021gradient]] is stated in full in the result below.
