@@ -31,6 +31,7 @@ nav:
       - page: graph
       - page: map
       - page: known
+      - page: open
       - page: figures
       - page: all
       - page: research

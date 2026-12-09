@@ -657,6 +657,82 @@ fn the_site_says_what_is_known_and_in_which_setting() {
 }
 
 #[test]
+fn the_site_says_what_is_open_and_what_bears_on_it() {
+    let site = Site::new("open");
+    // A hub plans two open problems, and one of them is written.
+    site.write(
+        "hubs/Problems.md",
+        "---\ntype: hub\nsummary: Open problems.\nlists: open-problem\n---\n- [[A hard question]] — whether it holds.\n- [[Another question]] — why it happens.\n",
+    );
+    site.write(
+        "open-problems/A hard question.md",
+        "---\ntype: open-problem\nsummary: Whether it holds.\nhome: \"[[Problems]]\"\nstatus: open\nreview: draft\n---\n> [!open]\n> Does it hold?\n\n## The question\n\n![[A guess]]\n\n## What is known\n\n![[Main theorem]]\n\n## What a solution would have to show\n\nThat it holds.\n\n## Approaches tried\n\nNone.\n",
+    );
+    // A conjecture of the literature states it, and an observation speaks for the conjecture.
+    let conjecture = |status: &str| {
+        format!(
+            "---\ntype: conjecture\nsummary: A guess.\nstatus: {status}\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Conjecture 1\"\nreview: draft\n---\nThe [[risk]] vanishes.\n"
+        )
+    };
+    site.write("conjectures/A guess.md", &conjecture("open"));
+    site.write(
+        "results/An observation.md",
+        &(RESULT
+            .replace("rigor: proved", "rigor: empirical")
+            .replace("review:", "supports: [\"[[A guess]]\"]\nabout: [\"[[A hard question]]\"]\nreview:")
+            + "It is seen.\n"),
+    );
+    // A conjecture of the wiki's own on the problem, and one of the literature that a lemma proved.
+    site.write(
+        "conjectures/Our guess.md",
+        "---\ntype: conjecture\nsummary: Our guess.\nstatus: open\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-09\"\nabout: [\"[[A hard question]]\"]\nreview: draft\n---\nThe [[risk]] is zero.\n\n## Evidence\n\nIt is small in every run.\n",
+    );
+    site.write("conjectures/An old guess.md", &conjecture("proved"));
+    site.write(
+        "results/Key lemma.md",
+        &(RESULT.replace("review:", "implies: [\"[[An old guess]]\"]\nreview:") + "The [[risk]] is bounded.\n"),
+    );
+    site.build("out", None);
+
+    let page = site.page("open/index.html");
+    // The written problem: what states it, what is known and how, and the wiki's own work.
+    let problems = part(&page, "id=\"problems\"", "id=\"conjectures\"");
+    let written = part(problems, "wiki/a-hard-question/\"", "</li>");
+    let fact = |name: &str| part(written, &format!("<dt>{name}</dt>"), "</dd>").to_string();
+    assert!(fact("Stated precisely by").contains(">A guess</a>"), "{written}");
+    assert!(fact("Stated precisely by").contains(">Our guess</a>"), "{written}");
+    assert!(
+        fact("Known so far").contains("wiki/a-hard-question/#known\">1 proved, 1 empirical, 1 conjectured</a>"),
+        "{written}"
+    );
+    assert!(fact("Runs again").contains("no experiment yet"), "{written}");
+    assert!(fact("Work in this wiki").contains(">Our guess</a>"), "{written}");
+    // The planned one is a page to write.
+    let planned = part(problems, ">Another question</a>", "</li>");
+    assert!(planned.contains("planned") && planned.contains("why it happens."), "{planned}");
+    assert!(!planned.contains("<dt>"), "{planned}");
+
+    // The open conjecture of the literature, with what speaks for it. The wiki's own stands apart.
+    let table = part(&page, "id=\"conjectures\"", "id=\"own\"");
+    let row = part(table, ">A guess</a>", "</tr>");
+    let cells: Vec<&str> = row.split("<td").skip(1).collect();
+    assert_eq!(cells.len(), 4, "{row}");
+    assert!(row.contains(">A hard question</a>"), "the topic: {row}");
+    assert!(cells[0].contains("no setting named"), "{row}");
+    assert!(cells[1].contains(">An observation</a>"), "supported by: {row}");
+    assert!(cells[2].contains("—") && cells[3].contains("—"), "{row}");
+    assert!(!table.contains(">Our guess</a>") && !table.contains(">An old guess</a>"), "{table}");
+    let own = part(&page, "id=\"own\"", "id=\"settled\"");
+    assert!(own.contains("not been peer reviewed") && own.contains(">Our guess</a>"), "{own}");
+    // What was settled, and by what.
+    let settled = part(&page, "id=\"settled\"", "id=\"not-proved\"");
+    assert!(settled.contains(">An old guess</a>") && settled.contains("proved by"), "{settled}");
+    assert!(settled.contains(">Key lemma</a>"), "{settled}");
+    // The front page leads to it.
+    assert!(site.page("index.html").contains("href=\"open/\""));
+}
+
+#[test]
 fn a_page_comes_with_everything_it_depends_on_in_one_file() {
     let site = Site::new("pack");
     let pack = site.page("wiki/article.pack.md");

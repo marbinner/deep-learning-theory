@@ -659,6 +659,33 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 "the article has no picture: show a figure in it with a `widget` block (the first one stands at the top of the page), or name a figure with `image:`. `dlt figures` lists the figures".to_string(),
             ));
         }
+        // A conjecture that is no longer open is settled by a result, and the wiki holds it:
+        // the result says `implies` of a conjecture it proves and `contradicts` of one it refutes.
+        if note.kind == NoteType::Conjecture {
+            let settles = |key: &str, either_way: bool| {
+                let prop = link_prop(key);
+                relations.iter().any(|r| {
+                    r.prop == prop
+                        && ((r.to == i && vault.notes[r.from].kind == NoteType::Result)
+                            || (either_way && r.from == i && vault.notes[r.to].kind == NoteType::Result))
+                })
+            };
+            let missing = match note.status.as_deref() {
+                Some("proved") if !settles("implies", false) => Some(("proved", "proves", "implies")),
+                Some("refuted") if !settles("contradicts", true) => Some(("refuted", "refutes", "contradicts")),
+                _ => None,
+            };
+            if let Some((status, verb, property)) = missing {
+                diags.push(Diagnostic::warning(
+                    "settled-without-result",
+                    &note.display_path,
+                    Some(1),
+                    format!(
+                        "the conjecture is `{status}` and the wiki holds no result that {verb} it: add the result as a note with the conjecture in its `{property}` property, or set `status: open` until the wiki has it"
+                    ),
+                ));
+            }
+        }
         // A statement that was compared with its source keeps the words it was compared with.
         let readable = note
             .linked("source")

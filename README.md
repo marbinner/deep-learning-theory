@@ -35,6 +35,7 @@ cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
 cargo run -- known                 # what is known on each topic, and in which setting: proved, heuristic, empirical, conjectured
 cargo run -- pack "<Name>"         # a page with everything it depends on, as one Markdown file
+cargo run -- open                  # the open problems and open conjectures, with what bears on each
 cargo run -- unchecked             # statements that nobody but their writers has checked, most shown first
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry, and the quotes of statements with their papers (needs the network)
 cargo run -- source <key>          # the text of a cited paper as arXiv renders it (needs the network)

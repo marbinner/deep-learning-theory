@@ -152,6 +152,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("checking/index.html", page::checking(&one_up).as_bytes())?;
     write("known/index.html", page::known(&one_up).as_bytes())?;
+    write("open/index.html", page::open(&one_up).as_bytes())?;
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("search/index.html", page::search(&one_up).as_bytes())?;
@@ -612,6 +613,8 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          a check confirms on every change that the paper has those words. \
          A result names the model system or the architecture it is stated for in `models` and `architectures`; \
          the page \"What is known\" puts every topic's results side by side, by setting and by how they are known. \
+         The page \"What is open\" lists the open problems and the open conjectures, each with what states it precisely, \
+         what is known so far, what speaks for it and against it, and the experiment that runs again. \
          `provenance: original` marks work first published here, which is not peer reviewed. \
          Formulas are standard LaTeX. Every symbol is declared: wiki-wide symbols in the notation notes, the others in a \
          `[!notation]` block of the note that introduces them.\n\n",
