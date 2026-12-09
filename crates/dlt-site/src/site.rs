@@ -354,13 +354,31 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
                 fields.insert("embedded_in".into(), json!(names(&an.embedded_in[i])));
                 for (key, value) in [
                     ("rigor", &note.rigor),
-                    ("kind", &note.result_kind),
+                    (
+                        "kind",
+                        if note.kind == NoteType::Definition {
+                            &note.definition_kind
+                        } else {
+                            &note.result_kind
+                        },
+                    ),
                     ("locator", &note.locator),
                     ("author", &note.author),
                     ("date", &note.date),
                 ] {
                     if let Some(value) = value {
                         fields.insert(key.into(), json!(value));
+                    }
+                }
+                // The part of the setup that a condition restricts, and the parts that a
+                // result does not depend on or that its source does not report.
+                for (key, axes) in [
+                    ("axis", &note.axes),
+                    ("independent_of", &note.independent_of),
+                    ("unreported", &note.unreported),
+                ] {
+                    if !axes.is_empty() {
+                        fields.insert(key.into(), json!(axes.iter().map(|axis| axis.key()).collect::<Vec<_>>()));
                     }
                 }
             }

@@ -602,6 +602,22 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                         dd { (value_label(&STATUS_VALUES, status).unwrap_or(status)) }
                     }
                 }
+                @if let Some(kind) = &note.definition_kind {
+                    dt { "Defines" }
+                    dd { (dlt_core::model::definition_kind_about(kind)) }
+                }
+                @if note.is_condition() {
+                    dt { "Part of the setup" }
+                    dd { (axes_in_words(&note.axes)) }
+                }
+                @if !note.independent_of.is_empty() {
+                    dt { "Does not depend on" }
+                    dd { (axes_in_words(&note.independent_of)) }
+                }
+                @if !note.unreported.is_empty() {
+                    dt { "Not reported by the source" }
+                    dd { (axes_in_words(&note.unreported)) }
+                }
                 @if let Some(paper) = source {
                     dt { "Source" }
                     dd {
@@ -627,6 +643,11 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
             }
         }
     }
+}
+
+/// Parts of a setup as they read in a sentence: "the data, the target".
+fn axes_in_words(axes: &[dlt_core::model::Axis]) -> String {
+    axes.iter().map(|axis| format!("the {}", axis.key())).collect::<Vec<_>>().join(", ")
 }
 
 /// Insert the table of contents before the first section heading, as an encyclopedia does.

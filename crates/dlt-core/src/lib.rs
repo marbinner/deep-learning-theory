@@ -10,5 +10,7 @@ pub mod model;
 pub mod notation;
 pub mod quote;
 pub mod render;
+pub mod schema;
+pub mod setting;
 pub mod tex;
 pub mod vault;

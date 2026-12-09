@@ -8,8 +8,8 @@ use anyhow::{Context, Result};
 use serde_json::{Map, Value};
 
 use crate::model::{
-    CONJECTURE_STATUS_VALUES, Diagnostic, LINK_PROPS, NoteType, PROVENANCE_VALUES, RESULT_KIND_VALUES, REVIEW_VALUES, RIGOR_VALUES,
-    STATUS_VALUES, article_keys, link_prop, value_label,
+    Axis, CONJECTURE_STATUS_VALUES, DEFINITION_KIND_VALUES, Diagnostic, LINK_PROPS, NoteType, PROVENANCE_VALUES, RESULT_KIND_VALUES,
+    REVIEW_VALUES, RIGOR_VALUES, STATUS_VALUES, allowed_keys, article_keys, link_prop, value_label,
 };
 
 /// The longest formula that a hub may have as its symbol, in characters of LaTeX.
@@ -41,6 +41,15 @@ pub struct Note {
     pub rigor: Option<String>,
     /// What a proved result is called: theorem, proposition, lemma or corollary.
     pub result_kind: Option<String>,
+    /// What a definition defines: an object, a quantity, a property or a procedure.
+    pub definition_kind: Option<String>,
+    /// The parts of the setup that an assumption restricts, or that a definition fixes. A note
+    /// that has any is a condition: a statement can hold under it.
+    pub axes: Vec<Axis>,
+    /// For a result or a conjecture: the parts of the setup on which it does not depend.
+    pub independent_of: Vec<Axis>,
+    /// For an empirical result: the parts of the setup that its source does not report.
+    pub unreported: Vec<Axis>,
     /// Where a statement comes from: published or original.
     pub provenance: Option<String>,
     /// Where in the source a published statement is found, e.g. "Theorem 1".
@@ -93,6 +102,12 @@ impl Note {
 
     pub fn is_original(&self) -> bool {
         self.provenance.as_deref() == Some("original")
+    }
+
+    /// Whether a statement can hold under this note: an assumption or a definition that says
+    /// which part of the setup it fixes.
+    pub fn is_condition(&self) -> bool {
+        !self.axes.is_empty()
     }
 
     /// Whether the note says that somebody has checked it: against its source, independently
@@ -410,6 +425,31 @@ impl Props<'_> {
         self.diags.push(Diagnostic::error(code, self.path, Some(line), message));
     }
 
+    fn warning(&mut self, code: &'static str, key: &str, message: String) {
+        let line = self.line_of(key);
+        self.diags.push(Diagnostic::warning(code, self.path, Some(line), message));
+    }
+
+    /// Parts of a setup, written as one name or as a list of names.
+    fn axes(&mut self, key: &str) -> Vec<Axis> {
+        let mut out = Vec::new();
+        for name in self.strings(key) {
+            match Axis::from_key(&name) {
+                Some(axis) if out.contains(&axis) => self.error("bad-value", key, format!("`{key}` names `{name}` twice")),
+                Some(axis) => out.push(axis),
+                None => self.error(
+                    "bad-value",
+                    key,
+                    format!(
+                        "unknown part of a setup \"{name}\" in `{key}`; use one of: {}",
+                        Axis::keys(&Axis::ALL)
+                    ),
+                ),
+            }
+        }
+        out
+    }
+
     fn string(&mut self, key: &str) -> Option<String> {
         match self.map.get(key) {
             None | Some(Value::Null) => None,
@@ -657,7 +697,11 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
 
     // Statements: how the claim is known and where it comes from.
     let rigor = p.choice("rigor", &RIGOR_VALUES, kind == NoteType::Result);
-    let result_kind = p.choice("kind", &RESULT_KIND_VALUES, false);
+    let result_kind = if kind == NoteType::Result {
+        p.choice("kind", &RESULT_KIND_VALUES, false)
+    } else {
+        None
+    };
     if result_kind.is_some() && rigor.as_deref().is_some_and(|r| r != "proved") {
         p.error(
             "bad-property",
@@ -744,6 +788,71 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
             "bad-review",
             "review",
             "`independently-checked` is for original statements".to_string(),
+        );
+    }
+
+    // What a definition defines, and which part of a setup a condition fixes.
+    let definition_kind = if kind == NoteType::Definition {
+        p.choice("kind", &DEFINITION_KIND_VALUES, false)
+    } else {
+        None
+    };
+    if kind == NoteType::Definition && p.map.get("kind").is_none_or(Value::is_null) {
+        p.warning(
+            "no-kind",
+            "type",
+            "a definition says what it defines: add `kind:` with one of object, quantity, property, procedure".to_string(),
+        );
+    }
+    let axes = p.axes("axis");
+    if !axes.is_empty() && definition_kind.as_deref() == Some("quantity") {
+        p.error(
+            "bad-property",
+            "axis",
+            "a quantity is measured in a setup and is no part of one: remove `axis`, or give the definition another `kind`".to_string(),
+        );
+    }
+    if kind == NoteType::Assumption && axes.len() > 2 {
+        p.warning(
+            "bundled-assumption",
+            "axis",
+            format!(
+                "an assumption is one condition, and this one restricts {} parts of the setup: write each condition as a note of its own, and keep this note without `axis` as the list of them if the source treats them as one",
+                axes.len()
+            ),
+        );
+    }
+    // What a result does not depend on, and what its source does not say.
+    let independent_of = p.axes("independent-of");
+    let unreported = p.axes("unreported");
+    for (key, list) in [("independent-of", &independent_of), ("unreported", &unreported)] {
+        if list.contains(&Axis::Trajectory) {
+            p.error(
+                "bad-value",
+                key,
+                format!("`trajectory` is no part of the setup, and `{key}` lists parts of the setup: a statement that assumes nothing about the run names no condition there"),
+            );
+        }
+    }
+    if !independent_of.is_empty() && rigor.as_deref() == Some("empirical") {
+        p.error(
+            "bad-property",
+            "independent-of",
+            "an observation was made in the setups that were tried, and does not show that a part of the setup is free: name the conditions that were tried, or list the part under `unreported` if the source does not say".to_string(),
+        );
+    }
+    if !unreported.is_empty() && rigor.as_deref() != Some("empirical") {
+        p.error(
+            "bad-property",
+            "unreported",
+            "`unreported` is for an empirical result whose source does not say how a part of the setup was chosen; a result that holds whatever is chosen there lists the part under `independent-of`".to_string(),
+        );
+    }
+    if let Some(axis) = independent_of.iter().find(|axis| unreported.contains(axis)) {
+        p.error(
+            "bad-property",
+            "unreported",
+            format!("`{}` is listed under both `independent-of` and `unreported`", axis.key()),
         );
     }
 
@@ -901,6 +1010,10 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         links,
         rigor,
         result_kind,
+        definition_kind,
+        axes,
+        independent_of,
+        unreported,
         provenance,
         locator,
         author,
@@ -973,31 +1086,6 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
 /// Whether pages of this type have a picture: the articles, the statements and the hubs.
 pub fn has_picture(kind: NoteType) -> bool {
     kind.is_knowledge() || kind.is_statement() || kind == NoteType::Hub
-}
-
-fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
-    let mut keys = vec!["type", "title", "aliases", "summary", "tags"];
-    keys.extend(LINK_PROPS.iter().filter(|prop| prop.on.contains(&kind)).map(|prop| prop.key));
-    if has_picture(kind) {
-        keys.push("image");
-    }
-    if kind == NoteType::Hub {
-        keys.extend(["lists", "symbol"]);
-    }
-    if kind.is_knowledge() {
-        keys.extend(["status", "review", "checked-by"]);
-    }
-    if kind.is_statement() {
-        keys.extend(["provenance", "locator", "author", "date", "review", "checked-by"]);
-    }
-    match kind {
-        NoteType::Result => keys.extend(["rigor", "kind", "experiment"]),
-        NoteType::Conjecture => keys.extend(["status", "experiment"]),
-        NoteType::Paper => keys.extend(["authors", "year", "venue", "arxiv", "doi", "url", "review", "checked-by"]),
-        NoteType::Path => keys.extend(["review", "checked-by"]),
-        _ => {}
-    }
-    keys
 }
 
 /// The lines of a template that are instructions to the author: its sentences of text, and the

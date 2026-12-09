@@ -31,6 +31,7 @@ cargo run -- new "Name"            # start a planned page: its type and folder c
 cargo run -- new result "Name"     # start any other note from its template (also: definition, paper, ...)
 cargo run -- change                # what a pull request of your work would add, and whether it keeps the rules
 cargo run -- graph                 # the note graph as JSON
+cargo run -- schema                # the type system: note types, properties, relations and the parts of a setup
 cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
 cargo run -- known                 # what is known on each topic, and in which setting: proved, heuristic, empirical, conjectured

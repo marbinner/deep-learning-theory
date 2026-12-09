@@ -6,6 +6,8 @@ summary: Reference for note types, front matter properties, statements, links an
 
 Every note is a Markdown file that starts with YAML front matter (Obsidian calls these *properties*). The `type` property decides which folder the note lives in and which other properties it may have.
 
+`dlt schema` prints what this page describes as a list: every type, every property with the notes that may have it and the values it takes, every relation with where it starts and where it leads, and the parts of a setup. It is made from the tables that the linter itself checks notes against, so it is never behind the tool; `--json` gives it as data.
+
 The wiki has two layers. **Statements** are notes that hold exactly one definition, assumption, result or conjecture, with its source and its relations to other statements recorded as properties. **Articles** explain a topic in prose and show the statements they need by embedding them. A statement exists once, however many articles show it.
 
 ## Types
@@ -20,7 +22,7 @@ The wiki has two layers. **Statements** are notes that hold exactly one definiti
 | `foundation` | `foundations/` | Article on background mathematics or basic machine learning. |
 | `open-problem` | `open-problems/` | Article on a question the field has not answered. |
 | `definition` | `definitions/` | Statement: one definition. |
-| `assumption` | `assumptions/` | Statement: one named assumption or setting that results can cite. |
+| `assumption` | `assumptions/` | Statement: one condition on a setup that results can cite, or a named set of such conditions. |
 | `result` | `results/` | Statement: one theorem, heuristic result or empirical finding. |
 | `conjecture` | `conjectures/` | Statement: one conjecture or hypothesis. |
 | `paper` | `papers/` | One publication: its bibliographic data and what it shows. |
@@ -60,6 +62,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `summary` | One sentence, at most 240 characters, that says what this is. Required. It is shown under the title, in search results and in link previews. |
 | `title` | Display title, if it differs from the file name. Required for papers. |
 | `aliases` | Other names that should resolve to this note: abbreviations, synonyms, plurals. |
+| `tags` | Tags for Obsidian. The tool does not read them. |
 
 ## Properties of hubs
 
@@ -67,6 +70,17 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 |---|---|
 | `lists` | The type of the pages that the hub lists, if it is a catalogue of one type. See [What a page is](#What a page is, is decided where it is planned). |
 | `symbol` | A short formula that stands for the hub, as LaTeX and at most 32 characters, written in single quotes: `symbol: '\nabla\mathcal{L}'`. The site shows it beside the hub's name: in the sidebar, on the front page, on the hub's own page and wherever a page links to the hub. It is an emblem and declares no symbol; it has to render, and no two hubs have the same one. A hub without one gets a warning. |
+
+## Properties of papers
+
+| Property | Meaning |
+|---|---|
+| `title` | The full title of the paper. Required. |
+| `authors` | Every author, in the paper's order and with the name in full. Required. |
+| `year` | The year of publication. Required. |
+| `venue` | Where the paper appeared. |
+| `arxiv`, `doi`, `url` | The arXiv identifier, in quotes as `"1812.11118"`; the bare DOI; or a full web address. A paper note has at least one of the three, and it leads to that paper. |
+| `review`, `checked-by` | As for articles. |
 
 ## Properties of articles
 
@@ -77,7 +91,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `frameworks`, `models`, `architectures` | The frameworks the article uses, the model systems it is studied in, the architectures it concerns. |
 | `explains` | The phenomena it explains. |
 | `status` | How well the field understands the subject. Required for concepts, phenomena and open problems. |
-| `review` | How far the page has been checked. Required. See [[Contributing]]. |
+| `review` | How far the page has been checked: `stub`, `draft`, `source-checked`, `independently-checked` or `expert-reviewed`. Required. [[Contributing]] says what each means and who may set it. |
 | `image` | The figure that is the picture of the page, by the name that `dlt figures` lists. Needed only when the page shows no figure in its text. See [Figures](#Figures). |
 
 The values of `status` for articles:
@@ -95,6 +109,10 @@ The values of `status` for articles:
 |---|---|---|
 | `rigor` | result | How the result is known: `proved`, `heuristic` (a derivation that is not rigorous, such as a replica calculation) or `empirical`. Required. |
 | `kind` | result | What a proved result is called: `theorem` (the default), `proposition`, `lemma` or `corollary`. |
+| `kind` | definition | What the definition defines: `object`, `quantity`, `property` or `procedure`. See [What a definition defines](#What a definition defines). A definition without it gets a warning. |
+| `axis` | assumption, definition | The part of the setup that the note restricts: `data`, `target`, `architecture`, `initialization`, `objective`, `algorithm`, `regime` or `trajectory`. See [The setting of a statement](#The setting of a statement). An assumption has one, unless it only lists other conditions. |
+| `independent-of` | result, conjecture | The parts of the setup on which the statement does not depend: it holds whatever is chosen there. Not on an empirical result. |
+| `unreported` | result | The parts of the setup that the source of an empirical result does not report. |
 | `status` | conjecture | `open`, `proved` or `refuted`. Required. A conjecture is `proved` or `refuted` once the wiki holds the result that settled it: see "Open questions" below. |
 | `provenance` | all statements | `published` or `original`. Required for results and conjectures. A definition or assumption without it counts as published. |
 | `source` | all statements | The paper the statement comes from. Required for a published result or conjecture. |
@@ -104,13 +122,52 @@ The values of `status` for articles:
 | `experiment` | result, conjecture | The experiment behind the statement, by the name that `dlt experiments` lists. Required for an original empirical result. On a published statement it is a numerical check in one case, and the page says so. |
 | `review` | all statements | How far the note has been checked. Required. |
 | `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. It is nobody who wrote the note: for an original statement not the `author`, and for any note none of the writers that the history of the repository names. |
-| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. `models` and `architectures` are the setting of the statement: see [The setting of a statement](#The setting of a statement). |
+| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. `models` and `architectures` name the page of the model system or the architecture that the statement holds for: see [The setting of a statement](#The setting of a statement). |
 
 ### The setting of a statement
 
-A result holds somewhere: in a model system that can be solved, or for an architecture. It says where with `models` and `architectures`, which name the page of the model system or of the architecture. The page may be written, or planned on the hub [[Model systems]] or [[Architectures]]. An empirical finding names the architectures it was observed in. A result about a network that is trained on a task from a model system, as a transformer on linear regression, names both.
+Every result and every conjecture holds somewhere. It says where by the **conditions** it holds under, and each condition restricts one part of the setup. A theorem and an observation name their conditions in the same way, so that the two can be compared part by part.
 
-An assumption or a definition that belongs to one model system names it in the same way. A statement that holds under such an assumption is in that setting too, and need not say so again: it names the assumption in `assumes`, or links to it in its statement.
+**The parts of a setup.** A setup consists of seven parts, and an eighth value holds what is assumed beyond the setup:
+
+| `axis` | What a condition on it fixes | For example |
+|---|---|---|
+| `data` | The distribution of the inputs, or the dataset. | [[Isotropic Gaussian covariates]] |
+| `target` | How the labels arise: the target function, the noise, the task. | [[Linear model with additive noise]] |
+| `architecture` | The function class: the network, its activation, its widths and depth. | [[Activation with a linear envelope]] |
+| `initialization` | The initialization and the parameterization. | [[NTK parameterization]] |
+| `objective` | The loss, the explicit regularization, and what is assumed of the loss as a function of the parameters. | [[Smooth decreasing loss with an exponential tail]] |
+| `algorithm` | How the parameters are found: the estimator, or the optimizer with its learning rate, batch size and stopping time. | [[One-pass SGD]] |
+| `regime` | Which sizes are large and in what proportion: width, depth, samples, dimension, time. | [[Proportional asymptotics]] |
+| `trajectory` | What is assumed about the run itself and is not guaranteed by the setup: that the loss falls below a threshold at some time, that the parameters stay bounded. | |
+
+`trajectory` is no part of the setup. A result that needs a condition there is conditional on what training does, which nobody chooses, and its page shows the condition as such.
+
+Where two parts could claim a condition:
+
+- A penalty that is added to the loss, such as a ridge penalty, belongs to the `objective`. Early stopping and dropout belong to the `algorithm`.
+- What is run, and for how long, is the `algorithm`. Which size is large, or is taken to infinity, is the `regime`.
+- What is assumed of the loss as a function of the parameters, such as smoothness or a manifold of minimizers, is the `objective`, whatever data and network the loss comes from.
+- A condition on the inputs and the labels together, such as separability, names both `data` and `target`.
+
+**A condition is a note with an `axis`.**
+
+- An **assumption** is one condition, and its `axis` names the part of the setup that it restricts. It names two parts where the condition is joint by nature. An assumption that would name three is several conditions, and the linter warns about it.
+- A **definition** of something a setup is built from, such as a network, an estimator, a task or an initialization, names in `axis` each part of the setup that it fixes. A result that holds for the minimum-norm least squares estimator is then under the definition of that estimator, and nobody writes an assumption that repeats the definition.
+- **The setup of an experiment** is made of conditions of the same kind. The dataset is a condition on the `data`, the optimizer on the `algorithm`, the loss on the `objective`. Each is a short assumption note, written once and named by every result that was observed with it.
+- An assumption without an `axis` is a **named set of conditions**: the standing assumptions of a paper, or a model with everything it fixes. It restricts nothing itself, and names at least two conditions in `assumes` or links to them in its statement.
+
+**A statement names its conditions** in `assumes`, or links to an assumption in its text. A definition is a condition of the statement only where `assumes` names it: a statement may mention an estimator without being about a setup that uses it. A condition that is stated within another names that one in the same way, and a statement holds under everything that `assumes` leads to.
+
+**What a statement does not depend on.** A result or a conjecture lists under `independent-of` the parts of the setup on which it does not depend: it holds whatever is chosen there. A bound that holds for every algorithm lists `algorithm`, and one that holds at every size lists `regime`. An observation shows no such thing. An empirical result names the conditions that were tried, and lists under `unreported` the parts that its source does not report. An experiment is run at the sizes it is run at, so an empirical result names a condition on the `regime` only where the finding is about one. `trajectory` is listed under neither property: a statement that assumes nothing about the run names no condition there.
+
+For a statement, each of the seven parts of the setup therefore reads in one of four ways: under these conditions, whatever is chosen, not reported by the source, or not recorded. The last is a gap in the note and no claim.
+
+**Conditions are ordered.** A condition names in `implies` each weaker condition on the same part of the setup: every setup that meets the one meets the other. [[Isotropic Gaussian covariates]] implies [[Isotropic features with independent entries]]. In the same way a dataset implies the class of data it is one of, and an optimizer the family it belongs to. The order is written once, on the stronger condition, and `generalizes` is not used between two conditions. Two conditions that imply each other are one condition under two names, and the linter warns about them.
+
+**Model systems and architectures.** A result also says in which model system or for which architecture it holds, with `models` and `architectures`, which name the page of the model system or of the architecture. The page may be written, or planned on the hub [[Model systems]] or [[Architectures]]. An empirical finding names the architectures it was observed in. A result about a network that is trained on a task from a model system, as a transformer on linear regression, names both.
+
+An assumption or a definition that belongs to one model system names it in the same way. A statement that holds under such a condition is in that setting too, and need not say so again.
 
 From this the site draws tables of what is known:
 
@@ -128,19 +185,32 @@ These properties record how statements depend on each other. Write each relation
 
 | Property | Points to | Meaning | Shown on the other note as |
 |---|---|---|---|
-| `assumes` | assumption | The statement holds under this assumption. | Assumed by |
+| `assumes` | assumption, or a definition with an `axis` | The statement holds under this condition. | Assumed by |
 | `uses` | definition, result | The statement is phrased in terms of this definition, or builds on this result. | Used by |
 | `proof-uses` | definition, result | The proof of the result rests on this. | Used in the proof of |
 | `generalizes` | any statement | The other statement is the special case obtained by restricting the setting. | Generalized by |
-| `implies` | assumption, result, conjecture | The other statement follows from this one. | Implied by |
+| `implies` | assumption, result, conjecture, or a definition with an `axis` | The other statement follows from this one. Between two conditions: every setup that meets this one meets the other. | Implied by |
 | `supports` | result, conjecture | This result or conjecture is evidence for the other. | Supported by |
 | `contradicts` | result, conjecture | The two cannot both hold as stated. | Contradicted by |
 
-Some relations are read off the text, so that they cannot be forgotten. A link to a definition, result or assumption in the statement itself counts as `uses` or `assumes`. A link to a definition or result in a section named `Proof` counts as `proof-uses`. List a relation in the front matter only when the text does not link to the other note.
+Some relations are read off the text, so that they cannot be forgotten. A link to a definition, result or assumption in the statement itself counts as `uses` or `assumes`. A link to a definition counts as `uses` even where the definition has an `axis`: a statement holds under a definition only where `assumes` names it. A link to a definition or result in a section named `Proof` counts as `proof-uses`. List a relation in the front matter only when the text does not link to the other note.
 
 `assumes`, `uses` and `proof-uses` together must not form a cycle, and neither must `generalizes`.
 
 The site draws these relations. Every page ends with its neighbourhood: the pages that lead to it and the pages it leads to, each under the relation that joins them. The graph shows all pages and all links, and the map of statements places every statement to the right of what it depends on. A relation that is missing from a note is missing from all three.
+
+### What a definition defines
+
+A definition says what it defines, with `kind`:
+
+| `kind` | The definition is of | For example |
+|---|---|---|
+| `object` | A thing that statements are about: a model, a task, a kernel, a set. | [[Deep linear network (definition)]] |
+| `quantity` | Something that is measured or computed and has a value: a risk, a margin, a rank. | [[Out-of-sample prediction risk]] |
+| `property` | Something that holds or does not hold: of a network, of a solution, of a curve. | [[Strong neural collapse]] |
+| `procedure` | A rule that yields parameters or a predictor: an estimator, an algorithm. | [[Iterative magnitude pruning]] |
+
+An object, a property or a procedure that a setup is built from also has an `axis`, and is then a condition that a statement can hold under: see [The setting of a statement](#The setting of a statement). A quantity has none: it is measured in a setup and is no part of one.
 
 ### Open questions
 
