@@ -542,6 +542,124 @@ fn the_site_says_what_has_been_checked_and_what_waits() {
 }
 
 #[test]
+fn the_site_says_what_is_known_and_in_which_setting() {
+    let site = Site::new("known");
+    // Two hubs plan a model system and an architecture.
+    site.write(
+        "hubs/Models.md",
+        "---\ntype: hub\nsummary: Model systems.\nlists: model\n---\n- [[Toy model]] — a model.\n",
+    );
+    site.write(
+        "hubs/Networks.md",
+        "---\ntype: hub\nsummary: Architectures.\nlists: architecture\n---\n- [[Deep nets]] — an architecture.\n",
+    );
+    // The assumption is a setting: it names the model system, and the theorem holds under it.
+    site.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nmodels: [\"[[Toy model]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    site.write(
+        "results/Main theorem.md",
+        &(RESULT.replace("review:", "assumes: [\"[[Gaussian inputs]]\"]\nreview:") + "With [[Gaussian inputs]], the [[risk]] is small.\n"),
+    );
+    // An observation and a conjecture in an architecture, and an observation that names no
+    // setting. They are filed under the article, which does not show them.
+    let filed = |setting: &str| format!("{setting}about: [\"[[Article]]\"]\nreview:");
+    site.write(
+        "results/An observation.md",
+        &(RESULT
+            .replace("rigor: proved", "rigor: empirical")
+            .replace("review:", &filed("architectures: [\"[[Deep nets]]\"]\n"))
+            + "Deep nets do it too.\n"),
+    );
+    site.write(
+        "results/Another observation.md",
+        &(RESULT.replace("rigor: proved", "rigor: empirical").replace("review:", &filed("")) + "It is seen elsewhere.\n"),
+    );
+    site.write(
+        "conjectures/A guess.md",
+        "---\ntype: conjecture\nsummary: A guess.\nstatus: open\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Conjecture 1\"\narchitectures: [\"[[Deep nets]]\"]\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] is small in deep nets.\n",
+    );
+    site.build("out", None);
+
+    // The article: a row for each setting, a column for each way of knowing.
+    let page = site.page("wiki/article/index.html");
+    let table = part(&page, "id=\"known\"", "</section>");
+    let heads = part(table, "<thead>", "</thead>");
+    for heading in ["Setting", "Proved", "Heuristic", "Empirical", "Conjectured"] {
+        assert!(heads.contains(&format!(">{heading}</th>")), "{heading}: {heads}");
+    }
+    let rows: Vec<&str> = part(table, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
+    assert_eq!(rows.len(), 3, "{table}");
+    let cells = |row: &str| -> Vec<String> { row.split("<td>").skip(1).map(|cell| cell.to_string()).collect() };
+    // The setting with the most statements first. A planned page is a link to what it will be.
+    assert!(
+        rows[0].contains(">Deep nets</a><span class=\"kind-tag\">Architecture</span>"),
+        "{}",
+        rows[0]
+    );
+    assert!(rows[0].contains("class=\"wikilink new\""), "{}", rows[0]);
+    let deep = cells(rows[0]);
+    assert!(
+        !deep[0].contains("<a") && !deep[1].contains("<a"),
+        "nothing is proved or derived there: {deep:?}"
+    );
+    assert!(
+        deep[2].contains(">An observation</a>") && deep[2].contains(">Smith 2020</a>"),
+        "{deep:?}"
+    );
+    assert!(deep[3].contains(">A guess</a>"), "{deep:?}");
+    // The theorem names no setting itself: it holds under an assumption that does.
+    assert!(
+        rows[1].contains(">Toy model</a><span class=\"kind-tag\">Model system</span>"),
+        "{}",
+        rows[1]
+    );
+    assert!(cells(rows[1])[0].contains(">Main theorem</a>"), "{}", rows[1]);
+    // What names no setting stands in the last row. The lemma is on no article.
+    assert!(
+        rows[2].contains("class=\"unplaced\"") && rows[2].contains("No setting named"),
+        "{}",
+        rows[2]
+    );
+    assert!(cells(rows[2])[2].contains(">Another observation</a>"), "{}", rows[2]);
+    assert!(!table.contains(">Key lemma</a>"));
+
+    // The page of every topic counts the same, and names where something is seen and not proved.
+    let page = site.page("known/index.html");
+    let body = part(&page, "<div class=\"body\">", "</article>");
+    assert!(body.contains("The wiki holds 5 results and open conjectures"), "{body}");
+    assert!(body.contains("<strong>3</strong> of them name"), "{body}");
+    let row = part(part(body, "id=\"concept\"", "</table>"), "<tbody>", "</tbody>");
+    assert!(row.contains(">Article</a>"), "{row}");
+    let cells: Vec<&str> = row.split("<td").skip(1).collect();
+    assert_eq!(cells.len(), 3, "{row}");
+    assert!(cells[0].contains("href=\"../wiki/article/#known\""), "{cells:?}");
+    assert!(
+        cells[0].contains(">1 empirical</span>") && cells[0].contains(">1 conjectured</span>"),
+        "{cells:?}"
+    );
+    assert!(cells[1].contains(">1 proved</span>"), "{cells:?}");
+    assert!(
+        cells[2].starts_with(" class=\"unplaced\"") && cells[2].contains(">1 empirical</span>"),
+        "{cells:?}"
+    );
+    let gaps = &body[body.find("id=\"gaps\"").unwrap()..];
+    assert!(
+        gaps.contains(">Article</a> in ") && gaps.contains(">Deep nets</a>: ") && gaps.contains(">A guess</a>"),
+        "{gaps}"
+    );
+    assert!(!gaps.contains(">Toy model</a>"), "{gaps}");
+
+    // The hub of the article has the row of the article.
+    let page = site.page("wiki/topic/index.html");
+    let table = part(&page, "id=\"known\"", "</section>");
+    assert!(table.contains(">Article</a>") && table.contains(">1 proved</span>"), "{table}");
+    // A page with no result on its subject has no such table.
+    assert!(!site.page("wiki/models/index.html").contains("id=\"known\""));
+}
+
+#[test]
 fn the_site_is_searched_with_the_index_that_it_is_built_with() {
     let site = Site::new("search");
     // Every page has the search box. Without the script it leads to the page of results.

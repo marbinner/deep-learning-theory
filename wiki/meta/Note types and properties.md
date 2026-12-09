@@ -104,7 +104,23 @@ The values of `status` for articles:
 | `experiment` | result, conjecture | The experiment behind the statement, by the name that `dlt experiments` lists. Required for an original empirical result. On a published statement it is a numerical check in one case, and the page says so. |
 | `review` | all statements | How far the note has been checked. Required. |
 | `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. It is nobody who wrote the note: for an original statement not the `author`, and for any note none of the writers that the history of the repository names. |
-| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. |
+| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. `models` and `architectures` are the setting of the statement: see [The setting of a statement](#The setting of a statement). |
+
+### The setting of a statement
+
+A result holds somewhere: in a model system that can be solved, or for an architecture. It says where with `models` and `architectures`, which name the page of the model system or of the architecture. The page may be written, or planned on the hub [[Model systems]] or [[Architectures]]. An empirical finding names the architectures it was observed in. A result about a network that is trained on a task from a model system, as a transformer on linear regression, names both.
+
+An assumption or a definition that belongs to one model system names it in the same way. A statement that holds under such an assumption (`assumes`) is in that setting too, and need not say so again.
+
+From this the site draws tables of what is known:
+
+- An article has one for its subject, with a row for each setting and a column for each way of knowing: proved, heuristic, empirical, and conjectured for a conjecture that is open. It holds the results and open conjectures that the article shows, and those that name the article in `about` or `explains`.
+- A hub has one for its articles, in numbers, and the page "What is known" has one for every article. That page also lists the settings in which the wiki holds an observation or a conjecture on a topic and neither a proof nor a derivation.
+- `dlt known` prints the tables, `dlt known "<article>"` the table of one article, and `dlt known --unplaced` the statements that name no setting. `--json` gives each as data.
+
+A statement that names no setting stands in a row of its own, "No setting named". An empty cell says that the wiki holds no such statement, and no more than that. Original work is not in these tables.
+
+`dlt change` warns about a new result or conjecture that names no setting, directly or through an assumption. Name it, or say in the pull request why the statement holds for no one model system or architecture.
 
 ### Relations between statements
 

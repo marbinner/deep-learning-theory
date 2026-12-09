@@ -394,6 +394,15 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                         ),
                     ));
                 }
+                // A result says where it holds, so that the tables of what is known can place it.
+                if dlt_site::known::claim(vault, an, i).is_some_and(|claim| claim.settings.is_empty()) {
+                    unquoted.push(Diagnostic::warning(
+                        "no-setting",
+                        path,
+                        Some(1),
+                        "a result or conjecture says where it holds: name the model system in `models` or the architecture in `architectures`, by the name of a page that is written or that the hubs \"Model systems\" and \"Architectures\" plan. An assumption that names one counts for the statements that hold under it. The tables of what is known (`dlt known`) put the statement in the row of its setting. If it holds for no one model system or architecture, say so under \"Warnings that remain\"".to_string(),
+                    ));
+                }
                 // Whoever writes a page cannot be the one who checks it.
                 if rank(note.review.as_deref()) > 1 {
                     diagnostics.push(Diagnostic::error(
@@ -768,12 +777,59 @@ mod tests {
     }
 
     #[test]
-    fn a_new_statement_keeps_the_words_of_its_source() {
-        const STATEMENT: &str = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\nThe bound holds.\n";
+    fn a_new_result_says_where_it_holds() {
+        const RESULT: &str = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[jones2021other]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\nThe bound holds.\n";
         let added = || vec![file("wiki/results/A bound.md", Status::Added, None)];
+        // The paper is not on arXiv, so no quote is asked for. The result names no setting.
+        let fixture = Fixture::new("setting-none");
+        fixture.write(
+            "papers/jones2021other.md",
+            "---\ntype: paper\ntitle: \"Another result\"\nauthors: [Jo Jones]\nyear: 2021\nurl: \"https://example.org/paper\"\nsummary: A paper.\nreview: draft\n---\nText.\n",
+        );
+        fixture.write(
+            "hubs/Models.md",
+            "---\ntype: hub\nsummary: Model systems.\nlists: model\n---\n- [[A model]] — a model.\n",
+        );
+        fixture.write("results/A bound.md", RESULT);
+        let report = fixture.examine(added(), None);
+        assert_eq!(codes(&report), ["no-setting"], "{:?}", report.diagnostics);
+        // It is mended by naming a model system that a hub plans, in the result itself,
+        fixture.write(
+            "results/A bound.md",
+            &RESULT.replace("review:", "models: [\"[[A model]]\"]\nreview:"),
+        );
+        let report = fixture.examine(added(), None);
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        // or in an assumption that it holds under.
+        fixture.write(
+            "assumptions/A setting.md",
+            "---\ntype: assumption\nsummary: A setting.\nmodels: [\"[[A model]]\"]\nreview: draft\n---\nThe data is as the model says.\n",
+        );
+        fixture.write(
+            "results/A bound.md",
+            &RESULT.replace("review:", "assumes: [\"[[A setting]]\"]\nreview:"),
+        );
+        let report = fixture.examine(added(), None);
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+        // A definition claims nothing, and is asked for no setting.
+        fixture.write(
+            "definitions/A term.md",
+            &RESULT
+                .replace("type: result", "type: definition")
+                .replace("rigor: proved\nprovenance: published\n", ""),
+        );
+        let report = fixture.examine(vec![file("wiki/definitions/A term.md", Status::Added, None)], None);
+        assert!(codes(&report).is_empty(), "{:?}", report.diagnostics);
+    }
+
+    #[test]
+    fn a_new_statement_keeps_the_words_of_its_source() {
+        // A definition, which is asked for the words of its source and for nothing else.
+        const STATEMENT: &str = "---\ntype: definition\nsummary: A term.\nsource: \"[[smith2020result]]\"\nlocator: \"Definition 1\"\nreview: draft\n---\nA sample is good if the bound holds for it.\n";
+        let added = || vec![file("wiki/definitions/A term.md", Status::Added, None)];
         // The paper is on arXiv, where the tool can read it, and the statement quotes nothing.
         let fixture = Fixture::new("quote-none");
-        fixture.write("results/A bound.md", STATEMENT);
+        fixture.write("definitions/A term.md", STATEMENT);
         let report = fixture.examine(added(), None);
         assert_eq!(codes(&report), ["no-quote"]);
         assert!(report.diagnostics[0].message.contains("`dlt source smith2020result`"));
@@ -791,14 +847,16 @@ mod tests {
         // With the words of the paper under it, nothing is asked.
         let fixture = Fixture::new("quote-kept");
         fixture.write(
-            "results/A bound.md",
-            &format!("{STATEMENT}\n```quote\nTheorem 1. For every sample the bound holds with high probability over the draw.\n```\n"),
+            "definitions/A term.md",
+            &format!(
+                "{STATEMENT}\n```quote\nDefinition 1. We say that a sample is good if the bound holds for it with high probability.\n```\n"
+            ),
         );
         assert!(codes(&fixture.examine(added(), None)).is_empty());
         // A statement that was there before is not asked for them by a change to it.
         let fixture = Fixture::new("quote-earlier");
-        fixture.write("results/A bound.md", STATEMENT);
-        let changed = vec![file("wiki/results/A bound.md", Status::Modified, Some(STATEMENT))];
+        fixture.write("definitions/A term.md", STATEMENT);
+        let changed = vec![file("wiki/definitions/A term.md", Status::Modified, Some(STATEMENT))];
         assert!(!codes(&fixture.examine(changed, None)).contains(&"no-quote"));
     }
 

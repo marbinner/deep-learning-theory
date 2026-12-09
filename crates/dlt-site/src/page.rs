@@ -14,6 +14,7 @@ use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement
 use dlt_core::vault::{Note, Vault, display_author, slugify};
 
 use crate::history::{Change, History, Moment};
+use crate::known::{self, How, Topic};
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,
@@ -958,6 +959,14 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             "Map of statements",
             "Definitions, assumptions, results and conjectures, each to the right of what it depends on.".to_string(),
         ),
+        ("known/", "What is known", {
+            let count = known::count(ctx.vault, ctx.an);
+            format!(
+                "Each topic by the setting its results are stated in: what is proved, what is derived heuristically and what is only observed. {} of {} name their setting.",
+                count.placed,
+                counted(count.claims, "result", "results")
+            )
+        }),
         (
             "figures/",
             "Figures",
@@ -1106,6 +1115,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
             (experiment(ctx, note))
+            (known_section(ctx, i))
             @if !from_this_paper.is_empty() {
                 section.listing {
                     h2 #statements { "Statements from this paper" }
@@ -1525,6 +1535,215 @@ pub fn checking(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, &Page::of("Checking", description, "checking/"), main)
+}
+
+// ---- What is known ------------------------------------------------------------------------
+// Tables of the results on a topic, by the setting they are stated in and by how they are
+// known. An article has one for its own subject, a hub one for its articles, and the page
+// "What is known" one for every article.
+
+/// A statement in a cell of an article's table: its name, and the paper it is from.
+fn known_entry(ctx: &Ctx, statement: usize) -> Markup {
+    let note = &ctx.vault.notes[statement];
+    let source = note.linked("source").first().and_then(|link| ctx.vault.resolve(&link.target));
+    html! {
+        (ctx.note_link(statement))
+        @if let Some(paper) = source { " " span.known-source { "(" (ctx.cite_link(paper)) ")" } }
+    }
+}
+
+/// The table of one article: a row for each setting, a column for each way of knowing.
+fn known_table(ctx: &Ctx, topic: &Topic) -> Markup {
+    // Nothing is said by a column of conjectures on a topic that has none.
+    let columns: Vec<How> = How::ALL
+        .into_iter()
+        .filter(|&how| how != How::Conjectured || topic.has(how))
+        .collect();
+    html! {
+        table.known-table {
+            thead {
+                tr {
+                    th { "Setting" }
+                    @for how in &columns { th class={ "how-" (how.key()) } { (how.heading()) } }
+                }
+            }
+            tbody {
+                @for row in &topic.rows() {
+                    tr.unplaced[row.setting.is_none()] {
+                        th scope="row" {
+                            @match &row.setting {
+                                Some(setting) => {
+                                    (ctx.target_link(&setting.name))
+                                    span.kind-tag { (setting.kind.label()) }
+                                }
+                                None => { "No setting named" }
+                            }
+                        }
+                        @for &how in &columns {
+                            td {
+                                @if !row.cell(how).is_empty() {
+                                    ul { @for &statement in row.cell(how) { li { (known_entry(ctx, statement)) } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// How many statements a topic has in one setting, each number with how they are known. It
+/// leads to the table of the topic.
+fn known_counts(ctx: &Ctx, topic: &Topic, counts: [usize; 4]) -> Markup {
+    html! {
+        @if counts.iter().any(|&n| n > 0) {
+            a.known-counts href={ (ctx.href(topic.note)) "#known" } {
+                @for (how, &n) in How::ALL.iter().zip(&counts) {
+                    @if n > 0 { span class={ "how how-" (how.key()) } { (n) " " (how.key()) } }
+                }
+            }
+        }
+    }
+}
+
+/// The table of several articles: a row for each, a column for each setting.
+fn known_matrix(ctx: &Ctx, topics: &[&Topic]) -> Markup {
+    let settings = known::settings_of(topics);
+    let unplaced = topics
+        .iter()
+        .any(|topic| topic.claims.iter().any(|claim| claim.settings.is_empty()));
+    html! {
+        table.known-matrix {
+            thead {
+                tr {
+                    th { "Topic" }
+                    @for setting in &settings { th { (ctx.target_link(&setting.name)) } }
+                    @if unplaced { th.unplaced { "No setting named" } }
+                }
+            }
+            tbody {
+                @for topic in topics {
+                    tr {
+                        th scope="row" { (ctx.note_link(topic.note)) }
+                        @for setting in &settings { td { (known_counts(ctx, topic, known::counts(topic, Some(setting)))) } }
+                        @if unplaced { td.unplaced { (known_counts(ctx, topic, known::counts(topic, None))) } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What an empty cell says, which is less than it seems to.
+const KNOWN_EMPTY: &str =
+    "An empty cell means that the wiki holds no such statement. Somebody may have shown one and nobody has written it down here.";
+
+/// On an article: the results on its subject, by setting and by how they are known. On a hub:
+/// the same for each of its articles, in numbers.
+fn known_section(ctx: &Ctx, i: usize) -> Markup {
+    let note = &ctx.vault.notes[i];
+    let topics = known::topics(ctx.vault, ctx.an);
+    if note.kind == NoteType::Hub {
+        let here: Vec<&Topic> = topics
+            .iter()
+            .filter(|topic| {
+                ctx.vault.notes[topic.note]
+                    .linked("home")
+                    .iter()
+                    .any(|link| ctx.vault.resolve(&link.target) == Some(i))
+            })
+            .collect();
+        if here.is_empty() {
+            return html! {};
+        }
+        return html! {
+            section.known {
+                h2 #known { "What is known, and in which setting" }
+                p.known-words {
+                    "The results on each page of this list, by the model system or architecture they are stated for. "
+                    "A number leads to the statements. " (KNOWN_EMPTY) " "
+                    a href={ (ctx.prefix) "known/" } { "Every topic of the wiki" } "."
+                }
+                (known_matrix(ctx, &here))
+            }
+        };
+    }
+    let Some(topic) = topics.iter().find(|topic| topic.note == i) else {
+        return html! {};
+    };
+    html! {
+        section.known {
+            h2 #known { "What is known, and in which setting" }
+            p.known-words {
+                "The results and open conjectures on this subject that the wiki holds: a row for each model system or architecture "
+                "that they are stated for, a column for how they are known. " (KNOWN_EMPTY) " "
+                a href={ (ctx.prefix) "known/" } { "Every topic of the wiki" } "."
+            }
+            (known_table(ctx, topic))
+        }
+    }
+}
+
+/// The page "What is known": every article that has results, by the setting they are stated
+/// in, and the places where something is observed and nothing is proved.
+pub fn known(ctx: &Ctx) -> String {
+    let notes = &ctx.vault.notes;
+    let topics = known::topics(ctx.vault, ctx.an);
+    let count = known::count(ctx.vault, ctx.an);
+    let gaps = known::gaps(&topics);
+    let description = "Each topic by the setting its results are stated in: what is proved, what is derived heuristically, what is observed and what is conjectured.";
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "What is known" }
+                p.page-summary { (description) }
+            }
+            div.body {
+                p {
+                    "A theorem of deep learning theory holds in a setting: a model system that can be solved, or an architecture. "
+                    "An observation is made in one too. The tables below put the two side by side. Each row is a topic and each column a setting, "
+                    "and a cell counts the statements that the wiki holds there by how they are known: "
+                    span.how.how-proved { "proved" } ", " span.how.how-heuristic { "heuristic" } " (derived without a rigorous proof), "
+                    span.how.how-empirical { "empirical" } " or " span.how.how-conjectured { "conjectured" } ". A number leads to the statements."
+                }
+                p {
+                    (KNOWN_EMPTY) " The wiki holds " (counted(count.claims, "result or open conjecture", "results and open conjectures"))
+                    " from the literature, and " strong { (count.placed) } " of them name the model system or the architecture they are stated for. "
+                    "The others stand in the last column until somebody names it: " (ctx.target_link("Note types and properties"))
+                    " says how. The command " code { "dlt known" } " prints these tables."
+                }
+                @for kind in NoteType::ALL {
+                    @let here: Vec<&Topic> = topics.iter().filter(|topic| notes[topic.note].kind == kind).collect();
+                    @if !here.is_empty() {
+                        h2 id=(kind.key()) { (kind.plural()) }
+                        (known_matrix(ctx, &here))
+                    }
+                }
+                h2 #gaps { "Observed or conjectured, and not proved" }
+                @if gaps.is_empty() {
+                    p { "The wiki holds no setting in which a topic is observed or conjectured and neither proved nor derived." }
+                } @else {
+                    p {
+                        "The settings in which the wiki holds an observation or a conjecture on a topic, and neither a proof nor a derivation. "
+                        "Each is a place to look for an open problem, or for a result that the wiki lacks."
+                    }
+                    ul.known-gaps {
+                        @for (topic, setting, statements) in &gaps {
+                            li {
+                                (ctx.note_link(*topic)) " in " (ctx.target_link(&setting.name)) ": "
+                                @for (k, &statement) in statements.iter().enumerate() {
+                                    @if k > 0 { "; " }
+                                    span.kind-tag { (notes[statement].statement_label()) } " " (ctx.note_link(statement))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    layout(ctx, &Page::of("What is known", description, "known/"), main)
 }
 
 // ---- Cards --------------------------------------------------------------------------------

@@ -86,6 +86,19 @@ enum Command {
         #[arg(long = "not-by")]
         not_by: Option<String>,
     },
+    /// Show what is known on a topic, and in which setting: the results and open conjectures on
+    /// the subject of an article, by the model system or architecture they are stated for and
+    /// by how they are known. Without a name: every topic in numbers, and the settings in
+    /// which something is observed or conjectured and nothing is proved.
+    Known {
+        /// The article. Without it, every article that has results.
+        name: Option<String>,
+        #[arg(long)]
+        json: bool,
+        /// List the results and conjectures that name no setting, with the articles they are on.
+        #[arg(long)]
+        unplaced: bool,
+    },
     /// Find notes, planned pages, papers and figures by what you remember of them: a few words
     /// of the name, an alias, the first letters, an author, or words of the text. Typing errors,
     /// other endings and another order of the words are forgiven.
@@ -250,7 +263,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!(
                 "wrote {} pages to {}",
-                vault.notes.len() + 12 + dlt_figures::all().len(),
+                vault.notes.len() + 13 + dlt_figures::all().len(),
                 out.display()
             );
             Ok(ExitCode::SUCCESS)
@@ -316,6 +329,176 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             println!("experiments run: {}; findings not as expected: {failed}", chosen.len());
             Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
+        }
+        Command::Known { name, json, unplaced } => {
+            use dlt_site::known::{self, How, Topic};
+            let (_, vault, an) = load(&cli)?;
+            let notes = &vault.notes;
+            let topics = known::topics(&vault, &an);
+            let count = known::count(&vault, &an);
+            let chosen: Vec<&Topic> = match name {
+                Some(name) => {
+                    let article = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+                    let topic = topics.iter().find(|topic| topic.note == article).with_context(|| {
+                        format!(
+                            "{} shows no result or open conjecture, and none names it in `about` or `explains`",
+                            notes[article].title
+                        )
+                    })?;
+                    vec![topic]
+                }
+                None => topics.iter().collect(),
+            };
+            let source = |statement: usize| {
+                let note = &notes[statement];
+                let paper = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
+                match (paper, &note.locator) {
+                    (Some(paper), Some(locator)) => format!("{}, {locator}", notes[paper].name),
+                    (Some(paper), None) => notes[paper].name.clone(),
+                    _ => "no source".to_string(),
+                }
+            };
+            if *unplaced {
+                let mut listed = Vec::new();
+                for topic in &chosen {
+                    for claim in topic.claims.iter().filter(|claim| claim.settings.is_empty()) {
+                        match listed.iter_mut().find(|(note, _): &&mut (usize, Vec<usize>)| *note == claim.note) {
+                            Some((_, on)) => on.push(topic.note),
+                            None => listed.push((claim.note, vec![topic.note])),
+                        }
+                    }
+                }
+                listed.sort_by_key(|(note, _)| notes[*note].title.to_lowercase());
+                if *json {
+                    let list: Vec<_> = listed
+                        .iter()
+                        .map(|(note, on)| {
+                            json!({
+                                "name": notes[*note].name,
+                                "type": notes[*note].kind.key(),
+                                "known": How::of(&notes[*note]).map(How::key),
+                                "file": notes[*note].display_path,
+                                "on": on.iter().map(|&article| notes[article].name.as_str()).collect::<Vec<_>>(),
+                            })
+                        })
+                        .collect();
+                    println!("{}", serde_json::to_string_pretty(&list)?);
+                } else {
+                    for (note, on) in &listed {
+                        let on: Vec<&str> = on.iter().map(|&article| notes[article].title.as_str()).collect();
+                        println!(
+                            "{} ({}) [{}; on {}]",
+                            notes[*note].name,
+                            notes[*note].statement_label().to_lowercase(),
+                            source(*note),
+                            on.join(", ")
+                        );
+                    }
+                    eprintln!(
+                        "{} of {} results and open conjectures name no model system and no architecture",
+                        count.claims - count.placed,
+                        count.claims
+                    );
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            if *json {
+                let table = |topic: &Topic| {
+                    let rows: Vec<_> = topic
+                        .rows()
+                        .iter()
+                        .map(|row| {
+                            let mut cells = serde_json::Map::new();
+                            cells.insert("setting".into(), json!(row.setting.as_ref().map(|setting| setting.name.as_str())));
+                            cells.insert("kind".into(), json!(row.setting.as_ref().map(|setting| setting.kind.key())));
+                            cells.insert(
+                                "written".into(),
+                                json!(row.setting.as_ref().is_some_and(|setting| setting.note.is_some())),
+                            );
+                            for how in How::ALL {
+                                let names: Vec<&str> = row.cell(how).iter().map(|&statement| notes[statement].name.as_str()).collect();
+                                cells.insert(how.key().into(), json!(names));
+                            }
+                            serde_json::Value::Object(cells)
+                        })
+                        .collect();
+                    json!({
+                        "name": notes[topic.note].name,
+                        "type": notes[topic.note].kind.key(),
+                        "file": notes[topic.note].display_path,
+                        "settings": rows,
+                    })
+                };
+                let data = match name {
+                    Some(_) => table(chosen[0]),
+                    None => {
+                        let gaps: Vec<_> = known::gaps(&topics)
+                            .iter()
+                            .map(|(topic, setting, statements)| {
+                                json!({
+                                    "topic": notes[*topic].name,
+                                    "setting": setting.name,
+                                    "statements": statements.iter().map(|&statement| notes[statement].name.as_str()).collect::<Vec<_>>(),
+                                })
+                            })
+                            .collect();
+                        json!({
+                            "statements": count.claims,
+                            "name_a_setting": count.placed,
+                            "topics": chosen.iter().map(|topic| table(topic)).collect::<Vec<_>>(),
+                            "observed_or_conjectured_and_not_proved": gaps,
+                        })
+                    }
+                };
+                println!("{}", serde_json::to_string_pretty(&data)?);
+                return Ok(ExitCode::SUCCESS);
+            }
+            for topic in &chosen {
+                println!("{} ({})", notes[topic.note].title, notes[topic.note].kind.label().to_lowercase());
+                for row in topic.rows() {
+                    let place = match &row.setting {
+                        Some(setting) => format!(
+                            "{} ({}{})",
+                            setting.name,
+                            setting.kind.label().to_lowercase(),
+                            if setting.note.is_some() { "" } else { ", planned" }
+                        ),
+                        None => "no setting named".to_string(),
+                    };
+                    if name.is_some() {
+                        println!("  {place}");
+                        for how in How::ALL {
+                            for &statement in row.cell(how) {
+                                println!("    {:<11} {} [{}]", how.key(), notes[statement].name, source(statement));
+                            }
+                        }
+                    } else {
+                        let numbers: Vec<String> = How::ALL
+                            .into_iter()
+                            .filter(|&how| !row.cell(how).is_empty())
+                            .map(|how| format!("{} {}", row.cell(how).len(), how.key()))
+                            .collect();
+                        println!("  {place}: {}", numbers.join(", "));
+                    }
+                }
+            }
+            if name.is_none() {
+                let gaps = known::gaps(&topics);
+                if !gaps.is_empty() {
+                    println!("\nobserved or conjectured, and neither proved nor derived:");
+                    for (topic, setting, statements) in &gaps {
+                        let names: Vec<&str> = statements.iter().map(|&statement| notes[statement].name.as_str()).collect();
+                        println!("  {} in {}: {}", notes[*topic].title, setting.name, names.join("; "));
+                    }
+                }
+                eprintln!(
+                    "{} results and open conjectures on {} topics; {} name a model system or an architecture (`dlt known --unplaced` lists the others)",
+                    count.claims,
+                    topics.len(),
+                    count.placed
+                );
+            }
+            Ok(ExitCode::SUCCESS)
         }
         Command::Unchecked { json, limit, kind, not_by } => {
             let (cfg, vault, an) = load(&cli)?;
