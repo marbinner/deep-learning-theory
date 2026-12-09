@@ -41,6 +41,8 @@ pub fn prose(body: &str) -> (Vec<String>, String) {
         if in_display || trimmed.starts_with("```") || trimmed.starts_with("id:") {
             continue;
         }
+        // The caption of a figure is text; the word that announces it is not.
+        let line = trimmed.strip_prefix("caption:").unwrap_or(line);
         let mut in_formula = false;
         let mut chars = line.chars().peekable();
         while let Some(c) = chars.next() {
@@ -196,7 +198,7 @@ mod tests {
         let words: Vec<&str> = text.split_whitespace().collect();
         assert_eq!(
             words.join(" "),
-            "The risk falls, see Double descent the peak and a paper . Some result caption: The error costs 5. Last line."
+            "The risk falls, see Double descent the peak and a paper . Some result The error costs 5. Last line."
         );
     }
 }
