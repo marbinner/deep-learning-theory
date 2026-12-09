@@ -105,7 +105,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 ## What the linter checks
 
 - Front matter is valid and has the properties its type requires.
-- An article has the type that the hubs give it: what the hub's `lists` says, or the brackets after its link, and otherwise `concept`. No two hubs give one page two types.
+- An article has the type that the hubs give it: what the hub's `lists` says, or the brackets after its link, and otherwise `concept`. No two hubs give one page two types. A hub plans no page under a name that a paper or a statement has, such as the title of a paper.
 - An article that is not a stub has every section of its type's template, in the template's order, and none of them is empty. No line of a template that is an instruction to the author is left in a page.
 - The file is in the folder for its type and its name is a legal one.
 - Names, titles and aliases are unique across the vault.

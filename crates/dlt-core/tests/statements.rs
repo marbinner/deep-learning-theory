@@ -896,6 +896,14 @@ fn the_hubs_say_what_type_a_page_has() {
     assert!(fixture.codes().contains(&"bad-lists"));
     fixture.write("hubs/Second.md", &second("", "- [[Planned thing]] (result) — a page to come.\n"));
     assert!(fixture.codes().contains(&"bad-planned-type"));
+    // A page cannot be planned under a name that a paper has: its title leads to the paper.
+    fixture.write("hubs/Second.md", &second("lists: model\n", "- [[A result]] — a model to come.\n"));
+    assert!(fixture.codes().contains(&"planned-name-taken"), "{:?}", fixture.codes());
+    fixture.write(
+        "hubs/Second.md",
+        &second("lists: model\n", "- [[A model of the result]] — a model to come.\n"),
+    );
+    assert!(!fixture.codes().contains(&"planned-name-taken"));
 }
 
 #[test]

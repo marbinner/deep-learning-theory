@@ -42,4 +42,4 @@ Almost every precise statement in deep learning theory is proved in a simplified
 
 - [[Linear attention model]] — a transformer layer with the softmax removed, tractable enough to solve in-context regression exactly.
 - [[Hopfield network]] — associative memory as energy minimization, and the link between its modern form and attention.
-- [[Toy models of superposition]] — tiny autoencoders in which the geometry of superposed features can be seen directly.
+- [[Toy model of superposition]] — tiny autoencoders in which the geometry of superposed features can be seen directly.

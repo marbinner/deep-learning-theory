@@ -383,6 +383,22 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             };
             let Some(kind) = stated else { continue };
             match vault.resolve(&entry.target) {
+                // The name is taken by a note that is no article, such as a paper under its
+                // title: the page that the hub plans could never be written under it.
+                Some(to) if !vault.notes[to].kind.is_knowledge() && vault.notes[to].kind != NoteType::Hub => {
+                    diags.push(Diagnostic::error(
+                        "planned-name-taken",
+                        &note.display_path,
+                        Some(note.body_line + entry.line),
+                        format!(
+                            "[[{}]] is listed as {}, but the name leads to {} ({}): two notes cannot have one name, so give the planned page another",
+                            entry.target,
+                            kind.with_article(),
+                            vault.notes[to].kind.with_article(),
+                            vault.notes[to].display_path
+                        ),
+                    ));
+                }
                 Some(to) => plan_of_note[to].push((hub, kind)),
                 None => plan_of_wanted.entry(norm(&entry.target)).or_default().push((hub, kind)),
             }
