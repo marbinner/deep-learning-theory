@@ -1123,6 +1123,47 @@ fn the_site_says_where_each_statement_holds_part_by_part() {
     // A definition claims nothing and has no such table.
     assert!(!site.page("wiki/risk/index.html").contains("id=\"setting\""));
 
+    // The article of a subject: its statements by the part of the setup, a row for each
+    // condition and a column for how a statement is known. The theorem is the first of the
+    // list under the table and the observation the second.
+    let page = site.page("wiki/article/index.html");
+    let table = part(&page, "id=\"parts\"", "</section>");
+    let list = part(table, "<ol", "</ol>");
+    assert!(
+        list.find(">Main theorem</a>").unwrap() < list.find(">An observation</a>").unwrap(),
+        "{list}"
+    );
+    let rows: Vec<&str> = part(table, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
+    let row = |name: &str| -> &str {
+        rows.iter()
+            .find(|row| row.contains(&format!(">{name}</")))
+            .unwrap_or_else(|| panic!("no row {name}: {table}"))
+    };
+    let (first, second) = (">1</a>", ">2</a>");
+    assert!(
+        row("Gaussian inputs").contains(first) && !row("Gaussian inputs").contains(second),
+        "{}",
+        row("Gaussian inputs")
+    );
+    assert!(
+        row("Isotropic inputs").contains(second) && !row("Isotropic inputs").contains(first),
+        "{}",
+        row("Isotropic inputs")
+    );
+    assert!(row("Deep nets").contains(second), "{}", row("Deep nets"));
+    // The first row of a part names the part, and a part ends with what names no condition.
+    assert!(
+        row("Gaussian inputs").contains("href=\"../../conditions/data/\""),
+        "{}",
+        row("Gaussian inputs")
+    );
+    assert!(row("The sizes of the experiment").contains(second), "{table}");
+    assert!(row("Not reported by the source").contains(second), "{table}");
+    assert!(row("Any").contains(first), "{table}");
+    assert!(table.contains("is a gap in the page of the statement"), "{table}");
+    // A statement has no such table: it has its own.
+    assert!(!site.page("wiki/main-theorem/index.html").contains("id=\"parts\""));
+
     // The page of a condition lists what holds under it, by how it is known; the page of a
     // named set does too.
     let page = site.page("wiki/gaussian-inputs/index.html");

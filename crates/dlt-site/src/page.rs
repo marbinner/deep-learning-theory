@@ -76,7 +76,7 @@ impl Ctx<'_> {
     }
 
     /// A paper as it is cited in running text, "Belkin et al. 2019".
-    fn cite_link(&self, i: usize) -> Markup {
+    pub(crate) fn cite_link(&self, i: usize) -> Markup {
         let paper = &self.vault.notes[i];
         html! { a.wikilink.cite href=(self.href(i)) title=(paper.title) { (paper.cite) } }
     }
@@ -1738,6 +1738,7 @@ fn known_section(ctx: &Ctx, i: usize) -> Markup {
             }
             (known_table(ctx, topic))
         }
+        (crate::conditions::topic_section(ctx, topic))
     }
 }
 

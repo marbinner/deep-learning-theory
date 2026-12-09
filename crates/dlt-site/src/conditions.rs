@@ -1,10 +1,11 @@
 //! Where statements hold. A result or a conjecture holds under conditions, and each condition
 //! restricts one part of the setup: the data, the target, the architecture, the
 //! initialization, the objective, the algorithm or the regime. This module puts that together
-//! in four ways: the setting of one statement part by part, for its page, its pack and the
+//! in five ways: the setting of one statement part by part, for its page, its pack and the
 //! command `compare`; two statements side by side, for the same command; everything that
-//! holds under one condition, for the page of the condition; and the conditions on one part of
-//! the setup in their order, for the pages "Conditions" and the command `conditions`.
+//! holds under one condition, for the page of the condition; the conditions on one part of
+//! the setup in their order, for the pages "Conditions" and the command `conditions`; and the
+//! statements on one subject by the part of the setup, for its article and the command `known`.
 
 use std::collections::BTreeSet;
 
@@ -15,7 +16,7 @@ use dlt_core::vault::{Note, Vault};
 use maud::{Markup, html};
 use serde_json::{Value, json};
 
-use crate::known::How;
+use crate::known::{How, Topic};
 use crate::page::{Ctx, Page, layout};
 
 /// Whether a note says where it holds: a result or a conjecture.
@@ -768,4 +769,266 @@ pub fn index_page(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, &Page::of("Conditions", about, "conditions/"), main)
+}
+
+// ---- A subject, part by part ---------------------------------------------------------------
+
+/// What statements stand under on one part of the setup: a condition, the page of an
+/// architecture, or one of the ways of naming neither.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Entry {
+    Condition(usize),
+    /// The page of an architecture, by its name. It may be written or only planned.
+    Page(String),
+    Any,
+    AsRun,
+    Unreported,
+    Unrecorded,
+}
+
+impl Entry {
+    /// Its place among the rows of a part: what is named comes first, a gap last.
+    fn rank(&self) -> usize {
+        match self {
+            Entry::Condition(_) | Entry::Page(_) => 0,
+            Entry::Any => 1,
+            Entry::AsRun => 2,
+            Entry::Unreported => 3,
+            Entry::Unrecorded => 4,
+        }
+    }
+
+    /// Its name on a line of text.
+    pub fn name(&self, vault: &Vault) -> String {
+        match self {
+            Entry::Condition(note) => vault.notes[*note].title.clone(),
+            Entry::Page(page) => page_name(vault, page),
+            Entry::Any => "any".to_string(),
+            Entry::AsRun => "the sizes of the experiment".to_string(),
+            Entry::Unreported => "not reported".to_string(),
+            Entry::Unrecorded => "not recorded".to_string(),
+        }
+    }
+
+    /// The word for it in data.
+    pub fn key(&self) -> &'static str {
+        match self {
+            Entry::Condition(_) => "condition",
+            Entry::Page(_) => "architecture",
+            Entry::Any => "any",
+            Entry::AsRun => "as-run",
+            Entry::Unreported => "unreported",
+            Entry::Unrecorded => "unrecorded",
+        }
+    }
+}
+
+/// One row of a subject's table: an entry of a part, and the statements that stand under it.
+#[derive(Clone, Debug)]
+pub struct PartRow {
+    pub entry: Entry,
+    pub statements: Vec<usize>,
+}
+
+/// Statements by the part of the setup. For each of the seven parts: the conditions that any
+/// of the statements names on it, each with the statements under it and the one with the most
+/// statements first; then the statements that hold whatever the part is, those that were run
+/// at given sizes, those whose source does not report the part and those that leave it out.
+pub fn by_part(vault: &Vault, an: &Analysis, statements: &[usize]) -> Vec<(Axis, Vec<PartRow>)> {
+    let settings: Vec<Setting> = statements
+        .iter()
+        .map(|&statement| setting::setting(vault, &an.relations, statement))
+        .collect();
+    Axis::SETUP
+        .iter()
+        .map(|&axis| {
+            let mut rows: Vec<PartRow> = Vec::new();
+            let mut put = |entry: Entry, statement: usize| match rows.iter_mut().find(|row| row.entry == entry) {
+                Some(row) if row.statements.contains(&statement) => {}
+                Some(row) => row.statements.push(statement),
+                None => rows.push(PartRow {
+                    entry,
+                    statements: vec![statement],
+                }),
+            };
+            for (&statement, found) in statements.iter().zip(&settings) {
+                match found.stand(axis) {
+                    Stand::Under(held) => {
+                        for h in held {
+                            put(Entry::Condition(h.note), statement);
+                        }
+                        if axis == Axis::Architecture {
+                            for page in &found.architectures {
+                                let name = vault.resolve(page).map_or_else(|| page.clone(), |i| vault.notes[i].name.clone());
+                                put(Entry::Page(name), statement);
+                            }
+                        }
+                    }
+                    Stand::Any => put(Entry::Any, statement),
+                    Stand::AsRun => put(Entry::AsRun, statement),
+                    Stand::Unreported => put(Entry::Unreported, statement),
+                    Stand::Unrecorded => put(Entry::Unrecorded, statement),
+                }
+            }
+            rows.sort_by(|a, b| {
+                a.entry
+                    .rank()
+                    .cmp(&b.entry.rank())
+                    .then_with(|| b.statements.len().cmp(&a.statements.len()))
+                    .then_with(|| a.entry.name(vault).to_lowercase().cmp(&b.entry.name(vault).to_lowercase()))
+            });
+            (axis, rows)
+        })
+        .collect()
+}
+
+/// The statements on a subject in the order of its table: by how they are known, then by
+/// title. A statement is counted once, however many settings it names.
+pub fn statements_of(vault: &Vault, topic: &Topic) -> Vec<(usize, How)> {
+    let mut statements: Vec<(usize, How)> = topic.claims.iter().map(|claim| (claim.note, claim.how)).collect();
+    statements.sort_by_key(|&(note, how)| (how, vault.notes[note].title.to_lowercase()));
+    statements.dedup_by_key(|(note, _)| *note);
+    statements
+}
+
+/// Whether a subject has a table by part: it needs two statements, and one of them has to
+/// say something about some part.
+fn has_parts(parts: &[(Axis, Vec<PartRow>)], statements: usize) -> bool {
+    statements > 1 && parts.iter().any(|(_, rows)| rows.iter().any(|row| row.entry != Entry::Unrecorded))
+}
+
+/// A subject by the part of the setup as text, for the command `known`.
+pub fn topic_text(vault: &Vault, an: &Analysis, topic: &Topic) -> String {
+    let statements = statements_of(vault, topic);
+    let notes: Vec<usize> = statements.iter().map(|&(note, _)| note).collect();
+    let parts = by_part(vault, an, &notes);
+    if !has_parts(&parts, notes.len()) {
+        return String::new();
+    }
+    let mut out = String::from("  by the part of the setup:\n");
+    for (axis, rows) in &parts {
+        out.push_str(&format!("    {}\n", axis.key()));
+        for row in rows {
+            let names: Vec<String> = row
+                .statements
+                .iter()
+                .map(|&statement| {
+                    let how = statements
+                        .iter()
+                        .find(|&&(note, _)| note == statement)
+                        .map_or("", |&(_, how)| how.key());
+                    format!("{} ({how})", vault.notes[statement].name)
+                })
+                .collect();
+            out.push_str(&format!("      {}: {}\n", row.entry.name(vault), names.join("; ")));
+        }
+    }
+    out
+}
+
+/// A subject by the part of the setup as data.
+pub fn topic_json(vault: &Vault, an: &Analysis, topic: &Topic) -> Value {
+    let statements = statements_of(vault, topic);
+    let notes: Vec<usize> = statements.iter().map(|&(note, _)| note).collect();
+    let parts: Vec<Value> = by_part(vault, an, &notes)
+        .iter()
+        .map(|(axis, rows)| {
+            let rows: Vec<Value> = rows
+                .iter()
+                .map(|row| {
+                    json!({
+                        "stand": row.entry.key(),
+                        "name": match &row.entry {
+                            Entry::Condition(_) | Entry::Page(_) => Some(row.entry.name(vault)),
+                            _ => None,
+                        },
+                        "statements": row.statements.iter().map(|&statement| vault.notes[statement].name.as_str()).collect::<Vec<_>>(),
+                    })
+                })
+                .collect();
+            json!({ "part": axis.key(), "rows": rows })
+        })
+        .collect();
+    json!(parts)
+}
+
+/// On an article that has statements on its subject: the statements by the part of the setup,
+/// a row for each condition and a column for how a statement is known.
+pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
+    let statements = statements_of(ctx.vault, topic);
+    let notes: Vec<usize> = statements.iter().map(|&(note, _)| note).collect();
+    let parts = by_part(ctx.vault, ctx.an, &notes);
+    if !has_parts(&parts, notes.len()) {
+        return html! {};
+    }
+    let columns: Vec<How> = How::ALL.into_iter().filter(|&how| topic.has(how)).collect();
+    let number = |statement: usize| notes.iter().position(|&note| note == statement).map_or(0, |at| at + 1);
+    let gaps = parts.iter().any(|(_, rows)| rows.iter().any(|row| row.entry == Entry::Unrecorded));
+    html! {
+        section.setting {
+            h2 #parts { "Under which conditions" }
+            p.known-words {
+                "The same statements by the part of the setup: a row for each condition that one of them names, a column for how a statement is known. "
+                "A number stands for a statement of the list under the table. "
+                "A theorem holds under all of its conditions on a part together, and an observation was made in each of its setups. "
+                a href={ (ctx.prefix) "conditions/" } { "Every condition of the wiki" } "."
+            }
+            table.known-table.parts-of-topic {
+                thead {
+                    tr {
+                        th { "Part" }
+                        th { "Condition" }
+                        @for how in &columns { th class={ "how-" (how.key()) } { (how.heading()) } }
+                    }
+                }
+                tbody {
+                    @for (axis, rows) in &parts {
+                        @for (k, row) in rows.iter().enumerate() {
+                            tr.first-of-part[k == 0] {
+                                @if k == 0 {
+                                    th scope="rowgroup" rowspan=(rows.len()) {
+                                        a href={ (ctx.prefix) (axis_path(*axis)) } title=(axis.fixes()) { (axis.label()) }
+                                    }
+                                }
+                                td.part-entry.no-condition[row.entry.rank() > 0] {
+                                    @match &row.entry {
+                                        Entry::Condition(note) => (ctx.note_link(*note)),
+                                        Entry::Page(page) => (ctx.target_link(page)),
+                                        Entry::Any => "Any",
+                                        Entry::AsRun => "The sizes of the experiment",
+                                        Entry::Unreported => "Not reported by the source",
+                                        Entry::Unrecorded => "Not recorded",
+                                    }
+                                }
+                                @for &how in &columns {
+                                    td.part-numbers {
+                                        @for (n, &statement) in row.statements.iter().filter(|&&statement| statements.contains(&(statement, how))).enumerate() {
+                                            @if n > 0 { ", " }
+                                            a href={ (ctx.href(statement)) "#setting" } title=(ctx.vault.notes[statement].title) { (number(statement)) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            ol.parts-statements {
+                @for &(statement, how) in &statements {
+                    li {
+                        (ctx.note_link(statement))
+                        " " span class={ "how how-" (how.key()) } { (how.key()) }
+                        @if let Some(paper) = ctx.vault.notes[statement].linked("source").first().and_then(|link| ctx.vault.resolve(&link.target)) {
+                            " " span.known-source { "(" (ctx.cite_link(paper)) ")" }
+                        }
+                    }
+                }
+            }
+            @if gaps {
+                p.known-words {
+                    "\"Not recorded\" is a gap in the page of the statement and no claim: it does not yet say what its source assumes there."
+                }
+            }
+        }
+    }
 }
