@@ -56,6 +56,9 @@ pub struct History {
     last: HashMap<String, usize>,
     /// False when the repository holds only its newest commits, as a shallow clone does.
     pub complete: bool,
+    /// The commit that the vault was read at, with its time: what is checked out, or the
+    /// commit that was asked for. It names the version of the whole wiki.
+    pub head: Option<(String, i64)>,
     /// The commits in which somebody put their name on a note as its checker, each with the
     /// path of the note. Such a commit checks the note and does not write it.
     checks: HashSet<(String, String)>,
@@ -109,6 +112,10 @@ impl History {
             history.read_checks(&patches);
         }
         history.complete = git(&["rev-parse", "--is-shallow-repository"]).is_some_and(|answer| answer.trim() == "false");
+        history.head = git(&["log", "-1", "--format=%H\u{1f}%ct", commit.unwrap_or("HEAD")]).and_then(|line| {
+            let (id, time) = line.trim().split_once(FIELD)?;
+            Some((id.to_string(), time.parse().ok()?))
+        });
         history
     }
 
@@ -170,6 +177,7 @@ impl History {
             commits,
             last,
             complete: true,
+            head: None,
             checks: HashSet::new(),
         }
     }

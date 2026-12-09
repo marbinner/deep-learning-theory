@@ -1151,6 +1151,24 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     pre { code { (bib::bibtex(note)) } }
                 }
             }
+            @if crate::cite::has_citation(note) {
+                @let citation = crate::cite::citation(ctx.cfg, ctx.history, note);
+                details.bibtex.cite-page {
+                    summary { "Cite this page" }
+                    p { (citation.text) }
+                    pre { code { (citation.bibtex) } }
+                    p.cite-words {
+                        @if citation.kept {
+                            "The wiki changes. A citation names the version that you read, and the address after \"This version\" keeps the page as it was then. "
+                        }
+                        @if note.is_original() {
+                            "This page is original work that has not been peer reviewed."
+                        } @else {
+                            "Where the page reports a result, cite the paper that it comes from as well: the page names it."
+                        }
+                    }
+                }
+            }
             @if !research.is_empty() {
                 section.listing.research {
                     h2 #research { "Research on this topic" }
