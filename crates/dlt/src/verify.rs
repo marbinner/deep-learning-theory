@@ -33,7 +33,7 @@ const ARXIV_PAUSES: [Duration; 2] = [Duration::from_secs(3), Duration::from_secs
 const KEPT_FOR: Duration = Duration::from_secs(7 * 24 * 3600);
 
 /// What came back from one request.
-enum Answer {
+pub(crate) enum Answer {
     Found(String),
     /// The service answered that it has no such record.
     Missing,
@@ -50,7 +50,7 @@ enum Outcome {
     Unverified(String),
 }
 
-fn fetch(url: &str, accept: Option<&str>) -> Result<Answer> {
+pub(crate) fn fetch(url: &str, accept: Option<&str>) -> Result<Answer> {
     let mut command = Command::new("curl");
     command.args(["--silent", "--show-error", "--location", "--max-time", "40"]);
     // A paper note comes from a pull request: follow it to the web and nowhere else.
@@ -61,7 +61,7 @@ fn fetch(url: &str, accept: Option<&str>) -> Result<Answer> {
     }
     let output = match command.arg(url).output() {
         Ok(output) => output,
-        Err(e) => bail!("`dlt verify` needs the `curl` program: {e}"),
+        Err(e) => bail!("this command needs the `curl` program: {e}"),
     };
     let text = String::from_utf8_lossy(&output.stdout);
     let (body, status) = text.rsplit_once('\n').unwrap_or(("", &text));

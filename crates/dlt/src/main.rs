@@ -1,5 +1,6 @@
 //! `dlt`: linter and static-site generator for the deep learning theory wiki.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -15,6 +16,7 @@ use dlt_core::vault::{Vault, norm};
 use dlt_site::{serve, site};
 
 mod change;
+mod inbox;
 mod search;
 mod verify;
 mod wasm;
@@ -171,6 +173,28 @@ enum Command {
         /// every paper and every quote is checked.
         papers: Vec<String>,
     },
+    /// List the papers that are new on arXiv and may belong on a page of the wiki: those with
+    /// the name of an article that a hub lists, written or planned, in their title or their
+    /// abstract, and no note in the wiki. Nobody has judged them. Needs the network and `curl`.
+    Inbox {
+        /// A hub. Without it, every hub: a few minutes, since arXiv is asked slowly.
+        hub: Option<String>,
+        /// How many days back to look.
+        #[arg(long, default_value_t = 7)]
+        days: u32,
+        /// How many candidates to show for a page.
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        #[arg(long, conflicts_with = "markdown")]
+        json: bool,
+        /// Print the list as Markdown, as the weekly issue has it.
+        #[arg(long)]
+        markdown: bool,
+        /// Write the list of each hub as Markdown into a file of its own in this folder,
+        /// named after the hub: what the weekly job puts into the issue of each hub.
+        #[arg(long, conflicts_with_all = ["json", "markdown"])]
+        out: Option<PathBuf>,
+    },
     /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX: what a
     /// quote is copied from and compared with. Needs the network and `curl`.
     Source {
@@ -242,6 +266,119 @@ fn run(cli: Cli) -> Result<ExitCode> {
             dlt_core::math::leave_untypeset();
             let (cfg, vault, an) = load(&cli)?;
             search::run(&cfg, &vault, &an, &words.join(" "), kind.as_deref(), *limit, *json)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Inbox {
+            hub,
+            days,
+            limit,
+            json,
+            markdown,
+            out,
+        } => {
+            use dlt_site::history::Moment;
+            let (_, vault, an) = load(&cli)?;
+            let only = match hub {
+                Some(name) => {
+                    let found = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+                    if vault.notes[found].kind != NoteType::Hub {
+                        bail!(
+                            "{} is {}: name a hub",
+                            vault.notes[found].title,
+                            vault.notes[found].kind.with_article()
+                        );
+                    }
+                    Some(found)
+                }
+                None => None,
+            };
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |since| since.as_secs() as i64);
+            let (from, to) = (Moment::of(now - i64::from(*days) * 86_400).iso_date(), Moment::of(now).iso_date());
+            let terms = inbox::terms(&vault, &an, only);
+            let pages: BTreeSet<&str> = terms.iter().map(|term| term.page.as_str()).collect();
+            eprintln!(
+                "asking arXiv for the papers of {from} to {to} that name one of {} pages: about {} seconds",
+                pages.len(),
+                terms.len().div_ceil(6) * 3
+            );
+            let (papers, cut_off) = inbox::fetch_papers(&terms, &from.replace('-', ""), &to.replace('-', ""))?;
+            let found = inbox::sort(&terms, &papers, &inbox::known(&vault));
+            if let Some(out) = out {
+                fs::create_dir_all(out).with_context(|| format!("cannot create {}", out.display()))?;
+                let mut hubs: Vec<&str> = terms.iter().map(|term| term.hub.as_str()).collect();
+                hubs.dedup();
+                for hub in hubs {
+                    let here: Vec<inbox::Page> = found.iter().filter(|page| page.hub == hub).cloned().collect();
+                    let file = out.join(format!("{hub}.md"));
+                    fs::write(&file, inbox::markdown(&here, &from, &to, *limit, cut_off))
+                        .with_context(|| format!("cannot write {}", file.display()))?;
+                    eprintln!("{}: {} pages with candidates", file.display(), here.len());
+                }
+            } else if *json {
+                let list: Vec<_> = found
+                    .iter()
+                    .map(|page| {
+                        json!({
+                            "hub": page.hub,
+                            "page": page.page,
+                            "written": page.written,
+                            "candidates": page.candidates.iter().map(|candidate| json!({
+                                "arxiv": candidate.paper.id,
+                                "title": candidate.paper.title,
+                                "authors": candidate.paper.authors,
+                                "published": candidate.paper.published,
+                                "in_title": candidate.in_title,
+                            })).collect::<Vec<_>>(),
+                        })
+                    })
+                    .collect();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&json!({ "from": from, "to": to, "pages": list, "requests_cut_off": cut_off }))?
+                );
+            } else if *markdown {
+                print!("{}", inbox::markdown(&found, &from, &to, *limit, cut_off));
+            } else {
+                let mut hub = "";
+                for page in &found {
+                    if page.hub != hub {
+                        hub = &page.hub;
+                        println!("{hub}");
+                    }
+                    println!("  {}{}", page.page, if page.written { "" } else { " [planned]" });
+                    for candidate in page.candidates.iter().take(*limit) {
+                        let paper = &candidate.paper;
+                        println!(
+                            "      {}  {} ({}, {}){}",
+                            paper.id,
+                            paper.title,
+                            inbox::authors(paper),
+                            paper.published,
+                            if candidate.in_title { " [in the title]" } else { "" }
+                        );
+                    }
+                    if page.candidates.len() > *limit {
+                        println!("      and {} more (--limit shows them)", page.candidates.len() - limit);
+                    }
+                }
+                let papers: BTreeSet<&str> = found
+                    .iter()
+                    .flat_map(|page| &page.candidates)
+                    .map(|candidate| candidate.paper.id.as_str())
+                    .collect();
+                eprintln!(
+                    "{} new papers for {} pages; found by name, and nobody has judged them{}",
+                    papers.len(),
+                    found.len(),
+                    if cut_off > 0 {
+                        format!(" ({cut_off} requests were cut off at 100 papers)")
+                    } else {
+                        String::new()
+                    }
+                );
+            }
             Ok(ExitCode::SUCCESS)
         }
         Command::Source { paper } => {

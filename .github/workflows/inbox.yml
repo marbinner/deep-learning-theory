@@ -1,0 +1,51 @@
+name: Inbox
+
+# Once a week, the papers that are new on arXiv and have the name of a page of the wiki in
+# their title or their abstract are listed for each hub, in an issue of that hub: "New papers
+# on arXiv: Generalization". The issue is the same one every week and its text is replaced,
+# so it always shows the last four weeks. Nobody has judged the papers: the list says where
+# to look, so that the wiki does not stop at what its writers happened to pick.
+#
+# The job reads the repository and writes issues with the label `inbox`, and nothing else.
+on:
+  schedule:
+    - cron: "43 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: inbox
+  cancel-in-progress: false
+
+jobs:
+  inbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Ask arXiv for the papers of the last four weeks that name a page of the wiki
+        run: cargo run --locked -- inbox --days 28 --limit 5 --out inbox
+      - name: Put the list of each hub into the issue of that hub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create inbox --description "Papers that are new on arXiv and may belong in the wiki" --color 0E8A16 --force
+          gh issue list --label inbox --state open --limit 200 --json number,title > open.json
+          for file in inbox/*.md; do
+            hub=$(basename "$file" .md)
+            title="New papers on arXiv: $hub"
+            number=$(jq -r --arg title "$title" 'map(select(.title == $title)) | .[0].number // empty' open.json)
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$file"
+            elif grep -q "arxiv.org/abs/" "$file"; then
+              gh issue create --title "$title" --label inbox --body-file "$file"
+            fi
+          done

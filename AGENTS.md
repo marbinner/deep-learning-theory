@@ -25,6 +25,7 @@ cargo run -- experiments           # the experiments that a statement can name
 cargo run -- reproduce [name ...]  # run experiments again and compare what they find with what is expected
 cargo run -- serve                 # local preview at http://127.0.0.1:8000 (see "Changing the tool" for what it needs)
 cargo run -- verify [name ...]     # compare paper notes with the records of their arXiv identifiers and DOIs, and the quotes of statements with the text of their papers (needs the network)
+cargo run -- inbox ["<Hub>"]       # papers that are new on arXiv and have the name of a page of the wiki in their title or abstract, by hub and page; nobody has judged them (needs the network; --days, --limit, --json)
 cargo run -- source <key>          # the text of a cited paper as arXiv renders it: what a quote is copied from (needs the network)
 cargo test                         # tests of the tool itself
 ```
@@ -98,7 +99,7 @@ The tool is plain Rust in eight crates under `crates/`.
 - `dlt-graph` places and draws the graph of notes: `force.rs` (the simulation that lays out the whole graph), `layered.rs` (layers for the dependencies between statements), `draw.rs` (the three drawings as SVG). It has no dependencies.
 - `dlt-search` is the search: `text.rs` (words, their stems and how near two words are), `index.rs` (which word is on which page and where, and the file that holds it), `query.rs` (which pages match and in what order), `web.rs` (the answers as the site shows them). The command `search` and the site use the same code, so they find the same. It has no dependencies.
 - `dlt-web` is what runs in the reader's browser: `dlt-figures`, the simulation of `dlt-graph` and `dlt-search` behind three exported functions, compiled to WebAssembly without a binding generator.
-- `dlt` is the command-line program: `main.rs` (the commands), `change.rs` (a change compared with the main branch, and the description of its pull request), `search.rs` (the search over a checkout), `verify.rs` (paper notes compared with the records of their identifiers, and quotes with the text of their papers), `wasm.rs` (compiling `dlt-web`).
+- `dlt` is the command-line program: `main.rs` (the commands), `change.rs` (a change compared with the main branch, and the description of its pull request), `search.rs` (the search over a checkout), `verify.rs` (paper notes compared with the records of their identifiers, and quotes with the text of their papers), `inbox.rs` (the papers that are new on arXiv and name a page of the wiki, for the command `inbox` and the weekly issue of each hub), `wasm.rs` (compiling `dlt-web`).
 
 `rust-toolchain.toml` names the compiler that CI uses, and rustup installs it the first time you run `cargo`, with `rustfmt`, `clippy` and the target `wasm32-unknown-unknown`. `build` and `serve` compile `dlt-web` for that target. Without it, `serve` shows the figures without their controls and the graph without dragging, and `build` needs `--no-wasm`. `check` and the tests do not need it.
 
