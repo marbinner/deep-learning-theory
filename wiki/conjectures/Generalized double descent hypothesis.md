@@ -16,6 +16,22 @@ For any natural data distribution $\mathcal{D}$, any training procedure $\mathca
 - **Overparameterized regime.** If $\mathrm{EMC}$ is sufficiently larger than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity decreases the test error.
 - **Critically parameterized regime.** If $\mathrm{EMC} \approx n$, a perturbation of $\mathcal{T}$ that increases its effective complexity might decrease or increase the test error.
 
+```quote
+Hypothesis 1 (Generalized Double Descent hypothesis, informal) For any natural data distribution $\mathcal{D}$, neural-network-based training procedure $\mathcal{T}$, and small $\epsilon>0$, if we consider the task of predicting labels based on $n$ samples from $\mathcal{D}$ then:
+
+Under-paremeterized regime.
+
+If $\mathrm{EMC}_{\mathcal{D},\epsilon}(\mathcal{T})$ is sufficiently smaller than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity will decrease the test error.
+
+Over-parameterized regime.
+
+If $\mathrm{EMC}_{\mathcal{D},\epsilon}(\mathcal{T})$ is sufficiently larger than $n$, any perturbation of $\mathcal{T}$ that increases its effective complexity will decrease the test error.
+
+Critically parameterized regime.
+
+If $\mathrm{EMC}_{\mathcal{D},\epsilon}(\mathcal{T})\approx n$, then a perturbation of $\mathcal{T}$ that increases its effective complexity might decrease or increase the test error.
+```
+
 ## Remarks
 
 The authors call the statement a hypothesis and say that it is informal: "sufficiently smaller" and "sufficiently larger" have no formal specification, and the width of the critical interval depends on the distribution and the training procedure in ways they do not completely understand. The evidence they give for it is experimental.

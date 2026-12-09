@@ -29,6 +29,20 @@ For almost every dataset the residual $\rho_t$ is bounded.
 > - $\rho_t$ — the residual of the iterates from $\hat w \log t$.
 > - $\sigma_{\max}(X)$ — the largest singular value of the data matrix $X$.
 
+```quote
+For any dataset which is linearly separable (Assumption 1), any $\beta$-smooth decreasing loss function (Assumption 1) with an exponential tail (Assumption 3), any stepsize $\eta<2\beta^{-1}\sigma_{\max}^{-2}\left(\text{\(\mathbf{X}\) }\right)$ and any starting point $\mathbf{w}(0)$, the gradient descent iterates (as in eq. 2) will behave as:
+
+$$\mathbf{w}\left(t\right)=\hat{\mathbf{w}}\log t+\boldsymbol{\rho}\left(t\right)\,,$$ (3)
+
+where $\hat{\mathbf{w}}$ is the $L_{2}$ max margin vector (the solution to the hard margin SVM):
+
+$$\hat{\mathbf{w}}=\underset{\mathbf{\mathbf{w}}\in\mathbb{R}^{d}}{\mathrm{argmin}}\left\lVert\mathbf{w}\right\rVert^{2}\,\,\mathrm{s.t.}\,\,\mathbf{w}^{\top}\mathbf{x}_{n}\geq 1,$$ (4)
+
+and the residual grows at most as $\left\lVert{\boldsymbol{\rho}\left(t\right)}\right\rVert=O(\log\log(t))$, and so
+
+$$\lim_{t\rightarrow\infty}\frac{\mathbf{w}\left(t\right)}{\left\|\mathbf{w}\left(t\right)\right\|}=\frac{\hat{\mathbf{w}}}{\left\|\hat{\mathbf{w}}\right\|}.$$
+```
+
 ## Proof
 
 In the source, Theorem 3. The proof shows that the negative gradient is asymptotically a non-negative combination of the support vectors, which are exactly the Karush–Kuhn–Tucker conditions of the maximum-margin problem. Appendix D of the source derives the rates from the same expansion.

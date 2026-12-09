@@ -21,6 +21,12 @@ $$\frac{\mathrm{d}}{\mathrm{d}t} f(\theta_t, X) = -\hat\Theta_t(X, X)\,\bigl(f(\
 
 where $\hat\Theta_t(X, X)$ is the [[Neural tangent kernel (definition)|neural tangent kernel]] at time $t$, evaluated on the training inputs.
 
+```quote
+Lemma 3.1. Consider minimizing the squared loss $\ell(\bm{\theta})$ by gradient descent with infinitesimally small learning rate: $\frac{\mathrm{d}\bm{\theta}(t)}{\mathrm{d}t}=-\nabla\ell(\bm{\theta}(t))$. Let $\bm{u}(t)=\left(f(\bm{\theta}(t),\bm{x}_{i})\right)_{i\in[n]}\in\mathbb{R}^{n}$ be the network outputs on all $\bm{x}_{i}$’s at time $t$, and $\bm{y}=(y_{i})_{i\in[n]}$ be the desired outputs. Then $\bm{u}(t)$ follows the following evolution, where $\bm{H}(t)$ is an $n\times n$ positive semidefinite matrix whose $(i,j)$-th entry is $\left\langle\frac{\partial f(\bm{\theta}(t),\bm{x}_{i})}{\partial\bm{\theta}},\frac{\partial f(\bm{\theta}(t),\bm{x}_{j})}{\partial\bm{\theta}}\right\rangle$:
+
+$$\frac{\mathrm{d}\bm{u}(t)}{\mathrm{d}t}=-\bm{H}(t)\cdot(\bm{u}(t)-\bm{y}).$$ (3)
+```
+
 ## Proof
 
 In the source, Appendix C: differentiate the outputs with respect to $t$ and apply the chain rule. The learning rate is one; with learning rate $\eta$ the right-hand side is multiplied by $\eta$.
