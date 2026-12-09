@@ -20,7 +20,7 @@ Formally, using set-builder notation:
 
 $$\mathrm{EC}(\mathcal{A})=\{h\mid\exists\mathcal{D}\text{ such that }h\in\mathcal{A}(\mathcal{D})\}$$
 
-where $\mathcal{A}(\mathcal{D})$ represents the set of hypotheses that is reachable by $\mathcal{A}$ on a dataset $\mathcal{D}$. Since $\mathcal{A}$ can be stochastic, $\mathcal{A}(\mathcal{D})$ is a set.
+where $\mathcal{A}(\mathcal{D})$ represents the set of hypotheses that is reachable by $\mathcal{A}$ on a dataset $\mathcal{D}$ [...] Since $\mathcal{A}$ can be stochastic, $\mathcal{A}(\mathcal{D})$ is a set.
 ```
 
 > [!notation]
