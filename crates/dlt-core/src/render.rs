@@ -11,6 +11,7 @@ use pulldown_cmark::{CodeBlockKind, Event, LinkType, Options, Parser, Tag, TagEn
 use crate::math;
 use crate::model::{Diagnostic, NoteType};
 use crate::notation::Notation;
+use crate::quote;
 use crate::tex;
 use crate::vault::{Note, Vault, slugify};
 
@@ -790,6 +791,69 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                         "raw HTML is not allowed in notes; use Markdown, callouts and wikilinks".to_string(),
                     ));
                     out.push(Event::Text(raw));
+                }
+            }
+
+            // ---- The words of the source -------------------------------------------------
+            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(lang))) if lang.as_ref() == quote::FENCE => {
+                let mut words = String::new();
+                while i + 1 < events.len() {
+                    i += 1;
+                    match &events[i].0 {
+                        Event::End(TagEnd::CodeBlock) => break,
+                        Event::Text(t) => words.push_str(t),
+                        _ => {}
+                    }
+                }
+                let source = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
+                let parts = quote::parts(&words);
+                let count: usize = parts.iter().map(Vec::len).sum();
+                let wrong = if !note.kind.is_statement() || mode == Mode::Article || mode == Mode::Rest {
+                    Some("a `quote` block holds the words in which the source of a statement states it. It stands in the note of the statement, before the first heading".to_string())
+                } else if source.is_none() {
+                    Some("a `quote` block holds the words of the `source` of the statement, and this note names none".to_string())
+                } else if quote::blocks(&note.body).len() > 1 {
+                    Some("a statement has one `quote` block: put the passages into one, with `[...]` between them".to_string())
+                } else if !quote::balanced(&words) {
+                    Some("a formula of the quote opens with a dollar sign and does not close: close it, or write `\\$` for a dollar sign that is one".to_string())
+                } else if count < quote::FEWEST {
+                    Some(format!(
+                        "the quote has {count} words outside its formulas, and fewer than {} could be found in any paper: quote the sentence that states it",
+                        quote::FEWEST
+                    ))
+                } else if count > quote::MOST {
+                    Some(format!(
+                        "the quote has {count} words, and at most {} are wanted: quote the passage that states it, and write `[...]` for what you leave out",
+                        quote::MOST
+                    ))
+                } else {
+                    parts.iter().find(|part| part.len() < quote::FEWEST_IN_PART).map(|part| {
+                        format!(
+                            "the part \"{}\" of the quote has fewer than {} words outside formulas, and so few could be found anywhere: quote more of the passage on that side of `[...]`, or leave the part out",
+                            part.join(" "),
+                            quote::FEWEST_IN_PART
+                        )
+                    })
+                };
+                match (wrong, source) {
+                    (Some(message), _) => r.diagnostics.push(Diagnostic::error("bad-quote", path, Some(line), message)),
+                    (None, Some(source)) => {
+                        let paper = &vault.notes[source];
+                        let place = note
+                            .locator
+                            .as_deref()
+                            .map(|locator| format!(", {}", esc(locator)))
+                            .unwrap_or_default();
+                        out.push(Event::Html(
+                            format!(
+                                "<details class=\"source-words\"><summary>In the words of {}{place}</summary><blockquote>{}</blockquote></details>",
+                                esc(&paper.cite),
+                                quote::shown(&words)
+                            )
+                            .into(),
+                        ));
+                    }
+                    (None, None) => {}
                 }
             }
 

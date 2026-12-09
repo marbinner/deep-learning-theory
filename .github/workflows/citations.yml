@@ -1,17 +1,26 @@
 name: Citations
 
-# Every paper note is compared with the record of its arXiv identifier and its DOI: when a
-# pull request or a push changes a paper note or the tool, and once a week in any case, since
-# records change and addresses die.
+# Every paper note is compared with the record of its arXiv identifier and its DOI, and the
+# words that a statement quotes from a paper are looked for in the text of the paper: when a
+# pull request or a push changes a paper note, a statement or the tool, and once a week in
+# any case, since records change and addresses die.
 on:
   pull_request:
     paths:
       - "wiki/papers/**"
+      - "wiki/results/**"
+      - "wiki/definitions/**"
+      - "wiki/assumptions/**"
+      - "wiki/conjectures/**"
       - "crates/**"
       - ".github/workflows/citations.yml"
   push:
     paths:
       - "wiki/papers/**"
+      - "wiki/results/**"
+      - "wiki/definitions/**"
+      - "wiki/assumptions/**"
+      - "wiki/conjectures/**"
       - "crates/**"
       - ".github/workflows/citations.yml"
   schedule:
@@ -30,5 +39,5 @@ jobs:
         with:
           toolchain: "1.95.0"
       - uses: Swatinem/rust-cache@v2
-      - name: Compare the paper notes with arXiv and the DOI registry
+      - name: Compare the paper notes with arXiv and the DOI registry, and the quotes with the papers
         run: cargo run --locked -- verify

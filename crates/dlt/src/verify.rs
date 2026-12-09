@@ -1,8 +1,11 @@
 //! `dlt verify`: ask the DOI registry what each cited paper is, and compare the answers with
-//! the paper notes. This is the only part of the tool that uses the network. It sends the
-//! identifiers of papers and nothing else, through the `curl` program.
+//! the paper notes; and read each paper that a statement quotes, as arXiv renders it, and
+//! look for the quote in it. This is the only part of the tool that uses the network. It
+//! sends the identifiers of papers and nothing else, through the `curl` program.
 
 use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread::sleep;
 use std::time::Duration;
@@ -12,7 +15,8 @@ use anyhow::{Result, bail};
 use dlt_core::bib::arxiv_key;
 use dlt_core::cite::{Record, compare, parse_arxiv, parse_csl};
 use dlt_core::model::{Diagnostic, NoteType};
-use dlt_core::vault::Vault;
+use dlt_core::quote;
+use dlt_core::vault::{Note, Vault};
 
 /// How the tool names itself to the services it asks.
 const AGENT: &str = "dlt-citation-check";
@@ -25,6 +29,8 @@ const PAUSE: Duration = Duration::from_millis(200);
 /// arXiv asks for at most one request every three seconds, and turns away callers that it
 /// finds too busy. The second attempt waits longer.
 const ARXIV_PAUSES: [Duration; 2] = [Duration::from_secs(3), Duration::from_secs(15)];
+/// How long the text of a paper is kept before it is read again.
+const KEPT_FOR: Duration = Duration::from_secs(7 * 24 * 3600);
 
 /// What came back from one request.
 enum Answer {
@@ -129,19 +135,166 @@ fn preprint(id: &str) -> Result<Outcome> {
     Ok(outcome)
 }
 
-/// Check the paper notes named in `only`, or all of them, and report what does not agree.
-pub fn run(vault: &Vault, only: &[String]) -> Result<Vec<Diagnostic>> {
-    let mut papers: Vec<usize> = Vec::new();
+/// The paper notes and the statements named in `only`, or all of them.
+fn chosen(vault: &Vault, only: &[String]) -> Result<(Vec<usize>, Vec<usize>)> {
+    let (mut papers, mut statements) = (Vec::new(), Vec::new());
     if only.is_empty() {
         papers.extend((0..vault.notes.len()).filter(|&i| vault.notes[i].kind == NoteType::Paper));
-    } else {
-        for name in only {
-            match vault.resolve(name).filter(|&i| vault.notes[i].kind == NoteType::Paper) {
-                Some(i) => papers.push(i),
-                None => bail!("there is no paper note named \"{name}\""),
+        statements.extend((0..vault.notes.len()).filter(|&i| vault.notes[i].kind.is_statement()));
+    }
+    for name in only {
+        match vault.resolve(name) {
+            Some(i) if vault.notes[i].kind == NoteType::Paper => papers.push(i),
+            Some(i) if vault.notes[i].kind.is_statement() => statements.push(i),
+            _ => bail!("there is no paper note and no statement named \"{name}\""),
+        }
+    }
+    Ok((papers, statements))
+}
+
+/// Where the text of a paper is kept once it has been read, so that it is fetched once.
+fn kept(root: &Path, id: &str) -> PathBuf {
+    let name: String = id
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    root.join(".dlt").join("sources").join(format!("{name}.txt"))
+}
+
+/// The text of the paper with this arXiv identifier, from the page that arXiv renders of it
+/// or, for a paper from before arXiv did so, from the page of its sister project.
+fn text_of(root: &Path, id: &str) -> Result<std::result::Result<String, String>> {
+    let file = kept(root, id);
+    // A paper gets new versions, so what was read of it is believed for a week.
+    let recent = fs::metadata(&file)
+        .and_then(|data| data.modified())
+        .is_ok_and(|written| written.elapsed().is_ok_and(|age| age < KEPT_FOR));
+    if recent && let Ok(text) = fs::read_to_string(&file) {
+        return Ok(Ok(text));
+    }
+    let mut why = String::new();
+    for address in [
+        format!("https://arxiv.org/html/{id}"),
+        format!("https://ar5iv.labs.arxiv.org/html/{id}"),
+    ] {
+        sleep(ARXIV_PAUSES[0]);
+        match fetch(&address, None)? {
+            // A page that is not the paper says so in a few words and has none of its markup.
+            Answer::Found(page) if page.contains("ltx_") => {
+                let text = quote::text_of_page(&page);
+                if quote::words(&text).len() >= 300 {
+                    if let Some(folder) = file.parent() {
+                        // Kept if it can be; the check does not depend on it.
+                        let _ = fs::create_dir_all(folder).and_then(|()| fs::write(&file, &text));
+                    }
+                    return Ok(Ok(text));
+                }
+                why = format!("{address} has too little text to be the paper");
+            }
+            Answer::Found(_) | Answer::Missing => why = format!("there is no rendering of it at {address}"),
+            Answer::Unreachable(reason) => why = format!("{address} could not be read: {reason}"),
+        }
+    }
+    Ok(Err(why))
+}
+
+/// The paper that a statement names as its source.
+fn source_of<'a>(vault: &'a Vault, statement: &Note) -> Option<&'a Note> {
+    let link = statement.linked("source").first()?;
+    vault.resolve(&link.target).map(|i| &vault.notes[i])
+}
+
+/// The text of a cited paper as the check of the quotes reads it: `dlt source <key>`.
+pub fn source(root: &Path, vault: &Vault, name: &str) -> Result<String> {
+    let Some(paper) = vault
+        .resolve(name)
+        .map(|i| &vault.notes[i])
+        .filter(|note| note.kind == NoteType::Paper)
+    else {
+        bail!("there is no paper note named \"{name}\"");
+    };
+    let Some(id) = paper.arxiv.as_deref().map(arxiv_key) else {
+        bail!(
+            "{} has no arXiv identifier, and the tool reads the text of a paper from arXiv alone. Open the paper where its note says it is",
+            paper.name
+        );
+    };
+    match text_of(root, &id)? {
+        Ok(text) => Ok(text),
+        Err(why) => bail!("the text of arXiv:{id} could not be read: {why}"),
+    }
+}
+
+/// Look for the quote of each chosen statement in the text of the paper it names as its
+/// source. `only` names statements, or papers for the statements that quote them.
+pub fn quotes(root: &Path, vault: &Vault, only: &[String]) -> Result<Vec<Diagnostic>> {
+    let (papers, statements) = chosen(vault, only)?;
+    let mut by_paper: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (i, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind.is_statement()) {
+        let Some(paper) = source_of(vault, note) else { continue };
+        let asked = statements.contains(&i) || (!only.is_empty() && papers.iter().any(|&p| vault.notes[p].name == paper.name));
+        if asked && !quote::blocks(&note.body).is_empty() {
+            by_paper.entry(paper.name.clone()).or_default().push(i);
+        }
+    }
+    let mut diags = Vec::new();
+    let (mut compared, mut read) = (0, 0);
+    for (name, quoting) in &by_paper {
+        let paper = &vault.notes[vault.resolve(name).expect("the source was resolved above")];
+        let text = match paper.arxiv.as_deref().map(arxiv_key) {
+            Some(id) => text_of(root, &id)?.map_err(|why| format!("the text of arXiv:{id} could not be read ({why})")),
+            None => Err(format!(
+                "{name} has no arXiv identifier, and the tool reads the text of a paper from arXiv alone"
+            )),
+        };
+        read += usize::from(text.is_ok());
+        for &i in quoting {
+            let note = &vault.notes[i];
+            for (line, words) in quote::blocks(&note.body) {
+                let line = Some(note.body_line + line);
+                match &text {
+                    Err(why) => diags.push(Diagnostic::warning(
+                        "quote-unverified",
+                        &note.display_path,
+                        line,
+                        format!("{why}, so the quote was not compared with it: compare it by hand"),
+                    )),
+                    Ok(text) => {
+                        compared += 1;
+                        if let Err(miss) = quote::locate(&words, text) {
+                            let part = if quote::parts(&words).len() > 1 {
+                                format!("part {} of the quote", miss.part)
+                            } else {
+                                "the quote".to_string()
+                            };
+                            diags.push(Diagnostic::error(
+                                "quote-not-found",
+                                &note.display_path,
+                                line,
+                                format!(
+                                    "{part} is not in the text of {name} as arXiv renders it: {} of its {} words differ from the nearest passage, which begins \"{}\". Copy the passage from what `dlt source {name}` prints, and write `[...]` for words you leave out",
+                                    miss.differ, miss.of, miss.nearest
+                                ),
+                            ));
+                        }
+                    }
+                }
             }
         }
     }
+    eprintln!("looked for {compared} quotes in the text of {read} papers");
+    Ok(diags)
+}
+
+/// Check the paper notes named in `only`, or all of them, and report what does not agree.
+pub fn run(vault: &Vault, only: &[String]) -> Result<Vec<Diagnostic>> {
+    let (papers, _) = chosen(vault, only)?;
     let mut diags = Vec::new();
     let mut records: BTreeMap<usize, Vec<Record>> = BTreeMap::new();
     let mut file = |i: usize, outcome: Outcome| {

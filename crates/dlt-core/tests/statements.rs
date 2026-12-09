@@ -182,6 +182,67 @@ fn published_results_need_a_source() {
 }
 
 #[test]
+fn a_statement_keeps_the_words_of_its_source() {
+    const WORDS: &str = "Theorem 1. Under Gaussian inputs with $n > d$ samples, the excess risk $R - R^\\star$ of the estimator is at most $\\sigma^2 d / n$.";
+    let quoted = |words: &str| {
+        format!("{RESULT}With [[Gaussian inputs]], the [[risk]] is small.\n\n```quote\n{words}\n```\n\n## Proof\n\nBy the [[key lemma]].\n")
+    };
+
+    // The words stand under the statement, on its own page and where an article shows it. Their
+    // formulas are the paper's: no symbol in them has to be declared.
+    let fixture = Fixture::new("quote");
+    fixture.write("results/Main theorem.md", &quoted(WORDS));
+    let (vault, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    for page in ["Main theorem", "Article"] {
+        let html = &an.rendered[vault.resolve(page).unwrap()].html;
+        assert!(
+            html.contains("<details class=\"source-words\"><summary>In the words of Smith 2020, Theorem 1</summary><blockquote><p>Theorem 1. Under Gaussian inputs with <span class=\"katex\">"),
+            "{page}: {html}"
+        );
+    }
+
+    // Too few words to be found, too many to be a quote, two blocks, and a block out of place.
+    let fixture = Fixture::new("quote-short");
+    fixture.write("results/Main theorem.md", &quoted("The risk $R$ is small."));
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    let fixture = Fixture::new("quote-long");
+    fixture.write("results/Main theorem.md", &quoted(&"many words of the paper ".repeat(60)));
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    // Words that pass for a formula because it never closes, and parts of a word or two.
+    let fixture = Fixture::new("quote-open");
+    fixture.write("results/Main theorem.md", &quoted(&WORDS.replace("$n > d$", "$n > d")));
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    let fixture = Fixture::new("quote-pieces");
+    fixture.write("results/Main theorem.md", &quoted(&format!("{WORDS} [...] is never [...] large")));
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    let fixture = Fixture::new("quote-twice");
+    fixture.write("results/Main theorem.md", &quoted(&format!("{WORDS}\n```\n\n```quote\n{WORDS}")));
+    assert_eq!(fixture.codes(), vec!["bad-quote", "bad-quote"]);
+    let fixture = Fixture::new("quote-late");
+    fixture.write(
+        "results/Main theorem.md",
+        &format!(
+            "{RESULT}With [[Gaussian inputs]], the [[risk]] is small.\n\n## Proof\n\nBy the [[key lemma]].\n\n```quote\n{WORDS}\n```\n"
+        ),
+    );
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    let fixture = Fixture::new("quote-article");
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}Introduction.\n\n![[Main theorem]]\n\n```quote\n{WORDS}\n```\n"),
+    );
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+    // A statement that names no source has nobody's words to keep.
+    let fixture = Fixture::new("quote-sourceless");
+    fixture.write(
+        "definitions/Risk.md",
+        &format!("---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n\n```quote\n{WORDS}\n```\n"),
+    );
+    assert_eq!(fixture.codes(), vec!["bad-quote"]);
+}
+
+#[test]
 fn original_work_is_marked_supported_and_kept_apart() {
     let original = "---\ntype: result\nsummary: A new bound.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] is at most one.\n";
 

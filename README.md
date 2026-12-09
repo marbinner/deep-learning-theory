@@ -33,7 +33,8 @@ cargo run -- change                # what a pull request of your work would add,
 cargo run -- graph                 # the note graph as JSON
 cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
-cargo run -- verify                # compare the paper notes with arXiv and the DOI registry (needs the network)
+cargo run -- verify                # compare the paper notes with arXiv and the DOI registry, and the quotes of statements with their papers (needs the network)
+cargo run -- source <key>          # the text of a cited paper as arXiv renders it (needs the network)
 ```
 
 How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md). A contribution is a new page or a change to one that exists, as small as a corrected word: every page of the site has an "Edit" tab that opens it in GitHub's editor.

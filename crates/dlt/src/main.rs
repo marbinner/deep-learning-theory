@@ -119,10 +119,18 @@ enum Command {
         /// Names of the experiments to run. Without any, every experiment is run.
         experiments: Vec<String>,
     },
-    /// Compare the paper notes with arXiv and the DOI registry. Needs the network and `curl`.
+    /// Compare the paper notes with arXiv and the DOI registry, and look for the quote of each
+    /// statement in the text of the paper it comes from. Needs the network and `curl`.
     Verify {
-        /// Citation keys of the papers to check. Without any, every paper is checked.
+        /// Citation keys of the papers and names of the statements to check. Without any,
+        /// every paper and every quote is checked.
         papers: Vec<String>,
+    },
+    /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX: what a
+    /// quote is copied from and compared with. Needs the network and `curl`.
+    Source {
+        /// The citation key of the paper.
+        paper: String,
     },
 }
 
@@ -191,10 +199,17 @@ fn run(cli: Cli) -> Result<ExitCode> {
             search::run(&cfg, &vault, &an, &words.join(" "), kind.as_deref(), *limit, *json)?;
             Ok(ExitCode::SUCCESS)
         }
+        Command::Source { paper } => {
+            let cfg = Config::load(&cli.config)?;
+            let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
+            print!("{}", verify::source(&cfg.root, &vault, paper)?);
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Verify { papers } => {
             let cfg = Config::load(&cli.config)?;
             let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
-            let found = verify::run(&vault, papers)?;
+            let mut found = verify::run(&vault, papers)?;
+            found.extend(verify::quotes(&cfg.root, &vault, papers)?);
             for d in &found {
                 show(d);
             }
