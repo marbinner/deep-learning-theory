@@ -1,13 +1,14 @@
 ---
 type: conjecture
 summary: For matrix factorization regression, gradient flow from a full-rank initialization converges to a minimum nuclear norm solution as the initialization goes to zero.
-status: open
+status: refuted
 provenance: published
 source: "[[gunasekar2017implicit]]"
 locator: "Conjecture in Section 3"
 assumes: ["[[Matrix factorization regression]]", "[[No explicit regularization]]", "[[Full-rank initialization at vanishing scale]]", "[[Gradient flow (definition)]]", "[[Infinite training time]]", "[[Convergence to a global minimum that fits the data]]"]
 independent-of: [data, target]
 shows: ["[[Implicit bias]]"]
+contradicts: ["[[Gradient flow on a matrix factorization follows greedy low-rank learning and can miss the minimum nuclear norm solution]]"]
 models: ["[[Matrix factorization]]"]
 review: draft
 ---
