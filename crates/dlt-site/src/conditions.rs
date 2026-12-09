@@ -891,6 +891,44 @@ pub fn statements_of(vault: &Vault, topic: &Topic) -> Vec<(usize, How)> {
     statements
 }
 
+/// What a statement says of a subject: that it occurs in the statement's setting, that it
+/// does not, and why it occurs. A statement that only bears on the subject says none of these.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stance {
+    pub shows: bool,
+    pub excludes: bool,
+    pub explains: bool,
+}
+
+impl Stance {
+    /// The words for it after the name of a statement.
+    pub fn words(self) -> Vec<&'static str> {
+        [
+            (self.shows, "shows it"),
+            (self.excludes, "excludes it"),
+            (self.explains, "explains it"),
+        ]
+        .into_iter()
+        .filter_map(|(holds, words)| holds.then_some(words))
+        .collect()
+    }
+}
+
+/// What a statement says of a subject, from its `shows`, `excludes` and `explains`.
+pub fn stance(vault: &Vault, statement: usize, subject: usize) -> Stance {
+    let names = |key: &str| {
+        vault.notes[statement]
+            .linked(key)
+            .iter()
+            .any(|link| vault.resolve(&link.target) == Some(subject))
+    };
+    Stance {
+        shows: names("shows"),
+        excludes: names("excludes"),
+        explains: names("explains"),
+    }
+}
+
 /// Whether a subject has a table by part: it needs two statements, and one of them has to
 /// say something about some part.
 fn has_parts(parts: &[(Axis, Vec<PartRow>)], statements: usize) -> bool {
@@ -917,7 +955,9 @@ pub fn topic_text(vault: &Vault, an: &Analysis, topic: &Topic) -> String {
                         .iter()
                         .find(|&&(note, _)| note == statement)
                         .map_or("", |&(_, how)| how.key());
-                    format!("{} ({how})", vault.notes[statement].name)
+                    let mut words = vec![how];
+                    words.extend(stance(vault, statement, topic.note).words());
+                    format!("{} ({})", vault.notes[statement].name, words.join(", "))
                 })
                 .collect();
             out.push_str(&format!("      {}: {}\n", row.entry.name(vault), names.join("; ")));
@@ -949,7 +989,20 @@ pub fn topic_json(vault: &Vault, an: &Analysis, topic: &Topic) -> Value {
             json!({ "part": axis.key(), "rows": rows })
         })
         .collect();
-    json!(parts)
+    let claims: Vec<Value> = statements
+        .iter()
+        .map(|&(statement, how)| {
+            let says = stance(vault, statement, topic.note);
+            json!({
+                "name": vault.notes[statement].name,
+                "how": how.key(),
+                "shows": says.shows,
+                "excludes": says.excludes,
+                "explains": says.explains,
+            })
+        })
+        .collect();
+    json!({ "statements": claims, "parts": parts })
 }
 
 /// On an article that has statements on its subject: the statements by the part of the setup,
@@ -964,6 +1017,23 @@ pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
     let columns: Vec<How> = How::ALL.into_iter().filter(|&how| topic.has(how)).collect();
     let number = |statement: usize| notes.iter().position(|&note| note == statement).map_or(0, |at| at + 1);
     let gaps = parts.iter().any(|(_, rows)| rows.iter().any(|row| row.entry == Entry::Unrecorded));
+    let says: Vec<Stance> = notes.iter().map(|&note| stance(ctx.vault, note, topic.note)).collect();
+    let excluded = says.iter().any(|stance| stance.excludes);
+    let numbers = |row: &PartRow, how: How, excluding: bool| -> Vec<usize> {
+        row.statements
+            .iter()
+            .copied()
+            .filter(|&statement| statements.contains(&(statement, how)) && says[number(statement) - 1].excludes == excluding)
+            .collect()
+    };
+    let links = |list: &[usize]| {
+        html! {
+            @for (n, &statement) in list.iter().enumerate() {
+                @if n > 0 { ", " }
+                a href={ (ctx.href(statement)) "#setting" } title=(ctx.vault.notes[statement].title) { (number(statement)) }
+            }
+        }
+    };
     html! {
         section.setting {
             h2 #parts { "Under which conditions" }
@@ -971,6 +1041,7 @@ pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
                 "The same statements by the part of the setup: a row for each condition that one of them names, a column for how a statement is known. "
                 "A number stands for a statement of the list under the table. "
                 "A theorem holds under all of its conditions on a part together, and an observation was made in each of its setups. "
+                @if excluded { "A number after \"not:\" is a statement which says that the subject does not occur in its setting. " }
                 a href={ (ctx.prefix) "conditions/" } { "Every condition of the wiki" } "."
             }
             table.known-table.parts-of-topic {
@@ -1002,9 +1073,11 @@ pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
                                 }
                                 @for &how in &columns {
                                     td.part-numbers {
-                                        @for (n, &statement) in row.statements.iter().filter(|&&statement| statements.contains(&(statement, how))).enumerate() {
-                                            @if n > 0 { ", " }
-                                            a href={ (ctx.href(statement)) "#setting" } title=(ctx.vault.notes[statement].title) { (number(statement)) }
+                                        @let (occurs, not) = (numbers(row, how, false), numbers(row, how, true));
+                                        (links(&occurs))
+                                        @if !not.is_empty() {
+                                            @if !occurs.is_empty() { " " }
+                                            span.part-excludes { "not: " (links(&not)) }
                                         }
                                     }
                                 }
@@ -1018,6 +1091,7 @@ pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
                     li {
                         (ctx.note_link(statement))
                         " " span class={ "how how-" (how.key()) } { (how.key()) }
+                        @for words in stance(ctx.vault, statement, topic.note).words() { " " span.stance { (words) } }
                         @if let Some(paper) = ctx.vault.notes[statement].linked("source").first().and_then(|link| ctx.vault.resolve(&link.target)) {
                             " " span.known-source { "(" (ctx.cite_link(paper)) ")" }
                         }

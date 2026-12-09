@@ -110,6 +110,7 @@ pub fn json() -> Value {
                 "on": keys(prop.on),
                 "to": if prop.targets.is_empty() { keys(&NoteType::ALL) } else { keys(prop.targets) },
                 "definition_needs_axis": prop.conditions,
+                "definition_kinds": prop.kinds,
                 "single": prop.single,
                 "reverse": prop.inverse,
                 "meaning": prop.meaning,
@@ -171,9 +172,11 @@ pub fn text() -> String {
             keys(prop.targets).join(", ")
         };
         let axis = if prop.conditions {
-            " (a definition only if it has an `axis`)"
+            " (a definition only if it has an `axis`)".to_string()
+        } else if !prop.kinds.is_empty() {
+            format!(" (a definition only if its `kind` is {})", prop.kinds.join(" or "))
         } else {
-            ""
+            String::new()
         };
         let single = if prop.single { ", one link" } else { "" };
         let _ = writeln!(out, "  {:<15} on {}; to {to}{axis}{single}", prop.key, on(prop.on));

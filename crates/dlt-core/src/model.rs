@@ -317,6 +317,8 @@ pub struct LinkProp {
     pub single: bool,
     /// A definition that it points to has to be a part of a setup: one with an `axis`.
     pub conditions: bool,
+    /// A definition that it points to has to define one of these (`kind`); empty means any.
+    pub kinds: &'static [&'static str],
     /// What the property says, in a line.
     pub meaning: &'static str,
 }
@@ -337,6 +339,7 @@ const fn prop(
         targets,
         single: false,
         conditions: false,
+        kinds: &[],
         meaning,
     }
 }
@@ -365,7 +368,7 @@ const ARTICLES_AND_PATHS: [NoteType; 8] = [
     NoteType::Path,
 ];
 
-pub const LINK_PROPS: [LinkProp; 15] = [
+pub const LINK_PROPS: [LinkProp; 18] = [
     prop(
         "home",
         "Part of",
@@ -398,6 +401,7 @@ pub const LINK_PROPS: [LinkProp; 15] = [
         targets: &[NoteType::Paper],
         single: true,
         conditions: false,
+        kinds: &[],
         meaning: "The paper the statement comes from",
     },
     LinkProp {
@@ -408,6 +412,7 @@ pub const LINK_PROPS: [LinkProp; 15] = [
         targets: &[NoteType::Assumption, NoteType::Definition],
         single: false,
         conditions: true,
+        kinds: &[],
         meaning: "The statement holds under this condition: an assumption, or a definition of a part of the setup",
     },
     prop(
@@ -442,6 +447,7 @@ pub const LINK_PROPS: [LinkProp; 15] = [
         targets: &[NoteType::Assumption, NoteType::Definition, NoteType::Result, NoteType::Conjecture],
         single: false,
         conditions: true,
+        kinds: &[],
         meaning: "The other statement follows from this one; between two conditions, every setup that meets this one meets the other",
     },
     prop(
@@ -468,6 +474,39 @@ pub const LINK_PROPS: [LinkProp; 15] = [
         &[NoteType::Phenomenon],
         "The phenomena it explains",
     ),
+    LinkProp {
+        key: "shows",
+        label: "Shows",
+        inverse: Some("Shown by"),
+        on: &[NoteType::Result, NoteType::Conjecture],
+        targets: &[NoteType::Phenomenon, NoteType::Definition],
+        single: false,
+        conditions: false,
+        kinds: &["property"],
+        meaning: "The statement says that this occurs or holds in its setting: a phenomenon, or a property",
+    },
+    LinkProp {
+        key: "excludes",
+        label: "Excludes",
+        inverse: Some("Excluded by"),
+        on: &[NoteType::Result, NoteType::Conjecture],
+        targets: &[NoteType::Phenomenon, NoteType::Definition],
+        single: false,
+        conditions: false,
+        kinds: &["property"],
+        meaning: "The statement says that this does not occur or hold in its setting: a phenomenon, or a property",
+    },
+    LinkProp {
+        key: "quantity",
+        label: "Quantity",
+        inverse: Some("Statements about this quantity"),
+        on: &[NoteType::Result, NoteType::Conjecture],
+        targets: &[NoteType::Definition],
+        single: false,
+        conditions: false,
+        kinds: &["quantity"],
+        meaning: "The quantity that the statement determines, bounds or measures",
+    },
     prop(
         "frameworks",
         "Frameworks",

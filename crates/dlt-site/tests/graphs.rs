@@ -1243,3 +1243,78 @@ fn the_site_says_where_each_statement_holds_part_by_part() {
         "{pack}"
     );
 }
+
+#[test]
+fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
+    let site = Site::new("claims");
+    site.write(
+        "hubs/Phenomena.md",
+        "---\ntype: hub\nsummary: Phenomena.\nlists: phenomenon\n---\n- [[Peak]] — a peak in the risk.\n",
+    );
+    site.write(
+        "phenomena/Peak.md",
+        "---\ntype: phenomenon\nsummary: A peak in the risk.\nstatus: established\nhome: [\"[[Phenomena]]\"]\nreview: draft\n---\nThe risk has a peak.\n",
+    );
+    site.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    site.write(
+        "assumptions/Tuned penalty.md",
+        "---\ntype: assumption\naxis: objective\nsummary: The penalty is tuned.\nreview: draft\n---\nThe penalty is the best one.\n",
+    );
+    site.write(
+        "results/Main theorem.md",
+        &(RESULT.replace(
+            "review:",
+            "shows: [\"[[Peak]]\"]\nexplains: [\"[[Peak]]\"]\nquantity: [\"[[Risk]]\"]\nreview:",
+        ) + "With [[Gaussian inputs]], the [[risk]] has a peak.\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    site.write(
+        "results/No peak.md",
+        &(RESULT.replace("review:", "assumes: [\"[[Tuned penalty]]\"]\nexcludes: [\"[[Peak]]\"]\nreview:")
+            + "With the [[tuned penalty]] the [[risk]] has no peak.\n"),
+    );
+    site.build("out", None);
+
+    // The table of the phenomenon by the part of the setup: the theorem that shows it is the
+    // first statement of the list and the one that excludes it the second, and the table sets
+    // the second apart.
+    let page = site.page("wiki/peak/index.html");
+    let table = part(&page, "id=\"parts\"", "</section>");
+    let rows: Vec<&str> = part(table, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
+    let row = |name: &str| -> &str {
+        rows.iter()
+            .find(|row| row.contains(&format!(">{name}</a></td>")))
+            .unwrap_or_else(|| panic!("no row {name}: {table}"))
+    };
+    assert!(
+        row("Gaussian inputs").contains(">1</a>") && !row("Gaussian inputs").contains("not: "),
+        "{}",
+        row("Gaussian inputs")
+    );
+    let excluded = part(row("Tuned penalty"), "class=\"part-excludes\"", "</span>");
+    assert!(
+        excluded.contains("not: ") && excluded.contains(">2</a>"),
+        "{}",
+        row("Tuned penalty")
+    );
+    assert!(table.contains("says that the subject does not occur in its setting"), "{table}");
+    let list = part(table, "<ol", "</ol>");
+    let (first, second) = list.split_once(">No peak</a>").expect("the second statement is in the list");
+    assert!(
+        first.contains(">shows it</span>") && first.contains(">explains it</span>") && !first.contains("excludes it"),
+        "{list}"
+    );
+    assert!(second.contains(">excludes it</span>") && !second.contains("shows it"), "{list}");
+    // The table of what is known says it too, so that a proof that the phenomenon does not
+    // occur is not read as a proof of it.
+    let known = part(&page, "id=\"known\"", "</section>");
+    let (_, after) = known.split_once(">No peak</a>").expect("the statement is in the table");
+    assert!(after.contains(">excludes it</span>"), "{known}");
+    assert_eq!(known.matches("excludes it").count(), 1, "{known}");
+    // The page of the phenomenon names both statements, and the page of the quantity the one
+    // that determines it.
+    assert!(page.contains("Shown by") && page.contains("Excluded by"), "{page}");
+    assert!(site.page("wiki/risk/index.html").contains("Statements about this quantity"));
+}

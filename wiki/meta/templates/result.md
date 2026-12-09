@@ -8,13 +8,15 @@ source: "[[]]"
 locator:
 assumes: []
 independent-of: []
+shows: []
+quantity: []
 uses: []
 models: []
 architectures: []
 review: draft
 ---
 
-State the result here, before any heading, in this wiki's notation: the setting, every condition it holds under (as a link to the note of the condition), and the conclusion. Link each defined term to its definition. A condition restricts one part of the setup: the data, the target, the architecture, the initialization, the objective, the algorithm or the regime. Name the conditions in the text or in `assumes`, and list under `independent-of` the parts on which the result does not depend. An empirical result lists under `unreported` the parts that its source does not report.
+State the result here, before any heading, in this wiki's notation: the setting, every condition it holds under (as a link to the note of the condition), and the conclusion. Link each defined term to its definition. A condition restricts one part of the setup: the data, the target, the architecture, the initialization, the objective, the algorithm or the regime. Name the conditions in the text or in `assumes`, and list under `independent-of` the parts on which the result does not depend. An empirical result lists under `unreported` the parts that its source does not report. `shows` names the phenomenon or the property that the result says occurs in its setting (`excludes` the one that it says does not), and `quantity` the quantity that it determines, bounds or measures.
 
 <!-- Under the statement of a published result, keep the passage in which the source states it, copied from what `dlt source <key>` prints, with `[...]` for what you leave out. Delete this comment, and the block too if the source states it in no one passage:
 
