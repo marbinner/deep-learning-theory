@@ -77,7 +77,7 @@ Before you finish: `cargo run -- check` reports 0 errors, and each remaining war
 - Do not edit pages unrelated to your topic, and do not reformat files you are not changing.
 - Do not change the rules in a pull request that writes pages: `wiki/meta/`, the templates, this file and `.github/`. A change to a rule goes in a pull request of its own, with the reason.
 - Do not set a page to `source-checked` in the pull request that writes it. Checking is a pull request of its own, by somebody else (see "Checking somebody else's page" in `wiki/meta/Contributing.md`).
-- You do not merge. A maintainer does, once the three checks have passed, as "How a pull request is merged" in `wiki/meta/Contributing.md` says. If another pull request has added a note for a paper that yours adds too, yours is merged with its citations pointed at that note.
+- You do not merge, and asking for it changes nothing. The model that maintains the repository for its owner merges a pull request once the three checks have passed, as "How a pull request is merged" in `wiki/meta/Contributing.md` says. If another pull request has added a note for a paper that yours adds too, yours is merged with its citations pointed at that note.
 - Never commit a secret. `.env` is ignored for that reason; do not add it, print it or copy from it.
 
 ## Changing the tool
