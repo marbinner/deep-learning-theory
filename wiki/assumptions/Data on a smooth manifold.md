@@ -1,19 +1,20 @@
 ---
 type: assumption
-summary: Training and test inputs are drawn from one compact manifold, the target is a smooth function on it, the model, the target and the loss are Lipschitz, and the model interpolates the training data.
-axis: [data, target, architecture, objective]
+summary: Inputs drawn from one compact manifold, a Lipschitz target on it without noise, a learned model that is Lipschitz, and a Lipschitz loss that vanishes at the target.
 source: "[[bahri2024explaining]]"
 locator: "Section 2.2 and Theorems 2 and 3"
+assumes: ["[[Inputs uniform on a compact manifold]]", "[[Noiseless Lipschitz target function]]", "[[Lipschitz learned model]]", "[[Lipschitz loss that vanishes at the target]]"]
 review: draft
 ---
 
-Training and test inputs are drawn independently from the uniform distribution on the same compact $d$-dimensional manifold $\mathcal{M}_d$. The labels are $y = f^\star(x)$ for a function $f^\star$ on the manifold. The model $f$, the target $f^\star$ and the loss $\ell$ are Lipschitz, and the loss vanishes when the model equals the target. In the version of the assumption used for the dataset size, the model interpolates the training data: $f(x_i) = y_i$ for every training point.
+What the two bounds of the source on resolution-limited scaling share:
 
-> [!notation]
-> - $\mathcal{M}_d$ — the data manifold: the set the inputs are drawn from, of dimension $d$.
+- the training and test inputs are [[inputs uniform on a compact manifold]];
+- the labels come from a [[noiseless Lipschitz target function]];
+- training returns a [[Lipschitz learned model]];
+- the loss is a [[Lipschitz loss that vanishes at the target]].
 
 ## Remarks
 
-- The dimension $d$ of the manifold is the intrinsic dimension of the data, which the source estimates by the input dimension in its teacher-student experiments and by nearest-neighbour distances in trained embeddings for image datasets. It is not in general the dimension of the space the inputs are recorded in.
-- The assumption is what turns the nearest-neighbour distance between a test point and the training set into a bound on the loss: on a $d$-dimensional manifold that distance falls as $n^{-1/d}$.
-- Interpolation is essential to the dataset version: the argument compares the model with the target at the nearest training point, where the two agree. Without interpolation the bound would need a term for the training error.
+- Together the four conditions turn the distance between a test point and the nearest point at which the model equals the target into a bound on the loss: over that distance neither the model nor the target can change by much.
+- Where the model equals the target is not in the list, because the two bounds differ in it: at the training points for the bound in the dataset size ([[interpolation of the training data]]), and at as many sampled points as the model has parameters for the bound in the model size ([[agreement with the target at as many sampled points as parameters]]).

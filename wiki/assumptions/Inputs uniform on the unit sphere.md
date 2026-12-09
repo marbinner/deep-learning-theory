@@ -2,7 +2,7 @@
 type: assumption
 summary: Training inputs are drawn from the uniform distribution on the unit sphere, so each has norm one.
 axis: data
-implies: ["[[Inputs on the unit sphere]]"]
+implies: ["[[Inputs on the unit sphere]]", "[[Inputs uniform on a compact manifold]]"]
 source: "[[basri2019convergence]]"
 locator: "Section 3.1 and Theorem 1"
 review: draft

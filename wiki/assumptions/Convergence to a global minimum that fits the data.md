@@ -3,6 +3,7 @@ type: assumption
 aliases: [Convergence to an interpolating global minimum]
 summary: What training converges to exists and is a global minimum of the training objective with zero training error.
 axis: trajectory
+implies: ["[[Interpolation of the training data]]"]
 review: draft
 ---
 
