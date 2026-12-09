@@ -1015,7 +1015,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 println!("{line}");
             }
             if !found.sources.is_empty() {
-                println!("papers cited for the first time, to list under \"Sources opened and read\" once you have opened and read them:");
+                println!(
+                    "papers to list under \"Sources opened and read\" once you have opened and read them (those that the change cites for the first time, and the sources of what it marks as checked):"
+                );
                 for source in &found.sources {
                     println!("  - {source}");
                 }
