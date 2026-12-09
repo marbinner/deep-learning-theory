@@ -608,7 +608,7 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                             DESCRIPTION,
                             None,
                             format!(
-                                "the change cites {line}, and \"## {SOURCES}\" does not list it. List every paper you cite, by its citation key or identifier, and only if you opened and read it"
+                                "the change cites {line} for the first time, or marks as checked a note that comes from it, and \"## {SOURCES}\" does not list it. List every such paper, by its citation key or identifier, and only if you opened and read it"
                             ),
                         ));
                     }
