@@ -109,6 +109,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         } else {
             write(&format!("wiki/{}/index.html", note.slug), html.as_bytes())?;
             write(&format!("wiki/{}.md", note.slug), note.raw.as_bytes())?;
+            if crate::pack::has_pack(note) {
+                write(&crate::pack::path(note), crate::pack::pack(cfg, vault, an, i).as_bytes())?;
+            }
             // A note keeps the addresses of its other names: a note that was renamed lists its
             // old name among them, and a link to the old address still arrives.
             for old in vault.old_slugs(note) {
@@ -635,7 +638,10 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     );
     out.push_str(
         "\nEvery page of the site names its Markdown source in its head, as `<link rel=\"alternate\" type=\"text/markdown\">`: \
-         for the page at `wiki/<name>/` it is `wiki/<name>.md`.\n",
+         for the page at `wiki/<name>/` it is `wiki/<name>.md`. \
+         Beside it, every article and every statement has `wiki/<name>.pack.md`: the page with what it depends on, in one file. \
+         The statements that the page shows are written out where it shows them, and the definitions, assumptions and results that those rest on, \
+         the symbols, what is known on the subject and the references follow. To ask about one page, read its pack and not the whole wiki.\n",
     );
     if !cfg.repo_url.is_empty() {
         let raw = cfg.repo_url.replace("https://github.com/", "https://raw.githubusercontent.com/");

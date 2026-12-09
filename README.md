@@ -11,7 +11,7 @@ The repository holds two things.
 
 - On the web: <https://marbinner.github.io/deep-learning-theory/>. Every page shows the pages around it; the [graph](https://marbinner.github.io/deep-learning-theory/graph/) shows all pages and links over the whole window, each [figure](https://marbinner.github.io/deep-learning-theory/figures/) has a page of its own, where it can be moved and zoomed, every article has a picture, and the [map of statements](https://marbinner.github.io/deep-learning-theory/map/) orders every definition, assumption, result and conjecture by what it depends on.
 - In Obsidian: open the `wiki/` folder as a vault.
-- As data: the site publishes every page as Markdown, plus `graph.json` (all notes and typed links), `llms.txt` (an index for language models), `llms-full.txt` (the whole wiki as one text), `sitemap.xml` and `feed.xml` (the newest changes).
+- As data: the site publishes every page as Markdown, every article and statement also as one file with everything it depends on (`wiki/<name>.pack.md`: the statements it shows written out, what they rest on, the symbols and the references), plus `graph.json` (all notes and typed links), `llms.txt` (an index for language models), `llms-full.txt` (the whole wiki as one text), `sitemap.xml` and `feed.xml` (the newest changes).
 
 ## Working on it
 
@@ -34,6 +34,7 @@ cargo run -- graph                 # the note graph as JSON
 cargo run -- figures               # the interactive figures and their controls
 cargo run -- reproduce             # run the experiments behind statements again and compare (also what CI runs)
 cargo run -- known                 # what is known on each topic, and in which setting: proved, heuristic, empirical, conjectured
+cargo run -- pack "<Name>"         # a page with everything it depends on, as one Markdown file
 cargo run -- unchecked             # statements that nobody but their writers has checked, most shown first
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry, and the quotes of statements with their papers (needs the network)
 cargo run -- source <key>          # the text of a cited paper as arXiv renders it (needs the network)

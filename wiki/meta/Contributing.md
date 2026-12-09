@@ -27,7 +27,7 @@ A pull request that writes pages does not change the rules: the pages in `meta/`
 
 A contribution does not have to be a page. A number that is wrong, a claim that its source does not make, a citation that is missing, a sentence that is hard to follow, a dead link, a spelling: each is worth a pull request, and the pull request can be one word long.
 
-1. **Change the note.** Every page of the site has a tab "Edit", which opens the file in GitHub's editor and makes a pull request of what you save. Or change the file in a checkout.
+1. **Change the note.** Every page of the site has a tab "Edit", which opens the file in GitHub's editor and makes a pull request of what you save. Or change the file in a checkout. To see first what the page depends on, open its tab "Context", or run `dlt pack "Name of the page"`: the page as one file, with the statements it shows written out, the definitions, assumptions and results that those rest on, the symbols and the references.
 2. **The rules are those for a new page.** A claim that you add or change has a source that you opened and read. A paper that the wiki did not cite before gets a paper note. A statement stays a note of its own.
 3. **One topic.** One correction, or one kind of correction on several pages. Leave alone what you are not changing, and do not reformat it.
 4. **Describe it under the same four headings**; for a small change most of them take a line. "Sources opened and read" names what you compared a corrected claim with, and says "none" if the change touches no claim. "Warnings that remain" is about the warnings that your change adds: `dlt change` lists them, and a warning that the page already had is not yours to explain.

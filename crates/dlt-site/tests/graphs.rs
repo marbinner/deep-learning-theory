@@ -657,6 +657,67 @@ fn the_site_says_what_is_known_and_in_which_setting() {
 }
 
 #[test]
+fn a_page_comes_with_everything_it_depends_on_in_one_file() {
+    let site = Site::new("pack");
+    let pack = site.page("wiki/article.pack.md");
+    // It says what it is, and where the page is.
+    assert!(pack.starts_with("# Article\n\n> Concept. An article.\n"), "{pack}");
+    assert!(pack.contains("How well the field understands the subject: partial."), "{pack}");
+    // The statement that the page shows is written out where the page shows it, with where it
+    // comes from and whether it has been checked.
+    let text = part(&pack, "\n---\n\nIntroduction.", "\n---\n\n# What the page rests on");
+    assert!(
+        text.contains("Introduction.\n\n> **Theorem (Main theorem).** Smith 2020 [[smith2020result]], Theorem 1. Not checked by anybody but its writers.\n>\n> With [[Gaussian inputs]], the [[risk]] is small."),
+        "{text}"
+    );
+    assert!(!text.contains("![[Main theorem]]"), "{text}");
+    // A figure cannot be shown in a text: it is named, with its caption.
+    assert!(
+        text.contains("*Figure, interactive at figures/double-descent-least-squares/.* The [[risk]] in the [[main theorem]]."),
+        "{text}"
+    );
+    // What the statement rests on follows: the assumption and the definition of its statement,
+    // and the lemma of its proof. A definition that nothing uses is left out.
+    let rests = part(&pack, "# What the page rests on", "# References");
+    let order: Vec<usize> = [
+        "**Assumption (Gaussian inputs).**",
+        "**Definition (Risk).**",
+        "**Lemma (Key lemma).**",
+    ]
+    .iter()
+    .map(|heading| rests.find(heading).unwrap_or_else(|| panic!("{heading} is missing: {rests}")))
+    .collect();
+    assert!(order.windows(2).all(|pair| pair[0] < pair[1]), "{rests}");
+    assert!(rests.contains("> The inputs are standard normal."), "{rests}");
+    assert!(!pack.contains("Margin"), "{pack}");
+    assert!(
+        pack.ends_with("# References\n\n- [[smith2020result]]: Ann Smith (2020). A result. arXiv:2001.00001.\n"),
+        "{pack}"
+    );
+
+    // The page leads to the file, for a reader and for a program.
+    let page = site.page("wiki/article/index.html");
+    assert!(page.contains("<a href=\"../../wiki/article.pack.md\""), "the tab");
+    assert!(
+        page.contains("title=\"This page with everything it depends on\" href=\"../../wiki/article.pack.md\""),
+        "the link in the head"
+    );
+    // A statement has one too: its own text, and what it rests on.
+    let pack = site.page("wiki/main-theorem.pack.md");
+    assert!(
+        pack.contains("**Theorem (Main theorem).** Smith 2020 [[smith2020result]], Theorem 1."),
+        "{pack}"
+    );
+    assert!(pack.contains("Shown on: [[Article]].\n"), "{pack}");
+    assert!(pack.contains("## Proof\n\nBy the [[key lemma]]."), "{pack}");
+    assert!(pack.contains("> **Lemma (Key lemma).**"), "{pack}");
+    // A hub and a paper have none.
+    assert!(!site.dir.join("out/wiki/topic.pack.md").exists());
+    assert!(!site.dir.join("out/wiki/smith2020result.pack.md").exists());
+    assert!(!site.page("wiki/topic/index.html").contains(".pack.md"));
+}
+
+#[test]
 fn the_site_is_searched_with_the_index_that_it_is_built_with() {
     let site = Site::new("search");
     // Every page has the search box. Without the script it leads to the page of results.
