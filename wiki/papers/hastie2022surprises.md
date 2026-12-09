@@ -17,8 +17,8 @@ review: draft
 
 > [!notation]
 > - $z_i$ — a random vector with independent entries, from which input $i$ is built.
-- Recovers, in a precise quantitative way, the [[double descent]] of the prediction risk and the potential benefits of [[overparameterization]].
+- Recovers, in a precise quantitative way, several phenomena observed in large-scale neural networks and kernel machines, including the [[double descent]] of the prediction risk and the potential benefits of [[overparameterization]].
 
 ## Limits
 
-The results are asymptotic and concern linear regression on fixed or random features. They say nothing about models that learn their features.
+The results are asymptotic and concern linear regression on fixed or random features: the paper notes that in both of its settings the features are observed and not learned, and that learning them could significantly change some aspects of the behaviour of an interpolator.
