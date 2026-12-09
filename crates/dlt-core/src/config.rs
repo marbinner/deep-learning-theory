@@ -62,7 +62,7 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 10] = [
+pub const SITE_PAGES: [SitePage; 11] = [
     SitePage {
         key: "graph",
         path: "graph/",
@@ -122,6 +122,12 @@ pub const SITE_PAGES: [SitePage; 10] = [
         path: "wanted/",
         title: "Wanted pages",
         about: "Planned pages that nobody has written yet. Each one is an invitation.",
+    },
+    SitePage {
+        key: "checking",
+        path: "checking/",
+        title: "Checking",
+        about: "Which statements somebody other than their writer has compared with their sources, and which wait for it.",
     },
 ];
 

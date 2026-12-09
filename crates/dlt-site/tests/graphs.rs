@@ -480,6 +480,68 @@ fn the_site_says_what_changed_last() {
 }
 
 #[test]
+fn the_site_says_what_has_been_checked_and_what_waits() {
+    let site = Site::new("checking");
+    // The history names who wrote the wiki: a model, under the account of whoever ran it.
+    site.git(&["init", "-q", "-b", "main"]);
+    site.git(&["add", "wiki"]);
+    site.git(&[
+        "commit",
+        "-q",
+        "-m",
+        "Write the wiki\n\nCo-Authored-By: Model One 1.0 <one@example.org>",
+        "--date",
+        "2026-03-01T10:00:00Z",
+    ]);
+    // Somebody else compares the lemma with its source.
+    let lemma = fs::read_to_string(site.dir.join("wiki/results/Key lemma.md")).unwrap();
+    site.write(
+        "results/Key lemma.md",
+        &(lemma.replace("review: draft\n", "review: source-checked\nchecked-by: Model Two 2.0\n")
+            + "\n```quote\nLemma 2. The risk of the estimator is bounded by a constant for every sample.\n```\n"),
+    );
+    site.git(&["add", "wiki"]);
+    site.git(&["commit", "-q", "-m", "Check the lemma", "--date", "2026-03-02T10:00:00Z"]);
+    site.build("out", None);
+
+    let page = site.page("checking/index.html");
+    let body = part(&page, "<div class=\"body\">", "</article>");
+    assert!(body.contains("The wiki has 5 statements"), "{body}");
+    assert!(
+        body.contains("<strong>1</strong> of them has been compared with its source by somebody other than its writer."),
+        "{body}"
+    );
+    assert!(body.contains("<strong>1</strong> keep the words"), "{body}");
+    // What waits, the statement that the most pages show first, with its source and its writer.
+    let waiting = part(body, "id=\"waiting\"", "id=\"checked\"");
+    let first = part(waiting, "<tbody><tr>", "</tr>");
+    assert!(
+        first.contains(">Main theorem</a>") && first.contains(">Smith 2020</a>, Theorem 1"),
+        "{first}"
+    );
+    assert!(first.contains("<td class=\"num\">1</td><td>Model One 1.0</td>"), "{first}");
+    assert!(!waiting.contains(">Key lemma</a>"));
+    // What has been checked, and by whom.
+    let checked = &body[body.find("id=\"checked\"").unwrap()..];
+    assert!(
+        checked.contains(">Key lemma</a>") && checked.contains("<td>Source-checked by Model Two 2.0</td>"),
+        "{checked}"
+    );
+    assert!(
+        checked.contains("<td>Model One 1.0</td>"),
+        "whoever checked the lemma did not write it: {checked}"
+    );
+
+    // The front page names the count, and the article says how many of its statements are checked.
+    let front = site.page("index.html");
+    assert!(front.contains("1 of 5 statements have been compared with their sources"), "{front}");
+    let article = site.page("wiki/article/index.html");
+    let notice = part(&article, "<p class=\"notice\">", "</p>");
+    assert!(notice.starts_with("<p class=\"notice\">This page is a draft. Of the 1 statement it shows, none has been compared with its source by somebody other than its writer"), "{notice}");
+    assert!(notice.contains("href=\"../../checking/\""), "{notice}");
+}
+
+#[test]
 fn the_site_is_searched_with_the_index_that_it_is_built_with() {
     let site = Site::new("search");
     // Every page has the search box. Without the script it leads to the page of results.

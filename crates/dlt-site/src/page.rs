@@ -408,7 +408,31 @@ fn experiment(ctx: &Ctx, note: &Note) -> Markup {
     }
 }
 
-fn review_notice(note: &Note) -> Markup {
+fn review_notice(ctx: &Ctx, i: usize) -> Markup {
+    let note = &ctx.vault.notes[i];
+    // A draft article is checked statement by statement: it says how far that has come.
+    let shown: Vec<usize> = ctx.an.embeds[i]
+        .iter()
+        .copied()
+        .filter(|&s| ctx.vault.notes[s].kind.is_statement())
+        .collect();
+    if !note.kind.is_statement() && note.review.as_deref() == Some("draft") && !shown.is_empty() {
+        let checked = shown.iter().filter(|&&s| ctx.vault.notes[s].is_checked()).count();
+        return html! {
+            p.notice {
+                "This page is a draft. Of the " (counted(shown.len(), "statement", "statements")) " it shows, "
+                @match checked {
+                    0 => "none has",
+                    1 => "one has",
+                    _ => { (checked) " have" },
+                }
+                " been compared with " @if shown.len() == 1 { "its source" } @else { "their sources" }
+                " by somebody other than " @if shown.len() == 1 { "its writer" } @else { "their writers" }
+                ", and each says so itself. The text around them has not been checked. "
+                a href={ (ctx.prefix) "checking/" } { "What has been checked" } "."
+            }
+        };
+    }
     let text = match (note.is_original(), note.review.as_deref()) {
         (_, Some("stub")) => "This page is a stub: an outline that still needs its content.",
         (true, Some("independently-checked" | "expert-reviewed")) => {
@@ -971,6 +995,14 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                 counted(planned, "planned page", "planned pages")
             ),
         ),
+        ("checking/", "Checking", {
+            let count = crate::checking::count(ctx.vault);
+            format!(
+                "{} of {} have been compared with their sources by somebody other than their writer. The others wait for it.",
+                count.checked,
+                counted(count.statements, "statement", "statements")
+            )
+        }),
         ("all/", "All pages", "Every page of the wiki, by type.".to_string()),
         (
             "recent/",
@@ -1070,7 +1102,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 p.page-summary { (note.summary) }
                 @if note.kind != NoteType::Meta { (badges(note)) }
             }
-            (review_notice(note))
+            (review_notice(ctx, i))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
             (experiment(ctx, note))
@@ -1405,6 +1437,94 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, &Page::of("Wanted pages", description, "wanted/"), main)
+}
+
+/// What has been checked and what waits: the count, and every statement with what a checker
+/// wants to know of it.
+pub fn checking(ctx: &Ctx) -> String {
+    let notes = &ctx.vault.notes;
+    let entries = crate::checking::statements(ctx.vault, ctx.an, ctx.history);
+    let count = crate::checking::count(ctx.vault);
+    let (checked, waiting): (Vec<_>, Vec<_>) = entries.iter().partition(|entry| notes[entry.note].is_checked());
+    let description = "Which statements somebody other than their writer has compared with their sources, and which wait for it.";
+    let source = |entry: &crate::checking::Entry| {
+        html! {
+            @if let Some(paper) = entry.source {
+                a.wikilink.cite href=(ctx.href(paper)) title=(notes[paper].title) { (notes[paper].cite) }
+                @if let Some(locator) = &notes[entry.note].locator { ", " (locator) }
+            } @else if notes[entry.note].is_original() {
+                "original"
+            } @else {
+                "—"
+            }
+        }
+    };
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { "Checking" }
+                p.page-summary { (description) }
+            }
+            div.body {
+                p {
+                    "The wiki has " (counted(count.statements, "statement", "statements"))
+                    ": definitions, assumptions, results and conjectures. "
+                    strong { (count.checked) } " of them "
+                    @if count.checked == 1 { "has" } @else { "have" }
+                    " been compared with " @if count.checked == 1 { "its source" } @else { "their sources" }
+                    " by somebody other than " @if count.checked == 1 { "its writer" } @else { "their writers" } ". "
+                    strong { (count.quoted) } " keep the words in which the source states them, and a check confirms on every change that the paper has those words."
+                }
+                p {
+                    "A statement that nobody has checked may be wrong, and says so wherever it is shown. Checking one is a contribution of its own, "
+                    "by a person or by a language model that did not write it: "
+                    (ctx.target_link("Contributing")) " says how, under “Checking somebody else's page”. "
+                    "The command " code { "dlt unchecked" } " prints this list."
+                }
+                h2 #waiting { "Waiting for a check" }
+                @if waiting.is_empty() {
+                    p { "Every statement has been checked." }
+                } @else {
+                    p { "Those that the most pages show come first: a mistake in them is read the most often." }
+                    table.check-table {
+                        thead { tr { th { "Statement" } th { "Source" } th { "Its words" } th.num { "Shown on" } th { "Written by" } } }
+                        tbody {
+                            @for entry in &waiting {
+                                @let note = &notes[entry.note];
+                                tr {
+                                    td { span.kind-tag { (note.statement_label()) } " " (ctx.note_link(entry.note)) }
+                                    td { (source(entry)) }
+                                    td { @if entry.quoted { "kept" } @else { "—" } }
+                                    td.num { (entry.shown_on) }
+                                    td { @if entry.writers.is_empty() { "—" } @else { (entry.writers.join(", ")) } }
+                                }
+                            }
+                        }
+                    }
+                }
+                h2 #checked { "Checked" }
+                @if checked.is_empty() {
+                    p { "No statement has been checked yet." }
+                } @else {
+                    table.check-table {
+                        thead { tr { th { "Statement" } th { "Source" } th { "Checked" } th { "Written by" } } }
+                        tbody {
+                            @for entry in &checked {
+                                @let note = &notes[entry.note];
+                                tr {
+                                    td { span.kind-tag { (note.statement_label()) } " " (ctx.note_link(entry.note)) }
+                                    td { (source(entry)) }
+                                    td { (review_label(note, note.review.as_deref().unwrap_or_default())) }
+                                    td { @if entry.writers.is_empty() { "—" } @else { (entry.writers.join(", ")) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    layout(ctx, &Page::of("Checking", description, "checking/"), main)
 }
 
 // ---- Cards --------------------------------------------------------------------------------

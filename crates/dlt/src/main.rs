@@ -69,6 +69,23 @@ enum Command {
         #[arg(long = "type")]
         kind: Option<String>,
     },
+    /// List the statements that nobody but their writers has checked, those that the most
+    /// pages show first, each with its source, whether it keeps the words of its source, and
+    /// who wrote it.
+    Unchecked {
+        #[arg(long)]
+        json: bool,
+        /// Show at most this many.
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Show only the statements of this type: result, definition, assumption or conjecture.
+        #[arg(long = "type")]
+        kind: Option<String>,
+        /// Leave out what this contributor wrote: a person's name, or a model and its version.
+        /// A note is checked by somebody other than its writers.
+        #[arg(long = "not-by")]
+        not_by: Option<String>,
+    },
     /// Find notes, planned pages, papers and figures by what you remember of them: a few words
     /// of the name, an alias, the first letters, an author, or words of the text. Typing errors,
     /// other endings and another order of the words are forgiven.
@@ -233,7 +250,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!(
                 "wrote {} pages to {}",
-                vault.notes.len() + 11 + dlt_figures::all().len(),
+                vault.notes.len() + 12 + dlt_figures::all().len(),
                 out.display()
             );
             Ok(ExitCode::SUCCESS)
@@ -299,6 +316,78 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             println!("experiments run: {}; findings not as expected: {failed}", chosen.len());
             Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
+        }
+        Command::Unchecked { json, limit, kind, not_by } => {
+            let (cfg, vault, an) = load(&cli)?;
+            let only = match kind {
+                Some(key) => Some(NoteType::from_key(key).filter(|kind| kind.is_statement()).with_context(|| {
+                    format!("\"{key}\" is no type of statement; the types are result, definition, assumption and conjecture")
+                })?),
+                None => None,
+            };
+            let history = dlt_site::history::History::read(&cfg);
+            let count = dlt_site::checking::count(&vault);
+            let mut waiting: Vec<_> = dlt_site::checking::statements(&vault, &an, &history)
+                .into_iter()
+                .filter(|entry| !vault.notes[entry.note].is_checked())
+                .filter(|entry| only.is_none_or(|kind| kind == vault.notes[entry.note].kind))
+                .filter(|entry| not_by.as_deref().is_none_or(|name| !entry.written_by(name)))
+                .collect();
+            waiting.truncate(limit.unwrap_or(usize::MAX));
+            if *json {
+                let list: Vec<_> = waiting
+                    .iter()
+                    .map(|entry| {
+                        let note = &vault.notes[entry.note];
+                        json!({
+                            "name": note.name,
+                            "type": note.kind.key(),
+                            "file": note.display_path,
+                            "source": entry.source.map(|paper| vault.notes[paper].name.as_str()),
+                            "arxiv": entry.source.and_then(|paper| vault.notes[paper].arxiv.as_deref()),
+                            "locator": note.locator,
+                            "keeps_the_words_of_its_source": entry.quoted,
+                            "shown_on": entry.shown_on,
+                            "linked_from": entry.linked,
+                            "written_by": entry.writers,
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&list)?);
+            } else {
+                for entry in &waiting {
+                    let note = &vault.notes[entry.note];
+                    let source = match entry.source {
+                        Some(paper) => format!(
+                            "{}{}",
+                            vault.notes[paper].name,
+                            note.locator.as_deref().map(|locator| format!(", {locator}")).unwrap_or_default()
+                        ),
+                        None if note.is_original() => "original".to_string(),
+                        None => "no source".to_string(),
+                    };
+                    println!(
+                        "{} ({}) [{source}; {}; shown on {}; written by {}]",
+                        note.name,
+                        note.statement_label().to_lowercase(),
+                        if entry.quoted { "keeps its words" } else { "no quote" },
+                        match entry.shown_on {
+                            1 => "1 page".to_string(),
+                            pages => format!("{pages} pages"),
+                        },
+                        if entry.writers.is_empty() {
+                            "nobody the history names".to_string()
+                        } else {
+                            entry.writers.join(", ")
+                        }
+                    );
+                }
+                eprintln!(
+                    "{} of {} statements have been checked by somebody other than their writers; {} keep the words of their source",
+                    count.checked, count.statements, count.quoted
+                );
+            }
+            Ok(ExitCode::SUCCESS)
         }
         Command::Wanted { json, limit, kind } => {
             let (cfg, vault, an) = load(&cli)?;

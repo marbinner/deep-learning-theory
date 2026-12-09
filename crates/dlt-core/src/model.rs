@@ -329,6 +329,24 @@ pub const STATUS_VALUES: [(&str, &str); 4] = [
 /// Whether a conjecture has been settled.
 pub const CONJECTURE_STATUS_VALUES: [(&str, &str); 3] = [("open", "Open"), ("proved", "Proved"), ("refuted", "Refuted")];
 
+/// The name of a person or a model alone, in lower case: without an address in angle brackets,
+/// a remark in round ones, or what follows a comma, such as how a model was run. Two names
+/// are the same contributor if this is the same for both.
+pub fn contributor(name: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0usize;
+    for c in name.chars() {
+        match c {
+            '<' | '(' => depth += 1,
+            '>' | ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => break,
+            c if depth == 0 => out.extend(c.to_lowercase()),
+            _ => {}
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// How far the note itself has been checked.
 pub const REVIEW_VALUES: [(&str, &str); 5] = [
     ("stub", "Stub"),

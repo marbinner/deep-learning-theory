@@ -95,6 +95,20 @@ impl Note {
         self.provenance.as_deref() == Some("original")
     }
 
+    /// Whether the note says that somebody has checked it: against its source, independently
+    /// of its author, or as an expert.
+    pub fn is_checked(&self) -> bool {
+        matches!(
+            self.review.as_deref(),
+            Some("source-checked" | "independently-checked" | "expert-reviewed")
+        )
+    }
+
+    /// Whether the note keeps the words of its source, in a `quote` block.
+    pub fn has_quote(&self) -> bool {
+        !crate::quote::blocks(&self.body).is_empty()
+    }
+
     /// What a statement is called where it is shown: "Theorem", "Definition", "Empirical finding".
     pub fn statement_label(&self) -> &'static str {
         match self.kind {

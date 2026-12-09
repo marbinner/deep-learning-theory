@@ -182,6 +182,57 @@ fn published_results_need_a_source() {
 }
 
 #[test]
+fn a_statement_says_how_far_it_has_been_checked_wherever_it_is_shown() {
+    const WORDS: &str = "Theorem 1. Under Gaussian inputs the excess risk of the estimator is small with high probability.";
+    let state = |html: &str| {
+        let from = html.find("<span class=\"statement-state").expect("the statement says its state");
+        html[from..html[from..].find("</span>").unwrap() + from].to_string()
+    };
+
+    // A draft: the article that shows the theorem says that nobody has compared it.
+    let fixture = Fixture::new("state-draft");
+    let (vault, an) = fixture.analyze();
+    let article = &an.rendered[index(&vault, "Article")].html;
+    assert_eq!(
+        state(article),
+        "<span class=\"statement-state statement-unchecked\" title=\"Nobody has compared this statement with its source yet\">Unchecked"
+    );
+    // Its own page says so in its head, and the frame does not say it again.
+    assert!(!an.rendered[index(&vault, "Main theorem")].html.contains("statement-state"));
+
+    // Checked, with the words it was compared with.
+    let checked = RESULT.replace("review: draft\n", "review: source-checked\nchecked-by: Ada <ada@example.org>\n");
+    let body = "With [[Gaussian inputs]], the [[risk]] is small.\n";
+    let fixture = Fixture::new("state-checked");
+    fixture.write(
+        "results/Main theorem.md",
+        &format!("{checked}{body}\n```quote\n{WORDS}\n```\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(an.diagnostics.is_empty(), "{:?}", an.diagnostics);
+    assert!(vault.notes[index(&vault, "Main theorem")].is_checked());
+    assert_eq!(
+        state(&an.rendered[index(&vault, "Article")].html),
+        "<span class=\"statement-state statement-checked\" title=\"Compared with its source by Ada &lt;ada@example.org&gt;\">Checked"
+    );
+
+    // Checked, and the words it was compared with are not kept: the paper is one the tool reads.
+    let fixture = Fixture::new("state-unquoted");
+    fixture.write(
+        "results/Main theorem.md",
+        &format!("{checked}{body}\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    assert_eq!(fixture.codes(), vec!["checked-without-quote"]);
+
+    // One contributor under two spellings of the name.
+    use dlt_core::model::contributor;
+    assert_eq!(contributor("Model One 1.0 <one@example.org>"), "model one 1.0");
+    assert_eq!(contributor("model one 1.0 (opencode agent)"), "model one 1.0");
+    assert_eq!(contributor("Model  One 1.0, run unattended in a tool"), "model one 1.0");
+    assert_ne!(contributor("Model One 1.0"), contributor("Model One 1.1"));
+}
+
+#[test]
 fn a_statement_keeps_the_words_of_its_source() {
     const WORDS: &str = "Theorem 1. Under Gaussian inputs with $n > d$ samples, the excess risk $R - R^\\star$ of the estimator is at most $\\sigma^2 d / n$.";
     let quoted = |words: &str| {

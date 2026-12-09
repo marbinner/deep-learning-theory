@@ -298,6 +298,28 @@ pub fn render_statement(vault: &Vault, idx: usize, prefix: &str, notation: &Nota
     )
 }
 
+/// What a page that shows a statement says of how far the statement has been checked. The
+/// page of the statement says it in full.
+fn checked_mark(note: &Note) -> String {
+    let by = note.checked_by.as_deref().unwrap_or("somebody other than its writer");
+    let (class, label, title) = match (note.review.as_deref(), note.is_original()) {
+        (Some("source-checked"), _) => ("checked", "Checked", format!("Compared with its source by {by}")),
+        (Some("independently-checked"), _) => ("checked", "Checked", format!("Checked independently of its author by {by}")),
+        (Some("expert-reviewed"), _) => ("checked", "Expert-reviewed", format!("Reviewed by {by}")),
+        (Some("stub"), _) => return String::new(),
+        (_, true) => ("unchecked", "Unchecked", "Nobody but its author has checked this yet".to_string()),
+        (_, false) => (
+            "unchecked",
+            "Unchecked",
+            "Nobody has compared this statement with its source yet".to_string(),
+        ),
+    };
+    format!(
+        " <span class=\"statement-state statement-{class}\" title=\"{}\">{label}</span>",
+        esc(&title)
+    )
+}
+
 /// The box that shows the statement of note `idx` inside another page.
 fn render_embed(env: Env, idx: usize) -> String {
     let note = &env.vault.notes[idx];
@@ -352,6 +374,9 @@ fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded:
     }
     if note.is_original() {
         out.push_str(" <span class=\"badge badge-original\">Original, not peer reviewed</span>");
+    }
+    if embedded {
+        out.push_str(&checked_mark(note));
     }
     out.push_str("</div><div class=\"statement-body\">");
     out.push_str(inner);

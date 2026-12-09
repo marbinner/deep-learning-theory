@@ -1,6 +1,7 @@
 //! The website. Turns the analysed vault from `dlt-core` into pages and data files, and serves
 //! them locally for preview.
 
+pub mod checking;
 pub mod figures;
 pub mod graphs;
 pub mod history;
