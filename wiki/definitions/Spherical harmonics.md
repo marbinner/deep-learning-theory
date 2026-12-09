@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: An orthonormal basis of functions on the unit sphere, indexed by degree, that generalizes the Fourier basis on the circle.
 source: "[[basri2019convergence]]"
 locator: "Section 4.2"

@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The fraction of the additive relations among the training pairs that the learned embeddings reproduce, used to measure how much structure a representation has.
 source: "[[liu2022towards]]"
 locator: "Section 3.1, Definition 1 and Eq. (3)"

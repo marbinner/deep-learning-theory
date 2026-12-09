@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The loss is smooth and tame, and the gradient flow without weight decay stays bounded and so converges to a stationary point.
+axis: [objective, trajectory]
 source: "[[boursier2025theoretical]]"
 locator: "Assumption 1"
 about: ["[[Grokking]]"]

@@ -1,7 +1,9 @@
 ---
 type: definition
+kind: procedure
 aliases: [Ridgeless least squares estimator, Min-norm least squares estimator]
 summary: The least squares solution of smallest Euclidean norm, which fits the training data exactly whenever an exact fit exists.
+axis: algorithm
 source: "[[hastie2022surprises]]"
 locator: "Section 2.2, Eq. (4)"
 models: ["[[Linear regression]]"]

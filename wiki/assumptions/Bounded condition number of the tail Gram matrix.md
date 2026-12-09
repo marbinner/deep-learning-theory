@@ -2,6 +2,7 @@
 type: assumption
 aliases: [CondNum]
 summary: With high probability the Gram matrix of the data tail, shifted by the ridge penalty, is positive definite with a bounded condition number.
+axis: [data, objective]
 source: "[[tsigler2022benign]]"
 locator: "Section 4, Assumption CondNum"
 review: draft

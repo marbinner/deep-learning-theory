@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The loss after keeping only the Fourier components at the key frequencies, or after removing them, used to track a network's progress from memorising to generalising.
 source: "[[nanda2023progress]]"
 locator: "Section 5.1"

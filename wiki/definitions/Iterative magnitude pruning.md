@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: procedure
 summary: A procedure that repeatedly trains a network, removes the smallest-magnitude remaining weights, and resets the survivors to their initialization.
+axis: algorithm
 source: "[[frankle2019lottery]]"
 locator: "Section 1 and Appendix B"
 review: draft

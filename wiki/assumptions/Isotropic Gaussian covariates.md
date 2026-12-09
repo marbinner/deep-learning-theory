@@ -2,6 +2,7 @@
 type: assumption
 aliases: [Isotropic Gaussian inputs]
 summary: Inputs are independent draws from the standard normal distribution.
+axis: data
 source: "[[nakkiran2021optimal]]"
 locator: "Section 2"
 implies: ["[[Isotropic features with independent entries]]"]

@@ -2,6 +2,7 @@
 type: assumption
 aliases: [NTK parametrization]
 summary: Weights and biases are initialized independently from a normal distribution, each weight matrix is divided by the square root of its input width, and the learning rate does not depend on the width.
+axis: initialization
 source: "[[jacot2018neural]]"
 locator: "Section 2"
 architectures: ["[[Multilayer perceptron]]"]

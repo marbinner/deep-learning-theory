@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: object
 summary: The classification task of predicting a sum of two residues modulo a prime, with the symbols given as unrelated tokens.
+axis: [data, target]
 source: "[[nanda2023progress]]"
 locator: "Section 3"
 about: ["[[Grokking]]"]

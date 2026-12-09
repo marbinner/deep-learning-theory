@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Training and test inputs are drawn from one compact manifold, the target is a smooth function on it, the model, the target and the loss are Lipschitz, and the model interpolates the training data.
+axis: [data, target, architecture, objective]
 source: "[[bahri2024explaining]]"
 locator: "Section 2.2 and Theorems 2 and 3"
 review: draft

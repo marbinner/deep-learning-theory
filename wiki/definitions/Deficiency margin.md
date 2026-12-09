@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: The amount by which the distance of a matrix from the target falls short of the target's smallest singular value.
 source: "[[arora2019convergence]]"
 locator: "Definition 2"

@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: The test loss obeys a power law in a size when it falls as a constant times a negative power of that size, and the exponent is called the scaling exponent.
 source: "[[henighan2020scaling]]"
 locator: "Eq. (1.1)"

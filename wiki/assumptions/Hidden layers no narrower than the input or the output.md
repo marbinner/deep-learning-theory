@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: Every hidden layer is at least as wide as the smaller of the input and the output dimension, so no layer forces the network's map to be rank deficient.
+axis: architecture
 source: "[[arora2019convergence]]"
 locator: "Section 3.2.1"
 models: ["[[Deep linear network]]"]

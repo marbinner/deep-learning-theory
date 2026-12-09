@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: Two ratios of the eigenvalue tail of a covariance that measure how many directions it effectively uses.
 source: "[[bartlett2020benign]]"
 locator: "Definition 3"

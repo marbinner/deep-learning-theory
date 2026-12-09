@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: Variance-limited scaling is the regime in which the loss approaches its infinite-data or infinite-width limit with a correction of order one over the dataset size or width, and of order one half over the parameters of a deep network.
 source: "[[bahri2024explaining]]"
 locator: "Sections 1.1 and 2.1"

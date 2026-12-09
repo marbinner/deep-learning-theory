@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The average outer product of the labels and the inputs of a training set, whose singular modes a deep linear network learns.
 source: "[[saxe2013exact]]"
 locator: "Section 1.1, Eq. (3)"

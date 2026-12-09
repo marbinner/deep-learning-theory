@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: A set of equally spaced unit vectors in the hyperplane orthogonal to the all-ones vector, at the largest possible equal pairwise angle.
 source: "[[papyan2020prevalence]]"
 locator: "Definition 1"

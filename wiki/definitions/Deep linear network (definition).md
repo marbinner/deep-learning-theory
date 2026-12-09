@@ -1,6 +1,8 @@
 ---
 type: definition
+kind: object
 summary: A network whose layers are all linear, so that it computes a linear map that is a product of its weight matrices.
+axis: architecture
 source: "[[saxe2013exact]]"
 locator: "Section 1"
 models: ["[[Deep linear network]]"]

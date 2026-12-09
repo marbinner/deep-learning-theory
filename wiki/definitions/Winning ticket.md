@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: A subnetwork of a dense network, with a fixed pruning mask and the dense network's original initialization, that trains in isolation to the dense network's accuracy in no more iterations.
 source: "[[frankle2019lottery]]"
 locator: "Section 1"

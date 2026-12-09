@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The activation is bounded in absolute value by a constant plus a constant times the absolute value of its argument.
+axis: architecture
 source: "[[matthews2018gaussian]]"
 locator: "Definition 1"
 review: draft

@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 aliases: [Prediction risk conditional on the training inputs]
 summary: The expected squared error of a linear predictor on a new input, measured against the true linear signal and conditional on the training inputs.
 source: "[[hastie2022surprises]]"

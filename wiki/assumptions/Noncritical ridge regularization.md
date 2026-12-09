@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The ridge penalty is not more negative than a fixed fraction of the total variance in the tail.
+axis: objective
 source: "[[tsigler2022benign]]"
 locator: "Section 4, Assumption NoncritReg"
 uses: ["[[Effective rank of a covariance]]"]

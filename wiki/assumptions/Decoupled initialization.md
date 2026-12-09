@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: At initialization the two halves of every connectivity mode point along one common direction, and different modes use orthogonal directions.
+axis: initialization
 source: "[[saxe2013exact]]"
 locator: "Section 1.3"
 uses: ["[[Connectivity mode]]"]

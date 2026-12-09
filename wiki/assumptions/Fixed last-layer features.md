@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The layers before the classifier are held fixed, so only the last-layer weights and bias are trained.
+axis: algorithm
 source: "[[papyan2020prevalence]]"
 locator: "Proposition 1"
 review: draft

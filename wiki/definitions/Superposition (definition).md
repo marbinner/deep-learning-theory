@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: A linear representation of more features than dimensions, so that the feature directions cannot all be orthogonal.
 source: "[[elhage2022superposition]]"
 locator: "Summary: A Hierarchy of Feature Properties"

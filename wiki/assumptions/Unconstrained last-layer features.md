@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The last-layer feature of every training example is a free variable, optimized jointly with the last-layer classifier.
+axis: architecture
 source: "[[mixon2022neural]]"
 locator: "Section 2"
 models: ["[[Unconstrained features model]]"]

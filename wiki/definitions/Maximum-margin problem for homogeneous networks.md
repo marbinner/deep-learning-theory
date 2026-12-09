@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: The problem of minimizing the parameter norm of a homogeneous network subject to every training example having a margin of at least one.
 source: "[[lyu2020gradient]]"
 locator: "Section 4.3, problem (P)"

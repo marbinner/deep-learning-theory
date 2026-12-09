@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: At every point of the manifold of minimizers, the largest Hessian eigenvalue is strictly larger than the second largest.
+axis: objective
 source: "[[arora2022understanding]]"
 locator: "Assumption 4.2"
 about: ["[[Edge of stability]]"]

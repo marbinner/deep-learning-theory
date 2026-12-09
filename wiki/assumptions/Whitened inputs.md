@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The training inputs have identity covariance, so that the input directions are uncorrelated and equally scaled.
+axis: data
 source: "[[saxe2013exact]]"
 locator: "Section 1.1"
 models: ["[[Deep linear network]]"]

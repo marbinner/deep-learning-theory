@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The target is a ReLU network of depth L and width m with bounded weights, the inputs have norm at most one, and the random network has twice the depth and polynomial width.
+axis: [data, target, architecture, initialization]
 source: "[[malach2020proving]]"
 locator: "Section 2"
 review: draft

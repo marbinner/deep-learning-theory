@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The features are independent and identically distributed with mean zero, variance one and a common finite fourth moment.
+axis: data
 source: "[[scherlis2022polysemanticity]]"
 locator: "Section 3.2"
 review: draft

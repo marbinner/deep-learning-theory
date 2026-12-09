@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: A fully connected network whose weights and biases are independent Gaussian, with the weight variance of each layer scaled by the width of the layer below it.
+axis: [architecture, initialization]
 source: "[[lee2018deep]]"
 locator: "Section 2.1"
 architectures: ["[[Multilayer perceptron]]"]

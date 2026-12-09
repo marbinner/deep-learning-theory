@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: An explicit algebraic state of the free last-layer features, classifier and bias, stronger than neural collapse.
 source: "[[mixon2022neural]]"
 locator: "Section 2, (SNC1)–(SNC3)"

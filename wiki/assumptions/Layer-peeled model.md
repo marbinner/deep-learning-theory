@@ -1,6 +1,7 @@
 ---
 type: assumption
 summary: The last-layer features and classifier are the variables, with average squared-norm constraints in place of weight decay.
+axis: [architecture, objective]
 source: "[[fang2021exploring]]"
 locator: "Section 2, Eq. (7)"
 assumes: ["[[Unconstrained last-layer features]]"]

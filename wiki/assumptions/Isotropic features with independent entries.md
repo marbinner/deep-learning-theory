@@ -1,9 +1,11 @@
 ---
 type: assumption
 summary: Each input has independent, identically distributed entries with mean zero, variance one and a finite moment of order slightly above four.
+axis: data
 source: "[[hastie2022surprises]]"
 locator: "Theorem 1"
 models: ["[[Linear regression]]"]
+implies: ["[[Independent features with unit variance]]"]
 review: draft
 ---
 

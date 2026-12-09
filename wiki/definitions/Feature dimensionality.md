@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The share of an embedding dimension that one feature occupies, measured by its squared length relative to its overlaps with all feature directions.
 source: "[[elhage2022superposition]]"
 locator: "Feature Dimensionality"

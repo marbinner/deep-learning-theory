@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: A model in-context learns a function class when, after a prompt of input-output examples and a query input, it predicts the query's label well without any change to its parameters.
 source: "[[garg2022what]]"
 locator: "Section 1, Eq. (1)"

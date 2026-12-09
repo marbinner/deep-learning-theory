@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: property
 summary: The four limiting properties of last-layer features and classifier that together are called neural collapse.
 source: "[[papyan2020prevalence]]"
 locator: "Section 2.10"

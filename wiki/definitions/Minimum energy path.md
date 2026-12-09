@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: object
 summary: A continuous path between two parameter vectors whose largest loss along the path is as small as possible.
 source: "[[draxler2018essentially]]"
 locator: "Section 3.1"

@@ -2,6 +2,7 @@
 type: assumption
 aliases: [Sub-Gaussian design with correlated covariates]
 summary: Linear regression in p dimensions with a sub-Gaussian design whose covariance need not have independent coordinates, and centred independent noise.
+axis: [data, target, regime]
 source: "[[tsigler2022benign]]"
 locator: "Sections 2.1 and 2.2"
 uses: ["[[Effective rank of a covariance]]"]

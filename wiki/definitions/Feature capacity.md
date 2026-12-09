@@ -1,5 +1,6 @@
 ---
 type: definition
+kind: quantity
 summary: The fraction of an embedding dimension that one feature occupies, measured by the squared length of its embedding vector relative to its overlaps with all features.
 source: "[[scherlis2022polysemanticity]]"
 locator: "Section 2.1, Equation (3)"
