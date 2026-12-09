@@ -14,6 +14,11 @@ A model with more parameters than training examples usually has many parameter v
 
 The solutions that fit the data can differ sharply in how they predict on new data, so the question of which one the algorithm reaches is part of the explanation of why overparameterized models generalize; Gunasekar et al. make this point for matrix factorization [[gunasekar2017implicit]]. This page treats gradient descent. It covers the smallest setting, linear least squares, where the selected solution has minimum Euclidean norm; separable classification, where the norm diverges and the direction converges to the maximum-margin classifier; homogeneous networks, where every limit point of the normalized parameters is along a Karush–Kuhn–Tucker point of a maximum-margin problem; and matrix factorization, where the conjecture is that the selected matrix has minimum nuclear norm.
 
+```widget
+id: gradient-descent-maximum-margin
+caption: Ten points in the plane that a line through the origin separates, with the separator of the [[maximum-margin classifier]] and its margin in grey, and the separator that gradient descent on the logistic loss has reached after a chosen number of steps. [[Gradient descent on separable data converges to the maximum-margin direction]] says that the two directions agree in the limit. The approach is slow, because the weight vector grows only like the logarithm of the number of steps, which is why each choice of the control is ten times as many steps as the one before it. The line of gradient descent is a simulation; the maximum-margin separator is computed exactly.
+```
+
 ## Intuition
 
 ![[Implicit bias]]

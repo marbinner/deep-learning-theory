@@ -8,10 +8,15 @@
 //! To add a figure, write a module with a `static FIGURE` and list it in `FIGURES`.
 
 pub mod chart;
+mod edge_of_stability;
 pub mod least_squares;
 mod linalg;
+mod max_margin;
+mod output_distribution;
 mod random_features;
 mod rng;
+mod spectral_bias;
+mod tangent_kernel;
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -87,7 +92,15 @@ pub const VIEW: [&str; 4] = ["x0", "x1", "y0", "y1"];
 /// The width for which a figure is drawn when the site is built.
 pub const WIDTH: f64 = 720.0;
 
-static FIGURES: [&Figure; 2] = [&least_squares::FIGURE, &random_features::FIGURE];
+static FIGURES: [&Figure; 7] = [
+    &least_squares::FIGURE,
+    &random_features::FIGURE,
+    &tangent_kernel::FIGURE,
+    &output_distribution::FIGURE,
+    &max_margin::FIGURE,
+    &spectral_bias::FIGURE,
+    &edge_of_stability::FIGURE,
+];
 
 pub fn all() -> &'static [&'static Figure] {
     &FIGURES
@@ -336,10 +349,8 @@ mod tests {
                 "{id}"
             );
             let controls = figure.controls_html();
-            assert!(
-                controls.starts_with("<form class=\"fig-controls\" hidden>") && controls.contains("fig-resample"),
-                "{id}"
-            );
+            assert!(controls.starts_with("<form class=\"fig-controls\" hidden>"), "{id}");
+            assert_eq!(controls.contains("fig-resample"), figure.sampled, "{id}");
             assert_eq!(controls.matches(" checked>").count(), controls.matches("<fieldset").count(), "{id}");
             let thumbnail = figure.thumbnail();
             assert!(thumbnail.contains("fig-thumb") && !thumbnail.contains("NaN"), "{id}");
@@ -354,7 +365,9 @@ mod tests {
             assert!(!figure.title_text().contains('*') && !figure.about_text().contains('*'), "{id}");
             let frame = figure.body(&figure.defaults());
             assert!(frame.contains("<svg class=\"fig\"") && frame.contains("<table>"), "{id}");
-            assert!(!frame.contains("NaN") && !frame.contains("inf"), "{id}");
+            // No number that has no value: `NaN` or `inf` as a word of its own, not inside one.
+            let words = || frame.split(|c: char| !c.is_ascii_alphanumeric());
+            assert!(words().all(|word| word != "NaN" && word != "inf"), "{id}");
             assert_eq!(frame.matches("<svg").count(), frame.matches("</svg>").count(), "{id}");
         }
     }

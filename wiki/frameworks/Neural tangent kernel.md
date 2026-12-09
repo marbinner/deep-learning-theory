@@ -13,6 +13,11 @@ review: draft
 
 The **neural tangent kernel** is the kernel that measures how similar two inputs are through the gradients of a network's output with respect to its parameters. It is the object that makes the training of a very wide network exactly solvable. Gradient descent changes the parameters, and the parameters change the output; the chain rule puts the tangent kernel between the two, so that training in function space is [[Kernel gradient descent|kernel gradient descent]]. At finite width the kernel is random and moves, but as the width grows it concentrates on an explicit limit and stops moving, and then the training trajectory and the final function are those of a kernel method. For the squared loss the trajectory is linear. Positive definiteness of $\Theta$ decides whether training converges (Section 3 of [[jacot2018neural]]) and its eigenvalues how fast (Section 5 of [[jacot2018neural]]); the function selected is the one nearest to the initialization in the reproducing kernel Hilbert space of $\Theta$ (Section 5 of [[jacot2018neural]]; Section 3 of [[woodworth2020kernel]]); and rotational invariance limits what the kernel can learn (Section 1.4 of [[ghorbani2021linearized]]).
 
+```widget
+id: tangent-kernel-at-initialization
+caption: The [[Neural tangent kernel (definition)|neural tangent kernel]] of a ReLU network with one hidden layer between two inputs, against the angle between them. The curve is the deterministic limit of [[The tangent kernel of a wide network converges to a deterministic limit at initialization]], evaluated in closed form for this network without a bias. The band and the thin line are a simulation: nine in ten of 200 random networks of width $m$ lie in the band, and the line is one of them. Widen the network and the band closes around the curve.
+```
+
 ## The idea
 
 A network computes $f(x; \theta)$ with parameters $\theta$. A small change of the parameters changes the output to first order by the inner product of the change with the gradient of the output, so the gradient with respect to the parameters is the feature map of the model: it says how a unit of parameter change moves the function at $x$. Two inputs are close for training when their gradients point in the same direction, and the object that records this is
