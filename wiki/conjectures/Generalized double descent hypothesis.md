@@ -7,7 +7,7 @@ source: "[[nakkiran2021deep]]"
 locator: "Hypothesis 1"
 independent-of: [initialization, objective, algorithm, regime]
 uses: ["[[Effective model complexity]]"]
-about: ["[[Double descent]]"]
+shows: ["[[Double descent]]"]
 review: draft
 ---
 

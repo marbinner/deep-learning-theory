@@ -7,6 +7,7 @@ provenance: published
 source: "[[mei2022generalization]]"
 locator: "Theorem 2"
 assumes: ["[[Inputs uniform on the sphere]]", "[[Linear target plus a Gaussian process]]", "[[Random features model (definition)]]", "[[First-layer weights uniform on the sphere]]", "[[Exact minimizer of the training objective]]", "[[Proportional asymptotics]]"]
+shows: ["[[Double descent]]"]
 explains: ["[[Double descent]]"]
 models: ["[[Random features model]]"]
 frameworks: ["[[Random matrix theory]]"]

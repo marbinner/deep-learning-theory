@@ -6,6 +6,7 @@ provenance: published
 source: "[[dascoli2020double]]"
 locator: "Sections 4 and 5"
 assumes: ["[[Isotropic Gaussian covariates]]", "[[Linear model with additive noise]]", "[[Random features model (definition)]]", "[[Gaussian first-layer weights]]", "[[Exact minimizer of the training objective]]", "[[Proportional asymptotics]]"]
+shows: ["[[Double descent]]"]
 explains: ["[[Double descent]]"]
 models: ["[[Random features model]]"]
 review: draft
