@@ -6,12 +6,15 @@ kind: theorem
 provenance: published
 source: "[[gunasekar2017implicit]]"
 locator: "Theorem 1"
-uses: ["[[Matrix factorization regression]]"]
+assumes: ["[[Matrix factorization regression]]", "[[Commuting measurement matrices]]", "[[No explicit regularization]]", "[[Identity initialization at vanishing scale]]", "[[Gradient flow (definition)]]", "[[Infinite training time]]", "[[Convergence to a global minimum that fits the data]]"]
+independent-of: [target]
+shows: ["[[Implicit bias]]"]
+models: ["[[Matrix factorization]]"]
 supports: ["[[Factorized gradient flow converges to the minimum nuclear norm solution]]"]
 review: draft
 ---
 
-Consider [[matrix factorization regression]] with measurement matrices $A_1, \dots, A_k$ that commute pairwise. Run gradient flow on $\lVert \mathcal{A}(UU^\top) - v \rVert^2$, and let $Z_\infty(\alpha I)$ be the limit of $Z_t = U_t U_t^\top$ when the initial matrix is $\alpha I$. If
+Consider [[matrix factorization regression]] with [[commuting measurement matrices]] $A_1, \dots, A_k$. Run [[Gradient flow (definition)|gradient flow]] on $\lVert \mathcal{A}(UU^\top) - v \rVert^2$, and let $Z_\infty(\alpha I)$ be the limit of $Z_t = U_t U_t^\top$ when the initial matrix is $\alpha I$, an [[identity initialization at vanishing scale]]. If
 
 $$\hat Z = \lim_{\alpha\to 0} Z_\infty(\alpha I)$$
 
@@ -31,3 +34,4 @@ In the source, Theorem 1. The proof uses that commuting symmetric matrices are s
 
 - The source writes the matrix as `X`, its side length as `n` and the number of measurements as `m`; this page uses $Z$, $D$ and $k$.
 - The statement concerns gradient flow with the initialization sent to zero, not finite-step gradient descent from a fixed initialization.
+- That the limit exists and fits the measurements is assumed and not proved: it is the condition [[convergence to a global minimum that fits the data]]. The measurements themselves may be any, and the objective is the squared error alone, with [[no explicit regularization]].

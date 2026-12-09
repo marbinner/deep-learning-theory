@@ -6,9 +6,10 @@ kind: proposition
 provenance: published
 source: "[[hastie2022surprises]]"
 locator: "Proposition 1"
-assumes: ["[[Linear regression (definition)]]", "[[Zero initialization]]", "[[Gradient descent (definition)]]", "[[Infinite training time]]"]
+assumes: ["[[Linear regression (definition)]]", "[[No explicit regularization]]", "[[Zero initialization]]", "[[Gradient descent (definition)]]", "[[Small constant learning rate]]", "[[Infinite training time]]"]
 independent-of: [data, target]
 uses: ["[[Minimum-norm least squares estimator]]"]
+shows: ["[[Implicit bias]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---
@@ -17,7 +18,7 @@ Run [[Gradient descent (definition)|gradient descent]] on the least squares loss
 
 $$\theta_t = \theta_{t-1} + \eta \, X^\top \left( y - X \theta_{t-1} \right), \qquad t = 1, 2, 3, \dots,$$
 
-with a learning rate $0 < \eta \le 1 / \lambda_{\max}(X^\top X)$. Then, for any training inputs $X$ and labels $y$, $\theta_t$ converges to the [[minimum-norm least squares estimator]] in the limit of [[infinite training time]], $t \to \infty$.
+with a [[small constant learning rate]], $0 < \eta \le 1 / \lambda_{\max}(X^\top X)$. Then, for any training inputs $X$ and labels $y$, $\theta_t$ converges to the [[minimum-norm least squares estimator]] in the limit of [[infinite training time]], $t \to \infty$.
 
 ```quote
 Proposition 1.

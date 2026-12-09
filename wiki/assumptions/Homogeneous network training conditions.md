@@ -1,31 +1,19 @@
 ---
 type: assumption
-summary: The regularity, homogeneity, exponential-tail loss and separability conditions under which the margin results for homogeneous networks are proved.
-axis: [architecture, objective, algorithm, trajectory]
+summary: The conditions that the margin results for homogeneous networks share, namely homogeneity, the exponential loss and a training loss that falls below the separation threshold.
 source: "[[lyu2020gradient]]"
-locator: "Section 4.1, Assumptions (A1)–(A4), (S1) and (S5)"
-uses: ["[[Homogeneous network]]"]
+locator: "Section 4.1, Assumptions (A2)–(A4)"
+assumes: ["[[Homogeneous network]]", "[[Exponential loss]]", "[[Training loss below the separation threshold]]"]
 review: draft
 ---
 
-For gradient flow, the source assumes the following.
+The source proves its results for gradient flow and for gradient descent under three conditions that the two share.
 
-- **(A1) Regularity.** For every fixed $x$, the function $\Phi(\,\cdot\,; x)$ is locally Lipschitz and admits a chain rule.
 - **(A2) Homogeneity.** The network $\Phi$ is a [[homogeneous network]] of some order $L > 0$.
-- **(A3) Exponential loss.** The margin loss is $\psi(u) = \exp(-u)$.
-- **(A4) Separability.** There is a time $t_0$ such that $\mathcal{L}(\theta_{t_0}) < 1$.
-
-For gradient descent, it assumes (A2)–(A4) and the following two conditions.
-
-- **(S1) Smoothness.** For every fixed $x$, the function $\Phi(\,\cdot\,; x)$ is twice continuously differentiable on $\mathbb{R}^p \setminus \{0\}$.
-- **(S5) Learning rate.** The learning rate is a sufficiently small constant.
-
-> [!notation]
-> - $\psi$ — the margin loss, a function of the margin $u$ of one example.
-> - $u$ — the margin of one training example.
-> - $t_0$ — the time from which the training loss is below the threshold.
+- **(A3) Exponential loss.** The loss is the [[exponential loss]].
+- **(A4) Separability.** At some time the training loss is below one: [[training loss below the separation threshold]].
 
 ## Remarks
 
-- For the logistic and cross-entropy losses the threshold in (A4) is adjusted so that it still implies that every training example is classified correctly.
+- For gradient flow the source adds (A1), a [[locally Lipschitz network output with a chain rule]]. For gradient descent it adds (S1), a [[twice continuously differentiable network output]], and (S5), a [[small constant learning rate]].
 - The source extends the results to losses with an exponential tail, to cross-entropy, and to multi-homogeneous networks. The conditions above are the ones under which it states the main theorem.

@@ -5,11 +5,14 @@ status: open
 provenance: published
 source: "[[gunasekar2017implicit]]"
 locator: "Conjecture in Section 3"
-uses: ["[[Matrix factorization regression]]"]
+assumes: ["[[Matrix factorization regression]]", "[[No explicit regularization]]", "[[Full-rank initialization at vanishing scale]]", "[[Gradient flow (definition)]]", "[[Infinite training time]]", "[[Convergence to a global minimum that fits the data]]"]
+independent-of: [data, target]
+shows: ["[[Implicit bias]]"]
+models: ["[[Matrix factorization]]"]
 review: draft
 ---
 
-For any full-rank initial matrix $Z_0$ in [[matrix factorization regression]], if
+Run [[Gradient flow (definition)|gradient flow]] on [[matrix factorization regression]] from a [[full-rank initialization at vanishing scale]], $\alpha Z_0$ with any full-rank matrix $Z_0$. If
 
 $$\hat Z = \lim_{\alpha\to 0} Z_\infty(\alpha Z_0)$$
 
@@ -25,4 +28,5 @@ $$\hat Z \in \arg\min_{Z \succeq 0} \left\{ \lVert Z \rVert_\star : \mathcal{A}(
 ## Remarks
 
 - The source proves the conjecture when the measurement matrices commute, which is the result [[Factorized gradient flow converges to the minimum nuclear norm solution for commuting measurements]], and reports empirical evidence for the general case.
+- The conjecture is for any measurement matrices and any measurements. That the limit exists and fits the measurements is part of its hypothesis: [[convergence to a global minimum that fits the data]].
 - The limit is taken as the initialization goes to zero. The source notes that a finite step size or a finite initialization can select another solution.
