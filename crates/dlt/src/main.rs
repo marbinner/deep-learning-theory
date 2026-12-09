@@ -140,6 +140,14 @@ enum Command {
     },
     /// Print the note graph as JSON.
     Graph,
+    /// Print a page with everything it depends on, as one Markdown file: the statements it
+    /// shows written out, the definitions, assumptions and results that those rest on, the
+    /// symbols, what is known on the subject and the references. Read it before changing the
+    /// page, or give it to a language model to ask about the page.
+    Pack {
+        /// The article or statement, by name.
+        name: String,
+    },
     /// List the interactive figures that a note can show, with their controls.
     Figures,
     /// List the experiments that a statement can name.
@@ -277,6 +285,19 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
             };
             serve::serve(&cli.config, out, host, *port, module.as_deref())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Pack { name } => {
+            let (cfg, vault, an) = load(&cli)?;
+            let note = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+            if !dlt_site::pack::has_pack(&vault.notes[note]) {
+                bail!(
+                    "{} is {}: an article or a statement has a pack",
+                    vault.notes[note].title,
+                    vault.notes[note].kind.with_article()
+                );
+            }
+            print!("{}", dlt_site::pack::pack(&cfg, &vault, &an, note));
             Ok(ExitCode::SUCCESS)
         }
         Command::Figures => {

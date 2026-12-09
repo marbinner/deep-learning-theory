@@ -6,6 +6,7 @@ pub mod figures;
 pub mod graphs;
 pub mod history;
 pub mod known;
+pub mod pack;
 pub mod page;
 pub mod search;
 pub mod serve;

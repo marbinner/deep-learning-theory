@@ -130,6 +130,9 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
         NoteType::Home => format!("{pre}home.md"),
         _ => format!("{pre}wiki/{}.md", note.slug),
     });
+    let pack = note
+        .filter(|note| crate::pack::has_pack(note))
+        .map(|note| format!("{pre}{}", crate::pack::path(note)));
     let structured = address.as_deref().and_then(|address| structured(ctx, page, address));
     html! {
         head {
@@ -158,6 +161,9 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)";
             @if let Some(markdown) = &markdown {
                 link rel="alternate" type="text/markdown" title="This page as Markdown" href=(markdown);
+            }
+            @if let Some(pack) = &pack {
+                link rel="alternate" type="text/markdown" title="This page with everything it depends on" href=(pack);
             }
             link rel="alternate" type="application/atom+xml" title={ (cfg.title) ": recent changes" } href={ (pre) "feed.xml" };
             @if !cfg.base_url.is_empty() {
@@ -312,6 +318,14 @@ fn tabs(ctx: &Ctx, note: &Note) -> Markup {
         ul.page-tabs {
             li.current { "Read" }
             li { a href=(raw) { "Source" } }
+            @if crate::pack::has_pack(note) {
+                li {
+                    a href={ (ctx.prefix) (crate::pack::path(note)) }
+                        title="This page as one Markdown file with everything it depends on: its statements written out, what they rest on, the symbols and the references. For a language model, or for reading without the site." {
+                        "Context"
+                    }
+                }
+            }
             @if !repo.is_empty() {
                 li { a href={ (repo) "/edit/" (ctx.cfg.branch) "/" (path) } { "Edit" } }
                 li { a href={ (repo) "/commits/" (ctx.cfg.branch) "/" (path) } { "History" } }
