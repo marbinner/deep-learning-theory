@@ -4,6 +4,9 @@ name: Tool
 # the program for the machine it runs on. When the tool changes on the main branch, it is built
 # for the usual kinds of machine, each program is tried with `./dlt check` on such a machine,
 # and only then are they published as the release that `./dlt` fetches.
+# A release needs the two programs for Linux. GitHub does not always have a machine for macOS
+# or Windows: a program that could not be built and tried is then carried over from the release
+# before, so that a release always has one for every kind of machine.
 # A branch whose name begins with "tool-" is built and tried in the same way, and not published.
 on:
   push:
@@ -39,9 +42,10 @@ jobs:
             os: ubuntu-24.04-arm
             packages: musl-tools
           # Both programs for macOS on one machine: GitHub has few of them, and a job that
-          # gets none within a quarter of an hour is cancelled.
+          # gets none within a quarter of an hour is cancelled. A release does not wait for it.
           - targets: aarch64-apple-darwin,x86_64-apple-darwin
             os: macos-latest
+            optional: true
           # The formula renderer has C code that Microsoft's compiler does not take, so the
           # Windows program is built with GCC, on Linux. A release does not wait for it.
           - targets: x86_64-pc-windows-gnu
@@ -93,22 +97,27 @@ jobs:
   try:
     name: Try on ${{ matrix.os }}
     needs: build
+    # Also when a build that a release does not wait for has failed: the others are still tried.
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
+            targets: x86_64-unknown-linux-musl
           - os: ubuntu-24.04-arm
+            targets: aarch64-unknown-linux-musl
           # After its own program, the Mac tries the one for an Intel processor, which its
           # translator runs.
           - os: macos-latest
-            also: x86_64-apple-darwin
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+            optional: true
           - os: windows-latest
+            targets: x86_64-pc-windows-gnu
             optional: true
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.optional || false }}
-    # A trial takes a quarter of a minute. If GitHub has no machine of a kind for it, the trial
-    # is cancelled and nothing is published: the workflow "Tool, again" then starts this one again.
+    # A trial takes a quarter of a minute.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -116,48 +125,127 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
+          pattern: dlt-*
           path: packages
           merge-multiple: true
       # What a contributor without Rust does, with the packages of this build in place of a release.
       - name: Check the wiki with the program for this machine
         shell: bash
         env:
-          ALSO: ${{ matrix.also }}
+          TARGETS: ${{ matrix.targets }}
         run: |
           (cd packages && { sha256sum dlt-* 2> /dev/null || shasum -a 256 dlt-*; } > SHA256SUMS)
           cat packages/SHA256SUMS
+          # First as a contributor runs it: `./dlt` finds the kind of machine for itself.
           DLT_FROM="$PWD/packages" ./dlt --version
           DLT_FROM="$PWD/packages" ./dlt check
           DLT_FROM="$PWD/packages" ./dlt wanted --limit 3
-          if [ -n "$ALSO" ]; then
-            DLT_TARGET="$ALSO" DLT_FROM="$PWD/packages" ./dlt check
+          mkdir tried
+          for target in $TARGETS; do
+            DLT_TARGET="$target" DLT_FROM="$PWD/packages" ./dlt check
+            echo "$target" > "tried/$target"
+          done
+      # What says to the release that this program ran.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tried-${{ matrix.os }}
+          path: tried/*
+          if-no-files-found: error
+
+  gather:
+    name: Gather the programs of a release
+    needs: [build, try]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dlt-*
+          path: packages
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tried-*
+          path: tried
+          merge-multiple: true
+      - name: Take each program from this build, or from the release before
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p packages tried before release
+          last=$(gh release view --json tagName --jq .tagName 2> /dev/null || true)
+          if [ -n "$last" ]; then
+            gh release download "$last" --dir before --pattern 'dlt-*' --pattern 'BUILT-FROM.txt'
           fi
+          touch before/BUILT-FROM.txt
+          needed="x86_64-unknown-linux-musl aarch64-unknown-linux-musl"
+          others="aarch64-apple-darwin x86_64-apple-darwin x86_64-pc-windows-gnu"
+          for target in $needed $others; do
+            case "$target" in
+              *windows*) file="dlt-$target.zip" ;;
+              *) file="dlt-$target.tar.gz" ;;
+            esac
+            if [ -f "packages/$file" ] && [ -f "tried/$target" ]; then
+              cp "packages/$file" release/
+              echo "$file $GITHUB_SHA" >> release/BUILT-FROM.txt
+            elif [ "${needed#*"$target"}" != "$needed" ]; then
+              echo "::error::The program for $target was not built and tried, and a release does not go without it."
+              exit 1
+            elif [ -f "before/$file" ]; then
+              # BUILT-FROM.txt names the commit of each program. The first release had no such file.
+              from=$(awk -v file="$file" '$1 == file { print $2 }' before/BUILT-FROM.txt)
+              cp "before/$file" release/
+              echo "$file ${from:-${last#dlt-}}" >> release/BUILT-FROM.txt
+              echo "::warning::The program for $target could not be built and tried for this commit. The one of the release $last is carried over."
+            else
+              echo "::warning::There is no program for $target: it could not be built and tried, and the release before has none."
+            fi
+          done
+          cd release
+          sha256sum dlt-* > SHA256SUMS
+          {
+            echo "The tool as a ready-made program for each kind of machine below. \`./dlt\` in a checkout fetches the right one and compares it with SHA256SUMS; nothing has to be installed."
+            echo
+            echo "Each program was built by the workflow \"Tool\" from the commit named beside it, and tried on such a machine with \`./dlt check\`. A program that could not be built and tried for commit ${GITHUB_SHA::7}, because GitHub had no such machine, is carried over from the release before."
+            echo
+            while read -r file from; do
+              echo "- \`$file\`: commit ${from::7}"
+            done < BUILT-FROM.txt
+          } > NOTES.md
+          cat SHA256SUMS BUILT-FROM.txt NOTES.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/*
+          if-no-files-found: error
 
   publish:
     name: Publish
-    needs: [build, try]
+    needs: gather
     # Only what is on the main branch becomes the program that everybody fetches.
-    if: github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.gather.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          path: packages
-          merge-multiple: true
+          name: release
+          path: release
       - name: Publish the programs as the newest release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cd packages
-          sha256sum dlt-* > SHA256SUMS
-          cat SHA256SUMS
+          cd release
           tag="dlt-${GITHUB_SHA::7}"
-          notes="The tool as it is at commit ${GITHUB_SHA}, built by the workflow \"Tool\" for each kind of machine below and tried there with \`./dlt check\`. \`./dlt\` in a checkout fetches the right one and compares it with SHA256SUMS; nothing has to be installed."
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" dlt-* SHA256SUMS --clobber
+            # The same commit again, after a run that had no machine for some program.
+            gh release upload "$tag" dlt-* SHA256SUMS BUILT-FROM.txt --clobber
+            gh release edit "$tag" --notes-file NOTES.md
           else
-            gh release create "$tag" dlt-* SHA256SUMS --target "$GITHUB_SHA" --latest --title "dlt at ${GITHUB_SHA::7}" --notes "$notes"
+            gh release create "$tag" dlt-* SHA256SUMS BUILT-FROM.txt --target "$GITHUB_SHA" --latest --title "dlt at ${GITHUB_SHA::7}" --notes-file NOTES.md
           fi
