@@ -113,6 +113,8 @@ The values of `status` for articles:
 | `axis` | assumption, definition | The part of the setup that the note restricts: `data`, `target`, `architecture`, `initialization`, `objective`, `algorithm`, `regime` or `trajectory`. See [The setting of a statement](#The setting of a statement). An assumption has one, unless it only lists other conditions. |
 | `independent-of` | result, conjecture | The parts of the setup on which the statement does not depend: it holds whatever is chosen there. Not on an empirical result. |
 | `unreported` | result | The parts of the setup that the source of an empirical result does not report. |
+| `shows`, `excludes` | result, conjecture | What the statement says occurs or holds in its setting, and what it says does not: a phenomenon, or a definition with `kind: property`. See [What a statement claims](#What a statement claims). |
+| `quantity` | result, conjecture | The quantity that the statement determines, bounds or measures: a definition with `kind: quantity`. |
 | `status` | conjecture | `open`, `proved` or `refuted`. Required. A conjecture is `proved` or `refuted` once the wiki holds the result that settled it: see "Open questions" below. |
 | `provenance` | all statements | `published` or `original`. Required for results and conjectures. A definition or assumption without it counts as published. |
 | `source` | all statements | The paper the statement comes from. Required for a published result or conjecture. |
@@ -183,13 +185,27 @@ An assumption or a definition that belongs to one model system names it in the s
 
 From this the site draws tables of what is known:
 
-- An article has one for its subject, with a row for each setting and a column for each way of knowing: proved, heuristic, empirical, and conjectured for a conjecture that is open. It holds the results and open conjectures that the article shows, and those that name the article in `about` or `explains`.
+- An article has one for its subject, with a row for each setting and a column for each way of knowing: proved, heuristic, empirical, and conjectured for a conjecture that is open. It holds the results and open conjectures that the article shows, and those that name the article in `about`, `explains`, `shows` or `excludes`.
 - A hub has one for its articles, in numbers, and the page "What is known" has one for every article. That page also lists the settings in which the wiki holds an observation or a conjecture on a topic and neither a proof nor a derivation.
 - `dlt known` prints the tables, `dlt known "<article>"` the table of one article, and `dlt known --unplaced` the statements that name no setting. `--json` gives each as data.
 
 A statement that names no setting stands in a row of its own, "No setting named". An empty cell says that the wiki holds no such statement, and no more than that. Original work is not in these tables.
 
 `dlt change` warns about a new result or conjecture that names no setting, directly or through an assumption. Name it, or say in the pull request why the statement holds for no one model system or architecture.
+
+### What a statement claims
+
+The setting says where a statement holds. Three properties say what it claims there, so that the site can tell a statement in which a phenomenon occurs from one in which it does not, and can put together what is known about one quantity.
+
+- `shows` names what the statement says occurs or holds in its setting: a phenomenon, or a property (a definition with `kind: property`). The observation of a peak in the test error of deep networks shows `[[Double descent]]`, and so does a theorem whose formula for the risk has the peak.
+- `excludes` names what the statement says does not occur or hold in its setting. The theorem that ridge regression with the optimal penalty is monotone in the sample size excludes `[[Double descent]]`: under its conditions there is no peak.
+- `quantity` names the quantity that the statement determines, bounds or measures, by its definition (a definition with `kind: quantity`). A statement that is only phrased in terms of a quantity names it in `uses`.
+
+`explains` stays what it was: the statement says why a phenomenon occurs, by deriving it from something else. A statement can show a phenomenon and explain it. A statement that bears on a subject and says neither that it occurs nor that it does not names the article in `about`. On a conjecture, read "claims" for "says".
+
+A statement shows a thing or excludes it, and not both: if a phenomenon occurs in one setting and not in another, these are two statements with two settings. Name what the source says and no more. A theorem about a model shows the phenomenon in that model and not in deep networks, and the setting of the statement says which model that is.
+
+**What the site makes of it.** The table "Under which conditions" on the article of a phenomenon marks the statements that exclude it, so each row says under which condition the phenomenon is shown and under which it is ruled out. The list under the table says of each statement whether it shows, excludes or explains the subject. The page of a phenomenon, a property or a quantity lists the statements that name it, under "Shown by", "Excluded by" and "Statements about this quantity". `dlt known "<Name>"` prints the same.
 
 ### Relations between statements
 

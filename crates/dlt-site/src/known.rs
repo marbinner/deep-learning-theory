@@ -218,10 +218,10 @@ impl Topic {
 }
 
 /// The articles that a statement belongs to: those that show it, and those that it names in
-/// `about` or `explains`.
+/// `about`, `explains`, `shows` or `excludes`.
 pub fn articles_of(vault: &Vault, an: &Analysis, statement: usize) -> Vec<usize> {
     let mut articles: Vec<usize> = an.embedded_in[statement].clone();
-    for property in ["about", "explains"] {
+    for property in ["about", "explains", "shows", "excludes"] {
         articles.extend(
             vault.notes[statement]
                 .linked(property)

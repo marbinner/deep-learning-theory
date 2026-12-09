@@ -301,6 +301,29 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                                     prop.key, link.target
                                 ),
                             ));
+                        } else if !prop.kinds.is_empty()
+                            && kind == NoteType::Definition
+                            && !vault.notes[to]
+                                .definition_kind
+                                .as_deref()
+                                .is_some_and(|defined| prop.kinds.contains(&defined))
+                        {
+                            let wanted: Vec<String> = prop.kinds.iter().map(|kind| format!("`kind: {kind}`")).collect();
+                            let is = match vault.notes[to].definition_kind.as_deref() {
+                                Some(defined) => format!("has `kind: {defined}`"),
+                                None => "has no `kind`".to_string(),
+                            };
+                            diags.push(Diagnostic::error(
+                                "wrong-link-type",
+                                &note.display_path,
+                                Some(link.line),
+                                format!(
+                                    "`{}` points to a definition only if it is one with {}, and [[{}]] {is}: name it in `uses` if the statement is only phrased in terms of it",
+                                    prop.key,
+                                    wanted.join(" or "),
+                                    link.target
+                                ),
+                            ));
                         } else if prop.key == "implies" && note.kind == NoteType::Definition && !note.is_condition() {
                             diags.push(Diagnostic::error(
                                 "wrong-link-type",
@@ -823,6 +846,25 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                     Some(1),
                     format!(
                         "the conjecture is `{status}` and the wiki holds no result that {verb} it: add the result as a note with the conjecture in its `{property}` property, or set `status: open` until the wiki has it"
+                    ),
+                ));
+            }
+        }
+        // A statement says of a thing that it occurs or that it does not, and not both.
+        for link in note.linked("shows") {
+            let both = vault.resolve(&link.target).is_some_and(|shown| {
+                note.linked("excludes")
+                    .iter()
+                    .any(|other| vault.resolve(&other.target) == Some(shown))
+            });
+            if both {
+                diags.push(Diagnostic::error(
+                    "shows-and-excludes",
+                    &note.display_path,
+                    Some(link.line),
+                    format!(
+                        "[[{}]] is under `shows` and under `excludes`: a statement says that it occurs in its setting or that it does not. If it occurs in one setting and not in another, these are two statements",
+                        link.target
                     ),
                 ));
             }

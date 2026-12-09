@@ -833,3 +833,5 @@ a.author:hover { color: var(--link); }
 .parts-of-topic tr.first-of-part th, .parts-of-topic tr.first-of-part td { border-top: 2px solid var(--border); }
 .parts-statements { margin: 0.5rem 0 1rem; padding-left: 1.75rem; font-size: 0.9rem; line-height: 1.5; }
 .parts-statements .how { margin-left: 0.25rem; font-size: 0.85em; }
+.part-excludes { display: block; white-space: nowrap; color: var(--muted); }
+.parts-statements .stance { margin-left: 0.25rem; padding: 0 0.3rem; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 0.8em; white-space: nowrap; }

@@ -920,7 +920,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         "type": notes[topic.note].kind.key(),
                         "file": notes[topic.note].display_path,
                         "settings": rows,
-                        "parts": dlt_site::conditions::topic_json(&vault, &an, topic),
+                        "by_part": dlt_site::conditions::topic_json(&vault, &an, topic),
                     })
                 };
                 let data = match name {

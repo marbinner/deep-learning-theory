@@ -1362,3 +1362,58 @@ fn two_statements_are_compared_part_by_part() {
         Compared::Differ
     );
 }
+
+#[test]
+fn a_statement_says_what_it_shows_excludes_and_measures() {
+    let fixture = Fixture::new("claims");
+    let codes = || -> Vec<&'static str> {
+        let (_, an) = fixture.analyze();
+        an.diagnostics
+            .iter()
+            .filter(|d| d.severity == dlt_core::model::Severity::Error)
+            .map(|d| d.code)
+            .collect()
+    };
+    let theorem = |properties: &str| {
+        RESULT.replace("review:", &format!("{properties}review:"))
+            + "With [[Gaussian inputs]], the [[risk]] is small.\n\n## Proof\n\nBy the [[key lemma]].\n"
+    };
+    fixture.write(
+        "definitions/Monotone risk.md",
+        "---\ntype: definition\nkind: property\nsummary: The risk never rises.\nreview: draft\n---\nThe risk is **monotone** if it never rises with the sample size.\n",
+    );
+    // The theorem determines a quantity and says that a property holds.
+    fixture.write(
+        "results/Main theorem.md",
+        &theorem("quantity: [\"[[Risk]]\"]\nshows: [\"[[Monotone risk]]\"]\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(codes().is_empty(), "{:?}", an.diagnostics);
+    let related = |key: &str, to: &str| {
+        let (from, to) = (index(&vault, "Main theorem"), index(&vault, to));
+        an.relations
+            .iter()
+            .any(|r| r.from == from && r.to == to && r.prop == dlt_core::model::link_prop(key))
+    };
+    assert!(related("quantity", "Risk") && related("shows", "Monotone risk"));
+    // What it shows is a phenomenon or a property, and what it measures a quantity.
+    fixture.write("results/Main theorem.md", &theorem("shows: [\"[[Risk]]\"]\n"));
+    let (_, an) = fixture.analyze();
+    assert_eq!(codes(), ["wrong-link-type"], "{:?}", an.diagnostics);
+    let wrong = an.diagnostics.iter().find(|d| d.code == "wrong-link-type").unwrap();
+    assert!(
+        wrong.message.contains("`kind: property`") && wrong.message.contains("has `kind: quantity`"),
+        "{}",
+        wrong.message
+    );
+    fixture.write("results/Main theorem.md", &theorem("quantity: [\"[[Monotone risk]]\"]\n"));
+    assert_eq!(codes(), ["wrong-link-type"]);
+    fixture.write("results/Main theorem.md", &theorem("excludes: [\"[[Gaussian inputs]]\"]\n"));
+    assert_eq!(codes(), ["wrong-link-type"]);
+    // A statement says that a thing occurs or that it does not, and not both.
+    fixture.write(
+        "results/Main theorem.md",
+        &theorem("shows: [\"[[Monotone risk]]\"]\nexcludes: [\"[[Monotone risk]]\"]\n"),
+    );
+    assert_eq!(codes(), ["shows-and-excludes"]);
+}
