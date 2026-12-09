@@ -50,6 +50,45 @@ pub fn parse_arxiv(feed: &str) -> BTreeMap<String, Record> {
     records
 }
 
+/// A paper as a listing of arXiv shows it: what a reader needs to decide whether to open it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listing {
+    /// The identifier without its version.
+    pub id: String,
+    pub title: String,
+    /// The authors' names as arXiv has them, in order.
+    pub authors: Vec<String>,
+    /// The day of the first version, "2026-12-07".
+    pub published: String,
+    pub summary: String,
+}
+
+/// Read the answer of the arXiv API to a search: every paper it lists, in its order.
+pub fn parse_arxiv_listings(feed: &str) -> Vec<Listing> {
+    let mut listings = Vec::new();
+    for entry in feed.split("<entry>").skip(1) {
+        let entry = entry.split("</entry>").next().unwrap_or(entry);
+        let Some(id) = tag(entry, "id").first().and_then(|id| id.split("/abs/").nth(1).map(arxiv_key)) else {
+            continue;
+        };
+        let Some(title) = tag(entry, "title").into_iter().next() else {
+            continue;
+        };
+        listings.push(Listing {
+            id,
+            title,
+            authors: tag(entry, "name"),
+            published: tag(entry, "published")
+                .first()
+                .and_then(|date| date.get(..10))
+                .unwrap_or_default()
+                .to_string(),
+            summary: tag(entry, "summary").into_iter().next().unwrap_or_default(),
+        });
+    }
+    listings
+}
+
 /// The contents of every `<name>...</name>` element, as plain text on one line.
 fn tag(xml: &str, name: &str) -> Vec<String> {
     let open = format!("<{name}");
@@ -329,6 +368,28 @@ mod tests {
         );
         assert!(diags.is_empty(), "{diags:#?}");
         note.expect("a paper note")
+    }
+
+    #[test]
+    fn a_search_listing_of_arxiv_is_read_paper_by_paper() {
+        let feed = "<feed><title>query</title>\
+            <entry><id>http://arxiv.org/abs/2612.00001v2</id><updated>2026-12-03T10:00:00Z</updated><published>2026-12-01T09:00:00Z</published>\
+            <title>A theory of\n  double descent</title><summary>  We study &lt;it&gt;\n at length. </summary>\
+            <author><name>Ann Smith</name></author><author><name>Bo Chen</name></author></entry>\
+            <entry><id>http://arxiv.org/abs/2612.00002v1</id><published>2026-12-02T09:00:00Z</published><title>Second</title><summary>Short.</summary></entry></feed>";
+        let listings = parse_arxiv_listings(feed);
+        assert_eq!(listings.len(), 2);
+        assert_eq!(
+            listings[0],
+            Listing {
+                id: "2612.00001".to_string(),
+                title: "A theory of double descent".to_string(),
+                authors: vec!["Ann Smith".to_string(), "Bo Chen".to_string()],
+                published: "2026-12-01".to_string(),
+                summary: "We study <it> at length.".to_string(),
+            }
+        );
+        assert_eq!((listings[1].id.as_str(), listings[1].authors.len()), ("2612.00002", 0));
     }
 
     #[test]
