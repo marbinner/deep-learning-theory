@@ -1,0 +1,57 @@
+---
+type: phenomenon
+summary: "In transformer language models trained on text, induction heads form in a narrow early window of training at the same time as a jump in in-context learning, and ablating them removes most in-context learning of small models."
+home:
+  - "[[Architectures]]"
+  - "[[Phenomena]]"
+  - "[[Scale and emergence]]"
+prerequisites: ["[[In-context learning]]"]
+frameworks: []
+models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]", "[[Attention mechanism]]"]
+status: partial
+review: draft
+---
+
+> [!claim]
+> In transformer language models trained on text, [[Induction head|induction heads]] — attention heads that complete a repeated pattern — form in a narrow window early in training at exactly the time that the [[in-context learning score]] jumps, and removing the heads that score as induction heads at test time removes almost all of the in-context learning of small attention-only models.
+
+**Induction heads** are attention heads that, when a sequence of tokens repeats, attend to the token that followed the present token the previous time and raise its logit, so that the model completes the pattern `[a][b] ... [a] -> [b]`. The heads were named in the authors' previous paper on two-layer attention-only models; [[olsson2022induction]] gives their exact empirical definition on repeated random token sequences and reports that they form in a narrow window of early training in which the model's in-context learning jumps. The observation matters because it connects a mechanism inside attention to a behaviour usually studied at the level of the whole model. For the small attention-only models the evidence is causal — the ablations, and the smeared-key experiment, which the paper also calls interventional — while for large models and for small models with MLPs the paper describes it as correlational or only suggestive.
+
+## The phenomenon
+
+The behaviour is defined on a repeated random token sequence: an attention head is an induction head when it both matches prefixes and copies, as [[olsson2022induction]] define them.
+
+![[Induction head]]
+
+The measure of the model-level behaviour is the in-context learning score: the average loss of the 50th token minus the loss of the 500th token, as [[olsson2022induction]] compute it.
+
+![[In-context learning score]]
+
+The 34 decoder-only transformers of [[olsson2022induction]] come from four series — two small series trained for this work, a set of full-scale models taken from Askell et al., and a smeared-key series — and the paper follows one run of training per model through saved snapshots. The in-context learning score of these models develops abruptly in a narrow window of early training and is then roughly constant for the rest of training.
+
+![[Induction heads form during the phase change of in-context learning]]
+
+The strongest evidence is causal, and it exists only for the small models: removing the heads that score as induction heads at test time removes almost all of the in-context learning of small attention-only models, as [[olsson2022induction]] report.
+
+![[Removing induction heads removes most in-context learning of small models]]
+
+The authors present six complementary lines of evidence, in [[olsson2022induction]], that induction heads may be the mechanistic source of general in-context learning: macroscopic co-occurrence (Argument 1); macroscopic co-perturbation, the smeared-key experiment (Argument 2); direct ablation at test time (Argument 3); specific examples of induction-head generality — literal copying, translation and abstract pattern matching (Argument 4); the mechanistic plausibility of the two-head circuit (Argument 5); and continuity from small to large models (Argument 6). The two side checks that support Argument 1 are that the window does not correspond to a scheduled change in the learning rate, the warm-up or the weight decay, and that some small models trained on a different dataset show the phase change develop in the same way. Of the smeared-key result the paper says that it suggests induction heads are the minimal mechanism for greatly increased in-context learning, while cautioning that one should not make too strong an inference about large models on this evidence.
+
+## The smallest model that shows it
+
+Induction heads do not form in the one-layer models, because they require a composition of attention heads in different layers; the smallest model in which they form is the two-layer attention-only one. In the two-layer models of [[olsson2022induction]] the first head is a [[Previous token head|previous token head]], which copies information from the previous token into each token, and the second head's key circuit K-composes with the subspace that head writes to. The one-layer model is the exception the authors point to in both directions: no induction heads form, and no in-context learning score develops. The smeared-key models report the same thing from the other side: with the trainable per-head smear, in-context learning does form for one-layer models, where it did not before, and it forms earlier for two-layer and larger models. The paper draws from this that the experiment suggests induction heads are the minimal mechanism for greatly increased in-context learning, while cautioning that one should not make too strong an inference about large models on this evidence.
+
+## Explanations
+
+The explanation [[olsson2022induction]] gives for how an induction head is built is the two-head circuit: a previous token head copies information from the previous token into each token, and the induction head's query-key circuit K-composes with it, so that the induction head compares the present token with the token that preceded each earlier position and attends where the two match. A copying circuit with a positive eigenvalue then raises the logit of the attended token. This is the most basic form the paper describes, established on a single reverse-engineered two-layer attention-only head; for the heads with more complex behaviour the paper says reverse engineering is beyond it and hypothesises that they use more complex QK terms and match more abstract features.
+
+What would tell the explanations apart is causal evidence at scale. The ablations are the causal evidence the paper has, and they exist only for the small models, where they show, [[olsson2022induction]] report, that "almost all" of the in-context learning comes from the heads that score as induction heads. For models with MLPs the ablation cannot separate the roles of the two layer types, and the paper says the evidence there is only suggestive; for large models the evidence stays correlational.
+
+## How robust is it?
+
+The score jump is robust to the choice of token indices, and, as [[olsson2022induction]] check, the phase change develops in the same way in the small models trained on a different dataset (internet books only). It is not a scheduled artifact: the window does not coincide with the learning-rate schedule, the warm-up or a reduction of weight decay, and the weight-decay reduction in the small models happens beyond the range in which the phase change occurs. The pattern holds across model sizes and architectures, with the one-layer model the exception. The paper notes that in practice heads do not exhibit the two properties perfectly and that its measurements give a continuum, with a clear subset of heads that show them much more than random chance.
+
+## What is not understood
+
+Three curiosities are left unexplained by [[olsson2022induction]]. The in-context learning score is roughly constant across model sizes once the phase change has happened, which the authors call surprising. The order in which the loss decreases across token indices switches at the phase change, and why is not known. And models above 16 layers start to show a small number of heads that score well on prefix search but get a negative score on copying, so they are not induction heads; the authors name these "anti-copying prefix-search" heads and leave the question open. The authors also note that other composition mechanisms may form at the same time as induction heads, so the heads may not be the only mechanism.
