@@ -16,9 +16,7 @@ review: draft
 Eight tasks are reported in which a language model, prompted with a few examples, performs at chance over several orders of magnitude of training compute and then rises to well above random at a specific scale. On 3-digit addition and subtraction, GPT-3 is close to zero until $2\cdot 10^{22}$ training FLOPs (13B parameters), and LaMDA close to zero until $10^{23}$ training FLOPs (68B parameters). Similar jumps appear for transliterating from the International Phonetic Alphabet, recovering a word from its scrambled letters, and Persian question answering. TruthfulQA rises above random first for Gopher, at $5\cdot 10^{23}$ training FLOPs (280B parameters). MMLU rises above guessing for GPT-3, Gopher and Chinchilla at $3\text{–}5\cdot 10^{23}$ training FLOPs (70B–280B parameters). Word in Context rises above random when PaLM reaches $2.5\cdot 10^{24}$ training FLOPs (540B parameters). The curves are collected in Figure 2 of [[wei2022emergent]], which takes them from the work each panel names.
 
 ```quote
-The ability to perform a task via few-shot prompting is emergent when a model has random performance until a certain scale, after which performance increases to well-above random.
-Figure 2 shows eight such emergent abilities spanning five language model families from various work.
-GPT-3 and LaMDA (Thoppilan et al., 2022) have close-to-zero performance for several orders of magnitude of training compute, before performance jumps to sharply above random at $2\cdot 10^{22}$ training FLOPs (13B parameters) for GPT-3, and $10^{23}$ training FLOPs (68B parameters) for LaMDA.
+The ability to perform a task via few-shot prompting is emergent when a language model achieves random performance until a certain scale, after which performance significantly increases to well-above random. [...] GPT-3 and LaMDA (Thoppilan et al., 2022) have close-to-zero performance for several orders of magnitude of training compute, before performance jumps to sharply above random at $2\cdot 10^{22}$ training FLOPs (13B parameters) for GPT-3, and $10^{23}$ training FLOPs (68B parameters) for LaMDA.
 ```
 
 ## Method
