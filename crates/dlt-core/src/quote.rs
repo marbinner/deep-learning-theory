@@ -260,8 +260,7 @@ pub fn text_of_page(html: &str) -> String {
                 out.push('\n');
             }
         } else if name == "math" {
-            // The marks of a formula inside a formula would close it.
-            let formula = attribute(tag, "alttext").unwrap_or_default().replace('$', "");
+            let formula = within(&attribute(tag, "alttext").unwrap_or_default());
             let display = attribute(tag, "display").is_some_and(|value| value == "block");
             let marks = if display { "$$" } else { "$" };
             out.push_str(marks);
@@ -295,6 +294,27 @@ pub fn text_of_page(html: &str) -> String {
     }
     tidy.push('\n');
     tidy
+}
+
+/// A formula of a page as it stands between dollar signs. Where it has dollar signs of its
+/// own, around mathematics inside its text, they become `\(` and `\)`: a dollar sign inside
+/// the formula would close it.
+fn within(formula: &str) -> String {
+    if formula.matches('$').count() % 2 == 1 {
+        return formula.replace('$', "");
+    }
+    let mut out = String::with_capacity(formula.len());
+    let mut open = false;
+    for c in formula.chars() {
+        match c {
+            '$' => {
+                out.push_str(if open { "\\)" } else { "\\(" });
+                open = !open;
+            }
+            c => out.push(c),
+        }
+    }
+    out
 }
 
 /// Text between two tags as it goes into the text of the paper: on one line, and with a
@@ -424,7 +444,7 @@ minimum-norm interpolator is <math display="block" alttext="\sigma^{2}\frac{n}{p
         let text = text_of_page(PAGE);
         assert_eq!(
             text,
-            "## 1 Introduction\n\n###### Theorem 1.\n\nLet $X\\in{\\mathbb{R}}^{n\\times p}$ have independent standard normal entries & let the noise have variance $\\sigma^{2}$. Then the risk of the minimum-norm interpolator is $$\\sigma^{2}\\frac{n}{p-n-1}$$ whenever the model is over-parameterized.\n\nIt follows that the risk falls again — a second descent. Training cost \\$5 for $\\text{each k}$ run.\n"
+            "## 1 Introduction\n\n###### Theorem 1.\n\nLet $X\\in{\\mathbb{R}}^{n\\times p}$ have independent standard normal entries & let the noise have variance $\\sigma^{2}$. Then the risk of the minimum-norm interpolator is $$\\sigma^{2}\\frac{n}{p-n-1}$$ whenever the model is over-parameterized.\n\nIt follows that the risk falls again — a second descent. Training cost \\$5 for $\\text{each \\(k\\)}$ run.\n"
         );
     }
 
