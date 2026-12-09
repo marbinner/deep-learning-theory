@@ -14,10 +14,10 @@ frameworks: ["[[Random matrix theory]]"]
 review: draft
 ---
 
-Let the $n$ training inputs be the rows of the design matrix $X \in \mathbb{R}^{n \times p}$, with [[isotropic features with independent entries]] and [[proportional asymptotics]] $p/n \to \gamma$. Then with probability one the empirical spectral distribution of the sample covariance $\hat\Sigma = X X^\top / n$ converges weakly to the [[Marchenko-Pastur distribution]] $\mu_\gamma$: its density lives on the interval $[(1 - \sqrt{\gamma})^2,\, (1 + \sqrt{\gamma})^2]$, and it carries a point mass of $1 - 1/\gamma$ at $x = 0$ when $\gamma > 1$. The result is about the inputs alone; it holds whatever the labels are.
+Let the $n$ training inputs be the rows of the design matrix $X \in \mathbb{R}^{n \times p}$, with [[isotropic features with independent entries]] and [[proportional asymptotics]] $p/n \to \gamma$. Then with probability one the empirical spectral distribution of the sample covariance $\hat\Sigma = X^\top X / n$ converges weakly to the [[Marchenko-Pastur distribution]] $\mu_\gamma$: its density lives on the interval $[(1 - \sqrt{\gamma})^2,\, (1 + \sqrt{\gamma})^2]$, and it carries a point mass of $1 - 1/\gamma$ at $x = 0$ when $\gamma > 1$. The result is about the inputs alone; it holds whatever the labels are.
 
 > [!notation]
-> - $\hat\Sigma$ — the sample covariance $X X^\top / n$ of the training inputs.
+> - $\hat\Sigma$ — the sample covariance $X^\top X / n$ of the training inputs.
 
 ```quote
 Consider a $p\times m$ random matrix $X$ with independent entries that have zero mean and unit variance. The limiting distribution of eigenvalues $\lambda_{i}(W)$ of the sample covariance matrix $W=\frac{1}{m}XX^{\mathsf{T}}$ is determined by the celebrated Marchenko-Pastur law [36]. This result is valid in the regime where the dimensions of $X$ increase to infinity but the aspect ratio converges to a constant, i.e. $p\to\infty$ and $p/m\to\lambda\in(0,\infty)$. Then, with probability $1$, the empirical spectral distribution of the $p\times p$ matrix $W$ converges weakly to a deterministic distribution that is now called the Marchenko-Pastur law with parameter $\lambda$.

@@ -8,7 +8,7 @@ models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Let the $n$ training inputs of a [[linear model with additive noise|linear regression]] be the rows of the design matrix $X \in \mathbb{R}^{n \times p}$, with [[isotropic features with independent entries]] and [[proportional asymptotics]] $p/n \to \gamma$, and let $\hat\Sigma = X X^\top / n$ be the sample covariance of the inputs. The **Marchenko–Pastur distribution** with parameter $\gamma$, written $\mu_\gamma$, is the limit of the empirical spectral distribution of $\hat\Sigma$ in the limit $n \to \infty$. Its density away from the origin is
+Let the $n$ training inputs of a [[linear model with additive noise|linear regression]] be the rows of the design matrix $X \in \mathbb{R}^{n \times p}$, with [[isotropic features with independent entries]] and [[proportional asymptotics]] $p/n \to \gamma$, and let $\hat\Sigma = X^\top X / n$ be the sample covariance of the inputs. The **Marchenko–Pastur distribution** with parameter $\gamma$, written $\mu_\gamma$, is the limit of the empirical spectral distribution of $\hat\Sigma$ in the limit $n \to \infty$. Its density away from the origin is
 
 $$g_\gamma(x) = \frac{1}{2\pi\gamma x}\sqrt{\big[(\gamma_+ - x)(x - \gamma_-)\big]_+}, \qquad \gamma_\pm = (1 \pm \sqrt{\gamma})^2 ,$$
 
