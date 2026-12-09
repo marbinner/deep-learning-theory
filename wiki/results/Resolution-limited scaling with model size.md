@@ -6,17 +6,22 @@ kind: theorem
 provenance: published
 source: "[[bahri2024explaining]]"
 locator: "Theorem 3"
-assumes: ["[[Data on a smooth manifold]]"]
+assumes: ["[[Data on a smooth manifold]]", "[[Agreement with the target at as many sampled points as parameters]]", "[[More samples than parameters]]"]
+independent-of: [architecture, initialization, algorithm]
 uses: ["[[Resolution-limited scaling]]"]
 about: ["[[Neural scaling laws]]"]
 review: draft
 ---
 
-Assume [[Data on a smooth manifold]] and that the model agrees with the target at $p$ points sampled independently from the manifold, where $p$ is the number of parameters of the model. Then the test loss is bounded by
+Assume [[Data on a smooth manifold]] and [[agreement with the target at as many sampled points as parameters]]: the model equals the target at $p$ points sampled independently from the manifold, where $p$ is the number of parameters of the model. The source takes these points from a training set with [[more samples than parameters]]. Then the test loss is bounded by
 
 $$R(p) = O\!\left(p^{-1/d}\right),$$
 
-with a constant that depends on the Lipschitz constants of the model, the target and the loss but not on $p$. This is [[Resolution-limited scaling]] with exponent $1/d$.
+with a constant that depends on the Lipschitz constants of the model, the target and the loss but not on $p$. The bound is the power law of [[Resolution-limited scaling]] with exponent $1/d$.
+
+```quote
+If we construct a sufficiently smooth estimator for $\mathcal{F}$ by interpolating among $P$ randomly chosen points from the (arbitrarily large) training set, then by the argument above the loss will be bounded by $\mathcal{O}(P^{-1/d})$. [...] Let $L(f)$, $f$ and $\mathcal{F}$ be Lipschitz with constants $K_{L}$, $K_{f}$, and $K_{\mathcal{F}}$. Further let $f(x)=\mathcal{F}(x)$ for $P$ points sampled i.i.d from $\mathcal{M}_{d}$ then $L(P)=\mathcal{O}\left(K_{L}\textrm{max}{(K_{f},K_{\mathcal{F}})}P^{-1/d}\right)$.
+```
 
 ## Proof
 
