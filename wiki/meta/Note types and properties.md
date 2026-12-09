@@ -109,7 +109,7 @@ The values of `status` for articles:
 |---|---|---|
 | `rigor` | result | How the result is known: `proved`, `heuristic` (a derivation that is not rigorous, such as a replica calculation) or `empirical`. Required. |
 | `kind` | result | What a proved result is called: `theorem` (the default), `proposition`, `lemma` or `corollary`. |
-| `kind` | definition | What the definition defines: `object`, `quantity`, `property` or `procedure`. See [What a definition defines](#What a definition defines). A definition without it gets a warning. |
+| `kind` | definition | What the definition defines: `object`, `quantity`, `property` or `procedure`. See [What a definition defines](#What a definition defines). A definition without it is an error. |
 | `axis` | assumption, definition | The part of the setup that the note restricts: `data`, `target`, `architecture`, `initialization`, `objective`, `algorithm`, `regime` or `trajectory`. See [The setting of a statement](#The setting of a statement). An assumption has one, unless it only lists other conditions. |
 | `independent-of` | result, conjecture | The parts of the setup on which the statement does not depend: it holds whatever is chosen there. Not on an empirical result. |
 | `unreported` | result | The parts of the setup that the source of an empirical result does not report. |
@@ -154,7 +154,7 @@ Where two parts could claim a condition:
 
 **A condition is a note with an `axis`.**
 
-- An **assumption** is one condition, and its `axis` names the part of the setup that it restricts. It names two parts where the condition is joint by nature. An assumption that would name three is several conditions, and the linter warns about it.
+- An **assumption** is one condition, and its `axis` names the part of the setup that it restricts. It names two parts where the condition is joint by nature. An assumption that would name three is several conditions, and the linter rejects it: write each as a note of its own. An assumption with no `axis` that is not a named set of conditions is an error too.
 - A **definition** of something a setup is built from, such as a network, an estimator, a task or an initialization, names in `axis` each part of the setup that it fixes. A result that holds for the minimum-norm least squares estimator is then under the definition of that estimator, and nobody writes an assumption that repeats the definition.
 - **The setup of an experiment** is made of conditions of the same kind. The dataset is a condition on the `data`, the optimizer on the `algorithm`, the loss on the `objective`. Each is a short note, written once and named by every result that was observed with it: a definition with an `axis` for a thing that has a name, such as a dataset, an optimizer or a loss, and an assumption for a condition on one, such as label noise or a learning rate below a bound. A statement gives the numbers of one experiment, such as a learning rate or a number of epochs, in its text.
 - An assumption without an `axis` is a **named set of conditions**: the standing assumptions of a paper, or a model with everything it fixes. It restricts nothing itself, and names at least two conditions in `assumes` or links to them in its statement.

@@ -621,7 +621,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             (!value.is_empty() && value != "[]") || lines.get(at + 1).is_some_and(|next| next.trim_start().starts_with("- "))
         });
         if !written {
-            diags.push(Diagnostic::warning(
+            diags.push(Diagnostic::error(
                 "no-axis",
                 &note.display_path,
                 Some(1),
