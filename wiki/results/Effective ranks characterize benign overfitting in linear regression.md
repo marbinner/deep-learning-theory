@@ -6,8 +6,10 @@ kind: theorem
 provenance: published
 source: "[[bartlett2020benign]]"
 locator: "Theorem 4"
-assumes: ["[[Sub-Gaussian linear regression]]"]
-uses: ["[[Effective rank of a covariance]]", "[[Minimum-norm least squares estimator]]", "[[Out-of-sample prediction risk]]"]
+assumes: ["[[Sub-Gaussian linear regression]]", "[[More parameters than samples]]", "[[Linear regression (definition)]]", "[[No explicit regularization]]", "[[Minimum-norm least squares estimator]]"]
+independent-of: [initialization]
+uses: ["[[Effective rank of a covariance]]"]
+quantity: ["[[Out-of-sample prediction risk]]"]
 explains: ["[[Benign overfitting]]"]
 models: ["[[Linear regression]]"]
 review: draft
@@ -60,5 +62,6 @@ In [[bartlett2020benign]], Section 5. The upper bound combines Lemmas 11 and 17 
 
 - The source calls a sequence of covariances $\Sigma_n$ *benign* when $r_0(\Sigma_n)/n \to 0$, $k_n^\star/n \to 0$ and $n/s_{k_n^\star}(\Sigma_n) \to 0$ (Section 3.1).
 - The theorem is non-asymptotic: $n$, $p$ and the covariance are fixed, and the bounds hold with the stated probability.
+- The predictor is linear and is fitted by least squares with [[no explicit regularization]], as in [[Linear regression (definition)|linear regression]] with the Hilbert space $\mathbb{H}$ in place of $\mathbb{R}^p$. That there are [[more parameters than samples]] follows from the last assumption of the source's Definition 1. The estimator is given in closed form, so nothing is initialized.
 - The source writes `R_k` for $s_k$ and `\lambda_i` for $\nu_i$. It states the result for a separable Hilbert space; the finite-dimensional case is included.
 - The conditional mean of the label must be linear in the input. The source lists the misspecified case as an open problem.
