@@ -804,7 +804,7 @@ mod tests {
         // or in an assumption that it holds under.
         fixture.write(
             "assumptions/A setting.md",
-            "---\ntype: assumption\nsummary: A setting.\nmodels: [\"[[A model]]\"]\nreview: draft\n---\nThe data is as the model says.\n",
+            "---\ntype: assumption\naxis: data\nsummary: A setting.\nmodels: [\"[[A model]]\"]\nreview: draft\n---\nThe data is as the model says.\n",
         );
         fixture.write(
             "results/A bound.md",
@@ -826,7 +826,7 @@ mod tests {
     #[test]
     fn a_new_statement_keeps_the_words_of_its_source() {
         // A definition, which is asked for the words of its source and for nothing else.
-        const STATEMENT: &str = "---\ntype: definition\nsummary: A term.\nsource: \"[[smith2020result]]\"\nlocator: \"Definition 1\"\nreview: draft\n---\nA sample is good if the bound holds for it.\n";
+        const STATEMENT: &str = "---\ntype: definition\nkind: quantity\nsummary: A term.\nsource: \"[[smith2020result]]\"\nlocator: \"Definition 1\"\nreview: draft\n---\nA sample is good if the bound holds for it.\n";
         let added = || vec![file("wiki/definitions/A term.md", Status::Added, None)];
         // The paper is on arXiv, where the tool can read it, and the statement quotes nothing.
         let fixture = Fixture::new("quote-none");

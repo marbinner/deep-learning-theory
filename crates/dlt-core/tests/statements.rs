@@ -50,11 +50,11 @@ impl Fixture {
         );
         fixture.write(
             "definitions/Risk.md",
-            "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+            "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
         );
         fixture.write(
             "assumptions/Gaussian inputs.md",
-            "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
+            "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
         );
         fixture
     }
@@ -167,7 +167,7 @@ fn embeds_stand_alone_and_name_statements() {
     let fixture = Fixture::new("nested");
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe risk.\n\n![[Gaussian inputs]]\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe risk.\n\n![[Gaussian inputs]]\n",
     );
     assert_eq!(fixture.codes(), vec!["nested-embed"]);
 }
@@ -289,7 +289,7 @@ fn a_statement_keeps_the_words_of_its_source() {
     let fixture = Fixture::new("quote-sourceless");
     fixture.write(
         "definitions/Risk.md",
-        &format!("---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n\n```quote\n{WORDS}\n```\n"),
+        &format!("---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n\n```quote\n{WORDS}\n```\n"),
     );
     assert_eq!(fixture.codes(), vec!["bad-quote"]);
 }
@@ -451,12 +451,12 @@ fn a_checked_page_names_who_checked_it() {
     let fixture = Fixture::new("checked-draft");
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\nchecked-by: Ada\n---\nThe **risk** is the expected loss.\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\nchecked-by: Ada\n---\nThe **risk** is the expected loss.\n",
     );
     assert_eq!(fixture.codes(), vec!["bad-review"]);
 
     // A page that has been checked says by whom.
-    let checked = "---\ntype: definition\nsummary: Expected loss.\nreview: source-checked\nchecked-by: Ada Lovelace\n---\nThe **risk** is the expected loss.\n";
+    let checked = "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: source-checked\nchecked-by: Ada Lovelace\n---\nThe **risk** is the expected loss.\n";
     let fixture = Fixture::new("checked-anonymous");
     fixture.write("definitions/Risk.md", &checked.replace("checked-by: Ada Lovelace\n", ""));
     assert_eq!(fixture.codes(), vec!["bad-review"]);
@@ -481,11 +481,11 @@ fn dependencies_between_statements_must_not_loop() {
     let fixture = Fixture::new("cycle");
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected [[loss]].\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected [[loss]].\n",
     );
     fixture.write(
         "definitions/Loss.md",
-        "---\ntype: definition\nsummary: Pointwise error.\nreview: draft\n---\nThe **loss** is what the [[risk]] averages.\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Pointwise error.\nreview: draft\n---\nThe **loss** is what the [[risk]] averages.\n",
     );
     let (_, an) = fixture.analyze();
     let errors: Vec<&str> = an
@@ -546,7 +546,7 @@ fn with_notation(name: &str) -> Fixture {
     );
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss.\n\n> [!notation]\n> - $h$ — a predictor.\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss.\n\n> [!notation]\n> - $h$ — a predictor.\n",
     );
     fixture.write(
         "results/Key lemma.md",
@@ -611,7 +611,7 @@ fn marks_on_a_symbol_need_no_declaration_of_their_own() {
     let fixture = with_notation("marks");
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss, and $h^\\star$ is the predictor of least risk.\n\n> [!notation]\n> - $h$ — a predictor.\n> - $h^\\star$ — the predictor of least risk.\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** $R$ of a predictor $h$ is its expected loss, and $h^\\star$ is the predictor of least risk.\n\n> [!notation]\n> - $h$ — a predictor.\n> - $h^\\star$ — the predictor of least risk.\n",
     );
     fixture.write(
         "concepts/Article.md",
@@ -637,7 +637,7 @@ fn wiki_wide_symbols_cannot_be_redefined() {
     let fixture = with_notation("reserved");
     fixture.write(
         "assumptions/Gaussian inputs.md",
-        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe $n$ inputs are standard normal.\n\n> [!notation]\n> - $n$ — the dimension.\n",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe $n$ inputs are standard normal.\n\n> [!notation]\n> - $n$ — the dimension.\n",
     );
     assert_eq!(fixture.codes(), vec!["reserved-symbol"]);
 }
@@ -647,7 +647,7 @@ fn one_symbol_has_one_meaning_on_a_page() {
     let fixture = with_notation("clash");
     fixture.write(
         "assumptions/Gaussian inputs.md",
-        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are normal with bandwidth $h$.\n\n> [!notation]\n> - $h$ — the bandwidth.\n",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are normal with bandwidth $h$.\n\n> [!notation]\n> - $h$ — the bandwidth.\n",
     );
     // The theorem builds on both declarations, and the article embeds the theorem.
     let (_, an) = fixture.analyze();
@@ -813,7 +813,7 @@ fn two_notes_cannot_share_a_web_address_through_their_other_names() {
     let fixture = Fixture::new("addresses");
     let risk = |aliases: &str| {
         format!(
-            "---\ntype: definition\naliases: [{aliases}]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n"
+            "---\ntype: definition\nkind: quantity\naliases: [{aliases}]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n"
         )
     };
     // Other names are fine as long as each leads to one note.
@@ -975,7 +975,7 @@ fn a_hub_has_a_symbol_of_its_own() {
     // Only a hub has one.
     fixture.write(
         "definitions/Risk.md",
-        "---\ntype: definition\nsummary: Expected loss.\nsymbol: 'R'\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nsymbol: 'R'\nreview: draft\n---\nThe **risk** is the expected loss.\n",
     );
     assert_eq!(fixture.codes(), ["unknown-property"]);
 }
@@ -1001,4 +1001,233 @@ fn the_sidebar_names_notes_and_pages_of_the_site() {
     let (_, an) = fixture.analyze_with(section(vec![NavItem::Note("Nothing".to_string()), page("nothing")]));
     let found: Vec<_> = an.diagnostics.iter().map(|d| (d.code, d.path.as_str())).collect();
     assert_eq!(found, [("unknown-nav-item", "site.yaml"), ("unknown-nav-item", "site.yaml")]);
+}
+
+#[test]
+fn a_condition_says_which_part_of_the_setup_it_restricts() {
+    use dlt_core::model::Axis;
+    use dlt_core::setting;
+
+    const ASSUMPTION: &str = "---\ntype: assumption\nsummary: A condition.\nreview: draft\n---\n";
+    let assumption = |axis: &str, text: &str| ASSUMPTION.replace("review:", &format!("{axis}review:")) + text + "\n";
+
+    // An assumption names the part of the setup that it restricts.
+    let fixture = Fixture::new("axes");
+    // A note that nothing links to yet is reported too, and is not what is tested here.
+    let found = |an: &Analysis| -> Vec<&'static str> { an.diagnostics.iter().map(|d| d.code).filter(|code| *code != "orphan").collect() };
+    let codes = || found(&fixture.analyze().1);
+    fixture.write("assumptions/Small steps.md", &assumption("", "The learning rate is small."));
+    assert_eq!(codes(), ["no-axis"]);
+    fixture.write(
+        "assumptions/Small steps.md",
+        &assumption("axis: optimizer\n", "The learning rate is small."),
+    );
+    assert_eq!(codes(), ["bad-value"]);
+    fixture.write(
+        "assumptions/Small steps.md",
+        &assumption("axis: algorithm\n", "The learning rate is small."),
+    );
+    assert!(codes().is_empty());
+    let (vault, _) = fixture.analyze();
+    assert_eq!(vault.notes[index(&vault, "Small steps")].axes, [Axis::Algorithm]);
+    assert_eq!(vault.notes[index(&vault, "Gaussian inputs")].axes, [Axis::Data]);
+
+    // One that is joint by nature names two parts, and one that names more is several conditions.
+    fixture.write(
+        "assumptions/Separable data.md",
+        &assumption("axis: [data, target]\n", "Some weight vector classifies every example correctly."),
+    );
+    assert!(codes().is_empty());
+    fixture.write(
+        "assumptions/Separable data.md",
+        &assumption(
+            "axis: [data, target, objective]\n",
+            "Some weight vector classifies every example correctly.",
+        ),
+    );
+    assert_eq!(codes(), ["bundled-assumption"]);
+    fixture.write(
+        "assumptions/Separable data.md",
+        &assumption("axis: [data, data]\n", "Some weight vector classifies every example correctly."),
+    );
+    assert_eq!(codes(), ["bad-value"]);
+    fixture.write(
+        "assumptions/Separable data.md",
+        &assumption("axis: [data, target]\n", "Some weight vector classifies every example correctly."),
+    );
+
+    // A note that only lists conditions is a named set of them and restricts nothing itself.
+    // What holds under it holds under each of them.
+    fixture.write(
+        "assumptions/Standing setup.md",
+        &assumption("", "The source assumes [[small steps]] and [[Gaussian inputs]] throughout."),
+    );
+    fixture.write(
+        "results/Key lemma.md",
+        &(RESULT
+            .replace("rigor: proved\n", "rigor: proved\nkind: lemma\n")
+            .replace("Theorem 1", "Lemma 2")
+            + "Under the [[standing setup]], the [[risk]] is bounded.\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(found(&an).is_empty(), "{:?}", an.diagnostics);
+    let (lemma, standing) = (index(&vault, "Key lemma"), index(&vault, "Standing setup"));
+    assert!(setting::is_named_setting(&vault, &an.relations, standing));
+    let held = setting::held(&an.relations, lemma);
+    let names: Vec<(&str, Option<&str>)> = held
+        .iter()
+        .map(|h| {
+            (
+                vault.notes[h.note].name.as_str(),
+                h.through.map(|via| vault.notes[via].name.as_str()),
+            )
+        })
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("Standing setup", None),
+            ("Gaussian inputs", Some("Standing setup")),
+            ("Small steps", Some("Standing setup"))
+        ]
+    );
+    let on_data: Vec<usize> = setting::on_axis(&vault, &held, Axis::Data).iter().map(|h| h.note).collect();
+    assert_eq!(on_data, [index(&vault, "Gaussian inputs")]);
+    assert!(setting::on_axis(&vault, &held, Axis::Target).is_empty());
+
+    // A definition says what it defines. One that defines a part of a setup has an axis, and
+    // a result can hold under it; a result is only phrased in terms of any other.
+    const DEFINITION: &str = "---\ntype: definition\nsummary: A term.\nreview: draft\n---\n";
+    let definition = |properties: &str, text: &str| DEFINITION.replace("review:", &format!("{properties}review:")) + text + "\n";
+    fixture.write(
+        "definitions/Linear network.md",
+        &definition("", "A **linear network** has no activation."),
+    );
+    assert_eq!(codes(), ["no-kind"]);
+    fixture.write(
+        "definitions/Linear network.md",
+        &definition("kind: thing\n", "A **linear network** has no activation."),
+    );
+    assert_eq!(codes(), ["bad-value"]);
+    fixture.write(
+        "definitions/Linear network.md",
+        &definition("kind: object\n", "A **linear network** has no activation."),
+    );
+    assert!(codes().is_empty());
+    let theorem = |properties: &str| {
+        RESULT.replace("review:", &format!("{properties}review:"))
+            + "With [[Gaussian inputs]], the [[risk]] is small.\n\n## Proof\n\nBy the [[key lemma]].\n"
+    };
+    fixture.write("results/Main theorem.md", &theorem("assumes: [\"[[Linear network]]\"]\n"));
+    let (_, an) = fixture.analyze();
+    assert_eq!(found(&an), ["wrong-link-type"], "{:?}", an.diagnostics);
+    let wrong = an.diagnostics.iter().find(|d| d.code == "wrong-link-type").unwrap();
+    assert!(wrong.message.contains("has no `axis`"), "{}", wrong.message);
+    fixture.write(
+        "definitions/Linear network.md",
+        &definition("kind: object\naxis: architecture\n", "A **linear network** has no activation."),
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(found(&an).is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(relation(&vault, &an, "Main theorem", "assumes", "Linear network"), Some(false));
+    let held = setting::held(&an.relations, index(&vault, "Main theorem"));
+    assert_eq!(setting::on_axis(&vault, &held, Axis::Architecture).len(), 1);
+    // A link to such a definition in the text is still a use of it: the statement may name it
+    // for another reason than to hold for it.
+    assert_eq!(relation(&vault, &an, "Main theorem", "uses", "Risk"), Some(true));
+    // A quantity is measured in a setup and is no part of one.
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nkind: quantity\naxis: objective\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+    );
+    assert_eq!(codes(), ["bad-property"]);
+    fixture.write(
+        "definitions/Risk.md",
+        "---\ntype: definition\nkind: quantity\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+    );
+
+    // A result says on which parts of the setup it does not depend. It cannot also hold under
+    // a condition on such a part, and an observation shows no such thing.
+    fixture.write(
+        "results/Main theorem.md",
+        &theorem("assumes: [\"[[Linear network]]\"]\nindependent-of: [initialization, regime]\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(found(&an).is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(
+        vault.notes[index(&vault, "Main theorem")].independent_of,
+        [Axis::Initialization, Axis::Regime]
+    );
+    fixture.write(
+        "results/Main theorem.md",
+        &theorem("assumes: [\"[[Linear network]]\"]\nindependent-of: [data]\n"),
+    );
+    let (_, an) = fixture.analyze();
+    assert_eq!(found(&an), ["axis-contradiction"], "{:?}", an.diagnostics);
+    let contradiction = an.diagnostics.iter().find(|d| d.code == "axis-contradiction").unwrap();
+    assert!(contradiction.message.contains("[[Gaussian inputs]]"), "{}", contradiction.message);
+    fixture.write("results/Main theorem.md", &theorem("independent-of: [trajectory]\n"));
+    assert_eq!(codes(), ["bad-value"]);
+    fixture.write("results/Main theorem.md", &theorem("unreported: [initialization]\n"));
+    assert_eq!(codes(), ["bad-property"]);
+    let finding = |properties: &str| {
+        theorem(properties)
+            .replace("rigor: proved", "rigor: empirical")
+            .replace("## Proof", "## Method")
+    };
+    fixture.write("results/Main theorem.md", &finding("unreported: [initialization]\n"));
+    assert!(codes().is_empty());
+    fixture.write("results/Main theorem.md", &finding("independent-of: [initialization]\n"));
+    assert_eq!(codes(), ["bad-property"]);
+    fixture.write("results/Main theorem.md", &theorem(""));
+
+    // Between two conditions, `implies` orders the conditions on one part of the setup: the
+    // stronger one names the weaker one.
+    fixture.write(
+        "assumptions/Sub-Gaussian inputs.md",
+        &assumption("axis: data\n", "The inputs have sub-Gaussian tails."),
+    );
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nimplies: [\"[[Sub-Gaussian inputs]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    let (vault, an) = fixture.analyze();
+    assert!(found(&an).is_empty(), "{:?}", an.diagnostics);
+    assert_eq!(
+        relation(&vault, &an, "Gaussian inputs", "implies", "Sub-Gaussian inputs"),
+        Some(false)
+    );
+    // Not across two parts of the setup, not in a circle, and not written a second time the
+    // other way round.
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nimplies: [\"[[Small steps]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    assert_eq!(codes(), ["implies-across-axes"]);
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nimplies: [\"[[Sub-Gaussian inputs]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+    );
+    fixture.write(
+        "assumptions/Sub-Gaussian inputs.md",
+        &assumption(
+            "axis: data\nimplies: [\"[[Gaussian inputs]]\"]\n",
+            "The inputs have sub-Gaussian tails.",
+        ),
+    );
+    assert_eq!(codes(), ["equivalent-conditions"]);
+    fixture.write(
+        "assumptions/Sub-Gaussian inputs.md",
+        &assumption(
+            "axis: data\ngeneralizes: [\"[[Gaussian inputs]]\"]\n",
+            "The inputs have sub-Gaussian tails.",
+        ),
+    );
+    assert_eq!(codes(), ["order-as-implies"]);
+    // A definition that is no part of a setup claims nothing, and nothing follows from it.
+    fixture.write(
+        "assumptions/Sub-Gaussian inputs.md",
+        &assumption("axis: data\nimplies: [\"[[Risk]]\"]\n", "The inputs have sub-Gaussian tails."),
+    );
+    assert_eq!(codes(), ["wrong-link-type"]);
 }

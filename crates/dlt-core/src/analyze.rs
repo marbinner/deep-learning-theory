@@ -5,9 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
 use crate::config::{Config, NavItem, SITE_PAGES, SitePage, site_page};
-use crate::model::{DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, article_keys, link_prop};
+use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, article_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
+use crate::setting;
 use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
 
 /// An item of the sidebar: a note, or a page that the site builds itself.
@@ -285,6 +286,28 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                                     kind.key()
                                 ),
                             ));
+                        } else if prop.conditions && kind == NoteType::Definition && !vault.notes[to].is_condition() {
+                            let instead = if prop.key == "assumes" {
+                                "name it in `uses` if the statement is only phrased in terms of it"
+                            } else {
+                                "a definition that is no part of a setup claims nothing, and nothing follows from it or implies it"
+                            };
+                            diags.push(Diagnostic::error(
+                                "wrong-link-type",
+                                &note.display_path,
+                                Some(link.line),
+                                format!(
+                                    "`{}` points to a definition only if the definition is a part of a setup, and [[{}]] has no `axis`: {instead}",
+                                    prop.key, link.target
+                                ),
+                            ));
+                        } else if prop.key == "implies" && note.kind == NoteType::Definition && !note.is_condition() {
+                            diags.push(Diagnostic::error(
+                                "wrong-link-type",
+                                &note.display_path,
+                                Some(link.line),
+                                "a definition claims nothing, so nothing follows from it: `implies` is for a definition only if it is a part of a setup, with an `axis`, and then orders it with other conditions".to_string(),
+                            ));
                         } else {
                             relations.insert((from, to, p), false);
                             if kind == NoteType::Paper {
@@ -558,6 +581,108 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 line,
                 format!("{what}: {} -> {}", names.join(" -> "), names[0]),
             ));
+        }
+    }
+
+    // Conditions. An assumption says which part of the setup it restricts, unless it is a
+    // named set of other conditions.
+    let implies = link_prop("implies");
+    for (i, note) in vault.notes.iter().enumerate() {
+        if note.kind != NoteType::Assumption || note.is_condition() || setting::is_named_setting(vault, &relations, i) {
+            continue;
+        }
+        // A value that is no part of a setup has been reported where the note was read.
+        let lines: Vec<&str> = note.raw.lines().skip(1).take_while(|line| *line != "---").collect();
+        let written = lines.iter().position(|line| line.starts_with("axis:")).is_some_and(|at| {
+            let value = lines[at]["axis:".len()..].trim();
+            (!value.is_empty() && value != "[]") || lines.get(at + 1).is_some_and(|next| next.trim_start().starts_with("- "))
+        });
+        if !written {
+            diags.push(Diagnostic::warning(
+                "no-axis",
+                &note.display_path,
+                Some(1),
+                format!(
+                    "an assumption says which part of the setup it restricts: add `axis:` with one of {}. A note that only lists other conditions needs none, and names at least two of them in `assumes` or links to them in its statement",
+                    Axis::keys(&Axis::ALL)
+                ),
+            ));
+        }
+    }
+    // Between two conditions, `implies` orders the conditions on one part of the setup.
+    let mut stronger: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for r in relations.iter().filter(|r| r.prop == implies) {
+        let (from, to) = (&vault.notes[r.from], &vault.notes[r.to]);
+        if !from.is_condition() || !to.is_condition() {
+            continue;
+        }
+        stronger[r.from].push(r.to);
+        if !from.axes.iter().any(|axis| to.axes.contains(axis)) {
+            diags.push(Diagnostic::warning(
+                "implies-across-axes",
+                &from.display_path,
+                from.links[implies].first().map(|link| link.line),
+                format!(
+                    "this condition restricts the {} and [[{}]] the {}: between two conditions, `implies` says that every setup that meets the one meets the other, on the same part of the setup",
+                    Axis::keys(&from.axes),
+                    to.name,
+                    Axis::keys(&to.axes)
+                ),
+            ));
+        }
+    }
+    // The order of two conditions is written once, on the stronger one.
+    let generalizes = link_prop("generalizes");
+    for r in relations.iter().filter(|r| r.prop == generalizes) {
+        let (from, to) = (&vault.notes[r.from], &vault.notes[r.to]);
+        if from.is_condition() && to.is_condition() {
+            diags.push(Diagnostic::warning(
+                "order-as-implies",
+                &from.display_path,
+                from.links[generalizes].first().map(|link| link.line),
+                format!(
+                    "the order of two conditions is written once, as `implies` on the stronger one: take [[{}]] out of `generalizes` here and name this note in its `implies`",
+                    to.name
+                ),
+            ));
+        }
+    }
+    for cycle in find_cycles(&stronger) {
+        let names: Vec<&str> = cycle.iter().map(|&i| vault.notes[i].name.as_str()).collect();
+        let first = &vault.notes[cycle[0]];
+        diags.push(Diagnostic::warning(
+            "equivalent-conditions",
+            &first.display_path,
+            first.links[implies].first().map(|link| link.line),
+            format!(
+                "these conditions imply each other, so they are one condition under several names: {} -> {}. Keep one note and make the other names its aliases",
+                names.join(" -> "),
+                names[0]
+            ),
+        ));
+    }
+    // A statement does not depend on a part of the setup and hold under a condition on it.
+    for (i, note) in vault.notes.iter().enumerate() {
+        if note.independent_of.is_empty() && note.unreported.is_empty() {
+            continue;
+        }
+        let held = setting::held(&relations, i);
+        for (key, axes) in [("independent-of", &note.independent_of), ("unreported", &note.unreported)] {
+            for &axis in axes {
+                if let Some(condition) = setting::on_axis(vault, &held, axis).first() {
+                    let line = note.raw.lines().position(|l| l.starts_with(&format!("{key}:"))).map(|k| k + 1);
+                    diags.push(Diagnostic::warning(
+                        "axis-contradiction",
+                        &note.display_path,
+                        line,
+                        format!(
+                            "`{key}` lists `{}`, and the statement holds under [[{}]], which restricts it: take one of the two out",
+                            axis.key(),
+                            vault.notes[condition.note].name
+                        ),
+                    ));
+                }
+            }
         }
     }
 

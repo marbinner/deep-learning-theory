@@ -11,7 +11,7 @@ use serde_json::json;
 
 use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
-use dlt_core::model::{Diagnostic, NoteType, Severity};
+use dlt_core::model::{Axis, DEFINITION_KIND_VALUES, Diagnostic, NoteType, Severity};
 use dlt_core::vault::{Vault, norm};
 use dlt_site::{serve, site};
 
@@ -135,6 +135,13 @@ enum Command {
         kind: String,
         /// File name of the note (for papers, the citation key).
         name: Vec<String>,
+        /// For an assumption, or a definition of something a setup is built from: the part of
+        /// the setup that it restricts, as `dlt schema` lists them. Two are joined by a comma.
+        #[arg(long)]
+        axis: Option<String>,
+        /// For a definition: what it defines. One of object, quantity, property, procedure.
+        #[arg(long = "kind")]
+        defines: Option<String>,
     },
     /// Compare the work with the branch it is meant for: what a pull request of it adds, and
     /// whether it keeps the rules for a change. With `--description`, the text of the pull
@@ -149,6 +156,14 @@ enum Command {
     },
     /// Print the note graph as JSON.
     Graph,
+    /// Print the type system of the wiki: every type of note, every property with the notes
+    /// that may have it and the values it takes, every relation with where it starts and where
+    /// it leads, and the parts of a setup. The checks use the same tables.
+    Schema {
+        /// Print it as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Print a page with everything it depends on, as one Markdown file: the statements it
     /// shows written out, the definitions, assumptions and results that those rest on, the
     /// symbols, what is known on the subject and the references. Read it before changing the
@@ -933,7 +948,15 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::New { kind, name } => {
+        Command::Schema { json } => {
+            if *json {
+                println!("{}", serde_json::to_string_pretty(&dlt_core::schema::json())?);
+            } else {
+                print!("{}", dlt_core::schema::text());
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::New { kind, name, axis, defines } => {
             let (cfg, vault, an) = load(&cli)?;
             let creatable = |k: &NoteType| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta);
             // The type may be left out for a page that a hub plans: the hub says what it is.
@@ -973,6 +996,35 @@ fn run(cli: Cli) -> Result<ExitCode> {
             if let Some(w) = planned {
                 text = planned_properties(&text, w, &vault);
             }
+            // What a condition restricts and what a definition defines, if the command says so.
+            let mut axes: Vec<Axis> = Vec::new();
+            if let Some(list) = axis {
+                if !matches!(kind, NoteType::Assumption | NoteType::Definition) {
+                    bail!("`--axis` is for an assumption, or for a definition of something a setup is built from");
+                }
+                for key in list.split(',').map(str::trim).filter(|key| !key.is_empty()) {
+                    match Axis::from_key(key) {
+                        Some(axis) if !axes.contains(&axis) => axes.push(axis),
+                        Some(_) => {}
+                        None => bail!("\"{key}\" is no part of a setup; the parts are {}", Axis::keys(&Axis::ALL)),
+                    }
+                }
+                let line = match axes.as_slice() {
+                    [one] => format!("axis: {}", one.key()),
+                    several => format!("axis: [{}]", Axis::keys(several)),
+                };
+                text = set_property(&text, "axis", &line, "summary");
+            }
+            if let Some(defines) = defines {
+                if kind != NoteType::Definition {
+                    bail!("`--kind` says what a definition defines; the kind of a result is set in its file");
+                }
+                if dlt_core::model::value_label(&DEFINITION_KIND_VALUES, defines).is_none() {
+                    let known: Vec<&str> = DEFINITION_KIND_VALUES.iter().map(|(key, _)| *key).collect();
+                    bail!("\"{defines}\" is no kind of definition; the kinds are {}", known.join(", "));
+                }
+                text = set_property(&text, "kind", &format!("kind: {defines}"), "type");
+            }
             let target = cfg.vault_dir().join(kind.folder()).join(format!("{name}.md"));
             fs::create_dir_all(target.parent().expect("note path has a folder"))?;
             fs::write(&target, text)?;
@@ -991,6 +1043,36 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             if !vault.outline(kind).is_empty() {
                 println!("  sections to write: {}", vault.outline(kind).join(", "));
+            }
+            // A condition is written once: the ones that restrict the same part of the setup.
+            for axis in &axes {
+                let same: Vec<&str> = vault
+                    .notes
+                    .iter()
+                    .filter(|note| note.axes.contains(axis))
+                    .map(|note| note.name.as_str())
+                    .collect();
+                if !same.is_empty() {
+                    let shown = same.iter().take(60).copied().collect::<Vec<_>>().join("; ");
+                    let more = if same.len() > 60 {
+                        format!("; and {} more", same.len() - 60)
+                    } else {
+                        String::new()
+                    };
+                    println!(
+                        "  conditions on the {} that the wiki has, in case yours is one of them: {shown}{more}",
+                        axis.key()
+                    );
+                }
+            }
+            if kind == NoteType::Assumption && axes.is_empty() {
+                println!(
+                    "  an assumption says which part of the setup it restricts: set `axis` to one of {} (`dlt schema` says what each is)",
+                    Axis::keys(&Axis::ALL)
+                );
+            }
+            if kind == NoteType::Definition && defines.is_none() {
+                println!("  a definition says what it defines: set `kind` to one of object, quantity, property, procedure");
             }
             // The same thing under another name would be a duplicate.
             let alike = search::alike(&vault, &an, &name);
@@ -1044,6 +1126,32 @@ fn run(cli: Cli) -> Result<ExitCode> {
 
 /// Fills the properties of a template with what the hubs already say about a planned page:
 /// its description as the summary, and the hubs that list it as its home.
+/// A template with one property set: the line of `key` replaced, or the new line put after the
+/// line of the property `after` where the template has no line for `key`.
+fn set_property(template: &str, key: &str, line: &str, after: &str) -> String {
+    let mut dashes = 0;
+    let has = {
+        let mut dashes = 0;
+        template.lines().any(|text| {
+            dashes += usize::from(text == "---");
+            dashes == 1 && text.starts_with(&format!("{key}:"))
+        })
+    };
+    let mut out: Vec<String> = Vec::new();
+    for text in template.lines() {
+        dashes += usize::from(text == "---");
+        if dashes == 1 && has && text.starts_with(&format!("{key}:")) {
+            out.push(line.to_string());
+        } else {
+            out.push(text.to_string());
+            if dashes == 1 && !has && text.starts_with(&format!("{after}:")) {
+                out.push(line.to_string());
+            }
+        }
+    }
+    out.join("\n") + "\n"
+}
+
 fn planned_properties(template: &str, wanted: &dlt_core::analyze::Wanted, vault: &Vault) -> String {
     let quoted = |text: &str| format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""));
     let summary = wanted.gloss.as_deref().map(|gloss| {

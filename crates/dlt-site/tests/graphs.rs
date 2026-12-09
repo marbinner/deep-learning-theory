@@ -52,15 +52,15 @@ impl Site {
         );
         site.write(
             "definitions/Risk.md",
-            "---\ntype: definition\naliases: [Expected loss, RISK, Population risk]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
+            "---\ntype: definition\nkind: quantity\naliases: [Expected loss, RISK, Population risk]\nsummary: Expected loss.\nreview: draft\n---\nThe **risk** is the expected loss.\n",
         );
         site.write(
             "definitions/Margin.md",
-            "---\ntype: definition\nsummary: A distance.\nreview: draft\n---\nThe **margin** is a distance.\n",
+            "---\ntype: definition\nkind: quantity\nsummary: A distance.\nreview: draft\n---\nThe **margin** is a distance.\n",
         );
         site.write(
             "assumptions/Gaussian inputs.md",
-            "---\ntype: assumption\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
+            "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are standard normal.\n",
         );
         site.build("out", None);
         site
@@ -409,7 +409,7 @@ fn the_site_says_what_changed_last() {
     site.write("concepts/Article.md", &(article + "\nMore.\n"));
     site.write(
         "definitions/Width.md",
-        "---\ntype: definition\nsummary: A size.\nreview: draft\n---\nThe **width** is a size. See [[Article]].\n",
+        "---\ntype: definition\nkind: quantity\nsummary: A size.\nreview: draft\n---\nThe **width** is a size. See [[Article]].\n",
     );
     site.write(
         "concepts/Article.md",
@@ -558,7 +558,7 @@ fn the_site_says_what_is_known_and_in_which_setting() {
     // its statement says with a link.
     site.write(
         "assumptions/Gaussian inputs.md",
-        "---\ntype: assumption\nsummary: Inputs are Gaussian.\nmodels: [\"[[Toy model]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nmodels: [\"[[Toy model]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
     );
     // An observation and a conjecture in an architecture, and an observation that names no
     // setting. They are filed under the article, which does not show them.

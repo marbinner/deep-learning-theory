@@ -7,13 +7,14 @@ provenance: published
 source: "[[]]"
 locator:
 assumes: []
+independent-of: []
 uses: []
 models: []
 architectures: []
 review: draft
 ---
 
-State the result here, before any heading, in this wiki's notation: the setting, every assumption (as a link to its assumption note), and the conclusion. Link each defined term to its definition.
+State the result here, before any heading, in this wiki's notation: the setting, every condition it holds under (as a link to the note of the condition), and the conclusion. Link each defined term to its definition. A condition restricts one part of the setup: the data, the target, the architecture, the initialization, the objective, the algorithm or the regime. Name the conditions in the text or in `assumes`, and list under `independent-of` the parts on which the result does not depend. An empirical result lists under `unreported` the parts that its source does not report.
 
 <!-- Under the statement of a published result, keep the passage in which the source states it, copied from what `dlt source <key>` prints, with `[...]` for what you leave out. Delete this comment, and the block too if the source states it in no one passage:
 
