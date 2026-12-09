@@ -15,6 +15,7 @@ use dlt_core::vault::{Vault, norm};
 use dlt_site::{serve, site};
 
 mod change;
+mod search;
 mod verify;
 mod wasm;
 
@@ -67,6 +68,24 @@ enum Command {
         /// Show only the pages of this type, for example: phenomenon.
         #[arg(long = "type")]
         kind: Option<String>,
+    },
+    /// Find notes, planned pages, papers and figures by what you remember of them: a few words
+    /// of the name, an alias, the first letters, an author, or words of the text. Typing errors,
+    /// other endings and another order of the words are forgiven.
+    Search {
+        /// What to look for.
+        #[arg(required = true)]
+        words: Vec<String>,
+        /// Show only one type: a note type such as phenomenon, result or paper, or one of
+        /// page, statement, planned, figure and site.
+        #[arg(long = "type")]
+        kind: Option<String>,
+        /// Show at most this many.
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+        /// Print the matches as JSON.
+        #[arg(long)]
+        json: bool,
     },
     /// Create a note from its template: dlt new result "Name of the result". For a page that a
     /// hub plans, the name is enough: dlt new "Grokking".
@@ -165,6 +184,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             report(&vault, &an);
             Ok(if an.errors() > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
         }
+        Command::Search { words, kind, limit, json } => {
+            // A search shows no formula, and typesetting them all would take seconds.
+            dlt_core::math::leave_untypeset();
+            let (cfg, vault, an) = load(&cli)?;
+            search::run(&cfg, &vault, &an, &words.join(" "), kind.as_deref(), *limit, *json)?;
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Verify { papers } => {
             let cfg = Config::load(&cli.config)?;
             let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
@@ -192,7 +218,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!(
                 "wrote {} pages to {}",
-                vault.notes.len() + 10 + dlt_figures::all().len(),
+                vault.notes.len() + 11 + dlt_figures::all().len(),
                 out.display()
             );
             Ok(ExitCode::SUCCESS)
@@ -369,6 +395,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             if !vault.outline(kind).is_empty() {
                 println!("  sections to write: {}", vault.outline(kind).join(", "));
+            }
+            // The same thing under another name would be a duplicate.
+            let alike = search::alike(&vault, &an, &name);
+            if !alike.is_empty() {
+                println!("  closest to it by name; if it is one of these, delete the file and add an alias there:");
+                for line in alike {
+                    println!("    {line}");
+                }
             }
             println!("fill it in, then run `dlt check`");
             Ok(ExitCode::SUCCESS)

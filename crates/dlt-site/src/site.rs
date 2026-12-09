@@ -12,10 +12,12 @@ use crate::figures;
 use crate::graphs;
 use crate::history::{Change, History, Moment};
 use crate::page::{self, Ctx};
+use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::{Config, SITE_PAGES};
 use dlt_core::model::{LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault};
+use dlt_search::{Entry, Index};
 
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
 const STYLE: &str = include_str!("../assets/style.css");
@@ -38,8 +40,8 @@ const MARKER: &str = ".dlt-site";
 /// Where the script looks for the WebAssembly module.
 const MODULE: &str = "assets/dlt.wasm";
 
-/// What every page adds to the address of the stylesheet, the script and the module: a number
-/// that changes whenever one of the three does. A browser keeps such files for a while after
+/// What every page adds to the address of the stylesheet, the script, the module and the index
+/// of the search: a number that changes whenever one of them does. A browser keeps such files for a while after
 /// it has fetched them. A page that names the files it was written for is never shown with
 /// those of an earlier build, which can leave it in pieces.
 fn stamp_of(parts: &[&[u8]]) -> String {
@@ -57,7 +59,12 @@ fn stamp_of(parts: &[&[u8]]) -> String {
 /// they are shown as they were built, without controls.
 pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Option<&[u8]>) -> Result<()> {
     prepare(out)?;
-    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default()]);
+    // What the search looks through: as the index that the reader's browser is handed, and as
+    // a list for a program that searches in its own way.
+    let found = search::entries(vault, an);
+    let found_list = serde_json::to_string(&search_list(&found))?;
+    let index = Index::build(found).to_text();
+    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default(), index.as_bytes()]);
     let stamp = stamp.as_str();
     let write = |rel: &str, content: &[u8]| -> Result<()> {
         let path = out.join(rel);
@@ -142,6 +149,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
+    write("search/index.html", page::search(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
     write("authors/index.html", page::authors(&one_up).as_bytes())?;
@@ -185,7 +193,11 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         .as_bytes(),
     )?;
 
-    write("search.json", serde_json::to_string(&search_index(vault, an))?.as_bytes())?;
+    write("search.json", found_list.as_bytes())?;
+    write("search-index.txt", index.as_bytes())?;
+    if !cfg.base_url.is_empty() {
+        write("opensearch.xml", opensearch(cfg).as_bytes())?;
+    }
     write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
     write("llms-full.txt", llms_full(cfg, vault).as_bytes())?;
@@ -230,13 +242,6 @@ fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
-fn page_path(note: &Note) -> String {
-    match note.kind {
-        NoteType::Home => String::new(),
-        _ => format!("wiki/{}/", note.slug),
-    }
-}
-
 fn markdown_path(note: &Note) -> String {
     match note.kind {
         NoteType::Home => "home.md".to_string(),
@@ -244,37 +249,49 @@ fn markdown_path(note: &Note) -> String {
     }
 }
 
-fn search_index(vault: &Vault, an: &Analysis) -> Value {
-    let mut entries: Vec<Value> = vault
-        .notes
-        .iter()
-        .filter(|note| note.kind != NoteType::Home)
-        .map(|note| {
-            let title = if note.kind == NoteType::Paper {
-                format!("{}: {}", note.cite, note.title)
-            } else {
-                note.title.clone()
-            };
-            let kind = if note.kind.is_statement() {
-                note.statement_label()
-            } else {
-                note.kind.label()
-            };
-            json!({ "t": title, "a": note.aliases, "s": note.summary, "u": page_path(note), "k": kind })
-        })
-        .collect();
-    entries.extend(
-        SITE_PAGES
+/// Everything that can be found, for a program: what names it, what it is, and where it is.
+fn search_list(entries: &[Entry]) -> Value {
+    Value::Array(
+        entries
             .iter()
-            .map(|page| json!({ "t": page.title, "a": [], "s": page.about, "u": page.path, "k": "Page of the site" })),
-    );
-    entries.extend(dlt_figures::all().iter().map(|figure| {
-        json!({ "t": figure.title_text(), "a": [], "s": figure.about_text(), "u": format!("figures/{}/", figure.id), "k": figure.kind() })
-    }));
-    entries.extend(an.wanted.values().filter(|w| !w.listed_on.is_empty()).map(|w| {
-        json!({ "t": w.name, "a": [], "s": w.gloss.clone().unwrap_or_default(), "u": format!("wanted/#{}", w.slug), "k": "Not written yet" })
-    }));
-    Value::Array(entries)
+            .map(|entry| {
+                let mut listed = json!({
+                    "title": entry.title,
+                    "type": entry.key,
+                    "kind": entry.kind,
+                    "aliases": entry.aliases,
+                    "summary": entry.summary,
+                    "address": entry.address,
+                });
+                if !entry.file.is_empty() {
+                    listed["file"] = json!(entry.file);
+                }
+                listed
+            })
+            .collect(),
+    )
+}
+
+/// What lets a browser offer the search of the site from its address bar.
+fn opensearch(cfg: &Config) -> String {
+    let escape = |text: &str| {
+        text.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+    };
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <OpenSearchDescription xmlns=\"http://a9.com/-/spec/opensearch/1.1/\">\n\
+         <ShortName>{title}</ShortName>\n\
+         <Description>Search {title}</Description>\n\
+         <InputEncoding>UTF-8</InputEncoding>\n\
+         <Image width=\"32\" height=\"32\" type=\"image/png\">{base}assets/icon-32.png</Image>\n\
+         <Url type=\"text/html\" template=\"{base}search/?q={{searchTerms}}\"/>\n\
+         </OpenSearchDescription>\n",
+        title = escape(&cfg.title),
+        base = escape(&cfg.base_url),
+    )
 }
 
 /// The whole wiki as a typed graph, for tools and language models.
@@ -597,6 +614,10 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
         "- [graph.json]({base}graph.json): every note with its type, summary, status and typed links, every relation between statements, every declared symbol, and the list of planned pages\n"
     ));
     out.push_str(&format!(
+        "- [search.json]({base}search.json): everything that the search of the site finds, as a list to search in your own way: \
+         every note, planned page and figure with its title, its other names, its type, its summary, its address and its file in the repository\n"
+    ));
+    out.push_str(&format!(
         "- [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
          - [sitemap.xml]({base}sitemap.xml): the address of every page, with the day it was last changed\n\
          - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"
@@ -616,7 +637,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
              The wiki is written by people and by language models, through pull requests. An agent that can run commands, \
              read papers and open a pull request can write a page, or correct one: a contribution may be one word long. \
              Nothing has to be installed for it. In a checkout, `./dlt check` fetches the tool as a ready-made program \
-             and checks the wiki, and what the checks on a pull request find can be read without a token.\n\n\
+             and checks the wiki, and what the checks on a pull request find can be read without a token. \
+             `./dlt search <words>` finds a note, a planned page, a paper or a figure by a few words of its name or its text, \
+             with its file: the search of the site, in the checkout.\n\n\
              - [Repository]({repo}): the vault under `{vault}/`, and the `dlt` tool that checks it and builds this site\n\
              - [AGENTS.md]({raw}/{branch}/AGENTS.md): the rules for agents, and one contribution from start to pull request\n\
              - [Wanted pages]({base}wanted/): the pages that are planned and not written, each with its type; \

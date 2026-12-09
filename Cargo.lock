@@ -222,6 +222,7 @@ dependencies = [
  "dlt-core",
  "dlt-experiments",
  "dlt-figures",
+ "dlt-search",
  "dlt-site",
  "serde_json",
 ]
@@ -256,6 +257,10 @@ name = "dlt-graph"
 version = "0.1.0"
 
 [[package]]
+name = "dlt-search"
+version = "0.1.0"
+
+[[package]]
 name = "dlt-site"
 version = "0.1.0"
 dependencies = [
@@ -264,6 +269,7 @@ dependencies = [
  "dlt-experiments",
  "dlt-figures",
  "dlt-graph",
+ "dlt-search",
  "include_dir",
  "maud",
  "serde_json",
@@ -276,6 +282,7 @@ version = "0.1.0"
 dependencies = [
  "dlt-figures",
  "dlt-graph",
+ "dlt-search",
 ]
 
 [[package]]

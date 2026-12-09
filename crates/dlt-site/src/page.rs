@@ -159,6 +159,9 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
                 link rel="alternate" type="text/markdown" title="This page as Markdown" href=(markdown);
             }
             link rel="alternate" type="application/atom+xml" title={ (cfg.title) ": recent changes" } href={ (pre) "feed.xml" };
+            @if !cfg.base_url.is_empty() {
+                link rel="search" type="application/opensearchdescription+xml" title=(cfg.title) href={ (pre) "opensearch.xml" };
+            }
             @if let Some(structured) = &structured {
                 script type="application/ld+json" { (PreEscaped(structured)) }
             }
@@ -216,8 +219,11 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                         span.brand-mark aria-hidden="true" { "∇" }
                         span.brand-text { (cfg.title) }
                     }
-                    form.search role="search" autocomplete="off" {
-                        input #search-input type="search" placeholder="Search the wiki" aria-label="Search the wiki";
+                    // Without the script the form leads to the page of results, which says
+                    // where else every page is listed.
+                    form.search role="search" autocomplete="off" action={ (pre) "search/" } {
+                        input #search-input type="search" name="q" placeholder="Search the wiki" aria-label="Search the wiki"
+                            title="Search the wiki (press / to come here)";
                         ul #search-results hidden {}
                     }
                     nav.topnav aria-label="About the wiki" {
@@ -1672,6 +1678,58 @@ pub fn research(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, &Page::of("Original research", description, "research/"), main)
+}
+
+/// The page of results. The script fills it: it reads what is looked for from the address,
+/// so that a search is a link like any other.
+pub fn search(ctx: &Ctx) -> String {
+    let pre = ctx.prefix;
+    // What can be typed, each as a search that finds something in this wiki.
+    let examples = [
+        ("double descent", "a name, or a part of one"),
+        ("ntk", "the first letters of a name"),
+        (
+            "bening overfiting",
+            "typing errors are forgiven, and so are other endings and another order of the words",
+        ),
+        ("belkin 2019", "an author and a year, for a paper"),
+        ("maximum margin", "words of the text of a page"),
+    ];
+    let main = html! {
+        article.search-page {
+            header.page-head { h1.page-title { "Search" } }
+            form.search-form #search-form role="search" autocomplete="off" {
+                input #search-page-input type="search" name="q" autofocus
+                    placeholder="A name, its first letters, an author, or words of the text" aria-label="Search the wiki";
+            }
+            noscript {
+                p {
+                    "The search runs in your browser and needs its script. Without it, "
+                    a href={ (pre) "all/" } { "All pages" } " lists every page by type and "
+                    a href={ (pre) "wanted/" } { "Wanted pages" } " those that nobody has written."
+                }
+            }
+            div #search-page-results aria-live="polite" {
+                div.search-help {
+                    p {
+                        "The search looks through every page, statement, paper and figure of the wiki, and through the pages that are planned. "
+                        "What names a page counts most, then its headings and its summary, then its text."
+                    }
+                    ul {
+                        @for (query, what) in examples {
+                            li { a href={ "?q=" (query.replace(' ', "+")) } { (query) } ": " (what) "." }
+                        }
+                    }
+                    p {
+                        "In a checkout of the repository the same search is " code { "./dlt search <words>" }
+                        ", and " a href={ (pre) "search.json" } { "search.json" } " is the list that it looks through, for programs."
+                    }
+                }
+            }
+        }
+    };
+    let description = "Find a page, a statement, a paper or a figure by a few words of its name or its text. Typing errors are forgiven.";
+    layout(ctx, &Page::of("Search", description, "search/"), main)
 }
 
 pub fn not_found(ctx: &Ctx) -> String {

@@ -111,9 +111,50 @@ a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 }
 #search-results a { display: block; padding: 0.45rem 0.75rem; color: var(--fg); }
 #search-results li.active a, #search-results a:hover { background: var(--surface); text-decoration: none; }
-#search-results .kind { margin-left: 0.5rem; color: var(--muted); font-size: 0.8rem; }
+#search-results .kind { margin-left: 0.5rem; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
 #search-results .desc { display: block; overflow: hidden; color: var(--muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
 #search-results .empty { padding: 0.45rem 0.75rem; color: var(--muted); }
+#search-results .more a { border-top: 1px solid var(--border-soft); color: var(--link); font-size: 0.9rem; }
+
+/* What matched the search. The words are marked by weight where a list is dense, and by
+   colour where there is room. */
+mark { background: none; color: inherit; font-weight: 600; }
+.search-hits .where mark { background: var(--mark); font-weight: inherit; }
+/* Another name of a page, shown when that is the name that was typed. */
+.aka { color: var(--muted); }
+.aka::before { content: "("; }
+.aka::after { content: ")"; }
+
+/* ---- The page of results ---------------------------------------------------------- */
+
+/* The page has a search box of its own, so the one in the bar rests. */
+body:has(.search-page) .topbar .search { visibility: hidden; }
+.search-form input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.1rem;
+}
+.search-count { margin: 1rem 0 0.5rem; color: var(--muted); }
+.search-hint, .search-help { color: var(--muted); }
+.search-help { margin-top: 1rem; }
+.search-groups { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.75rem; font-size: 0.9rem; }
+.search-groups a { padding: 0.15rem 0.7rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--fg); white-space: nowrap; }
+.search-groups a:hover { background: var(--surface); text-decoration: none; }
+.search-groups a span { color: var(--muted); font-size: 0.8rem; }
+.search-groups a[aria-current] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.search-groups a[aria-current] span { color: inherit; }
+.search-hits { margin: 0; padding: 0; list-style: none; }
+.search-hits li { padding: 0.65rem 0; border-top: 1px solid var(--border-soft); }
+.search-hits .name { font-size: 1.05rem; }
+.search-hits .kind { margin-left: 0.4rem; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.search-hits p { margin: 0.2rem 0 0; }
+.search-hits .where { color: var(--muted); font-size: 0.85rem; }
 
 /* ---- A page that fills the window ------------------------------------------------- */
 

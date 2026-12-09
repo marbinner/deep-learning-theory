@@ -13,6 +13,7 @@ dlt-core = { path = "crates/dlt-core" }
 dlt-experiments = { path = "crates/dlt-experiments" }
 dlt-figures = { path = "crates/dlt-figures" }
 dlt-graph = { path = "crates/dlt-graph" }
+dlt-search = { path = "crates/dlt-search" }
 dlt-site = { path = "crates/dlt-site" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

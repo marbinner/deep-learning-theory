@@ -1,101 +1,3 @@
-// Search box: title, alias and summary matching over a small static index.
-(() => {
-  const prefix = document.body.dataset.prefix || "";
-  const input = document.getElementById("search-input");
-  const list = document.getElementById("search-results");
-  if (!input || !list) return;
-
-  let index = null;
-  let shown = [];
-  let active = -1;
-
-  const load = () =>
-    index
-      ? Promise.resolve(index)
-      : fetch(prefix + "search.json")
-          .then((response) => response.json())
-          .then((data) => (index = data));
-
-  // Lower is better; -1 means no match.
-  const rank = (entry, query) => {
-    const title = entry.t.toLowerCase();
-    const aliases = entry.a.map((alias) => alias.toLowerCase());
-    if (title === query || aliases.includes(query)) return 0;
-    if (title.startsWith(query)) return 1;
-    if (aliases.some((alias) => alias.startsWith(query))) return 2;
-    if (title.includes(query)) return 3;
-    if (aliases.some((alias) => alias.includes(query))) return 4;
-    if (entry.s.toLowerCase().includes(query)) return 5;
-    return -1;
-  };
-
-  const close = () => {
-    list.hidden = true;
-    list.replaceChildren();
-    shown = [];
-    active = -1;
-  };
-
-  const highlight = () => {
-    [...list.children].forEach((item, i) => item.classList.toggle("active", i === active));
-  };
-
-  const update = () => {
-    const query = input.value.trim().toLowerCase();
-    if (!query) return close();
-    load().then((entries) => {
-      shown = entries
-        .map((entry) => ({ entry, score: rank(entry, query) }))
-        .filter((hit) => hit.score >= 0)
-        .sort((a, b) => a.score - b.score || a.entry.t.localeCompare(b.entry.t))
-        .slice(0, 12)
-        .map((hit) => hit.entry);
-      active = shown.length ? 0 : -1;
-      list.replaceChildren(
-        ...(shown.length
-          ? shown.map((entry) => {
-              const item = document.createElement("li");
-              const link = document.createElement("a");
-              link.href = prefix + entry.u;
-              link.append(entry.t);
-              const kind = document.createElement("span");
-              kind.className = "kind";
-              kind.textContent = entry.k;
-              const description = document.createElement("span");
-              description.className = "desc";
-              description.textContent = entry.s;
-              link.append(kind, description);
-              item.append(link);
-              return item;
-            })
-          : [Object.assign(document.createElement("li"), { className: "empty", textContent: "No page matches." })]),
-      );
-      list.hidden = false;
-      highlight();
-    });
-  };
-
-  input.addEventListener("input", update);
-  input.addEventListener("focus", update);
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (!shown.length) return;
-      event.preventDefault();
-      active = (active + (event.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;
-      highlight();
-    } else if (event.key === "Escape") {
-      close();
-    }
-  });
-  input.form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (active >= 0) window.location.href = prefix + shown[active].u;
-  });
-  document.addEventListener("click", (event) => {
-    if (!input.form.contains(event.target)) close();
-  });
-})();
-
 // Cards: a preview for every link to a page and for every symbol in a formula. Each card is
 // a small file. The cards of what is on the screen or near it are fetched ahead of time, so
 // that a card is there as soon as the pointer is on its link.
@@ -406,6 +308,211 @@ const wasmModule = (() => {
     return answer.slice(3);
   };
   return { load, call };
+})();
+
+// Search. The engine is the tool's own, compiled to WebAssembly, so that the site finds what
+// `dlt search` finds. It is handed the index of the site once, when the reader first turns to
+// a search box, and answers each search with the list to show, as HTML.
+(() => {
+  const prefix = document.body.dataset.prefix || "";
+  const stamp = document.body.dataset.stamp || "";
+  const input = document.getElementById("search-input");
+  const list = document.getElementById("search-results");
+  const box = document.getElementById("search-page-input");
+  const results = document.getElementById("search-page-results");
+  if (!(input && list) && !(box && results)) return;
+
+  // Without the module, the names and the summaries are still looked through for the words as
+  // they were typed. The index begins with one line for each page, its parts between tabs.
+  const plain = (index) => {
+    const lines = index.split("\n");
+    const docs = lines.slice(2, 2 + Number(lines[1])).map((line) => line.split("\t"));
+    const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    return (request) => {
+      const asked = {};
+      request.split("\n").forEach((line) => (asked[line.slice(0, line.indexOf("="))] = line.slice(line.indexOf("=") + 1)));
+      const words = asked.q.toLowerCase().split(" ").filter(Boolean);
+      if (!words.length) return "";
+      const rank = ([title, , , group, , , summary, aliases]) => {
+        if (asked.in && group !== asked.in) return -1;
+        const name = (title + " " + aliases).toLowerCase();
+        if (words.every((word) => name.includes(word))) return name.startsWith(words[0]) ? 0 : 1;
+        return words.every((word) => (name + " " + summary.toLowerCase()).includes(word)) ? 2 : -1;
+      };
+      const page = asked.shape === "page";
+      const found = docs
+        .map((doc) => ({ doc, rank: rank(doc) }))
+        .filter((hit) => hit.rank >= 0)
+        .sort((a, b) => a.rank - b.rank || a.doc[0].length - b.doc[0].length);
+      const items = found
+        .slice(0, Number(asked.limit) || 8)
+        .map(({ doc: [title, kind, , , address, , summary] }) => {
+          const name = `<a href="${escape(asked.prefix + address)}"><span class="name">${escape(title)}</span>`;
+          const what = `<span class="kind">${escape(kind)}</span>`;
+          return page
+            ? `<li>${name}</a> ${what}<p class="desc">${escape(summary)}</p></li>`
+            : `<li>${name}${what}<span class="desc">${escape(summary)}</span></a></li>`;
+        })
+        .join("");
+      if (!page) return items || '<li class="empty">Nothing matches.</li>';
+      const count = `<p class="search-count">${found.length || "No"} results for <q>${escape(asked.q)}</q></p>`;
+      const note = '<p class="search-hint">Your browser did not load the search itself, so only whole words in names and summaries are found.</p>';
+      return count + `<ol class="search-hits">${items}</ol>` + note;
+    };
+  };
+
+  let engine = null;
+  const ready = () =>
+    engine ||
+    (engine = fetch(prefix + "search-index.txt?v=" + stamp)
+      .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))))
+      .then((index) =>
+        wasmModule
+          .load()
+          .then((wasm) => {
+            wasmModule.call(wasm, "search\nload\n" + index);
+            return (request) => wasmModule.call(wasm, "search\nfind\n" + request);
+          })
+          .catch(() => plain(index)),
+      )
+      .catch((error) => {
+        // An index that did not arrive is asked for again the next time.
+        engine = null;
+        throw error;
+      }));
+  const find = (query, options) =>
+    ready().then((ask) => ask(["q=" + query.replace(/\s+/g, " ").trim(), "prefix=" + prefix, ...options].join("\n")));
+
+  // The box at the top of every page: the best matches under it while the reader types.
+  if (input && list) {
+    let asked = 0;
+    let active = -1;
+    const links = () => [...list.querySelectorAll("a")];
+    const mark = () => links().forEach((link, i) => link.parentElement.classList.toggle("active", i === active));
+    const close = () => {
+      asked += 1;
+      list.hidden = true;
+      list.replaceChildren();
+      active = -1;
+    };
+    const show = (html) => {
+      list.innerHTML = html;
+      list.hidden = !html;
+      // Enter opens the first of them.
+      active = list.querySelector("li:not(.more) > a") ? 0 : -1;
+      mark();
+    };
+    const update = () => {
+      const query = input.value.trim();
+      if (!query) return close();
+      const mine = ++asked;
+      find(query, ["shape=menu", "limit=8"]).then(
+        (html) => mine === asked && show(html),
+        () => mine === asked && show('<li class="empty">The search could not be loaded.</li>'),
+      );
+    };
+    input.addEventListener("input", update);
+    input.addEventListener("focus", update);
+    // The index is on its way before the first letter is typed.
+    input.addEventListener("focus", () => ready().catch(() => {}), { once: true });
+    input.addEventListener("keydown", (event) => {
+      const found = links();
+      if ((event.key === "ArrowDown" || event.key === "ArrowUp") && found.length) {
+        event.preventDefault();
+        active = (active + (event.key === "ArrowDown" ? 1 : -1) + found.length) % found.length;
+        mark();
+        found[active].scrollIntoView({ block: "nearest" });
+      } else if (event.key === "Escape") {
+        close();
+      }
+    });
+    // Enter opens the match that is marked. With none, the form leads to the page of results.
+    input.form.addEventListener("submit", (event) => {
+      const chosen = links()[active];
+      if (chosen || !input.value.trim()) event.preventDefault();
+      if (chosen) window.location.href = chosen.href;
+    });
+    document.addEventListener("click", (event) => {
+      if (!input.form.contains(event.target)) close();
+    });
+  }
+
+  // The page of results. What is looked for is in the address, so that a search is a link
+  // like any other and the way back leads to the search before.
+  if (box && results) {
+    const help = results.innerHTML;
+    const title = document.title;
+    const read = () => {
+      const given = new URLSearchParams(window.location.search);
+      return { q: given.get("q") || "", in: given.get("in") || "" };
+    };
+    const address = ({ q, in: group }) => {
+      const given = new URLSearchParams();
+      if (q.trim()) given.set("q", q.trim());
+      if (q.trim() && group) given.set("in", group);
+      const text = given.toString();
+      return window.location.pathname + (text ? "?" + text : "");
+    };
+    let state = read();
+    let asked = 0;
+    let settled = 0;
+    const show = () => {
+      const mine = ++asked;
+      const query = state.q.trim();
+      document.title = query ? query + " · " + title : title;
+      if (!query) return void (results.innerHTML = help);
+      find(query, ["shape=page", "limit=60", "in=" + state.in]).then(
+        (html) => mine === asked && (results.innerHTML = html),
+        () =>
+          mine === asked &&
+          (results.innerHTML = `<p class="search-hint">The search could not be loaded. Every page is listed under <a href="${prefix}all/">All pages</a>.</p>`),
+      );
+    };
+    const arrive = () => {
+      clearTimeout(settled);
+      state = read();
+      box.value = state.q;
+      show();
+    };
+    // The results follow the typing at once, the address once the typing pauses.
+    box.addEventListener("input", () => {
+      state = { q: box.value, in: state.in };
+      show();
+      clearTimeout(settled);
+      settled = setTimeout(() => window.history.replaceState(null, "", address(state)), 400);
+    });
+    box.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearTimeout(settled);
+      window.history.replaceState(null, "", address(state));
+    });
+    // A link to another search, as the choice of a type is one, is followed without leaving.
+    results.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const to = new URL(link.href);
+      if (to.origin !== window.location.origin || to.pathname !== window.location.pathname || to.hash) return;
+      event.preventDefault();
+      clearTimeout(settled);
+      window.history.pushState(null, "", to.pathname + to.search);
+      arrive();
+      window.scrollTo(0, 0);
+    });
+    window.addEventListener("popstate", arrive);
+    arrive();
+  }
+
+  // A slash, or Ctrl or Command with K, leads to the search box from anywhere on the page.
+  const target = box || input;
+  document.addEventListener("keydown", (event) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
+    const slash = event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const chord = event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+    if (!slash && !chord) return;
+    event.preventDefault();
+    target.focus();
+    target.select();
+  });
 })();
 
 // A page that fills the window goes back to where the reader came from, when that was a page
