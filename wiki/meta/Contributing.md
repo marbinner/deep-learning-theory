@@ -82,6 +82,8 @@ New definitions, conjectures, proofs, derivations and experiments are welcome. T
 - It links to the published statements it uses, extends, supports or contradicts, so that its place in the theory is visible.
 - If the work is later published, add the paper note, change `provenance` to `published` and set the `source`.
 
+The page "What is open" is where to find something to work on, and `dlt open` prints it: every open problem and every open conjecture, with what states it precisely, what is known so far, what speaks for it and against it, and the experiment that runs again. `dlt pack "<name>"` prints any one of them with the statements, definitions and symbols it depends on. Work on a problem names the problem in `about`, and then stands on the problem's page and in that list.
+
 ## Review states
 
 Every article, statement and paper note carries a `review` property, shown as a badge under the title.
@@ -110,6 +112,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Every wikilink points to a note or to an article that a hub has planned.
 - Typed properties point to notes of the right type. Prerequisites, dependencies between statements, and `generalizes` contain no cycle.
 - Paper notes have authors, year, title, and an arXiv identifier, DOI or address.
+- A conjecture that is `proved` or `refuted` is settled by a result that the wiki holds: one that names it in `implies`, or in `contradicts` (a warning).
 - No two paper notes are of the same paper: they share no arXiv identifier, DOI or title.
 - An author's name is written in one way on every paper note (a warning).
 - A published result or conjecture names its source. An original statement has an author, a date, the articles it is about, and its proof, derivation or method. An original empirical result names an experiment that exists, and an original conjecture has its evidence.

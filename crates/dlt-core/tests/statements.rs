@@ -294,6 +294,44 @@ fn a_statement_keeps_the_words_of_its_source() {
 }
 
 #[test]
+fn a_settled_conjecture_names_the_result_that_settled_it() {
+    let conjecture = |status: &str| {
+        format!(
+            "---\ntype: conjecture\nsummary: A guess.\nstatus: {status}\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Conjecture 1\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] vanishes.\n"
+        )
+    };
+    let with = |property: &str| RESULT.replace("review: draft\n", &format!("{property}: [\"[[A guess]]\"]\nreview: draft\n"));
+
+    // Open: nothing has to settle it.
+    let fixture = Fixture::new("conjecture-open");
+    fixture.write("conjectures/A guess.md", &conjecture("open"));
+    assert_eq!(fixture.codes(), Vec::<&str>::new());
+
+    // Proved, and the wiki holds no result that implies it.
+    let fixture = Fixture::new("conjecture-proved-by-nothing");
+    fixture.write("conjectures/A guess.md", &conjecture("proved"));
+    assert_eq!(fixture.codes(), vec!["settled-without-result"]);
+    // Evidence for it does not prove it.
+    fixture.write("results/Key lemma.md", &(with("supports") + "The [[risk]] is bounded.\n"));
+    assert_eq!(fixture.codes(), vec!["settled-without-result"]);
+    fixture.write("results/Key lemma.md", &(with("implies") + "The [[risk]] is bounded.\n"));
+    assert_eq!(fixture.codes(), Vec::<&str>::new());
+
+    // Refuted: by a result that contradicts it, whichever of the two says so.
+    let fixture = Fixture::new("conjecture-refuted");
+    fixture.write("conjectures/A guess.md", &conjecture("refuted"));
+    assert_eq!(fixture.codes(), vec!["settled-without-result"]);
+    fixture.write("results/Key lemma.md", &(with("contradicts") + "The [[risk]] is bounded.\n"));
+    assert_eq!(fixture.codes(), Vec::<&str>::new());
+    fixture.write("results/Key lemma.md", &(RESULT.to_string() + "The [[risk]] is bounded.\n"));
+    fixture.write(
+        "conjectures/A guess.md",
+        &conjecture("refuted").replace("review: draft\n", "contradicts: [\"[[Key lemma]]\"]\nreview: draft\n"),
+    );
+    assert_eq!(fixture.codes(), Vec::<&str>::new());
+}
+
+#[test]
 fn original_work_is_marked_supported_and_kept_apart() {
     let original = "---\ntype: result\nsummary: A new bound.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-08\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] is at most one.\n";
 

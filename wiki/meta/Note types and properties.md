@@ -95,7 +95,7 @@ The values of `status` for articles:
 |---|---|---|
 | `rigor` | result | How the result is known: `proved`, `heuristic` (a derivation that is not rigorous, such as a replica calculation) or `empirical`. Required. |
 | `kind` | result | What a proved result is called: `theorem` (the default), `proposition`, `lemma` or `corollary`. |
-| `status` | conjecture | `open`, `proved` or `refuted`. Required. |
+| `status` | conjecture | `open`, `proved` or `refuted`. Required. A conjecture is `proved` or `refuted` once the wiki holds the result that settled it: see "Open questions" below. |
 | `provenance` | all statements | `published` or `original`. Required for results and conjectures. A definition or assumption without it counts as published. |
 | `source` | all statements | The paper the statement comes from. Required for a published result or conjecture. |
 | `locator` | all statements | Where in the source: "Theorem 1", "Section 4", "Eq. (12)". Give it whenever there is a source. |
@@ -141,6 +141,18 @@ Some relations are read off the text, so that they cannot be forgotten. A link t
 `assumes`, `uses` and `proof-uses` together must not form a cycle, and neither must `generalizes`.
 
 The site draws these relations. Every page ends with its neighbourhood: the pages that lead to it and the pages it leads to, each under the relation that joins them. The graph shows all pages and all links, and the map of statements places every statement to the right of what it depends on. A relation that is missing from a note is missing from all three.
+
+### Open questions
+
+The page "What is open" lists the questions that the field has not answered, and `dlt open` prints the same. Nobody writes it: it is made from the notes.
+
+- **An open problem** is an article of the type `open-problem`, which the hub [[Open problems]] plans. Its sections are the four things that make a question one to work on: the question, what is known, what a solution would have to show, and the approaches tried. The question is stated precisely by the open conjectures that the page shows. Where no source states a conjecture, the page says so, and the list says "no conjecture yet". Nobody writes a conjecture that no source makes as if it were published.
+- **An open conjecture** is a conjecture note with `status: open`. The list shows the setting it is stated for, the results and conjectures that name it in `supports` and in `contradicts`, and the experiment it names.
+- **What is known so far** on a problem is counted from the results and open conjectures that its page shows or that name it in `about`, by how they are known. The page of the problem has the table of them by setting.
+- **What runs again** is the `experiment` of a statement on the problem: code in the repository that is run on every change.
+- **The wiki's own work** on a problem is every original statement that names the problem in `about`. It is listed apart and marked as not peer reviewed.
+
+A conjecture stops being open when a result settles it, and the wiki has to hold that result. The result names the conjecture in `implies` if it proves it, and either of the two names the other in `contradicts` if it refutes it. The conjecture then gets `status: proved` or `status: refuted`, and the list shows it under "Settled" with the result. The linter warns about a conjecture that is `proved` or `refuted` with no such result (`settled-without-result`).
 
 ### The body of a statement
 

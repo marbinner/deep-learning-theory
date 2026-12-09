@@ -60,7 +60,8 @@ impl How {
         }
     }
 
-    fn column(self) -> usize {
+    /// Its place among the four, which is the place of its column.
+    pub fn column(self) -> usize {
         self as usize
     }
 }
@@ -218,7 +219,7 @@ impl Topic {
 
 /// The articles that a statement belongs to: those that show it, and those that it names in
 /// `about` or `explains`.
-fn articles_of(vault: &Vault, an: &Analysis, statement: usize) -> Vec<usize> {
+pub fn articles_of(vault: &Vault, an: &Analysis, statement: usize) -> Vec<usize> {
     let mut articles: Vec<usize> = an.embedded_in[statement].clone();
     for property in ["about", "explains"] {
         articles.extend(

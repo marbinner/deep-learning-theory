@@ -62,7 +62,7 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 12] = [
+pub const SITE_PAGES: [SitePage; 13] = [
     SitePage {
         key: "graph",
         path: "graph/",
@@ -80,6 +80,12 @@ pub const SITE_PAGES: [SitePage; 12] = [
         path: "known/",
         title: "What is known",
         about: "Each topic by the setting its results are stated in: what is proved, what is derived heuristically, what is observed and what is conjectured.",
+    },
+    SitePage {
+        key: "open",
+        path: "open/",
+        title: "What is open",
+        about: "The open problems and the conjectures that nobody has proved or refuted, each with what is known so far and what speaks for it.",
     },
     SitePage {
         key: "figures",

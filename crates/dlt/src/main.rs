@@ -99,6 +99,13 @@ enum Command {
         #[arg(long)]
         unplaced: bool,
     },
+    /// Show what is open: the open problems, written and planned, and the conjectures that
+    /// nobody has proved or refuted, each with what states it precisely, what is known so far,
+    /// what speaks for it and against it, and the experiment that runs again.
+    Open {
+        #[arg(long)]
+        json: bool,
+    },
     /// Find notes, planned pages, papers and figures by what you remember of them: a few words
     /// of the name, an alias, the first letters, an author, or words of the text. Typing errors,
     /// other endings and another order of the words are forgiven.
@@ -271,7 +278,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!(
                 "wrote {} pages to {}",
-                vault.notes.len() + 13 + dlt_figures::all().len(),
+                vault.notes.len() + 14 + dlt_figures::all().len(),
                 out.display()
             );
             Ok(ExitCode::SUCCESS)
@@ -350,6 +357,150 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             println!("experiments run: {}; findings not as expected: {failed}", chosen.len());
             Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
+        }
+        Command::Open { json } => {
+            use dlt_site::front::{self, Conjecture};
+            let (_, vault, an) = load(&cli)?;
+            let notes = &vault.notes;
+            let front = front::front(&vault, &an);
+            let names = |list: &[usize]| list.iter().map(|&n| notes[n].name.clone()).collect::<Vec<_>>();
+            let source = |statement: usize| {
+                let note = &notes[statement];
+                let paper = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
+                match (paper, &note.locator) {
+                    (Some(paper), Some(locator)) => format!("{}, {locator}", notes[paper].name),
+                    (Some(paper), None) => notes[paper].name.clone(),
+                    _ if note.is_original() => "original".to_string(),
+                    _ => "no source".to_string(),
+                }
+            };
+            if *json {
+                let conjecture = |entry: &Conjecture| {
+                    json!({
+                        "name": notes[entry.note].name,
+                        "file": notes[entry.note].display_path,
+                        "source": source(entry.note),
+                        "settings": entry.settings.iter().map(|setting| setting.name.as_str()).collect::<Vec<_>>(),
+                        "on": names(&entry.topics),
+                        "supported_by": names(&entry.supported_by),
+                        "contradicted_by": names(&entry.contradicted_by),
+                        "experiment": entry.experiment,
+                    })
+                };
+                let problems: Vec<_> = front
+                    .problems
+                    .iter()
+                    .map(|problem| {
+                        let known: serde_json::Map<String, serde_json::Value> = dlt_site::known::How::ALL
+                            .iter()
+                            .map(|how| (how.key().to_string(), json!(problem.known[how.column()])))
+                            .collect();
+                        json!({
+                            "name": problem.name,
+                            "written": problem.written(),
+                            "file": problem.note.map(|n| notes[n].display_path.clone()),
+                            "says": problem.says,
+                            "conjectures": names(&problem.conjectures),
+                            "known": known,
+                            "experiments": problem.experiments,
+                            "original_work": names(&problem.research),
+                        })
+                    })
+                    .collect();
+                let settled: Vec<_> = front
+                    .settled
+                    .iter()
+                    .map(|entry| {
+                        json!({
+                            "name": notes[entry.note].name,
+                            "status": if entry.proved { "proved" } else { "refuted" },
+                            "by": names(&entry.by),
+                        })
+                    })
+                    .collect();
+                let data = json!({
+                    "problems": problems,
+                    "conjectures": front.conjectures.iter().map(conjecture).collect::<Vec<_>>(),
+                    "conjectures_of_this_wiki": front.own.iter().map(conjecture).collect::<Vec<_>>(),
+                    "settled": settled,
+                });
+                println!("{}", serde_json::to_string_pretty(&data)?);
+                return Ok(ExitCode::SUCCESS);
+            }
+            println!("Open problems");
+            for problem in &front.problems {
+                if !problem.written() {
+                    println!("  {} [planned]", problem.name);
+                    if !problem.says.is_empty() {
+                        println!("      {}", problem.says);
+                    }
+                    continue;
+                }
+                println!("  {}", problem.name);
+                println!("      {}", problem.says);
+                let or = |words: String, none: &str| if words.is_empty() { none.to_string() } else { words };
+                println!(
+                    "      stated precisely by: {}",
+                    or(names(&problem.conjectures).join("; "), "no conjecture yet")
+                );
+                println!(
+                    "      known so far: {}",
+                    or(front::known_words(&problem.known), "no statement of the literature yet")
+                );
+                println!("      runs again: {}", or(problem.experiments.join(", "), "no experiment yet"));
+                if !problem.research.is_empty() {
+                    println!("      work in this wiki: {}", names(&problem.research).join("; "));
+                }
+            }
+            let print = |entry: &Conjecture| {
+                println!("  {} [{}]", notes[entry.note].name, source(entry.note));
+                let settings: Vec<&str> = entry.settings.iter().map(|setting| setting.name.as_str()).collect();
+                if !settings.is_empty() {
+                    println!("      stated for: {}", settings.join(", "));
+                }
+                if !entry.topics.is_empty() {
+                    println!("      on: {}", names(&entry.topics).join(", "));
+                }
+                if !entry.supported_by.is_empty() {
+                    println!("      supported by: {}", names(&entry.supported_by).join("; "));
+                }
+                if !entry.contradicted_by.is_empty() {
+                    println!("      contradicted by: {}", names(&entry.contradicted_by).join("; "));
+                }
+                if let Some(experiment) = entry.experiment {
+                    println!("      runs again: {experiment}");
+                }
+            };
+            println!("\nOpen conjectures");
+            front.conjectures.iter().for_each(print);
+            if !front.own.is_empty() {
+                println!("\nConjectures made in this wiki (original, not peer reviewed)");
+                front.own.iter().for_each(print);
+            }
+            if !front.settled.is_empty() {
+                println!("\nSettled");
+                for entry in &front.settled {
+                    let by = names(&entry.by);
+                    println!(
+                        "  {}: {}{}",
+                        notes[entry.note].name,
+                        if entry.proved { "proved" } else { "refuted" },
+                        if by.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" by {}", by.join("; "))
+                        }
+                    );
+                }
+            }
+            let written = front.problems.iter().filter(|problem| problem.written()).count();
+            eprintln!(
+                "{} open problems, {} written; {} open conjectures (`dlt pack \"<name>\"` prints one with everything it depends on)",
+                front.problems.len(),
+                written,
+                front.conjectures.len() + front.own.len()
+            );
+            Ok(ExitCode::SUCCESS)
         }
         Command::Known { name, json, unplaced } => {
             use dlt_site::known::{self, How, Topic};

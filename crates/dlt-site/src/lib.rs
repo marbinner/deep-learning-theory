@@ -3,6 +3,7 @@
 
 pub mod checking;
 pub mod figures;
+pub mod front;
 pub mod graphs;
 pub mod history;
 pub mod known;
