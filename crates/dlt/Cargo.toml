@@ -11,6 +11,7 @@ publish = false
 dlt-core.workspace = true
 dlt-experiments.workspace = true
 dlt-figures.workspace = true
+dlt-search.workspace = true
 dlt-site.workspace = true
 anyhow.workspace = true
 clap.workspace = true

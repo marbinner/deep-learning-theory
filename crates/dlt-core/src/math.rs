@@ -1,6 +1,6 @@
 //! LaTeX to HTML at build time, through KaTeX. Pages ship finished markup and need no script.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -11,6 +11,15 @@ type Cache = HashMap<(bool, bool, String), Result<String, String>>;
 
 thread_local! {
     static CACHE: RefCell<Cache> = RefCell::new(HashMap::new());
+    static UNTYPESET: Cell<bool> = const { Cell::new(false) };
+}
+
+/// From now on formulas are shown as their source and are not typeset, which takes most of
+/// the time of reading the vault. For a command that reads the notes for their names, their
+/// links and their words and shows no formula: it then answers in a fraction of the time.
+/// What is wrong with a formula is not found this way.
+pub fn leave_untypeset() {
+    UNTYPESET.set(true);
 }
 
 /// Commands that put links, styles or attributes into the page. Formulas do not need them,
@@ -35,6 +44,10 @@ pub fn render(tex: &str, display: bool) -> Result<String, String> {
 }
 
 fn compile(tex: &str, display: bool, marks: bool) -> Result<String, String> {
+    if UNTYPESET.get() {
+        let source = tex.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+        return Ok(format!("<code class=\"katex\">{source}</code>"));
+    }
     let key = (display, marks, tex.to_string());
     if let Some(hit) = CACHE.with(|c| c.borrow().get(&key).cloned()) {
         return hit;

@@ -25,6 +25,7 @@ Each command below is also `./dlt <command>`, without Rust.
 cargo run -- check                 # validate the vault; this is what CI runs
 cargo run -- serve                 # preview at http://127.0.0.1:8000, rebuilding on change
 cargo run -- build --out dist      # build the static site
+cargo run -- search <words>        # find a page, a statement, a paper or a figure; typing errors are forgiven
 cargo run -- wanted                # pages that are planned but not written, each with its type
 cargo run -- new "Name"            # start a planned page: its type and folder come from the plan
 cargo run -- new result "Name"     # start any other note from its template (also: definition, paper, ...)
@@ -71,7 +72,8 @@ crates/
   dlt-figures/         the interactive figures: each computes its data and draws itself
   dlt-experiments/     the experiments behind statements, rerun on every change
   dlt-graph/           the graph of notes: where its nodes go and how it is drawn
-  dlt-web/             the figures and the graph's layout compiled to WebAssembly, for the reader's browser
+  dlt-search/          the search: the same in the command-line tool and in the reader's browser
+  dlt-web/             the figures, the graph's layout and the search compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool
 .github/               the checks on every branch and pull request, the deployment from main,
                        the template of a pull request, and who reviews changes to the rules

@@ -1,5 +1,5 @@
-//! The part of the tool that runs in the reader's browser: it redraws the figures and moves
-//! the graph of pages.
+//! The part of the tool that runs in the reader's browser: it redraws the figures, moves the
+//! graph of pages and searches the wiki.
 //!
 //! It is built for `wasm32-unknown-unknown` without any binding generator. The page and the
 //! module exchange text through three functions:
@@ -21,6 +21,7 @@ pub fn respond(request: &str) -> String {
     let result = match command.trim() {
         "figure" => dlt_figures::respond(rest),
         "graph" => dlt_graph::respond(rest),
+        "search" => dlt_search::respond(rest),
         other => Err(format!("unknown command `{other}`")),
     };
     match result {

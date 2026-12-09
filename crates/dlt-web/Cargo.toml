@@ -14,3 +14,4 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 dlt-figures.workspace = true
 dlt-graph.workspace = true
+dlt-search.workspace = true

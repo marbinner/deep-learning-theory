@@ -230,7 +230,7 @@ fn a_figure_has_a_page_of_its_own() {
     assert_eq!(list.matches("<figure class=\"widget\"").count(), dlt_figures::all().len());
     assert!(list.contains(&format!("href=\"{id}/\"")) && list.contains("Shown on <a"));
     assert_eq!(list.matches("Shown on ").count(), 1);
-    assert!(site.page("search.json").contains(&format!("\"u\":\"figures/{id}/\"")));
+    assert!(site.page("search.json").contains(&format!("\"address\":\"figures/{id}/\"")));
     assert!(site.page("wiki/risk/index.html").contains("href=\"../../figures/\""));
 }
 
@@ -480,6 +480,69 @@ fn the_site_says_what_changed_last() {
 }
 
 #[test]
+fn the_site_is_searched_with_the_index_that_it_is_built_with() {
+    let site = Site::new("search");
+    // Every page has the search box. Without the script it leads to the page of results.
+    let page = site.page("wiki/article/index.html");
+    assert!(part(&page, "<form class=\"search\"", ">").contains("action=\"../../search/\""));
+    assert!(part(&page, "<input id=\"search-input\"", ">").contains("name=\"q\""));
+    let results = site.page("search/index.html");
+    assert!(results.contains("id=\"search-page-input\"") && results.contains("<div id=\"search-page-results\""));
+    assert!(results.contains("<noscript>") && results.contains("href=\"../all/\""));
+
+    // The index that the reader's browser is handed is the one that the tool searches.
+    let index = dlt_search::Index::from_text(&site.page("search-index.txt")).expect("the index is well formed");
+    let first = |query: &str| {
+        let found = index.search(query, &dlt_search::Options::default());
+        found
+            .hits
+            .first()
+            .map(|hit| index.docs[hit.doc].address.clone())
+            .unwrap_or_default()
+    };
+    // A name with a typing error, another name, an author and a year, and words of the text.
+    assert_eq!(first("main theorm"), "wiki/main-theorem/");
+    assert_eq!(first("population risk"), "wiki/risk/");
+    assert_eq!(first("smith 2020"), "wiki/smith2020result/");
+    assert_eq!(first("introduction"), "wiki/article/");
+    // A figure, a page of the site, and nothing for the front page, which the mark at the top
+    // of every page leads to.
+    assert_eq!(first("minimum norm least squares"), "figures/double-descent-least-squares/");
+    assert_eq!(first("recent"), "recent/");
+    assert!(index.docs.iter().all(|doc| !doc.address.is_empty()));
+    // A formula is not text: its commands are not words that can be found.
+    assert!(!index.terms.iter().any(|term| term == "tau"));
+
+    // The same, as a list for a program that searches in its own way.
+    let list: serde_json::Value = serde_json::from_str(&site.page("search.json")).unwrap();
+    let risk = list
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["title"] == "Risk")
+        .expect("the definition is listed");
+    assert_eq!(risk["type"], "definition");
+    assert_eq!(risk["file"], "wiki/definitions/Risk.md");
+    assert_eq!(risk["address"], "wiki/risk/");
+    assert_eq!(risk["aliases"][2], "Population risk");
+    assert_eq!(list.as_array().unwrap().len(), index.docs.len());
+
+    // A site that knows its address lets a browser search it from the address bar.
+    assert!(!site.dir.join("out/opensearch.xml").exists() && !page.contains("rel=\"search\""));
+    let cfg = Config {
+        base_url: "https://example.org/dlt/".to_string(),
+        ..site.config()
+    };
+    site.build_as(&cfg, "addressed", None);
+    let addressed = |rel: &str| fs::read_to_string(site.dir.join("addressed").join(rel)).unwrap();
+    assert!(addressed("opensearch.xml").contains("template=\"https://example.org/dlt/search/?q={searchTerms}\""));
+    assert!(
+        addressed("wiki/article/index.html")
+            .contains("<link rel=\"search\" type=\"application/opensearchdescription+xml\" title=\"Test\" href=\"../../opensearch.xml\">")
+    );
+}
+
+#[test]
 fn a_page_tells_search_engines_and_programs_what_it_is() {
     let site = Site::new("discovery");
     let cfg = Config {
@@ -576,7 +639,7 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     assert!(whole.contains("# Article\n\nPage: https://example.org/dlt/wiki/article/\nMarkdown: https://example.org/dlt/wiki/article.md"));
     assert!(whole.contains("Introduction.") && whole.contains("The **margin** is a distance."));
     // The search finds the pages that the site builds itself.
-    assert!(site.page("search.json").contains("\"t\":\"Recent changes\""));
+    assert!(site.page("search.json").contains("\"title\":\"Recent changes\""));
 
     // A site without a sidebar of its own lists its pages all the same.
     let plain = Site::new("discovery-plain");
