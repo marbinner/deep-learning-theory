@@ -6,18 +6,12 @@ prerequisites: ["[[Linear regression]]", "[[Gradient descent]]"]
 frameworks: []
 explains: ["[[In-context learning]]"]
 review: draft
-image: double-descent-least-squares
 ---
 
 > [!claim]
 > Remove the softmax from a self-attention layer, and the layer becomes a memory whose contents are written as outer products of keys and values and read by a matrix-vector product. With this one change a single layer can be given weights that make it compute one step of [[Gradient descent|gradient descent]] on the squared error of the examples in its input, and a stack of layers computes further steps, so in-context regression on linear functions is solvable in closed form.
 
 The **linear attention model** is a [[Transformers|transformer]] layer with the softmax removed, together with the in-context regression tasks it is studied on. It matters because it is the setting in which [[In-context learning|in-context learning]] becomes an exact computation rather than a hope: one layer of it can be given weights that make its forward pass perform one step of gradient descent on the examples placed in its input, and stacking layers performs further steps. The construction is due to [[vonoswald2023transformers]], building on the observation of [[schlag2021linear]] that a self-attention layer without softmax is a fast weight programmer. The figure shows the risk of the estimator that the model computes in the smallest case, one example and one parameter, against the ratio of parameters to samples: the interpolation threshold of [[Linear regression]].
-
-```widget
-id: double-descent-least-squares
-caption: The risk of the [[minimum-norm least squares estimator]] against the ratio $p/n$ of parameters to samples, for noise of variance one. The curves are the limit of [[Asymptotic risk of minimum-norm least squares with isotropic features]], split into its variance and its squared bias; the dots are a simulation at finite $n$. In the linear attention model this is the risk of the one-gradient-step predictor of [[A linear self-attention layer implements one step of gradient descent]] when the examples are interpolated exactly.
-```
 
 ## Definition
 
