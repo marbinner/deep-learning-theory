@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[fang2021exploring]]"
 locator: "Section 4.3 and Figures 4–5"
-assumes: ["[[Layer-peeled model]]"]
+architectures: ["[[Convolutional networks]]"]
 uses: ["[[Minority classifiers collapse to a single vector when the imbalance ratio is large]]"]
 review: draft
 ---
