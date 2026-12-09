@@ -14,6 +14,13 @@ review: draft
 
 State the result here, before any heading, in this wiki's notation: the setting, every assumption (as a link to its assumption note), and the conclusion. Link each defined term to its definition.
 
+<!-- Under the statement of a published result, keep the passage in which the source states it, copied from what `dlt source <key>` prints, with `[...]` for what you leave out. Delete this comment, and the block too if the source states it in no one passage:
+
+```quote
+Theorem 1. Suppose that ... Then ...
+```
+-->
+
 <!-- Declare every symbol that the notes in `notation/` do not define, one per line, and delete this comment:
 
 > [!notation]

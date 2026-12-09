@@ -17,6 +17,7 @@ use anyhow::{Context, Result, bail};
 use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
 use dlt_core::model::{Diagnostic, NoteType, Severity};
+use dlt_core::quote;
 use dlt_core::vault::Vault;
 
 /// Where a diagnostic about the description points.
@@ -314,6 +315,9 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
     // a page names itself, in its text or as its source: the sources of a statement that it
     // only shows are the statement's.
     let mut cited: BTreeSet<usize> = BTreeSet::new();
+    // The new statements that keep no words of their source: warnings of the change, like those
+    // of the linter, to mend or to explain.
+    let mut unquoted: Vec<Diagnostic> = Vec::new();
     let cites_of = |i: usize| {
         let note = &vault.notes[i];
         let is_paper = |to: &usize| vault.notes[*to].kind == NoteType::Paper;
@@ -362,6 +366,20 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
             Status::Added => {
                 added.push(i);
                 cited.extend(cites_of(i));
+                // A statement from a paper that the tool can read keeps the paper's words.
+                let source = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
+                let readable = source.is_some_and(|paper| vault.notes[paper].arxiv.is_some());
+                if note.kind.is_statement() && readable && quote::blocks(&note.body).is_empty() {
+                    let key = &vault.notes[source.expect("it is readable")].name;
+                    unquoted.push(Diagnostic::warning(
+                        "no-quote",
+                        path,
+                        Some(1),
+                        format!(
+                            "a statement from a paper keeps the words in which the paper states it: add a `quote` block after the statement, with the passage copied from what `dlt source {key}` prints. If the paper states it in no one passage, as in a figure or a table, say so in the pull request"
+                        ),
+                    ));
+                }
                 // Whoever writes a page cannot be the one who checks it.
                 if rank(note.review.as_deref()) > 1 {
                     diagnostics.push(Diagnostic::error(
@@ -509,7 +527,9 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
             }
             _ => true,
         })
+        .chain(&unquoted)
         .collect();
+    diagnostics.extend(unquoted.iter().cloned());
     if !warnings.is_empty() {
         let mut places: Vec<String> = warnings.iter().map(|d| format!("{} ({})", d.code, d.path)).collect();
         places.dedup();
@@ -714,6 +734,41 @@ mod tests {
         // A new page cannot say that it has been checked.
         fixture.article("source-checked", "checked-by: A model 1.0\n");
         assert_eq!(codes(&fixture.examine(added(), Some(GOOD))), ["new-page-not-draft"]);
+    }
+
+    #[test]
+    fn a_new_statement_keeps_the_words_of_its_source() {
+        const STATEMENT: &str = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\nThe bound holds.\n";
+        let added = || vec![file("wiki/results/A bound.md", Status::Added, None)];
+        // The paper is on arXiv, where the tool can read it, and the statement quotes nothing.
+        let fixture = Fixture::new("quote-none");
+        fixture.write("results/A bound.md", STATEMENT);
+        let report = fixture.examine(added(), None);
+        assert_eq!(codes(&report), ["no-quote"]);
+        assert!(report.diagnostics[0].message.contains("`dlt source smith2020result`"));
+        // Like a warning of the linter, it is mended or explained in the description.
+        let silent = GOOD.replace("`no-picture`: there is no figure for this yet.", "None.");
+        assert_eq!(
+            codes(&fixture.examine(added(), Some(&silent))),
+            ["no-quote", "warnings-not-explained"]
+        );
+        let explained = GOOD.replace(
+            "`no-picture`: there is no figure for this yet.",
+            "`no-quote`: the paper states it in Table 2.",
+        );
+        assert_eq!(codes(&fixture.examine(added(), Some(&explained))), ["no-quote"]);
+        // With the words of the paper under it, nothing is asked.
+        let fixture = Fixture::new("quote-kept");
+        fixture.write(
+            "results/A bound.md",
+            &format!("{STATEMENT}\n```quote\nTheorem 1. For every sample the bound holds with high probability over the draw.\n```\n"),
+        );
+        assert!(codes(&fixture.examine(added(), None)).is_empty());
+        // A statement that was there before is not asked for them by a change to it.
+        let fixture = Fixture::new("quote-earlier");
+        fixture.write("results/A bound.md", STATEMENT);
+        let changed = vec![file("wiki/results/A bound.md", Status::Modified, Some(STATEMENT))];
+        assert!(!codes(&fixture.examine(changed, None)).contains(&"no-quote"));
     }
 
     #[test]

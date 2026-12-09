@@ -125,6 +125,13 @@ mark { background: none; color: inherit; font-weight: 600; }
 .aka::before { content: "("; }
 .aka::after { content: ")"; }
 
+/* The words in which the source of a statement states it, under the statement. */
+.source-words { margin: 0.6rem 0 0; font-size: 0.92rem; }
+.source-words summary { color: var(--muted); cursor: pointer; }
+.source-words summary:hover { color: var(--link); }
+.source-words blockquote { margin: 0.4rem 0 0; padding: 0 0 0 0.8rem; border-left: 3px solid var(--border); }
+.source-words blockquote p { margin: 0.3rem 0; }
+
 /* ---- The page of results ---------------------------------------------------------- */
 
 /* The page has a search box of its own, so the one in the bar rests. */

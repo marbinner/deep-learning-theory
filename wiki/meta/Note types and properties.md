@@ -155,6 +155,33 @@ Let the inputs be [[isotropic Gaussian covariates]] ... Then for every $n$ ...
 In the source, by ...
 ```
 
+### The words of the source
+
+A statement that comes from a paper keeps the passage in which the paper states it. A reader compares the two without looking for the place, whoever checks the note starts from it, and `dlt verify` confirms that the paper has these words. The passage stands in a fenced block named `quote`, after the statement and before the first heading:
+
+````markdown
+Let the inputs be [[isotropic Gaussian covariates]] ... Then for every $n$ ...
+
+```quote
+Theorem 1. Suppose that ... Then for all $n$ ...
+```
+
+## Proof
+````
+
+- **Copied, not retold.** `dlt source <key>` prints the text of a cited paper as arXiv renders it, with each formula as LaTeX between dollar signs. Copy the passage from there, or from the paper itself.
+- **The passage that states it.** The theorem, the definition, or the sentences that report the finding: between 8 and 200 words, not counting formulas. Write `[...]` for what you leave out. The parts on either side of it may come from different places of the paper, such as a theorem and the paragraph that fixes its setting, and each has at least four words.
+- **In the paper's notation.** The statement above the quote is written in this wiki's notation, and the quote is not: it is the paper's. The linter does not hold a quote to the notation, and a formula in it that cannot be typeset is shown as it is written.
+- **One block for each statement, and only where there is a `source`.** An original statement has none, and neither has an article.
+
+The page of the statement, and every article that shows the statement, has the quote folded away under it, as "In the words of Belkin et al. 2019, Theorem 1".
+
+`dlt verify "<name of the statement>"` reads the paper and looks for the quote in it; `dlt verify <key>` does so for every statement that quotes that paper. It compares the words outside formulas, whatever their case, the punctuation and the line breaks, and every word has to be the paper's: a quote in which one word differs can say the opposite. Formulas are not compared, so read them against the paper; a dollar sign that is not the mark of a formula is written `\$`. A quote that the paper does not have is an error, and the error names the nearest passage of the paper. The tool reads a paper from arXiv alone: where the source has no arXiv identifier, or arXiv has no rendering of it, `verify` warns that the quote was not compared, and it is compared by hand.
+
+A quote shows that the paper has these words. Whether the statement says what they say is for a reader to judge, and is what a check of the page compares (see [[Contributing]]).
+
+Some statements have no one passage: a finding that the paper reports in a figure or a table, or over several sections. Such a statement has no quote, and its `locator` and its `Method` section say where the finding is. `dlt change` warns about a new statement that has no quote although the tool could read its paper, and the pull request says why.
+
 ## Links
 
 Link to another note with a wikilink: `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text and `[[Double descent#History]]` to link to a section.
