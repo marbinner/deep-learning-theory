@@ -1,0 +1,32 @@
+---
+type: definition
+summary: The average outer product of the labels and the inputs of a training set, whose singular modes a deep linear network learns.
+source: "[[saxe2013exact]]"
+locator: "Section 1.1, Eq. (3)"
+uses: ["[[Deep linear network (definition)]]"]
+models: ["[[Deep linear network]]"]
+review: draft
+---
+
+For the training data of a [[deep linear network (definition)|deep linear network]], with inputs $x_1, \dots, x_n \in \mathbb{R}^d$ and labels $y_1, \dots, y_n \in \mathbb{R}^c$, the **input-output correlation matrix** is
+
+$$C = \frac{1}{n} \sum_{i=1}^{n} y_i x_i^\top \in \mathbb{R}^{c \times d} .$$
+
+Its singular value decomposition is
+
+$$C = \sum_{\alpha=1}^{r} s_\alpha u_\alpha v_\alpha^\top ,$$
+
+with $s_1 \ge s_2 \ge \cdots \ge s_r > 0$ the singular values, $u_\alpha \in \mathbb{R}^c$ the output singular vectors, $v_\alpha \in \mathbb{R}^d$ the input singular vectors and $r = \operatorname{rank}(C)$.
+
+> [!notation]
+> - $C$ — the input-output correlation matrix.
+> - $\alpha$ — the index of a singular mode, from $1$ to $r$.
+> - $r$ — the rank of $C$: the number of its non-zero singular values.
+> - $s_\alpha$ — the singular value of mode $\alpha$, ordered from the largest.
+> - $u_\alpha$ — the output singular vector of mode $\alpha$.
+> - $v_\alpha$ — the input singular vector of mode $\alpha$.
+
+## Remarks
+
+- The sources write `\Sigma^{31}` for the unnormalised sum of the outer products of the labels and the inputs, which is $n$ times this matrix. [[saxe2013exact]] writes `\Sigma^{11}` for the corresponding sum of the inputs with themselves and takes that sum to be the identity for whitened inputs.
+- The matrix is the empirical cross-covariance of inputs and labels. Its singular values are the strengths of the independent input-output associations in the training set, and its singular vectors pair each input direction with the output direction it predicts.
