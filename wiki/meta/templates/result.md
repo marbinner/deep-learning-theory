@@ -9,6 +9,7 @@ locator:
 assumes: []
 uses: []
 models: []
+architectures: []
 review: draft
 ---
 

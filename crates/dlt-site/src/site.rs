@@ -148,6 +148,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("figures/index.html", figures::figures_page(&one_up, &shown).as_bytes())?;
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("checking/index.html", page::checking(&one_up).as_bytes())?;
+    write("known/index.html", page::known(&one_up).as_bytes())?;
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("search/index.html", page::search(&one_up).as_bytes())?;
@@ -606,6 +607,8 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          independently-checked or expert-reviewed, with who checked it in `checked-by`: never one of its writers. \
          A statement from a paper may keep the passage in which the paper states it, in a fenced block named `quote`; \
          a check confirms on every change that the paper has those words. \
+         A result names the model system or the architecture it is stated for in `models` and `architectures`; \
+         the page \"What is known\" puts every topic's results side by side, by setting and by how they are known. \
          `provenance: original` marks work first published here, which is not peer reviewed. \
          Formulas are standard LaTeX. Every symbol is declared: wiki-wide symbols in the notation notes, the others in a \
          `[!notation]` block of the note that introduces them.\n\n",
