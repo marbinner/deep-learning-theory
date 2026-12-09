@@ -111,7 +111,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Names, titles and aliases are unique across the vault.
 - Every wikilink points to a note or to an article that a hub has planned.
 - Typed properties point to notes of the right type. Prerequisites, dependencies between statements, and `generalizes` contain no cycle.
-- An assumption names the part of the setup that it restricts, in `axis`, unless it is a named set of at least two conditions; one that names more than two parts is several conditions (warnings). A definition says what it defines, in `kind` (a warning), and a quantity has no `axis`.
+- An assumption names the part of the setup that it restricts, in `axis`, unless it is a named set of at least two conditions; one that names more than two parts is several conditions. A definition says what it defines, in `kind`, and a quantity has no `axis`.
 - `assumes` and `implies` point to a definition only if it has an `axis`. Between two conditions, `implies` stays on one part of the setup, does not run in a circle, and is not written a second time as `generalizes` (warnings).
 - `shows` and `excludes` point to a phenomenon or to a definition with `kind: property`, and `quantity` to a definition with `kind: quantity`. A statement names nothing under both `shows` and `excludes`.
 - A result lists no part of the setup under `independent-of` or `unreported` on which it also holds under a condition (a warning). `independent-of` is not for an empirical result, and `unreported` is for no other.

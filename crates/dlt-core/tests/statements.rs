@@ -1018,6 +1018,12 @@ fn a_condition_says_which_part_of_the_setup_it_restricts() {
     let codes = || found(&fixture.analyze().1);
     fixture.write("assumptions/Small steps.md", &assumption("", "The learning rate is small."));
     assert_eq!(codes(), ["no-axis"]);
+    // The vault is not valid with it: no statement could say on which part it holds under it.
+    let is_error = |code: &str| {
+        let (_, an) = fixture.analyze();
+        an.diagnostics.iter().any(|d| d.code == code && d.severity == Severity::Error)
+    };
+    assert!(is_error("no-axis"));
     fixture.write(
         "assumptions/Small steps.md",
         &assumption("axis: optimizer\n", "The learning rate is small."),
@@ -1046,6 +1052,7 @@ fn a_condition_says_which_part_of_the_setup_it_restricts() {
         ),
     );
     assert_eq!(codes(), ["bundled-assumption"]);
+    assert!(is_error("bundled-assumption"));
     fixture.write(
         "assumptions/Separable data.md",
         &assumption("axis: [data, data]\n", "Some weight vector classifies every example correctly."),
@@ -1104,6 +1111,7 @@ fn a_condition_says_which_part_of_the_setup_it_restricts() {
         &definition("", "A **linear network** has no activation."),
     );
     assert_eq!(codes(), ["no-kind"]);
+    assert!(is_error("no-kind"));
     fixture.write(
         "definitions/Linear network.md",
         &definition("kind: thing\n", "A **linear network** has no activation."),

@@ -425,11 +425,6 @@ impl Props<'_> {
         self.diags.push(Diagnostic::error(code, self.path, Some(line), message));
     }
 
-    fn warning(&mut self, code: &'static str, key: &str, message: String) {
-        let line = self.line_of(key);
-        self.diags.push(Diagnostic::warning(code, self.path, Some(line), message));
-    }
-
     /// Parts of a setup, written as one name or as a list of names.
     fn axes(&mut self, key: &str) -> Vec<Axis> {
         let mut out = Vec::new();
@@ -798,7 +793,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         None
     };
     if kind == NoteType::Definition && p.map.get("kind").is_none_or(Value::is_null) {
-        p.warning(
+        p.error(
             "no-kind",
             "type",
             "a definition says what it defines: add `kind:` with one of object, quantity, property, procedure".to_string(),
@@ -813,7 +808,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         );
     }
     if kind == NoteType::Assumption && axes.len() > 2 {
-        p.warning(
+        p.error(
             "bundled-assumption",
             "axis",
             format!(
