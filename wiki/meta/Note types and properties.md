@@ -110,7 +110,7 @@ The values of `status` for articles:
 
 A result holds somewhere: in a model system that can be solved, or for an architecture. It says where with `models` and `architectures`, which name the page of the model system or of the architecture. The page may be written, or planned on the hub [[Model systems]] or [[Architectures]]. An empirical finding names the architectures it was observed in. A result about a network that is trained on a task from a model system, as a transformer on linear regression, names both.
 
-An assumption or a definition that belongs to one model system names it in the same way. A statement that holds under such an assumption (`assumes`) is in that setting too, and need not say so again.
+An assumption or a definition that belongs to one model system names it in the same way. A statement that holds under such an assumption is in that setting too, and need not say so again: it names the assumption in `assumes`, or links to it in its statement.
 
 From this the site draws tables of what is known:
 

@@ -84,7 +84,8 @@ impl Setting {
 }
 
 /// The settings that a statement names: its `models` and `architectures`, and those of the
-/// assumptions it holds under, which are settings that results cite. In the order in which
+/// assumptions it holds under, which are settings that results cite. An assumption that the
+/// statement links to counts like one in `assumes`, as everywhere else. In the order in which
 /// they are named, each once.
 pub fn settings(vault: &Vault, an: &Analysis, i: usize) -> Vec<Setting> {
     let mut found: Vec<Setting> = Vec::new();
@@ -108,10 +109,9 @@ pub fn settings(vault: &Vault, an: &Analysis, i: usize) -> Vec<Setting> {
                 }
             }
         }
-        for link in note.linked("assumes") {
-            if let Some(assumption) = vault.resolve(&link.target)
-                && seen.insert(assumption)
-            {
+        // The assumptions that it names in `assumes`, and those that its statement links to.
+        for assumption in an.outgoing(next, "assumes") {
+            if seen.insert(assumption) {
                 waiting.push(assumption);
             }
         }

@@ -553,14 +553,11 @@ fn the_site_says_what_is_known_and_in_which_setting() {
         "hubs/Networks.md",
         "---\ntype: hub\nsummary: Architectures.\nlists: architecture\n---\n- [[Deep nets]] — an architecture.\n",
     );
-    // The assumption is a setting: it names the model system, and the theorem holds under it.
+    // The assumption is a setting: it names the model system. The theorem holds under it, which
+    // its statement says with a link.
     site.write(
         "assumptions/Gaussian inputs.md",
         "---\ntype: assumption\nsummary: Inputs are Gaussian.\nmodels: [\"[[Toy model]]\"]\nreview: draft\n---\nThe inputs are standard normal.\n",
-    );
-    site.write(
-        "results/Main theorem.md",
-        &(RESULT.replace("review:", "assumes: [\"[[Gaussian inputs]]\"]\nreview:") + "With [[Gaussian inputs]], the [[risk]] is small.\n"),
     );
     // An observation and a conjecture in an architecture, and an observation that names no
     // setting. They are filed under the article, which does not show them.
