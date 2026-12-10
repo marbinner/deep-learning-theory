@@ -28,10 +28,7 @@ a beneficial effect on the generalization error at long times.
 
 ## Method
 
-The source trains the linear predictor on the two-cluster task at dimension $d=500$, with $\alpha=2$ examples per dimension, a noise level of $0.5$, no ridge penalty, a persistence time with $1/\tau=0.6$, and batch fractions $\beta=1$, $0.3$ and $0.1$; the learning rate is $0.2$ and the initial weights have variance $0.01$ (Section 5, Figure 1, left panel). It compares the generalization error of the simulations with the curves of the self-consistent process, and reports the training accuracy in the inset (Section 5).
-
-> [!notation]
-> - $\alpha$ — the number of training examples per input dimension in the source's experiment.
+The source trains the linear predictor on the two-cluster task at dimension $d=500$, with two examples per dimension, a noise level of $0.5$, no ridge penalty, a persistence time with $1/\tau=0.6$, and batch fractions $\beta=1$, $0.3$ and $0.1$; the learning rate is $0.2$ and the initial weights have variance $0.01$ (Section 5, Figure 1, left panel). It compares the generalization error of the simulations with the curves of the self-consistent process, and reports the training accuracy in the inset (Section 5).
 
 ## Remarks
 
