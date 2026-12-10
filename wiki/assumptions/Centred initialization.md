@@ -1,6 +1,6 @@
 ---
 type: assumption
-aliases: [Zero output at initialization, Symmetrized initialization]
+aliases: [Symmetrized initialization]
 summary: The model's output is zero at the initialization, which the source achieves by a centred model or by replicating units with opposite signs.
 axis: initialization
 source: "[[chizat2019lazy]]"
