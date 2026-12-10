@@ -14,7 +14,7 @@ review: draft
 
 In a dual deep ReLU network trained on a contrastive loss, the update of the weight matrix $W^{(l)}$ of every layer, in the large-batch limit, is by a positive semi-definite operator of the network's own weights:
 
-$$\mathrm{vec}\bigl(\Delta W^{(l)}\bigr) = \mathrm{OP}^{(l)}\, \mathrm{vec}\bigl(W^{(l)}\bigr), \qquad \mathrm{OP}^{(l)} = \mathbb{V}_x\bigl[\bar{K}^{(l)}(x)\bigr],$$
+$$\mathrm{vec}\bigl(\Delta W^{(l)}\bigr) = \mathrm{OP}^{(l)}\, \mathrm{vec}\bigl(W^{(l)}\bigr), \qquad \mathrm{OP}^{(l)} = \mathbb{V}_x\bigl[\bar{\mathrm{cn}}^{(l)}(x)\bigr],$$
 
 where $\bar{\mathrm{cn}}^{(l)}(x)$ is the connection $\mathrm{cn}^{(l)}(x)$ averaged over the augmentation distribution conditioned on $x$, and $\mathbb{V}_x$ is the covariance across data points. The operator is positive semi-definite and changes with the weights, so at every time the weight matrix is amplified most along the operator's largest eigenmodes.
 
