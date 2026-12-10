@@ -1,8 +1,10 @@
-//! The drawings of the graph, as SVG without any script, and the graph of all pages as data
-//! for the page's script to draw. Colours and type come from the site's stylesheet through
-//! class names. Every node is a link to its page.
+//! The drawings of the graph as SVG without any script: the neighbourhood of one page, and the
+//! small picture of the whole graph. Colours and type come from the site's stylesheet through
+//! class names. Every node of a neighbourhood is a link to its page.
 
 use std::fmt::Write as _;
+
+use crate::data::Graph;
 
 pub struct Node {
     pub label: String,
@@ -10,16 +12,6 @@ pub struct Node {
     pub href: String,
     /// The family of the note, which decides the colour: `article`, `statement`, `paper` or `hub`.
     pub family: &'static str,
-    /// What else the page's script may ask about the node, as names and values: each becomes
-    /// a `data-` attribute of the node in the whole graph.
-    pub data: Vec<(&'static str, String)>,
-}
-
-pub struct Link {
-    pub from: usize,
-    pub to: usize,
-    /// What kind of link it is: the key of a typed relation, or `link`.
-    pub kind: String,
 }
 
 fn esc(text: &str) -> String {
@@ -71,116 +63,47 @@ pub fn wrap(text: &str, width: usize, lines: usize) -> Vec<String> {
     out.into_iter().map(|line| clip(&line, width)).collect()
 }
 
-// ---- The explorer: the whole graph, laid out by the force simulation --------------------------
+// ---- The whole graph as a small picture ---------------------------------------------------
 
 /// The radius of a node with the given number of links.
 fn radius(links: usize) -> f64 {
     4.0 + 1.6 * (links as f64).sqrt()
 }
 
-/// A text as a JSON string that may stand inside a `script` element of a page.
-fn json(text: &str) -> String {
-    let mut out = String::with_capacity(text.len() + 2);
-    out.push('"');
-    for c in text.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            // No end of the `script` element and no start of a comment inside the data.
-            '<' => out.push_str("\\u003c"),
-            c if (c as u32) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {
-                let _ = write!(out, "\\u{:04x}", c as u32);
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
-/// The whole graph with its nodes at the given places, as JSON for the page's script, which
-/// draws it on a canvas: thousands of pages and links are too many to be elements of the
-/// page, each of which the browser would style and lay out again whenever the view moves.
-///
-/// `box` is the part of the plane that holds every node, as left, top, width and height.
-/// `families` and `fields` name what the nodes give by position. A node is its place, the
-/// position of its family in `families`, its name, the address of its page, and one text for
-/// each of `fields` (the names of its `data`). `links` holds the two ends of every link, one
-/// after the other, as positions in `nodes`.
-pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
-    let pad = 70.0;
-    let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-    for &(x, y) in at {
-        (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x), bottom.max(y));
-    }
-    if at.is_empty() {
-        (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
-    }
-    let mut families: Vec<&str> = Vec::new();
-    for node in nodes {
-        if !families.contains(&node.family) {
-            families.push(node.family);
-        }
-    }
-    let fields: Vec<&str> = nodes
-        .first()
-        .map(|node| node.data.iter().map(|(name, _)| *name).collect())
-        .unwrap_or_default();
-    let list = |texts: &[&str]| texts.iter().map(|text| json(text)).collect::<Vec<_>>().join(",");
-    let mut out = String::new();
-    let _ = write!(
-        out,
-        "{{\"box\":[{},{},{},{}],\"families\":[{}],\"fields\":[{}],\"nodes\":[",
-        px(left - pad),
-        px(top - pad),
-        px(right - left + 2.0 * pad),
-        px(bottom - top + 2.0 * pad),
-        list(&families),
-        list(&fields)
-    );
-    for (i, node) in nodes.iter().enumerate() {
-        let family = families.iter().position(|&family| family == node.family).unwrap_or(0);
-        let _ = write!(
-            out,
-            "{}[{},{},{family},{},{}",
-            if i == 0 { "" } else { "," },
-            px(at[i].0),
-            px(at[i].1),
-            json(&node.label),
-            json(&node.href)
-        );
-        for name in &fields {
-            let value = node
-                .data
-                .iter()
-                .find(|(key, _)| key == name)
-                .map_or("", |(_, value)| value.as_str());
-            let _ = write!(out, ",{}", json(value));
-        }
-        out.push(']');
-    }
-    out.push_str("],\"links\":[");
-    for (k, link) in links.iter().enumerate() {
-        let _ = write!(out, "{}{},{}", if k == 0 { "" } else { "," }, link.from, link.to);
-    }
-    out.push_str("]}");
-    out
-}
+/// How many pages the small picture shows at most: those with the most links. Beyond that it
+/// would be a file too large for what it shows.
+const SKETCHED: usize = 6000;
 
 /// The whole graph as a small picture without names: a dot for each page and a line for each
-/// link. It stands for the graph where a page links to it.
-pub fn sketch(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
-    let mut degree = vec![0usize; nodes.len()];
-    for link in links {
-        degree[link.from] += 1;
-        degree[link.to] += 1;
+/// link, coloured by the family of the page's type. It stands for the graph where a page links
+/// to it, and where the graph cannot be explored.
+pub fn sketch(graph: &Graph) -> String {
+    let n = graph.nodes();
+    let mut degree = vec![0usize; n];
+    for &(a, b) in &graph.ends {
+        degree[a as usize] += 1;
+        degree[b as usize] += 1;
     }
+    let mut kept = vec![true; n];
+    if n > SKETCHED {
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by_key(|&i| (std::cmp::Reverse(degree[i]), i));
+        kept = vec![false; n];
+        for &i in &order[..SKETCHED] {
+            kept[i] = true;
+        }
+    }
+    let at = |i: u32| {
+        let (x, y) = graph.at[i as usize];
+        (f64::from(x), f64::from(y))
+    };
     let pad = 24.0;
     let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-    for &(x, y) in at {
+    for i in (0..n).filter(|&i| kept[i]) {
+        let (x, y) = at(i as u32);
         (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x), bottom.max(y));
     }
-    if at.is_empty() {
+    if n == 0 {
         (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
     }
     let mut out = String::new();
@@ -192,18 +115,24 @@ pub fn sketch(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
         px(right - left + 2.0 * pad),
         px(bottom - top + 2.0 * pad)
     );
-    for link in links {
-        let (a, b) = (at[link.from], at[link.to]);
-        let _ = write!(out, "M{} {}L{} {}", px(a.0), px(a.1), px(b.0), px(b.1));
+    for &(a, b) in graph.ends.iter().filter(|&&(a, b)| kept[a as usize] && kept[b as usize]) {
+        let (p, q) = (at(a), at(b));
+        let _ = write!(out, "M{} {}L{} {}", px(p.0), px(p.1), px(q.0), px(q.1));
     }
     out.push_str("\"/>");
-    for (i, node) in nodes.iter().enumerate() {
+    for i in (0..n).filter(|&i| kept[i]) {
+        let (x, y) = at(i as u32);
+        let colour = graph
+            .tables
+            .kinds
+            .get(graph.kind[i] as usize)
+            .map_or("hub", |kind| kind.colour.as_str());
         let _ = write!(
             out,
             "<circle class=\"g-{}\" cx=\"{}\" cy=\"{}\" r=\"{}\"/>",
-            node.family,
-            px(at[i].0),
-            px(at[i].1),
+            esc(colour),
+            px(x),
+            px(y),
             px(radius(degree[i]) + 1.0)
         );
     }
@@ -342,7 +271,6 @@ mod tests {
             label: label.to_string(),
             href: format!("../{}/", label.to_lowercase().replace(' ', "-")),
             family: "statement",
-            data: Vec::new(),
         }
     }
 
@@ -358,60 +286,17 @@ mod tests {
     }
 
     #[test]
-    fn the_explorer_names_every_node_and_link() {
-        let nodes = [node("A <b>"), node("B"), node("C")];
-        let links = [
-            Link {
-                from: 0,
-                to: 1,
-                kind: "uses".to_string(),
-            },
-            Link {
-                from: 2,
-                to: 1,
-                kind: "link".to_string(),
-            },
-        ];
-        let data = explorer(&nodes, &links, &[(0.0, 0.0), (50.0, 10.0), (-20.0, 80.0)]);
-        // Every node with its place, its family, its name and its address, and the ends of
-        // every link. Nothing in a name can end the element that holds the data.
-        assert_eq!(
-            data,
-            "{\"box\":[-90,-70,210,220],\"families\":[\"statement\"],\"fields\":[],\"nodes\":[\
-             [0,0,0,\"A \\u003cb>\",\"../a-\\u003cb>/\"],[50,10,0,\"B\",\"../b/\"],[-20,80,0,\"C\",\"../c/\"]],\
-             \"links\":[0,1,2,1]}"
-        );
-        // What the page's script filters by is given for every node, in the order of `fields`.
-        let tagged = [
-            Node {
-                data: vec![("topic", "a \"b\"".to_string()), ("review", "draft".to_string())],
-                ..node("A")
-            },
-            Node {
-                family: "paper",
-                data: vec![("topic", String::new()), ("review", "back\\slash\n".to_string())],
-                ..node("B")
-            },
-        ];
-        let data = explorer(&tagged, &[], &[(0.0, 0.0), (1.5, -2.25)]);
-        assert!(
-            data.contains("\"families\":[\"statement\",\"paper\"],\"fields\":[\"topic\",\"review\"]"),
-            "{data}"
-        );
-        assert!(data.contains("[0,0,0,\"A\",\"../a/\",\"a \\\"b\\\"\",\"draft\"]"), "{data}");
-        assert!(
-            data.contains("[1.5,-2.2,1,\"B\",\"../b/\",\"\",\"back\\\\slash\\u000a\"]"),
-            "{data}"
-        );
-        assert_eq!(
-            explorer(&[], &[], &[]),
-            "{\"box\":[-70,-70,140,140],\"families\":[],\"fields\":[],\"nodes\":[],\"links\":[]}"
-        );
-        // The small picture has the same pages and links, and no names.
-        let small = sketch(&nodes[..2], &links[..1], &[(0.0, 0.0), (100.0, 40.0)]);
+    fn the_small_picture_has_every_page_and_link_and_no_names() {
+        let mut graph = crate::synthetic::wiki_like(3, 2, &crate::synthetic::tables());
+        graph.at = vec![(0.0, 0.0), (100.0, 40.0), (50.0, 0.0)];
+        graph.ends = vec![(0, 1), (1, 2)];
+        let small = sketch(&graph);
         assert!(small.starts_with("<svg class=\"gs\" viewBox=\"-24 -24 148 88\""), "{small}");
-        assert!(small.contains("d=\"M0 0L100 40\"") && small.matches("<circle").count() == 2 && !small.contains("<text"));
-        assert!(sketch(&[], &[], &[]).contains("viewBox=\"-24 -24 48 48\""));
+        assert!(small.contains("d=\"M0 0L100 40M100 40L50 0\"") && small.matches("<circle").count() == 3 && !small.contains("<text"));
+        assert!(sketch(&Graph::default()).contains("viewBox=\"-24 -24 48 48\""));
+        // A large graph shows its pages with the most links.
+        let large = crate::synthetic::wiki_like(SKETCHED + 500, 3 * SKETCHED, &crate::synthetic::tables());
+        assert_eq!(sketch(&large).matches("<circle").count(), SKETCHED);
     }
 
     #[test]
