@@ -24,6 +24,7 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Recurrent networks]] (architecture) — theory specific to networks that reuse their weights across time.
 - [[Chaos in recurrent networks]] — random recurrent networks undergo a transition to chaotic dynamics as the weight scale grows.
 - [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
+- [[Deep equilibrium models]] — networks defined by the fixed point of one layer, an infinitely deep network with tied weights.
 
 ## Transformers
 
@@ -58,3 +59,5 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Generative adversarial networks]] (architecture) — min-max training, its instabilities, and what the discriminator's capacity implies for what is learned.
 - [[Variational autoencoders]] (architecture) — the evidence lower bound and posterior collapse.
 - [[Next-token prediction]] — what the autoregressive objective forces a model to learn.
+- [[Normalizing flows]] — invertible networks whose likelihood is exact by the change-of-variables formula.
+- [[Flow matching]] — generative models trained to regress a velocity field that carries noise to data.
