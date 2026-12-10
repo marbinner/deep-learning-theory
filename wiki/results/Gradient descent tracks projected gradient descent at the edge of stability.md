@@ -19,7 +19,7 @@ Let $\mathcal{L}$ be the training loss, $\eta$ the step size, and let $\theta_t$
 
 $$\theta^\dagger_{t+1}=\mathrm{proj}_{\mathcal{M}}\bigl(\theta^\dagger_t-\eta\nabla_\theta\mathcal{L}(\theta^\dagger_t)\bigr).$$
 
-Under the conditions of [[The predicted dynamics track the loss, the sharpness and the deviation from the constrained trajectory]], the two trajectories stay within $O(\varepsilon\delta)$ of each other, so gradient descent implicitly solves the constrained minimization problem
+Under the conditions of [[The predicted dynamics track the loss, the sharpness and the deviation from the constrained trajectory]], gradient descent is the constrained trajectory plus the predicted dynamics $\hat v_t$ of that theorem up to $O(\varepsilon\delta)$, and the predicted dynamics have norm $O(\delta)$ (Lemma 17 of the source), so the two trajectories stay within $O(\delta)$ of each other. In this sense gradient descent implicitly solves the constrained minimization problem
 
 $$\min_\theta\mathcal{L}(\theta)\qquad\text{subject to}\qquad\lambda_{\max}\bigl(H(\theta)\bigr)\le 2/\eta,$$
 
