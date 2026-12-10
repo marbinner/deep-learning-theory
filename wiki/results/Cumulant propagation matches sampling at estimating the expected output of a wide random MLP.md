@@ -38,6 +38,6 @@ In the source, Theorem 5.1, proved in Appendix S.2 for the polynomial algorithm 
 
 ## Remarks
 
-- The source writes `n` for the width, and this wiki writes $m$. The time $O(m^2/\tau)$ is the same order as the time of Monte Carlo sampling with $1/\tau$ samples, since one forward pass costs of order $m^2$ (Section 2.3). The source says the basic version therefore matches sampling rather than beating it.
+- The source writes `n` for the width, and this wiki writes $m$. It states the theorem with a tolerance `ε` whose square is the mean squared error, so that its bounds on the error and on the time, in which `ε` enters squared, are the bounds $O(\tau)$ and $O(m^2/\tau)$ above with $\tau$ in place of that square. The time $O(m^2/\tau)$ is the same order as the time of Monte Carlo sampling with $1/\tau$ samples, since one forward pass costs of order $m^2$ (Section 2.3). The source says the basic version therefore matches sampling rather than beating it.
 - The theorem is stated for polynomial activation functions. The source says it believes the result extends to measurable, polynomially bounded activations but does not carry the proof out (Section S.6).
 - The procedure takes the weights of one network as its input, and the guarantee is averaged over the weights. It estimates the expected output over a Gaussian input, which the source notes can be read as the expected loss under a linear loss on the output (Section 2.2); it is not an estimate of the loss on a dataset, and the source does not claim it for trained weights.
