@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 summary: A labelled set of colour images of 32 by 32 pixels in 100 classes, with 600 images in each class.
 axis: [data, target]
 source: "[[krizhevsky2009learning]]"

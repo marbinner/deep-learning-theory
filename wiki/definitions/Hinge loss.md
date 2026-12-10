@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: loss
 aliases: [hinge loss, quadratic hinge loss]
 summary: The loss of one example, the squared positive part of the gap between the margin and the product of the label and the output.
 axis: objective
