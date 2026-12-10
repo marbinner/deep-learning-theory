@@ -19,4 +19,4 @@ review: draft
 
 ## Limits
 
-The bound is stated for feedforward networks with fixed nonlinearities, and the correction factor beyond the product of spectral norms is specific to the proof. The lower bound covers ReLU networks with a scalar output and at least two units in every non-output dimension, the input dimension and every hidden dimension. The empirical study is on three image datasets (cifar10, cifar100 and mnist) with one architecture and one optimizer.
+The bound is stated for feedforward networks with fixed nonlinearities, and the correction factor beyond the product of spectral norms is specific to the proof. The lower bound covers ReLU networks with a scalar output and at least two units in every non-output dimension, the input dimension and every hidden dimension. The empirical study of the correlation between the bound, the Lipschitz constants and the excess risks is on two image datasets (cifar10 and mnist) with one architecture and one optimizer; cifar100 enters only a separate comparison of margin distributions.
