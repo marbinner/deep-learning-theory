@@ -8,7 +8,7 @@ source: "[[yun2020transformers]]"
 locator: "Theorem 2"
 assumes: ["[[Continuous permutation-equivariant target with compact support]]"]
 independent-of: [data, initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

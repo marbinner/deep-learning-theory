@@ -8,7 +8,7 @@ source: "[[hu2025universal]]"
 locator: "Theorem 3.3 and Corollary 3.3.1"
 assumes: ["[[Continuous target on a compact domain]]"]
 independent-of: [data, initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

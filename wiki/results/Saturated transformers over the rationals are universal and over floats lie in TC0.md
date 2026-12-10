@@ -8,7 +8,7 @@ source: "[[merrill2022saturated]]"
 locator: "Theorems 1, 2 (informal), 3, 4 and 5"
 assumes: ["[[Saturated transformer (definition)]]"]
 independent-of: [data, target, initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

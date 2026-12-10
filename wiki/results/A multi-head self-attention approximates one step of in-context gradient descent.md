@@ -9,7 +9,7 @@ locator: "Theorem 4.1"
 assumes: ["[[Soft attention]]"]
 independent-of: [data, target, initialization, algorithm, regime]
 uses: ["[[Gradient descent (definition)]]", "[[In-context learning (definition)]]"]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]", "[[In-context learning]]"]
 review: draft
 ---

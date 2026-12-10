@@ -8,7 +8,7 @@ source: "[[hahn2020theoretical]]"
 locator: "Theorem 6"
 assumes: ["[[Soft attention]]"]
 independent-of: [initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

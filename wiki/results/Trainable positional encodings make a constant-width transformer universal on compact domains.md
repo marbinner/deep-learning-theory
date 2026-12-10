@@ -8,7 +8,7 @@ source: "[[yun2020transformers]]"
 locator: "Theorem 3"
 assumes: ["[[Continuous target on a compact domain]]"]
 independent-of: [data, initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

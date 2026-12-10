@@ -8,7 +8,7 @@ source: "[[hahn2020theoretical]]"
 locator: "Theorem 1 and Corollary 2"
 assumes: ["[[Hard attention]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---

@@ -8,7 +8,7 @@ source: "[[merrill2024expressive]]"
 locator: "Equation 1, Theorems 1–4"
 assumes: ["[[Saturated transformer (definition)]]", "[[Intermediate decoding steps]]"]
 independent-of: [data, target, initialization, objective, algorithm]
-models: ["[[Transformers]]"]
+architectures: ["[[Transformers]]"]
 about: ["[[Expressivity of transformers]]"]
 review: draft
 ---
