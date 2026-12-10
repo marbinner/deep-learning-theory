@@ -21,7 +21,7 @@ Start from what the layer computes, and let the weights be anything. Token $j$'s
 
 **What does a weighted average of the tokens' values compute?** If the values are labels and the weights are similarities between inputs, the layer computes a kernel smoother: the prediction at a query is a weighted sum of the in-context labels, with the weight of each label a function of how similar its input is to the query's ([[tsai2019transformer]] read the softmax layer this way; [[vonoswald2023transformers]] prove the version for one gradient step, below). The scale $1/\sqrt{d_k}$ in the scores is there because, for large $d_k$ as [[vaswani2017attention]] suspect, the dot products grow large in magnitude and push the softmax into regions where it has extremely small gradients.
 
-**What is the layer's memory?** Remove the softmax and the layer's output is the matrix $M = \sum_i v_i c_i^\top$ applied to the query: the tokens have written their associations as outer products into one matrix, and the query reads it by a matrix-vector product. That is exactly the write and read of a fast weight programmer of the early '90s ([[schlag2021linear]]), and it comes with the limit that any such memory has: keys that are not orthogonal interfere, so more associations than the key space has dimensions cannot be retrieved cleanly ([[A linear attention layer stores key-value associations and retrieves interference when keys repeat]]).
+**What is the layer's memory?** Remove the softmax and the layer's output is the matrix $M = \sum_i v_i c_i^\top$ applied to the query: the tokens have written their associations as outer products into one matrix, and the query reads it by a matrix-vector product. That is exactly the write and read of a fast weight programmer of the early '90s ([[schlag2021linear]]), and it comes with the limit that any such memory has: keys that are not orthogonal interfere, so more associations than the key space has dimensions cannot be retrieved cleanly ([[A linear attention layer retrieves mixed values once it stores more associations than its keys have dimensions]]).
 
 **What does training make the layer do?** On in-context regression tasks, trained linear self-attention layers match the weights of the gradient-descent construction — one layer, one step ([[vonoswald2023transformers]], and the notes embedded below); for $L$ layers the construction stacks into $L$ steps, and the trained models there outperform $L$ steps of plain gradient descent and align with its curvature-corrected variant GD++. And in language models trained on text, the heads that form at the phase change of [[In-context learning|in-context learning]] are [[Induction head|induction heads]]: heads that complete a repeated pattern by attending to where the pattern continued last time ([[Induction heads]]) — routing, learned, inside the layer.
 
@@ -31,9 +31,9 @@ The smallest setting in which the kernel-smoothing reading is an exact computati
 
 Start that step from a zero weight matrix $A_0 = 0$ and read out the query token. The prediction is
 
-$$\hat{y} = \sum_{i=1}^{n} y_i \, x_i^\top x' ,$$
+$$\hat{y} = \frac{\eta}{n} \sum_{i=1}^{n} y_i \, x_i^\top x' ,$$
 
-the label of each example weighted by its inner product with the query input: an unnormalized Nadaraya–Watson kernel smoother, with the kernel $K(x, x') = x^\top x'$. Every symbol in the statement below is the one this paragraph uses; the statement is Proposition 1 of [[vonoswald2023transformers]] with its Appendix A.8.
+the label of each example weighted by its inner product with the query input: an unnormalized Nadaraya–Watson kernel smoother, with the kernel $K(x, x') = \frac{\eta}{n}\, x^\top x'$. Every symbol in the statement below is the one this paragraph uses; the statement is Proposition 1 of [[vonoswald2023transformers]] with its Appendix A.8.
 
 ## Formal statement
 
@@ -49,9 +49,9 @@ What the same layer computes when the step starts from a zero weight matrix — 
 
 ![[A self-attention layer with a feature-map similarity is an unnormalized kernel smoother]]
 
-What the layer is as a memory when the softmax is removed — an outer-product write and a matrix-vector read, with the interference that follows when keys repeat:
+What the layer is as a memory when the softmax is removed — an outer-product write and a matrix-vector read, with the interference that follows once there are more associations than the keys have dimensions:
 
-![[A linear attention layer stores key-value associations and retrieves interference when keys repeat]]
+![[A linear attention layer retrieves mixed values once it stores more associations than its keys have dimensions]]
 
 The two further statements of the source complete the picture: the construction stacks, so $L$ layers perform $L$ gradient steps; trained one-layer weights are found to match the construction, and trained deeper models align with its curvature-corrected variant.
 
