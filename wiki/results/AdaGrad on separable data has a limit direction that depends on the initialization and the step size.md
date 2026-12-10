@@ -6,8 +6,8 @@ kind: theorem
 provenance: published
 source: "[[gunasekar2018characterizing]]"
 locator: "Theorem 7"
-assumes: ["[[Linearly separable data]]", "[[Exponential loss]]", "[[AdaGrad]]", "[[Infinite training time]]"]
-independent-of: ["architecture"]
+assumes: ["[[Linear predictor]]", "[[Linearly separable data]]", "[[Exponential loss]]", "[[AdaGrad]]", "[[Infinite training time]]"]
+independent-of: []
 shows: []
 excludes: []
 quantity: []
@@ -17,7 +17,7 @@ architectures: []
 review: draft
 ---
 
-For a linear classifier trained on linearly separable data with the exponential loss $\ell(\widehat{y}, y) = \exp(-\widehat{y} y)$, the direction in which [[AdaGrad]]'s iterate $w_t$ heads as $t \to \infty$ is not determined by the data alone. Gunasekar, Lee, Soudry and Srebro show that for any linearly separable data, any fixed bounded step size $\eta$ and any initialization $w_0$ and initial preconditioner $G_0$ satisfying $\frac{\eta}{2} \mathcal{L}(w_0) < 1$ and $\lVert G_0^{-1/4} x_n \rVert_2 \leq 1$ for every example, the components of $G_t$ stay bounded (Theorem 7); the paper then argues that hence the initialization, the initial preconditioner and the step size keep a non-vanishing contribution to the limit direction $\bar{w}_\infty = \lim_{t \to \infty} w_t / \lVert w_t \rVert$, whenever it exists.
+For a [[Linear predictor|linear classifier]] trained on linearly separable data with the exponential loss $\ell(\widehat{y}, y) = \exp(-\widehat{y} y)$, the direction in which [[AdaGrad]]'s iterate $w_t$ heads as $t \to \infty$ is not determined by the data alone. Gunasekar, Lee, Soudry and Srebro show that for any linearly separable data, any fixed bounded step size $\eta$ and any initialization $w_0$ and initial preconditioner $G_0$ satisfying $\frac{\eta}{2} \mathcal{L}(w_0) < 1$ and $\lVert G_0^{-1/4} x_n \rVert_2 \leq 1$ for every example, the components of $G_t$ stay bounded (Theorem 7); the paper then argues that hence the initialization, the initial preconditioner and the step size keep a non-vanishing contribution to the limit direction $\bar{w}_\infty = \lim_{t \to \infty} w_t / \lVert w_t \rVert$, whenever it exists.
 
 ```quote
 Unfortunately, the following theorem shows that, the components of $\mathbf{G}_{(t)}$ matrix are bounded, and hence even for strict monotone losses, the initial conditions ${{w_{(0)}}},\mathbf{G}_{\left(0\right)}$ and step-size $\eta$ will have a non-vanishing contribution to the asymptotic behavior of $\mathbf{G}_{(t)}$ and hence to the limit direction $\bar{w}_{\infty}=\lim\limits_{t\to\infty}\frac{{w_{(t)}}}{\|{w_{(t)}}\|}$, whenever it exists. In other words, the implicit bias of AdaGrad does indeed depend on initialization and step-size.
@@ -28,7 +28,7 @@ Unfortunately, the following theorem shows that, the components of $\mathbf{G}_{
 
 ## Where it holds
 
-The result holds under the conditions [[Linearly separable data]], [[Exponential loss]] and [[AdaGrad]], and it is a property of the exponential loss and of AdaGrad's preconditioner: it does not depend on the architecture of the classifier (a linear classifier is the only model the source treats) or on the initialization beyond the boundedness conditions the theorem states. The theorem is about the *limit direction* of the iterate, not the iterate itself; the paper's statement of the conclusion is that the limit direction "does indeed depend on initialization and step-size", which is the negation of a robust bias.
+The result holds under the conditions [[Linear predictor]], [[Linearly separable data]], [[Exponential loss]] and [[AdaGrad]], and it is a property of the exponential loss and of AdaGrad's preconditioner: the paper states it for a linear predictor and treats no other architecture, and it does not depend on the initialization beyond the boundedness conditions the theorem states. The theorem is about the *limit direction* of the iterate, not the iterate itself; the paper's statement of the conclusion is that the limit direction "does indeed depend on initialization and step-size", which is the negation of a robust bias.
 
 ## Why it matters
 
