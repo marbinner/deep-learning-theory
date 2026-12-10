@@ -5,7 +5,8 @@ rigor: empirical
 provenance: published
 source: "[[lecomte2023causes]]"
 locator: "Sections 2.5 and 3"
-about: ["[[Superposition]]"]
+shows: ["[[Polysemanticity]]"]
+about: ["[[Superposition]]", "[[Polysemanticity]]"]
 review: draft
 ---
 
@@ -23,4 +24,4 @@ The weights are initialized as independent normal random variables with mean zer
 
 ## Remarks
 
-The paper calls this *incidental polysemanticity* and presents it as a second, non-mutually exclusive origin story of polysemanticity, not as a refutation of superposition. It does not measure how much of the polysemanticity in large trained networks is incidental rather than caused by a shortage of neurons.
+The paper calls this *incidental polysemanticity* and presents it as a second, non-mutually exclusive origin story of polysemanticity. It does not measure how much of the polysemanticity in large trained networks is incidental rather than caused by a shortage of neurons.
