@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[rotaru2024exact]]"
 locator: "Theorem 2.4"
-assumes: ["[[Bounded curvature of the training objective]]", "[[Constant step size below the stability threshold]]"]
+assumes: ["[[Bounded curvature of the training objective]]", "[[Constant step size below the stability threshold]]", "[[Objective bounded below by its smallest value]]"]
 independent-of: [data, target, architecture, initialization, regime]
 uses: ["[[Gradient descent (definition)]]"]
 quantity: ["[[Gradient norm of the iterates]]"]
