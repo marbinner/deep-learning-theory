@@ -5,6 +5,7 @@ rigor: heuristic
 provenance: published
 source: "[[bahri2024explaining]]"
 locator: "Section 2.3.2, Eq. (4), and Appendix E"
+assumes: ["[[A size hierarchy between the two sizes]]", "[[The dataset is far smaller than the student]]"]
 uses: ["[[Resolution-limited scaling]]", "[[Random features model (definition)]]"]
 about: ["[[Neural scaling laws]]"]
 review: draft

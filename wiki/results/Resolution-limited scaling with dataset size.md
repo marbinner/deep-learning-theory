@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[bahri2024explaining]]"
 locator: "Theorem 2"
-assumes: ["[[Data on a smooth manifold]]", "[[Interpolation of the training data]]", "[[More parameters than samples]]"]
+assumes: ["[[Data on a smooth manifold]]", "[[Interpolation of the training data]]", "[[The dataset is far smaller than the model]]"]
 independent-of: [architecture, initialization, algorithm]
 uses: ["[[Resolution-limited scaling]]"]
 about: ["[[Neural scaling laws]]"]
@@ -30,6 +30,6 @@ In the source. For a test point $x$, let $\hat x$ be its nearest training point.
 ## Remarks
 
 - The theorem asks nothing of the architecture, the initialization or the algorithm: it holds for any model that training leaves Lipschitz and interpolating. The source places it where the parameters far outnumber the training examples, which it writes `P\gg D\gg 1`.
-- The theorem is a bound, not an equality. The source argues that the bound is generically an estimate, so that $R(n) = \Omega(n^{-c/d})$ for some $c \ge 2$: if the model and the target are analytic and the loss is analytic in their difference, the loss near a training point is dominated by the first non-vanishing term of a Taylor expansion, of order $k \ge 2$, giving $R(n) \asymp n^{-k/d}$; the source says an accurate piecewise-linear approximation generically gives $k \ge 4$ (Section 2.2.3).
+- The theorem is a bound, not an equality. The source argues that the bound is generically an estimate, so that $R(n) = \Omega(n^{-c/d})$ for some $c \ge 2$: if the model and the target are analytic and the loss is analytic in their difference, the loss near a training point is dominated by the first non-vanishing term of a Taylor expansion, whose order the source writes as $n$ (overloaded with the dataset size) and which is at least $2$; the loss then scales as $n^{-n/d}$ at large $n$, and the source says an accurate piecewise-linear approximation generically gives order at least $4$ (Section 2.2.3, lines 169-174).
 - The constant in the bound depends on the Lipschitz constants, so the bound does not by itself predict the size of the loss, only its rate.
 - For $d > 1$ the exponent $1/d$ is below one, which is what makes this the resolution-limited rather than the variance-limited regime. For $d = 1$ the bound has the same rate as the variance-limited one.
