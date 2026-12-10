@@ -5,7 +5,7 @@ rigor: proved
 kind: proposition
 provenance: published
 source: "[[vonoswald2023transformers]]"
-locator: "Section 3.2"
+locator: "Section 3"
 uses: ["[[A linear self-attention layer implements one step of gradient descent]]", "[[Gradient descent (definition)]]"]
 models: ["[[Linear regression]]"]
 independent-of: [initialization, algorithm, regime]
@@ -24,7 +24,7 @@ The construction we put forth in Proposition 1, can be immediately stacked up ov
 
 ## Proof
 
-By stacking the construction of [[A linear self-attention layer implements one step of gradient descent]], in [[vonoswald2023transformers]], Section 3.2: each layer's key, query and value matrices and projection are those of the one-layer construction, and the update of layer $k$ adds $-\Delta A_k x_j$ to the $y$-entry of every token $j$.
+By stacking the construction of [[A linear self-attention layer implements one step of gradient descent]], in [[vonoswald2023transformers]], Section 3: each layer's key, query and value matrices and projection are those of the one-layer construction, and the update of layer $k$ adds $-\Delta A_k x_j$ to the $y$-entry of every token $j$.
 
 ## Remarks
 
