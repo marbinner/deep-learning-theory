@@ -1,6 +1,6 @@
 ---
 type: paper
-title: "The generalization error of random features regression: Precise asymptotics and the double descent curve"
+title: "The Generalization Error of Random Features Regression: Precise Asymptotics and the Double Descent Curve"
 authors: [Song Mei, Andrea Montanari]
 year: 2022
 venue: Communications on Pure and Applied Mathematics 75(4), 667–766

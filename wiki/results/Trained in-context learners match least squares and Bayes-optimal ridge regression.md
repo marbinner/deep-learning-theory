@@ -29,5 +29,5 @@ Empirical. [[akyurek2023what]] measure the squared prediction difference and the
 
 ## Remarks
 
-- Agreement in predictions and in implied weights is behavioural. It does not show that the learner computes the least squares or ridge solution by the same procedure.
+- Agreement in predictions and in implied weights is behavioural. The paper measures a match by prediction and says in-context learning "does not necessarily involve minimum-risk prediction", so a match in prediction is not a claim that the learner computes the matched solution.
 - The paper also probes the hidden states: the moment vector $X^\top y$ becomes decodable around layer 7 and the least squares weight vector around layer 12, both nonlinearly (Section 5).

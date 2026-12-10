@@ -8,7 +8,6 @@ locator: "Argument 1"
 about: ["[[Induction heads]]", "[[In-context learning]]"]
 assumes: ["[[Filtered web-text corpus]]", "[[Autoregressive next-token prediction]]", "[[Autoregressive next-token objective]]"]
 unreported: [initialization, algorithm]
-models: ["[[Transformers]]"]
 architectures: ["[[Transformers]]"]
 review: draft
 ---
@@ -21,10 +20,10 @@ Our first observation is that if we measure in-context learning for transformer 
 
 ## Method
 
-Empirical. [[olsson2022induction]] measure the in-context learning score and a prefix-matching score for every head of 34 decoder-only transformers in four series (1- to 6-layer attention-only models, 1- to 6-layer models with MLPs, full-scale models from 4 layers and 13M parameters up to 40 layers and 13B parameters, and models with a smeared-key architecture), over saved snapshots of one run of training per model. The attention-head ablations that the same table shows were run only on the small models; the paper reports more than 50,000 of them in all. The in-context learning score is a difference of two per-token losses, at the 500th and at the 50th position of a length-512 context; the prefix-matching score measures a head's attention to earlier tokens that were followed by the present token, on repeated random sequences.
+Empirical. [[olsson2022induction]] measure the in-context learning score and a prefix-matching score for every head of 34 decoder-only transformers in four series (1- to 6-layer attention-only models, 1- to 6-layer models with MLPs, full-scale models from 4 layers and 13M parameters up to 40 layers and 13B parameters, and models with a smeared-key architecture), over saved snapshots of one run of training per model. The attention-head ablations that the same table shows were run only on the small models; the paper reports more than 50,000 of them in all. The in-context learning score is the loss of the 500th token minus the average loss of the 50th token of a length-512 context; the prefix-matching score measures a head's attention to earlier tokens that were followed by the present token, on repeated random sequences.
 
 ## Remarks
 
 - The evidence is correlational: the co-occurrence of the score jump and of induction-head formation is an observation, not a demonstration that the heads cause the jump. The paper says so, and presents the observation as its first of six arguments.
-- The window does not correspond to a scheduled change in the learning rate, the warm-up or the weight decay, and small models trained on a different dataset (internet books only) show the phase change in the same way.
+- The window does not correspond to a scheduled change in the learning rate or the weight decay; the paper notes that the only hyperparameter change inside the range of the phase change is the learning-rate warm-up, which ramps up over the first 1.5 billion tokens. Small models trained on a different dataset (internet books only) show the phase change in the same way.
 - The result says that induction heads and in-context learning co-occur and that both fail to appear in one-layer models; it does not by itself say that induction heads are the mechanism behind the in-context learning.

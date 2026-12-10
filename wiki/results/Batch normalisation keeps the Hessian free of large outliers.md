@@ -8,7 +8,7 @@ locator: "Section 4, Figures 6 to 9"
 excludes: ["[[Hessian spectrum]]"]
 assumes: ["[[Spectrum measured on the cross-entropy loss of a classifying network]]", "[[Hessian measured at an iterate on the full-batch loss]]", "[[The full Hessian, not a block of it or a Gauss-Newton approximation]]", "[[A classifying network trained by stochastic gradient descent with momentum]]", "[[Spectrum estimated by Lanczos quadrature, not computed exactly]]"]
 unreported: [data, target, initialization]
-architectures: ["[[Residual connections]]", "[[Convolutional networks]]"]
+architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
 

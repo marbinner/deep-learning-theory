@@ -20,7 +20,7 @@ Then the test error $R_{\mathrm{RF}}$, the mean squared error of the fitted mode
 
 $$\mathbb{E} \left| R_{\mathrm{RF}} - \left[ F_1^2 \, \mathcal{B} + (\sigma^2 + F_\star^2) \, \mathcal{V} + F_\star^2 \right] \right| \to 0 ,$$
 
-where the expectation is over the training inputs, the first-layer weights, the noise and the non-linear part of the target. The functions $\mathcal{B}$ and $\mathcal{V}$ are explicit: they depend only on $\psi_1$, $\psi_2$, the ratio $\mu_1 / \mu_\star$ and the rescaled penalty $\lambda / \mu_\star^2$, where $\mu_0 = \mathbb{E}[\varphi(G)]$, $\mu_1 = \mathbb{E}[G \varphi(G)]$ and $\mu_\star^2 = \mathbb{E}[\varphi(G)^2] - \mu_0^2 - \mu_1^2$ for a standard normal $G$, all three assumed non-zero. Their formulas are Definition 1 of the source.
+where the expectation is over the training inputs, the first-layer weights, the noise and the non-linear part of the target. The functions $\mathcal{B}$ and $\mathcal{V}$ are explicit: they depend only on $\psi_1$, $\psi_2$, the ratio $\zeta = \mu_1 / \mu_\star$ and the rescaled penalty $\lambda / \mu_\star^2$, where $\mu_0 = \mathbb{E}[\varphi(G)]$, $\mu_1 = \mathbb{E}[G \varphi(G)]$ and $\mu_\star^2 = \mathbb{E}[\varphi(G)^2] - \mu_0^2 - \mu_1^2$ for a standard normal $G$, with $0 < \mu_0^2, \mu_1^2, \mu_\star^2 < \infty$ (Assumption 1 of the source). Their formulas are Definition 1 of the source.
 
 > [!notation]
 > - $F_1$ — the limit of the norm of the coefficient vector of the linear part of the target.
@@ -28,6 +28,7 @@ where the expectation is over the training inputs, the first-layer weights, the 
 > - $\mu_0$ — the mean of the activation at a standard normal argument.
 > - $\mu_1$ — the size of the linear part of the activation at a standard normal argument.
 > - $\mu_\star$ — the size of what is left of the activation without its mean and its linear part.
+> - $\zeta$ — the ratio $\mu_1 / \mu_\star$, the signal strength of the activation's linear part relative to its remainder.
 > - $\varepsilon$ — the label noise.
 > - $G$ — a standard normal random variable.
 

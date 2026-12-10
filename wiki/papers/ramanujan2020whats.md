@@ -3,7 +3,7 @@ type: paper
 title: "What's Hidden in a Randomly Weighted Neural Network?"
 authors: [Vivek Ramanujan, Mitchell Wortsman, Aniruddha Kembhavi, Ali Farhadi, Mohammad Rastegari]
 year: 2020
-venue: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2020, pp. 11890–11899
+venue: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2020, pp. 11893–11902
 arxiv: "1911.13299"
 summary: Proposes edge-popup, which finds subnetworks of randomly weighted networks that reach competitive accuracy without changing any weight, including on ImageNet.
 review: draft

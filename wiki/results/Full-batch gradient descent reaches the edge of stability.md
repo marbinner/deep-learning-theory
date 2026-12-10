@@ -15,10 +15,10 @@ $$\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L}(\theta_t)$$
 
 with a fixed step size $\eta>0$. For the networks and tasks listed under Method, the paper reports the following behaviour.
 
-- So long as the sharpness is below $2/\eta$, it tends to increase throughout training. The paper calls this [[progressive sharpening]].
+- So long as the sharpness is below $2/\eta$, it has an overwhelming tendency to increase throughout training, though it can occasionally decrease, especially at the beginning of training. The paper calls this [[progressive sharpening]].
 - Once the sharpness reaches $2/\eta$, it hovers at or just above $2/\eta$ for the rest of training.
-- The training loss decreases monotonically before the sharpness reaches $2/\eta$, and afterwards it is non-monotonic over short timescales while still decreasing over long timescales.
-- Step sizes small enough that the sharpness never reaches $2/\eta$ are much slower. For a VGG with batch normalization on CIFAR-10, the paper compares more than $16{,}000$ iterations at such a stable step size with $329$ iterations at the edge-of-stability step size.
+- For the network in its Figure 5, the training loss decreases monotonically before the sharpness reaches $2/\eta$ and behaves non-monotonically afterwards, while still decreasing over long timescales.
+- Step sizes small enough that the sharpness never reaches $2/\eta$ are much slower. For a VGG with batch normalization on CIFAR-10, the paper computes that training to $99\%$ accuracy at any stable step size would require at least $16{,}622$ iterations, while it trains at the edge-of-stability step size in $329$ iterations.
 - With Polyak or Nesterov momentum, the sharpness rises to the maximum stable sharpness that the paper derives for the algorithm rather than to $2/\eta$.
 
 ## Method

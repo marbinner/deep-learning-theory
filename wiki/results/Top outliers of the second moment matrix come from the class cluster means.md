@@ -8,7 +8,7 @@ locator: "Sections 4 and 5, Figures 6 and 7"
 about: ["[[Hessian spectrum]]"]
 assumes: ["[[Spectrum measured on the cross-entropy loss of a classifying network]]", "[[Spectrum estimated by Lanczos quadrature, not computed exactly]]"]
 unreported: [data, target, initialization, algorithm]
-architectures: ["[[Residual connections]]", "[[Convolutional networks]]"]
+architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
 

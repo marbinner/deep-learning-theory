@@ -19,8 +19,10 @@ When the model has more than one size, such as an input dimension $d$ and a numb
 > - $\gamma$ — the limit of $p/n$: the ratio of parameters to samples.
 > - $\psi_1$ — the limit of $m/d$: the ratio of features to input dimensions.
 > - $\psi_2$ — the limit of $n/d$: the ratio of samples to input dimensions.
+> - $\alpha$ — the ratio of samples to the square of the input dimension, $n/d^2$, for a model whose sample count grows quadratically: the sample complexity.
 
 ## Remarks
 
 - The case $\gamma < 1$ is called underparameterized and the case $\gamma > 1$ overparameterized.
 - The version with three sizes is Assumption 2 of [[mei2022generalization]], who write `N` for the number of features.
+- [[maillard2024bayes]] take a fourth limit, in which the width of a one-hidden-layer network grows like $d$ and the number of samples grows like $d^2$, with the two ratios $n/d^2$ and $m/d$ both converging; that limit is [[width and sample count quadratic]], which this note does not imply.
