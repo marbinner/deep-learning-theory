@@ -24,6 +24,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Compression bounds]] — a network that can be compressed to few bits generalizes.
 - [[Information-theoretic generalization bounds]] — bounds in terms of the information the learned weights carry about the training set.
 - [[Empirical evaluation of generalization measures]] — large-scale tests of which proposed complexity measures actually predict generalization.
+- [[Nonparametric regression with deep networks]] — minimax rates of deep ReLU estimators for smooth and compositional targets.
 
 ## Implicit bias: what the algorithm selects
 
@@ -36,6 +37,8 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Optimizer-dependent implicit bias]] — different optimizers select different solutions, as with steepest descent in other norms and adaptive methods.
 - [[Low-rank bias]] — trained weight matrices and representations tend to have low effective rank.
 - [[Implicit regularization of SGD]] — how gradient noise biases training towards flatter solutions.
+- [[Early stopping]] — stopping before convergence as a regularizer, and the bounds that this gives.
+- [[Dropout]] — zeroing random units during training, read as a regularizer with an explicit penalty.
 
 ## The overparameterized regime
 
@@ -44,6 +47,8 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Tempered and catastrophic overfitting]] — a taxonomy of what interpolating noise does to test error: nothing, bounded harm or unbounded harm.
 - [[Effective ridge regularization]] — the unused directions of an overparameterized model act as ridge regularization on the rest.
 - [[Kernel regression learning curves]] — closed-form predictions of test error from the kernel's spectrum and the target's alignment with it.
+- [[Differential privacy and memorization]] — what private training costs in accuracy, and what memorizing rare examples buys.
+- [[Influence functions and data attribution]] — tracing a prediction back to the training examples that caused it.
 
 ## Flatness and simplicity
 
@@ -71,3 +76,8 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Distribution shift]] — what theory says about performance on data unlike the training set.
 - [[Calibration]] — whether predicted probabilities match observed frequencies.
 - [[Catastrophic forgetting]] — learning a new task erases an old one.
+- [[Robust generalization]] — why adversarially trained networks generalize worse, and how many more samples robustness costs.
+- [[Robust overfitting]] — in adversarial training the robust test error rises late in training while the robust training error keeps falling.
+- [[Learning with noisy labels]] — what networks learn when part of the labels are wrong, and when they memorize the wrong ones.
+- [[Extrapolation of neural networks]] — what a trained network computes outside the support of its training data.
+- [[Meta-learning theory]] — bounds for learning a learner from many related tasks.

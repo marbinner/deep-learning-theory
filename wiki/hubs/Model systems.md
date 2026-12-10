@@ -15,12 +15,16 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Perceptron]] — a single threshold unit, the oldest model of capacity and of learning from a teacher.
 - [[Gaussian mixture classification]] — classifying points drawn from a few Gaussian clusters, a standard setting for interpolation and robustness.
 - [[Hidden manifold model]] — high-dimensional inputs generated from a low-dimensional latent space, a tractable stand-in for structured data.
+- [[Spiked covariance model]] — data whose covariance is the identity plus a few strong directions, the basic model of a signal in noise.
+- [[Generalized linear model]] — a label that depends on the input through one projection and a known link, phase retrieval included.
+- [[Tensor PCA]] — recovering a planted rank-one tensor from noise, a model of a gap between what is possible and what is efficient.
 
 ## Networks with a product structure
 
 - [[Deep linear network]] — a product of weight matrices: linear in its input, non-linear in its parameters.
 - [[Diagonal linear network]] — a linear predictor whose coefficients are products of weights, the simplest model with a rich regime.
 - [[Matrix factorization]] — recovering a low-rank matrix through its factors, the testbed for implicit low-rank bias.
+- [[Linear autoencoder]] — a two-layer linear network trained to reconstruct its input, which learns the principal subspace.
 
 ## Shallow non-linear networks
 
@@ -43,3 +47,5 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Linear attention model]] — a transformer layer with the softmax removed, tractable enough to solve in-context regression exactly.
 - [[Hopfield network]] — associative memory as energy minimization, and the link between its modern form and attention.
 - [[Toy model of superposition]] — tiny autoencoders in which the geometry of superposed features can be seen directly.
+- [[Restricted Boltzmann machine]] — an energy-based model on a bipartite graph of visible and hidden units.
+- [[Markov chain sequence data]] — sequences drawn from a Markov chain, a solvable model of how sequence models learn in-context statistics.

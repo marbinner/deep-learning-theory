@@ -25,6 +25,7 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
 - [[Abrupt transitions in training]] — long plateaus followed by sudden drops in loss, as a capability switches on.
 - [[Catastrophic forgetting]] — learning a new task erases an old one.
+- [[Loss of plasticity]] — a network trained for long on a changing task loses the ability to learn new ones.
 
 ## Loss landscape
 
@@ -40,6 +41,7 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Representational similarity]] — measuring whether different networks learn the same representations, and the evidence that they converge.
 - [[Low-rank bias]] — trained weight matrices and representations tend to have low effective rank.
 - [[Dimensional collapse]] — representations that occupy only a low-dimensional subspace of the space available.
+- [[Heavy-tailed self-regularization]] — the spectra of trained weight matrices develop power-law tails whose exponent tracks the quality of the model.
 
 ## Scale
 
@@ -47,3 +49,4 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[In-context learning]] — a trained sequence model learns a new task from examples in its input, with no weight updates.
 - [[Emergent capabilities]] — abilities that appear abruptly as scale grows, and the argument that some of this is an artefact of the metric.
 - [[Induction heads]] — an attention circuit that completes repeated patterns, whose formation coincides with a jump in in-context ability.
+- [[Model collapse]] — models trained on the outputs of earlier models lose the tails of the original distribution.
