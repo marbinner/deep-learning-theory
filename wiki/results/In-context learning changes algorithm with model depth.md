@@ -25,4 +25,4 @@ Empirical. [[akyurek2023what]] compare each trained learner with the candidate a
 ## Remarks
 
 - The paper calls the changes *algorithmic phase transitions*. The boundaries depend on the problem dimension and on the other hyperparameters, so they are not a fixed schedule in depth alone.
-- The candidate algorithms are compared by their predictions. A learner that matches least squares in prediction need not implement the least squares computation.
+- The candidate algorithms are compared by their predictions, which are the paper's measure of a match; the paper notes that in-context learning "does not necessarily involve minimum-risk prediction", so a match in prediction is not a claim that the learner computes the matched algorithm.
