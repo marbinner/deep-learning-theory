@@ -5,7 +5,7 @@ authors: [Amirhossein Kazemnejad, Inkit Padhi, Karthikeyan Natesan Ramamurthy, P
 year: 2023
 venue: "Advances in Neural Information Processing Systems 36 (NeurIPS 2023)"
 arxiv: "2305.19466"
-summary: Compares five positional encoding schemes and no encoding on ten reasoning tasks and finds that decoder-only transformers without positional encoding length-generalize better than any explicit scheme.
+summary: Compares four explicit positional encodings and no encoding on ten reasoning tasks and finds that decoder-only transformers without positional encoding length-generalize better.
 review: draft
 ---
 

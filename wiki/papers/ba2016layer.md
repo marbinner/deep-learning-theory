@@ -14,8 +14,8 @@ review: draft
 
 ## What it shows
 
-- It defines layer normalization: the mean and variance are computed over all hidden units of a layer for one training case, and each unit then has its own learned gain and bias (Section 3, Eq. 3).
-- It derives the invariances of the method: the output is unchanged when the whole weight matrix is scaled by a constant or when all incoming weights are shifted by a constant vector, and when an individual training case is rescaled (Section 5.1, Eq. 6 and Table 1).
+- It defines layer normalization: the mean and variance are computed over all hidden units of a layer for one training case (Section 3, Eq. 3), and each unit then has its own learned gain and bias (Section 5.1, Eq. 5).
+- It derives the invariances of the method: the output is unchanged when the whole weight matrix is scaled by a constant or when all incoming weights are shifted by a constant vector, and when an individual training case is rescaled (Section 5.1, Eqs. 6 and 7 and Table 1).
 - In recurrent networks, it reports that layer normalization stabilizes the hidden-state dynamics and reduces training time on several sequence tasks (Sections 3.1 and 6).
 - It reports that the normalization can be applied with a mini-batch of size one, unlike batch normalization, whose statistics depend on the mini-batch (Section 3).
 
