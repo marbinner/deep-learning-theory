@@ -1,13 +1,12 @@
 //! The graph of notes: where its nodes go, and how it is drawn.
 //!
-//! The site uses this crate when it is built, for the picture of the whole graph, for the
-//! neighbourhood of each page and for the map of dependencies between statements. The reader's
+//! The site uses this crate when it is built, for the picture of the whole graph and for the
+//! neighbourhood of each page. The reader's
 //! browser uses the same force simulation, compiled to WebAssembly, when a node of the whole
 //! graph is dragged. The crate has no dependencies.
 
 pub mod draw;
 pub mod force;
-pub mod layered;
 
 use std::cell::RefCell;
 use std::fmt::Write as _;

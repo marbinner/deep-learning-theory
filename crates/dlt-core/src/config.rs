@@ -70,18 +70,12 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 14] = [
+pub const SITE_PAGES: [SitePage; 13] = [
     SitePage {
         key: "graph",
         path: "graph/",
         title: "Graph",
         about: "Every page and every link between two pages, to move through.",
-    },
-    SitePage {
-        key: "map",
-        path: "map/",
-        title: "Map of statements",
-        about: "Definitions, assumptions, results and conjectures, each to the right of what it depends on.",
     },
     SitePage {
         key: "known",
