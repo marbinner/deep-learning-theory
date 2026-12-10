@@ -27,6 +27,7 @@ Given functions $\mathcal{F}$ with $\mathcal{F}\ni f\mathrel{\mathop{\ordinaryco
 ```
 
 > [!notation]
+> - $\mathsf{p}$ — the exponent of the norm that bounds the weights of the linear predictors.
 > - $\vartheta$ — the threshold of the bound: a positive number chosen by the reader, which the training margins are measured against. The source writes this threshold `$\gamma$`.
 > - $\delta$ — the probability with which the bound may fail.
 > - $\mathcal{G}_\vartheta$ — the class of the ramp losses of the functions of the class at the threshold $\vartheta$: one function per member of that class, the ramp loss of the negative of its margin operator. The source writes this class `$\mathcal{F}_{\gamma}$`.
