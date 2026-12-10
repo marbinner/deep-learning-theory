@@ -1,0 +1,85 @@
+---
+type: open-problem
+summary: "Deriving the exponents of neural scaling laws for real tasks from measurable properties of the data."
+home: "[[Open problems]]"
+prerequisites: ["[[Neural scaling laws]]", "[[Theory of neural scaling laws]]", "[[Intrinsic dimension (definition)]]"]
+status: open
+review: draft
+---
+
+> [!open]
+> Two properties of the data have been proposed to set the exponent of a neural scaling law — the intrinsic dimension of the data manifold and the decay exponent of the kernel spectrum — and each gives the exponent in a setting that can be calculated; neither paper derives it for a network whose features change during training.
+
+The loss of a trained network falls as [[Power-law scaling of the test loss|a power law]] in the number of parameters $p$, in the size $n$ of the training set and in the compute spent on training ([[Neural scaling laws]]). The exponents are not universal: the one that is set by the data changes when the input distribution changes, and the one of the approach to a limit does not ([[bahri2024explaining]], Sections 3.3 and 3.2). A theory of the phenomenon has two jobs, to say why the loss is a power law at all and to say what sets the exponent. The first job is the subject of [[Theory of neural scaling laws]]; this page is about the second, for the tasks and data sets on which the laws are measured.
+
+The question matters because a predicted exponent turns a scaling law into an extrapolation: the loss at a scale that has not been reached would follow from a property of the data that can be measured at a small scale, without training a family of models of increasing size. The proposals that exist name two such properties, the intrinsic dimension of the data manifold ([[sharma2020neural]]) and the decay of the spectrum of a kernel associated with the data ([[bahri2024explaining]]). [[bahri2024explaining]] give the exponent exactly in a model that is linear in its features and as a bound for any interpolating Lipschitz model; [[sharma2020neural]] give it as an approximation argument that a trained network is assumed to attain.
+
+## The question
+
+The question is a function from the data distribution and the task to the exponent. Stated so that an answer could be recognized: a solution gives, for a task whose inputs are drawn from a distribution $\mathcal{D}$ and whose labels are given by a target $f^\star$, a quantity computed from $\mathcal{D}$ and $f^\star$ without training the model family, whose value is the exponent $\alpha$ with which the risk falls in the number of parameters or of training examples over the range in which the law holds. The quantity has to be measurable, its estimate has to come with an error, and the exponent it predicts has to be compared with an exponent measured on a task that was not used to construct the prediction.
+
+The sharpest published statement of an answer is the conjecture of [[sharma2020neural]], which names the intrinsic dimension of the data manifold and predicts an exponent of about four over it, or larger.
+
+![[The model-size scaling exponent is at least four over the intrinsic dimension of the data manifold]]
+
+The conjecture is stated for the number of parameters, a squared loss and a network of rectified linear units; the paper states the same bound for a cross-entropy or KL loss, and it does not state it for the exponent in the dataset size, for which it reports that the measured exponents are often close to the model-size ones and suggests that dataset scaling be understood as interpolation on the data manifold (Section 5). The other proposal, of [[bahri2024explaining]], is not a single inequality but a taxonomy: one regime in which the exponent is one and does not depend on the data, and one in which it is set by the data through the spectrum of a kernel.
+
+## What is known
+
+### One exponent is known and is not a property of the data
+
+When the dataset size is grown at a fixed model size, the loss approaches its limit with a correction of order one over the dataset size; when the width is grown, with a correction of order one over the width. This is the variance-limited regime, and its exponent is one in the dataset size and in the width. For the number of parameters of a deep network the correction is of order $p^{-1/2}$, not $p^{-1}$.
+
+![[Variance-limited scaling follows from concentration of the network output]]
+
+The theorem needs only that the output of the trained network concentrate and that the loss be smooth; it says nothing about the data. [[bahri2024explaining]] report the exponent one across data sets, architectures, batch sizes and losses (Section 3.2). This is a case in which the exponent is predicted, but it is the exponent of the approach to a limit and not the exponent of the resolution-limited regime in which the data decide.
+
+### The resolution-limited exponent is set by the data
+
+When one size is effectively infinite, the other limits the loss, and the exponent depends on the data. The first result is a bound for any model that interpolates its training data and is Lipschitz, with a Lipschitz target and a Lipschitz loss, on data drawn from a compact manifold.
+
+![[Resolution-limited scaling with dataset size]]
+
+The bound is $O(n^{-1/d})$ in the dataset size, where $d$ is the dimension of the manifold, and there is a companion bound $O(p^{-1/d})$ in the number of parameters. The paper argues that the bound is generically attained with an exponent at least twice as large (Section 2.2.3), but what is proved is a bound: the constant and the exact rate of a trained network are not.
+
+In the model that can be solved exactly the exponent is identified: a linear model built from random features has a loss whose exponent is the decay exponent of the kernel spectrum.
+
+![[The kernel spectrum sets the resolution-limited exponent]]
+
+The two sizes share the exponent in that model, and the paper calls the relation between them a duality (Section 2.4). The bridge from the kernel to the manifold is a classical bound on the spectrum of a smooth kernel.
+
+![[A smooth kernel on a d-dimensional manifold has a spectrum bounded above the power 1 plus t over d]]
+
+A kernel that is $t$ times continuously differentiable on a $d$-dimensional space has eigenvalues that decay at least as fast as $i^{-(1+t/d)}$, so a spectrum that saturates the bound gives an exponent proportional to $1/d$. The step from the bound to the exponent assumes saturation; the paper says this is the generic case and does not prove it.
+
+### The dimension of the data manifold as the property
+
+The proposal that makes the dimension the measurable property begins with an approximation argument. A piecewise-linear fit of a smooth function on a $d$-dimensional set has a squared error that falls as the fourth power of the cell side, and a fit with $p$ pieces has cells of side $p^{-1/d}$.
+
+![[Piecewise-linear approximation on a d-dimensional manifold gives a model-size exponent of four over d]]
+
+The calculation gives $4/d$, and the paper extends it to networks with rectified linear units, which produce piecewise-linear functions, as a conjecture: the step from the best approximation with $p$ pieces to a network trained with $p$ parameters is not proved. The empirical test is in teacher-student models, where the dimension can be dialled by the number of input features of the teacher.
+
+![[The model-size exponent of teacher-student models matches the measured intrinsic dimension]]
+
+In those experiments the inverse exponent tracks the measured intrinsic dimension, for both squared-error and cross-entropy losses. The paper also tests the relation on simple CNNs trained on CIFAR-10, where it says the results match the prediction quite well, and on GPT-type language models, where the inequality holds but far from equality: the measured intrinsic dimension is at least $90$ while four over the exponent is about $53$ (Sections 3.3 and 3.4). The paper says it does not know whether the gap for language models comes from the structure of the transformer, from the data manifold itself, or from an oversimplification of the theory, among other possibilities (Section 3.4).
+
+## What a solution would have to show
+
+A solution has to supply three things that the results above do not.
+
+**A definition of the data manifold that is a property of the data.** [[bahri2024explaining]] state that a precise definition of the data manifold is lacking and that they use imperfect proxies, such as the nearest-neighbour distances of the final embedding layer of a trained network (Section 4.1). [[sharma2020neural]] measure the intrinsic dimension from the activations of a trained network, and say that the data manifold is a feature of the dataset and the task and may depend on the model that learns it (Section 2.2). The source says that the theory would be tautological for real-world data if the dimension could not be measured independently, and its independent measurement is the one taken from the activations of a trained network (Section 2.3). A solution would have to give a definition available before the model family is trained, or show that this estimate is the right quantity and say how it is to be measured.
+
+**The step from a bound or an approximation to the exponent of a trained network.** The bounds of [[bahri2024explaining]] are $O(n^{-1/d})$ and $O(p^{-1/d})$, and the paper argues that they are generically attained; the approximation of [[sharma2020neural]] is for the best piecewise-linear fit. Neither is a theorem about the loss that training reaches. A solution would have to show that the trained network attains the rate, with the constant, or give the correction that the bound leaves out.
+
+**The exponent for a network that learns features.** The exact derivation of [[bahri2024explaining]] is for a model that is linear in its features, which describes a network only in the large-width limit; the paper says that the kernels of finite networks evolve during training and lists the effects of feature learning as future work (Sections 2.3 and 4). The approximation argument of [[sharma2020neural]] is about the capacity of a piecewise-linear function and does not model the features that training selects either. A solution would have to derive the exponent for a network whose kernel moves, or show that the exponent does not depend on the movement.
+
+A solution that supplies all three would also have to say when the dataset-size and model-size exponents differ. The linear model of [[bahri2024explaining]] ties them together by a duality, and [[sharma2020neural]] reports that measured dataset exponents are often close to model exponents but does not derive that (Section 5).
+
+## Approaches tried
+
+**The dimension of the data manifold** ([[sharma2020neural]]) goes furthest in turning a property of the data into a number. It gives a calculation for a piecewise-linear fit, a conjecture for networks, and a test in teacher-student models in which the dimension is dialled and the exponent measured; it also reports the relation on CNNs and on GPT-type models. It stopped at the step from the approximation to the trained network, which is conjectural, at an intrinsic dimension estimated from the activations of the trained model, and at language models, where the measured dimension is far above four over the exponent and the authors say the cause is unknown.
+
+**The kernel spectrum and the smooth manifold** ([[bahri2024explaining]]) goes furthest in deriving the exponent exactly. It derives all four regimes in random-feature teacher-student models, where the exponent is the decay exponent of the kernel spectrum; it proves the variance-limited exponent one under concentration and smoothness; it proves the resolution-limited bounds for any interpolating Lipschitz model on a manifold; and it connects the kernel to the manifold through the spectrum bound for smooth kernels. It stopped at models that are linear in their features, at bounds that are estimates only by an argument, at a data manifold with no precise definition, and at the hierarchy between the two sizes without which the predicted scaling breaks down (Section 4.1).
+
+No cited source proves the exponent of a real task from a property of its data and then checks the prediction on a task that was not used to make it. That is what the page is open on.

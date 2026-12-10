@@ -3,25 +3,28 @@ type: paper
 title: "Generative Modeling by Estimating Gradients of the Data Distribution"
 authors: [Yang Song, Stefano Ermon]
 year: 2019
-venue: "Advances in Neural Information Processing Systems (NeurIPS), 2019"
+venue: "Advances in Neural Information Processing Systems 32 (NeurIPS 2019)"
 arxiv: "1907.05600"
-summary: "Builds a generative model on the score of the data: it trains a noise-conditional score network with denoising score matching and samples with annealed Langevin dynamics, and generates images on MNIST, CelebA and CIFAR-10."
+summary: Noise contrastive score networks estimate the score of the data at several Gaussian noise levels by denoising score matching, and annealed Langevin dynamics samples from the data by following those scores from high noise down to zero.
 review: draft
 ---
 
 ## What it shows
 
-- Score-based generative modeling has two parts: estimate the score of the data distribution with score matching, then sample with Langevin dynamics, which needs only the score (Section 2).
-- The score matching objective is the expected squared distance between the score network and the data score, and it is equivalent, up to a constant, to the expectation of the trace of the network's Jacobian plus half its squared norm (Section 2.1). The paper attributes the equivalence to earlier work and uses it to train the network directly.
-- Two variants avoid the trace of the Jacobian: **denoising score matching** perturbs the data with a noise distribution and regresses the score of the conditional distribution, and **sliced score matching** projects the score onto random directions (Section 2.1).
-- The data score is undefined when the data lie on a low-dimensional manifold, and score matching is consistent only when the support of the data is the whole space (Section 3.1, citing Theorem 2 of the original paper).
-- In low-density regions there are too few samples to estimate the score accurately, and Langevin dynamics with the exact score can recover the modes of a mixture with the wrong relative weights (Sections 3.2.1 and 3.2.2).
-- To address both problems, the paper trains one **noise conditional score network** at several noise levels with denoising score matching, and samples with **annealed Langevin dynamics**, which starts at the largest noise and lowers it (Sections 4.1 to 4.3, Algorithm 1).
-- On MNIST, CelebA and CIFAR-10 the model generates image samples, with an inception score of 8.87 on CIFAR-10, and the score network is used for image inpainting (Section 5).
+- Defines the score of a density as the gradient of its logarithm, and a score network trained to approximate the score of the data distribution; the two ingredients of the framework are score matching (for estimation) and Langevin dynamics (for sampling) (Section 2).
+- States two difficulties of the manifold hypothesis (Section 3.1): the score of a distribution supported on a low-dimensional manifold is undefined in the ambient space, and score matching is inconsistent for such data; and the scarcity of training data in low-density regions hinders score estimation and slows the mixing of Langevin dynamics.
+- Proposes perturbing the data with Gaussian noise of various magnitudes, training one network conditioned on the noise level on the scores of all the perturbed distributions (Section 3.2), and sampling with annealed Langevin dynamics (Algorithm 1): start from the highest noise level, run Langevin dynamics with step size tuned down as the noise level decreases.
+- Gives two scalable score matching objectives: denoising score matching, which estimates the score of the noise-perturbed data and has the optimal network equal to the score of the perturbed distribution almost surely (Section 2.1, Eq. 2), and sliced score matching, which estimates the score of the unperturbed data with random projections at about four times the computation (Section 2.1, Eq. 3).
+- Reports state-of-the-art unconditional generation on CIFAR-10: an inception score of 8.87 and an FID of 25.32 (Section 1, Table 1), with MNIST and CelebA results and image inpainting as representations experiments.
+- Uses a U-Net backbone with dilated convolutions and CondInstanceNorm++ as the score network (Appendix A).
+
+> [!notation]
+> - $s_{\mathrm{src}}$ — the score network of the source, written `s_theta`: trained to approximate the score of the data distribution.
+> - $q_{\sigma}$ — the distribution of the data perturbed by Gaussian noise; the source indexes the noise level by `i` and writes `sigma_i`.
+> - $\sigma_{\star}$ — the noise level of a step of the annealed schedule; the source writes `sigma_i` for its levels.
+> - $L_{\mathrm{lev}}$ — the number of noise levels of the annealed schedule; the source writes `L`.
+> - $\alpha_{i}$ — the step size of Langevin dynamics at noise level $i$, proportional to $\sigma_{\star}^{2}$ over the largest noise level squared.
 
 ## Limits
 
-- The sampling is approximate: with a fixed step size and a finite number of steps the Langevin chain is not an exact sampler and a Metropolis-Hastings correction is neglected; the paper assumes the error is negligible (Section 2.2).
-- The denoising score estimates the score of the noised distribution. It approximates the score of the data only when the noise is small enough (Section 2.1).
-- The paper gives no theorem that a trained score network reaches the minimizer of its objective; the statements about the optimum are cited from earlier work (Section 2.1).
-- The evidence is experimental on three image datasets, with architectures and noise levels chosen by the authors (Sections 4 and 5, Appendix A).
+The paper has no theorem: its statements about what score matching estimates and about Langevin dynamics are cited from Hyvärinen (2005) and from the consistency results it attributes to others, and its regularity conditions are those of those sources. The claim that annealed Langevin dynamics improves the mixing of Langevin dynamics is supported by a toy mixture of two Gaussians and by sample quality, not by a mixing-rate bound. The FID and inception numbers are measured on CIFAR-10 at $32\times 32$ with a single architecture; the paper does not vary the architecture to see how much of the quality comes from it.

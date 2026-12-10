@@ -19,6 +19,7 @@ nav:
       - Training dynamics
       - Generalization
       - Feature learning
+      - Interpretability
       - Scale and emergence
   - title: Catalogues
     items:

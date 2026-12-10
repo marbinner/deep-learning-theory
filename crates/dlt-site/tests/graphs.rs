@@ -968,6 +968,8 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     assert!(head.contains("type=\"text/markdown\"") && head.contains("href=\"../../wiki/article.md\""));
     assert!(head.contains("type=\"application/atom+xml\"") && head.contains("href=\"../../feed.xml\""));
     assert!(head.contains("href=\"../../assets/icon.svg\"") && head.contains("href=\"../../site.webmanifest\""));
+    // An icon whose side is a multiple of 48 pixels, which search engines show beside a result.
+    assert!(head.contains("sizes=\"192x192\" href=\"../../assets/icon-192.png\""));
     let data = part(head, "<script type=\"application/ld+json\">", "</script>");
     let data: serde_json::Value = serde_json::from_str(
         data.trim_start_matches("<script type=\"application/ld+json\">")
