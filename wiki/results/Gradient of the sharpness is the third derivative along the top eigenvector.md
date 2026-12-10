@@ -19,7 +19,7 @@ $$\nabla_\theta \lambda_{\max}(H(\theta))=\nabla_\theta^3\mathcal{L}(\theta)\big
 
 ## Proof
 
-The source states this as Lemma 2. It follows by differentiating the eigenvalue equation $H(\theta)u(\theta)=\lambda_{\max}(H(\theta))u(\theta)$ with respect to $\theta$ and using that $u(\theta)$ has unit norm. The source uses the identity in its proof of Lemma 12, where it writes $\nabla S(\theta)=\nabla^3 L(\theta)(u(\theta),u(\theta))$.
+The source states this as Lemma 2, without a proof. It follows by differentiating the eigenvalue equation $H(\theta)u(\theta)=\lambda_{\max}(H(\theta))u(\theta)$ with respect to $\theta$ and using that $u(\theta)$ has unit norm. The source uses the identity in its proof of Lemma 12, where it writes $\nabla S(\theta)=\nabla^3 L(\theta)(u(\theta),u(\theta))$.
 
 ## Remarks
 
