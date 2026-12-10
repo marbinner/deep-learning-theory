@@ -13,7 +13,7 @@ review: draft
 ---
 
 > [!claim]
-> A transformer can represent any sequence-to-sequence function at all, but what it can compute is bounded by depth, by the precision of its numbers and by its circuit complexity.
+> A transformer can approximate any continuous sequence-to-sequence function on a compact domain, but what it can compute is bounded by depth, by the precision of its numbers and by its circuit complexity.
 
 **Expressivity of transformers** is the study of what a transformer architecture can compute — what functions of its input it can represent with the best choice of weights — and of the costs and limits of that power. It sits between two other questions: the [[Universal approximation theorem|universal approximation]] of the classical feed-forward networks, which asks the same question for networks of any depth and width, and the learnability of transformers, which asks whether training finds the representable functions. The answers split by what is held fixed. With trainable positional encodings and a constant width, a transformer approximates every continuous sequence-to-sequence function on a compact domain; with hard attention or float precision, it cannot recognize every language; and with intermediate decoding steps its power tracks the complexity classes `TIME(t(n))` and `SPACE(t(n))`, so the number of steps is what unlocks linear-time computation. The word "expressivity" here always means the representable, not the learned: none of these theorems says that training finds the construction.
 
