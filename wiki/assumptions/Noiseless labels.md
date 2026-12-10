@@ -4,7 +4,6 @@ summary: The labels are the values of the target function, with no noise added t
 axis: target
 source: "[[ghorbani2021linearized]]"
 locator: "Section 3.1, Theorem 3"
-models: ["[[Linear regression]]", "[[Random features model]]"]
 review: draft
 ---
 
