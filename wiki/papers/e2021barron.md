@@ -15,7 +15,9 @@ review: draft
 - Defines the Barron norm of a function as the smallest cost of a probability distribution over the parameters of a single ReLU unit that represents the function as an infinite-width two-layer network (Section 2.1).
 - A direct approximation theorem: every function with finite Barron norm is approximated by a two-layer ReLU network of $m$ units with squared $L_2$ error at most three times the squared Barron norm over $m$, with a path norm of the weights at most twice the Barron norm, and with constants that do not depend on the input dimension (Theorem 4).
 - An inverse approximation theorem: a continuous function that is a pointwise limit of two-layer networks whose path norm is bounded by a constant lies in the Barron space with norm at most that constant (Theorem 5).
-- A bound on the Rademacher complexity of a ball in the Barron space, of order the radius times the square root of the logarithm of the dimension over the sample size, from which the paper concludes that Barron functions are learnable efficiently (Theorem 6).
+- A bound on the Rademacher complexity of a ball in the Barron space, of order the radius times the square root of the dimension's logarithm divided by the sample size, from which the paper concludes that Barron functions are learnable efficiently (Theorem 6).
+
+The theorem numbers in this note follow the arXiv text of the paper (Theorems 4, 5 and 6 above are the direct, inverse and Rademacher theorems of arXiv:1906.08039). The published version numbers the same theorems differently: direct is Theorem 1, inverse Theorem 2 and Rademacher Theorem 3 there, and the flow-induced theorems of Section 3 (Theorems 11, 12 and 13 on arXiv) are Theorems 6, 7 and 8 in the published text (Springer, doi:10.1007/s00365-021-09549-y).
 
 ## Limits
 

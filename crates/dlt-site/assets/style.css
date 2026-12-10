@@ -185,7 +185,8 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
   padding: 1.5rem 1.25rem 3rem;
 }
 
-.sidebar { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow: auto; font-size: 0.9rem; }
+/* The sidebar scrolls down and never sideways: a symbol that is wider than its room is cut. */
+.sidebar { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-x: hidden; overflow-y: auto; font-size: 0.9rem; }
 .nav-section h2 { margin: 0 0 0.25rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .nav-section ul { margin: 0 0 1.1rem; padding: 0; list-style: none; }
 .nav-section li { padding: 0.12rem 0; }
@@ -197,7 +198,7 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
    decoration beside the name, in the colour of text and not of a link. */
 .hub-symbol { display: inline-block; color: var(--fg); white-space: nowrap; }
 .hub-symbol .katex { font-size: 1em; }
-.nav-symbol { order: 2; flex: none; margin-left: auto; padding-left: 0.6em; color: var(--muted); font-size: 1.02em; }
+.nav-symbol { order: 2; flex: none; max-width: 50%; overflow: hidden; margin-left: auto; padding-left: 0.6em; color: var(--muted); font-size: 1.02em; }
 .nav-section a:hover .nav-symbol { color: var(--fg); }
 .link-symbol { margin-right: 0.35em; font-size: 0.92em; }
 .title-symbol { margin-right: 0.45em; padding: 0 0.4em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 0.8em; vertical-align: 0.08em; }
@@ -651,12 +652,12 @@ svg.fig { display: block; width: 100%; height: auto; overflow: visible; outline-
 .graph-note { margin: 0.4rem 0; color: var(--muted); font-size: 0.875rem; }
 .graph-scroll { margin: 0.6rem 0; overflow-x: auto; }
 .graph-scroll svg { display: block; max-width: none; margin: 0 auto; }
-svg.nb text, svg.lm text { fill: var(--fg); font: 12px var(--sans); }
+svg.nb text { fill: var(--fg); font: 12px var(--sans); }
 .gn circle { fill: var(--c); stroke: var(--bg); stroke-width: 2px; }
-a.gn:hover, a.lm-node:hover { text-decoration: none; }
-.gn:hover text, .gn:focus-visible text, .lm-node:hover text { text-decoration: underline; }
-/* The focus is shown on the dot or the box, which has the shape of the node. */
-a.gn:focus, a.lm-node:focus { outline: none; }
+a.gn:hover { text-decoration: none; }
+.gn:hover text, .gn:focus-visible text { text-decoration: underline; }
+/* The focus is shown on the dot, which has the shape of the node. */
+a.gn:focus { outline: none; }
 .gn:focus-visible circle { stroke: var(--fg); }
 
 .neighbourhood { margin-top: 2rem; }
@@ -725,11 +726,6 @@ canvas.gx { display: block; width: 100%; height: 100%; cursor: grab; }
 svg.gs { display: block; width: 100%; height: auto; }
 .gs-links { fill: none; stroke: var(--border); stroke-width: 1.5px; }
 svg.gs circle { fill: var(--c); }
-
-.lm-links path { fill: none; stroke: var(--muted); opacity: 0.55; }
-.lm-links circle { fill: var(--muted); }
-.lm-node rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.5px; }
-.lm-node:hover rect, .lm-node:focus-visible rect { stroke-width: 3px; }
 
 /* ---- The front page --------------------------------------------------------------- */
 

@@ -11,7 +11,7 @@ The repository holds two things.
 
 ## Reading
 
-- On the web: <https://dltheory.wiki/>. Every page shows the pages around it; the [graph](https://dltheory.wiki/graph/) shows all pages and links over the whole window, each [figure](https://dltheory.wiki/figures/) has a page of its own, where it can be moved and zoomed, every article has a picture, and the [map of statements](https://dltheory.wiki/map/) orders every definition, assumption, result and conjecture by what it depends on.
+- On the web: <https://dltheory.wiki/>. Every page shows the pages around it; the [graph](https://dltheory.wiki/graph/) shows all pages and links over the whole window, each [figure](https://dltheory.wiki/figures/) has a page of its own, where it can be moved and zoomed, and every article has a picture.
 - In Obsidian: open the `wiki/` folder as a vault.
 - As data: the site publishes every page as Markdown, every article and statement also as one file with everything it depends on (`wiki/<name>.pack.md`: the statements it shows written out, what they rest on, the symbols and the references), plus `graph.json` (all notes and typed links), `llms.txt` (an index for language models), `llms-full.txt` (the whole wiki as one text), `sitemap.xml` and `feed.xml` (the newest changes).
 

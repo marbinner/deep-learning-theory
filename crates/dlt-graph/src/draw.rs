@@ -4,8 +4,6 @@
 
 use std::fmt::Write as _;
 
-use crate::layered::Slot;
-
 pub struct Node {
     pub label: String,
     /// The address of the page, from the page that shows the drawing.
@@ -335,116 +333,6 @@ pub fn neighbourhood(centre: &str, left: &[Group], right: &[Group]) -> String {
     out
 }
 
-// ---- The map of dependencies ------------------------------------------------------------------
-
-/// Statements in layers from left to right: each lies to the right of everything it depends
-/// on. Every link runs from a statement to one that it depends on, and `rows` are the layers
-/// that `layered::layers` returns for those links.
-pub fn map(nodes: &[Node], links: &[Link], rows: &[Vec<Slot>]) -> String {
-    const BOX: (f64, f64) = (210.0, 58.0);
-    const COLUMN: f64 = BOX.0 + 96.0;
-    /// The height that a passing link takes in a layer, and the space between two slots.
-    const BEND: f64 = 8.0;
-    const GAP: f64 = 12.0;
-    let tall = |slot: &Slot| if matches!(slot, Slot::Node(_)) { BOX.1 } else { BEND };
-    let heights: Vec<f64> = rows
-        .iter()
-        .map(|row| row.iter().map(tall).sum::<f64>() + GAP * row.len().saturating_sub(1) as f64)
-        .collect();
-    let height = heights.iter().copied().fold(0.0, f64::max) + 2.0;
-    let width = if rows.is_empty() {
-        2.0
-    } else {
-        COLUMN * rows.len() as f64 - 96.0 + 2.0
-    };
-    // The left edge of each slot's column and the middle of its height. A short layer is
-    // centred against the tallest.
-    let mut corner = vec![(0.0, 0.0); nodes.len()];
-    let mut bends: Vec<Vec<(f64, f64)>> = vec![Vec::new(); links.len()];
-    for (l, row) in rows.iter().enumerate() {
-        let x = 1.0 + COLUMN * l as f64;
-        let mut y = 1.0 + (height - 2.0 - heights[l]) / 2.0;
-        for slot in row {
-            match *slot {
-                Slot::Node(node) => corner[node] = (x, y),
-                Slot::Bend(link) => bends[link].push((x, y + BEND / 2.0)),
-            }
-            y += tall(slot) + GAP;
-        }
-    }
-    let mut out = String::new();
-    let _ = write!(
-        out,
-        "<svg class=\"lm\" viewBox=\"0 0 {w} {h}\" width=\"{w}\" height=\"{h}\" role=\"group\" aria-label=\"The statements of the wiki in {} layers, each to the right of what it depends on\">",
-        rows.len(),
-        w = px(width),
-        h = px(height)
-    );
-    out.push_str("<g class=\"lm-links\">");
-    for (i, link) in links.iter().enumerate() {
-        // From the right side of what is depended on, through the layers in between, to the
-        // left side of what depends on it.
-        let (below, above) = (corner[link.to], corner[link.from]);
-        let (mut x, mut y) = (below.0 + BOX.0, below.1 + BOX.1 / 2.0);
-        let end = (above.0, above.1 + BOX.1 / 2.0);
-        let mut d = format!("M{} {}", px(x), px(y));
-        let curve = |d: &mut String, from: (f64, f64), to: (f64, f64)| {
-            let reach = (to.0 - from.0).abs().max(40.0) * 0.5;
-            let _ = write!(
-                d,
-                "C{} {} {} {} {} {}",
-                px(from.0 + reach),
-                px(from.1),
-                px(to.0 - reach),
-                px(to.1),
-                px(to.0),
-                px(to.1)
-            );
-        };
-        for &(bend_x, bend_y) in &bends[i] {
-            curve(&mut d, (x, y), (bend_x, bend_y));
-            let _ = write!(d, "H{}", px(bend_x + BOX.0));
-            (x, y) = (bend_x + BOX.0, bend_y);
-        }
-        curve(&mut d, (x, y), end);
-        let _ = write!(
-            out,
-            "<path class=\"k-{}\" d=\"{d}\"/><circle cx=\"{}\" cy=\"{}\" r=\"2.5\"/>",
-            esc(&link.kind),
-            px(end.0),
-            px(end.1)
-        );
-    }
-    out.push_str("</g>");
-    for (i, node) in nodes.iter().enumerate() {
-        let (x, y) = corner[i];
-        let lines = wrap(&node.label, 30, 3);
-        let first = y + BOX.1 / 2.0 + 4.0 - 7.5 * (lines.len() as f64 - 1.0);
-        let _ = write!(
-            out,
-            "<a class=\"wikilink lm-node g-{}\" href=\"{}\"><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"3\"/><text>",
-            node.family,
-            esc(&node.href),
-            px(x),
-            px(y),
-            BOX.0,
-            BOX.1
-        );
-        for (l, line) in lines.iter().enumerate() {
-            let _ = write!(
-                out,
-                "<tspan x=\"{}\" y=\"{}\">{}</tspan>",
-                px(x + 12.0),
-                px(first + 15.0 * l as f64),
-                esc(line)
-            );
-        }
-        out.push_str("</text></a>");
-    }
-    out.push_str("</svg>");
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -553,59 +441,5 @@ mod tests {
         // A page that nothing links to and that links to nothing is still drawn.
         let alone = neighbourhood("Alone", &[], &[]);
         assert!(alone.contains(">Alone</tspan>") && !alone.contains("NaN"));
-    }
-
-    #[test]
-    fn the_map_puts_each_statement_in_its_layer() {
-        let nodes = [node("Definition"), node("Lemma"), node("Theorem")];
-        let links = [
-            Link {
-                from: 1,
-                to: 0,
-                kind: "uses".to_string(),
-            },
-            Link {
-                from: 2,
-                to: 1,
-                kind: "proof-uses".to_string(),
-            },
-        ];
-        let rows = crate::layered::layers(3, &[(1, 0), (2, 1)]);
-        let svg = map(&nodes, &links, &rows);
-        assert!(svg.contains("viewBox=\"0 0 824 60\""), "{svg}");
-        // The definition is in the first column and the theorem in the third.
-        assert!(svg.contains("href=\"../definition/\"><rect x=\"1\" y=\"1\""));
-        assert!(svg.contains("href=\"../theorem/\"><rect x=\"613\" y=\"1\""));
-        assert_eq!(svg.matches("<path class=\"k-").count(), 2);
-        assert!(map(&[], &[], &[]).contains("in 0 layers"));
-
-        // A link that passes a layer runs level through it, between the nodes there.
-        let links = [
-            Link {
-                from: 1,
-                to: 0,
-                kind: "uses".to_string(),
-            },
-            Link {
-                from: 2,
-                to: 1,
-                kind: "uses".to_string(),
-            },
-            Link {
-                from: 2,
-                to: 0,
-                kind: "assumes".to_string(),
-            },
-        ];
-        let rows = crate::layered::layers(3, &[(1, 0), (2, 1), (2, 0)]);
-        let svg = map(&nodes, &links, &rows);
-        let long = svg
-            .split("<path class=\"k-assumes\" d=\"")
-            .nth(1)
-            .unwrap()
-            .split('"')
-            .next()
-            .unwrap();
-        assert!(long.contains('H') && long.matches('C').count() == 2, "{long}");
     }
 }
