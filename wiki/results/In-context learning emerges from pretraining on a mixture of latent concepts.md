@@ -5,11 +5,15 @@ rigor: empirical
 provenance: published
 source: "[[xie2022explanation]]"
 locator: "Section 4 and Figures 3 and 4"
+assumes: ["[[GINC dataset]]", "[[The pretraining is by AdamW with a linear learning-rate schedule]]"]
 uses: ["[[In-context learning is implicit Bayesian inference over latent concepts]]"]
+about: ["[[In-context learning]]"]
+unreported: [initialization, objective]
+architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-Pretrain transformers and LSTMs on GINC, a synthetic dataset in which each document is generated from one of five hidden Markov model concepts, with about 10 million tokens in total. In-context accuracy improves as the number of examples in the prompt grows and as the length of each example grows, for both architectures. The dataset is built at vocabulary sizes 50, 100 and 150.
+Pretrain transformers and LSTMs on GINC ([[GINC dataset]]), a synthetic dataset in which each document is generated from one of five hidden Markov model concepts, with about 10 million tokens in total. In-context accuracy improves as the number of examples in the prompt grows and as the length of each example grows, for both architectures. The dataset is built at vocabulary sizes 50, 100 and 150.
 
 Three ablations remove parts of the latent concept structure:
 
@@ -26,4 +30,5 @@ Empirical. [[xie2022explanation]] generate 1000 pretraining documents from a uni
 ## Remarks
 
 - The target token is chosen as the most likely output under the prompt distribution, so the intrinsic error is zero and the measured error is the model's.
-- The dataset is small and synthetic. The paper says that how the results carry to real pretraining data is open.
+- The `architectures` property names only Transformers: the vault has no page for the LSTMs the source also trains, so the finding covers LSTMs as well as transformers and the property cannot say so.
+- The dataset is small and synthetic. The source says that its experiments bring up open questions that go beyond its theory, which only studies the pretraining distribution, and that it leaves the effect of model scaling and model architecture open.
