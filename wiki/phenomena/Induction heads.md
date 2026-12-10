@@ -8,7 +8,7 @@ home:
 prerequisites: ["[[In-context learning]]"]
 frameworks: []
 models: ["[[Transformers]]"]
-architectures: ["[[Transformers]]", "[[Attention mechanism]]"]
+architectures: ["[[Transformers]]"]
 status: partial
 review: draft
 ---
@@ -24,7 +24,7 @@ The behaviour is defined on a repeated random token sequence: an attention head 
 
 ![[Induction head]]
 
-The measure of the model-level behaviour is the in-context learning score: the average loss of the 50th token minus the loss of the 500th token, as [[olsson2022induction]] compute it.
+The measure of the model-level behaviour is the in-context learning score: the loss of the 500th token minus the loss of the 50th token, averaged over dataset examples, as [[olsson2022induction]] compute it.
 
 ![[In-context learning score]]
 
@@ -44,7 +44,7 @@ Induction heads do not form in the one-layer models, because they require a comp
 
 ## Explanations
 
-The explanation [[olsson2022induction]] gives for how an induction head is built is the two-head circuit: a previous token head copies information from the previous token into each token, and the induction head's query-key circuit K-composes with it, so that the induction head compares the present token with the token that preceded each earlier position and attends where the two match. A copying circuit with a positive eigenvalue then raises the logit of the attended token. This is the most basic form the paper describes, established on a single reverse-engineered two-layer attention-only head; for the heads with more complex behaviour the paper says reverse engineering is beyond it and hypothesises that they use more complex QK terms and match more abstract features.
+The explanation [[olsson2022induction]] gives for how an induction head is built is the two-head circuit: a previous token head copies information from the previous token into each token, and the induction head's query-key circuit K-composes with it, so that the induction head compares the present token with the token that preceded each earlier position and attends where the two match. A copying circuit with a positive eigenvalue then raises the logit of the attended token. This is the most basic form the paper describes, established for the induction heads of the small two-layer attention-only models it studies; for the heads with more complex behaviour the paper says reverse engineering is beyond it and hypothesises that they use more complex QK terms and match more abstract features.
 
 What would tell the explanations apart is causal evidence at scale. The ablations are the causal evidence the paper has, and they exist only for the small models, where they show, [[olsson2022induction]] report, that "almost all" of the in-context learning comes from the heads that score as induction heads. For models with MLPs the ablation cannot separate the roles of the two layer types, and the paper says the evidence there is only suggestive; for large models the evidence stays correlational.
 
