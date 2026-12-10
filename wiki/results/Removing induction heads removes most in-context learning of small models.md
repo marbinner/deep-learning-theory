@@ -8,7 +8,7 @@ locator: "Argument 3, Direct ablation; Model Analysis Table, Ablation attributio
 about: ["[[Induction heads]]"]
 assumes: ["[[Filtered web-text corpus]]", "[[Autoregressive next-token prediction]]", "[[Autoregressive next-token objective]]"]
 unreported: [initialization, algorithm]
-architectures: ["[[Transformers]]", "[[Attention mechanism]]"]
+architectures: ["[[Transformers]]"]
 review: draft
 ---
 

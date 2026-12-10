@@ -7,7 +7,7 @@ home:
   - "[[Scale and emergence]]"
 prerequisites: ["[[In-context learning]]"]
 frameworks: []
-architectures: ["[[Transformers]]", "[[Attention mechanism]]"]
+architectures: ["[[Transformers]]"]
 status: partial
 review: draft
 ---

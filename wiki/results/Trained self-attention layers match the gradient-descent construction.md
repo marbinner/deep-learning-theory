@@ -4,7 +4,7 @@ summary: A single linear self-attention layer trained on linear regression tasks
 rigor: empirical
 provenance: published
 source: "[[vonoswald2023transformers]]"
-locator: "Sections 3.1 and 3.2, Figures 2 and 3"
+locator: "Section 3, Figures 2 and 3"
 uses: ["[[A linear self-attention layer implements one step of gradient descent]]"]
 models: ["[[Linear regression]]", "[[Linear attention model]]"]
 review: draft
@@ -22,3 +22,4 @@ Empirical. [[vonoswald2023transformers]] compare the trained layer with the cons
 
 - The agreement is not exact: the initial weight matrix of the inner linear model is not directly observable, so the comparison is up to a scalar correction.
 - The experiments use linear self-attention. The paper reports that softmax attention and layer normalization match gradient descent less well in the same tasks (Appendix A.9).
+- For the deeper models the paper reports that the same scalar correction is not enough to interpolate without a loss increase (Section 3).
