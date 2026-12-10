@@ -104,7 +104,18 @@ Whoever knows of a paper that the wiki should cite, and does not want to write t
 
 ## Planning a new page
 
-A link to an article that does not exist is allowed only if a hub lists that article. To propose one, add a line to the right hub in the form `- [[Page name]] — one sentence saying what it is.` The page then appears in red wherever it is linked and on the list of wanted pages. This keeps the taxonomy deliberate and lets the linter tell a planned page from a typing error. Statements are not planned on hubs: a link to a statement must point to a note that exists.
+A link to an article that does not exist is allowed only if a hub lists that article. To propose one, add a line to the right hub in the form `- [[Page name]] — one sentence saying what it is.` The page then appears in red wherever it is linked and on the list of wanted pages. This keeps the taxonomy deliberate and lets the linter tell a planned page from a typing error. Statements are not planned on hubs: a link to a statement must point to a note that exists. The one exception is an entry of the catalogue, which a hub plans with its family in brackets: `- [[GELU]] (activation) — the Gaussian error linear unit.`
+
+## Adding an entry to the catalogue
+
+The catalogue under "Methods, models and data" holds activation functions, normalizations, optimizers, schedules, token mixers, trained models, datasets, benchmarks and the other families that `dlt schema` lists. An entry is a definition with a `family`, and [[Note types and properties#Entries of the catalogue]] describes it.
+
+1. Look for the definition first: `dlt search <words>`. Many entries are definitions already, such as [[Adam]] or [[CIFAR-10]]. Then add `family:` and the properties of the family to that note, and do not write a second one.
+2. Otherwise create it: `dlt new definition "<Name>" --family <family>`, or `dlt new "<Name>"` if a hub plans it. `dlt wanted --family <family>` lists the planned entries of a family. The note gets the kind and the axis that the family usually has, and the properties of the family, empty.
+3. Open the source: the paper that introduces the method, or the report and the published configuration of a trained model. Write the definition from it in the wiki's notation, with the passage that defines it in a `quote` block, as for any definition.
+4. Fill in each property that the source gives, and leave the others empty. Do not guess, and do not take a number from a leaderboard or from memory. A trained model takes its architectural numbers from its published configuration file, whose address goes in `config`.
+5. Name the entries it is made of in the properties of its family that take entries, and in `built-from` where no property does. Name the entry it changes in `variant-of`.
+6. `dlt check`. Then `dlt compare "<Name>" "<Other>"` shows it beside another entry of its family, as the site will.
 
 ## What the linter checks
 
@@ -116,6 +127,7 @@ A link to an article that does not exist is allowed only if a hub lists that art
 - Every wikilink points to a note or to an article that a hub has planned.
 - Typed properties point to notes of the right type. Prerequisites, dependencies between statements, and `generalizes` contain no cycle.
 - An assumption names the part of the setup that it restricts, in `axis`, unless it is a named set of at least two conditions; one that names more than two parts is several conditions. A definition says what it defines, in `kind`, and a quantity has no `axis`.
+- A definition with a `family` has only the properties of its family besides those of a definition, and each in the form the family gives it. It has a `source` and, unless it is a benchmark or a trained model, an `axis`. A property that takes entries names entries of the family it takes, written or planned; `variant-of` names one of the same family and does not go round in a circle. A definition without a family has none of these properties.
 - `assumes` and `implies` point to a definition only if it has an `axis`. Between two conditions, `implies` stays on one part of the setup, does not run in a circle, and is not written a second time as `generalizes` (warnings).
 - `shows` and `excludes` point to a phenomenon or to a definition with `kind: property`, and `quantity` to a definition with `kind: quantity`. A statement names nothing under both `shows` and `excludes`.
 - A result lists no part of the setup under `independent-of` or `unreported` on which it also holds under a condition (a warning). `independent-of` is not for an empirical result, and `unreported` is for no other.

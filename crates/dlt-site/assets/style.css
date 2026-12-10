@@ -824,3 +824,42 @@ a.author:hover { color: var(--link); }
 .parts-statements .how { margin-left: 0.25rem; font-size: 0.85em; }
 .part-excludes { display: block; white-space: nowrap; color: var(--muted); }
 .stance { margin-left: 0.25rem; padding: 0 0.3rem; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 0.8em; white-space: nowrap; }
+
+/* The catalogue: the properties of an entry in its box, the table of a family that sorts by any
+   column, and the entries that a reader ticks, side by side. */
+.badge-family { border-color: currentColor; color: var(--info); }
+.infobox-family { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.infobox-family h3 { margin: 0.6rem 0 0.1rem; color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.infobox-family dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
+.infobox .infobox-family dt { margin: 0; font-weight: 600; }
+.missing { color: var(--muted); }
+.table-wrap { margin: 1rem 0; overflow-x: auto; }
+.body .table-wrap > table { display: table; margin: 0; font-size: 0.875rem; line-height: 1.4; }
+.catalogue-table td.num, .catalogue-families .num, .compare-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.catalogue-table tbody th { font-weight: 400; white-space: nowrap; }
+.catalogue-table thead th { vertical-align: bottom; }
+.catalogue-table .group-head th { text-align: center; }
+.catalogue-table .group-head td { border-top-color: transparent; border-left-color: transparent; background: var(--bg); }
+table.sortable thead th button.sort {
+  display: inline-flex; align-items: baseline; gap: 0.3rem; margin: 0; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer;
+}
+table.sortable thead th button.sort::after { content: "↕"; color: var(--muted); font-size: 0.8em; opacity: 0.6; }
+table.sortable thead th[aria-sort="ascending"] button.sort::after { content: "↑"; opacity: 1; }
+table.sortable thead th[aria-sort="descending"] button.sort::after { content: "↓"; opacity: 1; }
+table.sortable thead th button.sort:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.catalogue-table .pick { width: 2rem; text-align: center; }
+.catalogue-table tr.picked th, .catalogue-table tr.picked td { background: var(--mark); }
+.catalogue-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.75rem 0 0.25rem; }
+.catalogue-tools button { padding: 0.25rem 0.8rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--fg); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.catalogue-tools button:disabled { color: var(--muted); cursor: default; }
+.catalogue-tools .compare-button:not(:disabled) { border-color: var(--link); background: var(--link); color: var(--bg); }
+#compare-count { color: var(--muted); font-size: 0.875rem; }
+.catalogue-compare { margin-top: 1.5rem; }
+.compare-table tbody th { font-weight: 600; white-space: nowrap; }
+.compare-table tr.compare-group th { background: var(--bg); color: var(--muted); font-size: 0.78rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.compare-table tr.differ td { background: var(--mark); }
+.compare-table .differ-mark { margin-left: 0.35rem; color: var(--warn); font-weight: 600; }
+.catalogue-compare.only-differences tr.same { display: none; }
+.family-props dt { margin-top: 0.5rem; font-weight: 600; }
+.family-props dd { margin: 0 0 0 1rem; }
