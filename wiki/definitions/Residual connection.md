@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: connection
 aliases: [Residual block, Skip connection, Shortcut connection]
 summary: A stack of layers whose output is added to its own input, so that the stack learns the difference between what it is given and what it should produce.
 axis: architecture
