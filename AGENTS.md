@@ -29,7 +29,7 @@ cargo run -- reproduce [name ...]  # run experiments again and compare what they
 cargo run -- serve                 # local preview at http://127.0.0.1:8000 (see "Changing the tool" for what it needs)
 cargo run -- verify [name ...]     # compare paper notes with the records of their arXiv identifiers and DOIs, and the quotes of statements with the text of their papers (needs the network)
 cargo run -- inbox ["<Hub>"]       # papers that are new on arXiv and have the name of a page of the wiki in their title or abstract, by hub and page; nobody has judged them (needs the network; --days, --limit, --json)
-cargo run -- source <key>          # the text of a cited paper as arXiv renders it: what a quote is copied from (needs the network)
+cargo run -- source <key>          # the text of a cited paper as arXiv renders it, or of an article on a research site as its page shows it: what a quote is copied from (needs the network)
 cargo test                         # tests of the tool itself
 ```
 
