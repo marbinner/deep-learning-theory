@@ -28,6 +28,10 @@ Three versions of the curve are reported. They are one effect seen along differe
 - **Epoch-wise.** Fix a sufficiently large model and train for longer. Test error can fall, rise and fall again as a function of training time.
 - **Sample-wise.** Fix the model and add training data. In a range around the threshold, more data makes test error *worse*, because adding data moves the threshold towards the model.
 
+The curve was reported across model families. [[belkin2019reconciling]] found it for random Fourier and random ReLU features, for fully connected networks with one hidden layer, for random forests and for boosted trees, on image, speech and text data. The paper analyses the random features model in the most detail: there the number of features is the capacity and the minimum-norm fit is computable.
+
+![[Double descent in random Fourier feature models]]
+
 ![[Double descent in deep networks]]
 
 ## The smallest model that shows it
@@ -64,6 +68,10 @@ The divergence has a simple origin. Label noise enters $\hat\beta$ through the i
 
 Past the threshold, infinitely many parameter vectors fit the training data exactly, and the outcome depends on which one the training algorithm returns. Gradient descent on least squares returns the one of minimum norm (see [[Implicit bias of gradient descent]]). As parameters are added, the norm needed to fit the data falls: the fit to the noise is spread over many directions, each of which matters little for prediction. For linear regression, [[bartlett2020benign]] characterize when the minimum-norm interpolant predicts almost as well as possible: the number of directions that are unimportant for prediction must significantly exceed the sample size. This is [[benign overfitting]], and it requires [[overparameterization]].
 
+For a target that lies in the RKHS of the Gaussian kernel and noiseless labels, the small-norm bound is a theorem, which the paper reads as a justification for the small-norm bias: every interpolating function in the space is uniformly close to the target, and the bound is smallest for the interpolant of smallest norm ([[belkin2019reconciling]], Appendix A).
+
+![[Any interpolating function in the Gaussian-kernel RKHS is uniformly close to the target]]
+
 The peak itself is a variance effect, and the variance has more than one source.
 
 ![[Variances behind the double descent peak]]
@@ -76,7 +84,7 @@ The peak belongs to models that are trained to interpolate without regularizatio
 
 ![[Optimal ridge regression is monotone in the model size]]
 
-The same paper reports that tuned $\ell_2$ regularization also mitigates double descent empirically in more general models, including neural networks. Ensembling has a similar effect, as the calculation of [[dascoli2020double]] above shows. A well-tuned training pipeline may therefore show no peak at all.
+[[nakkiran2021optimal]] report that tuned $\ell_2$ regularization also mitigates double descent empirically in more general models, including neural networks. Ensembling has a similar effect, as the calculation of [[dascoli2020double]] above shows. A well-tuned training pipeline may therefore show no peak at all.
 
 The peak is also older than its name. [[advani2020high]], in a preprint from 2017, found in high-dimensional linear models that overtraining is worst when the effective number of free parameters equals the number of samples, and can be reduced by making the network either smaller or larger. [[loog2020brief]] point to still earlier observations of a peak where the number of features equals the number of samples.
 

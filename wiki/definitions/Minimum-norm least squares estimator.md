@@ -7,7 +7,6 @@ axis: algorithm
 source: "[[hastie2022surprises]]"
 locator: "Section 2.2, Eq. (4)"
 implies: ["[[Exact minimizer of the training objective]]"]
-models: ["[[Linear regression]]"]
 review: draft
 ---
 
