@@ -16,7 +16,7 @@ review: draft
 **Flat minima** are minima of the training loss in wide basins, where the loss rises only slowly as the parameters move away, as opposed to **sharp minima**, in narrow basins where it rises quickly. The flat-minima hypothesis is that a flatter minimum generalizes better. It is a standing explanation of why overparameterized networks generalize at all: [[keskar2016large]] introduces its measurements as support for a view already in the literature, and [[dinh2017sharp]] describes it as gaining popularity. What supports it is a correlation measured on trained networks, chiefly that large-batch training ends at sharper minima and at lower test accuracy than small-batch training ([[keskar2016large]]); a bound of [[foret2021sharpness]] relates the test loss to the worst training loss in a neighbourhood, but it compares no two minima. The objection is that the sharpness of a minimum is not a property of the function the network computes: rescaling the weights of a rectified network changes it without changing the function ([[dinh2017sharp]]). What is at stake is whether a geometric property of the loss surface can explain generalization, or whether it is an artefact of the parametrization.
 
 > [!contested]
-> The hypothesis is supported by the correlation that [[keskar2016large]] measures between batch size, sharpness and test accuracy, and it is objected to by [[dinh2017sharp]], who show that the sharpness of a minimum of a rectified network can be changed arbitrarily by a rescaling that leaves the function unchanged. The wiki records no result that settles the question either way: the observation of [[Large-batch training ends at sharper minima than small-batch training]] is a correlation across batch sizes, and the theorems of [[dinh2017sharp]] are about the dependence of sharpness on the parametrization, not about generalization.
+> The hypothesis is supported by the correlation that [[keskar2016large]] measures between batch size, sharpness and test accuracy, and it is objected to by [[dinh2017sharp]], who show that the sharpness of a minimum of a rectified network can be changed arbitrarily by a rescaling that leaves the function unchanged. The wiki records no result that settles the question either way: the observation of [[Large-batch training finds sharper minima than small-batch training]] is a correlation across batch sizes, and the theorems of [[dinh2017sharp]] are about the dependence of sharpness on the parametrization, not about generalization.
 
 ## Intuition
 
@@ -46,7 +46,7 @@ The property that the hypothesis is about is stated first, with the measures tha
 
 The measurement that supports the hypothesis is a comparison of large-batch and small-batch training. [[keskar2016large]] train four convolutional networks on CIFAR-10 and CIFAR-100 with both, and report that the large-batch solutions have a neighbourhood loss sharpness one to two orders of magnitude larger and a lower test accuracy on every configuration.
 
-![[Large-batch training ends at sharper minima than small-batch training]]
+![[Large-batch training finds sharper minima than small-batch training]]
 
 The objection is a theorem of [[dinh2017sharp]] about the geometry of rectified networks. At a minimum whose Hessian is not zero, a rescaling that leaves the function unchanged can make the spectral norm of the Hessian as large as one likes, so a ranking of minima by sharpness is not a ranking of the functions they compute.
 

@@ -8,7 +8,7 @@ locator: "Section 2.2.2, Tables 3 and 4"
 assumes: ["[[CIFAR-10]]", "[[Cross-entropy loss]]", "[[Adam]]"]
 architectures: ["[[Convolutional networks]]"]
 quantity: ["[[Neighborhood loss sharpness (definition)]]"]
-about: ["[[Implicit regularization of SGD]]"]
+about: ["[[Implicit regularization of SGD]]", "[[Flat minima]]"]
 review: draft
 ---
 
