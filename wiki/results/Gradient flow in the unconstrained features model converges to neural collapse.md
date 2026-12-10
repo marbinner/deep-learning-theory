@@ -6,8 +6,10 @@ kind: theorem
 provenance: published
 source: "[[mixon2022neural]]"
 locator: "Theorem 3"
-assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]"]
+assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]", "[[Squared loss]]", "[[Gradient flow (definition)]]"]
+independent-of: [target, regime]
 uses: ["[[Strong neural collapse]]", "[[The four properties of neural collapse]]"]
+models: ["[[Unconstrained features model]]"]
 review: draft
 ---
 
@@ -21,6 +23,7 @@ Then the trajectory stays in $\mathcal{T}$. If the initial classifier $W^{(L)}_0
 > - $\mathcal{T}$ — the invariant subspace of the feature, classifier and bias variables.
 > - $G$ — the Gram matrix $W^{(L)}W^{(L)\top}$ of the classifier.
 > - $\Pi$ — the orthogonal projection onto the kernel of $W^{(L)\top}_0$.
+> - $A$ — the residual $W^{(L)}\Phi + b^{(L)}\mathbf{1}_{CN}^\top - I_C \otimes \mathbf{1}_N^\top$ of the one-hot labels; $\tilde{A}$ is the residual with the feature-and-classifier term $W^{(L)}\Phi$ removed.
 
 ## Proof
 
@@ -28,4 +31,4 @@ The source proves it in Theorem 3. Part (a) shows that the gradient of the empir
 
 ## Remarks
 
-The theorem starts the flow inside $\mathcal{T}$; it does not show that gradient descent on a deep network, or gradient flow from an arbitrary initialization, reaches $\mathcal{T}$. The paper's Theorem 2 analyses the initial trajectory from a small initialization as an approximation to the nonlinear flow, and its Figure 2 measures the distance to $\mathcal{T}$ in a small simulation. The conclusion is about the squared loss; [[zhu2021geometric]] treat the cross-entropy loss in the same model.
+The theorem starts the flow inside $\mathcal{T}$; it does not show that gradient descent on a deep network, or gradient flow from an arbitrary initialization, reaches $\mathcal{T}$. The paper's Theorem 2 solves the flow of a modification of the empirical risk, in which the residual $A$ is replaced by $\tilde{A}:=b\mathbf{1}_{CN}^{\top}-I_{C}\otimes\mathbf{1}_{N}^{\top}$, which serves as an approximation in the regime where $(H,W)$ is small, and shows that the initial trajectory approximately travels along $\mathcal{T}$. Its Figure 2 measures the relative distance of the gradient-descent iterates to $\mathcal{T}$ in a run with $C=N=3$ and $p=15$, initialized near the origin. The conclusion is about the squared loss; [[zhu2021geometric]] record that they study the same model with the cross-entropy loss and weight decay, citing this paper for the squared-loss result (their line 91).
