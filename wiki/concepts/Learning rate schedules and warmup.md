@@ -11,7 +11,7 @@ review: draft
 ---
 
 > [!claim]
-> A learning-rate schedule that starts small, ramps up over a warmup phase and then decays helps because the step of a stochastic gradient step is limited by the noise and the curvature of the loss at the current parameters: early in training both are large, so the rate has to be small, and late in training the iterate has to settle, so the rate has to fall.
+> The standard schedule starts the learning rate small, raises it over a warmup phase and then lets it decay. In the experiments recorded here a Post-LN transformer trains poorly without the warmup, with Adam and with SGD alike, and a cosine decay to a tenth of the peak over the length of the run gives a lower final loss than a smaller decay or a longer cycle.
 
 **Learning rate schedules and warmup** are the rules that set the learning rate $\eta$ as a function of the step $t$ rather than holding it fixed. The two parts of the standard recipe are a [[Linear warmup|warmup]], in which the rate starts at or near zero and rises to its maximum over a set number of steps, and a decay, in which the rate falls afterwards — linearly, as an inverse square root, or along a cosine. The recipe is the standard of the transformer era: [[vaswani2017attention]] train the original transformer with Adam under a schedule that warms up linearly for 4000 steps and then decays as the inverse square root of the step number (Eq. 3); [[devlin2019bert]] pre-train BERT with a 10,000-step warmup and a linear decay; [[raffel2020exploring]] pre-train T5 with an "inverse square root" schedule $1/\sqrt{\max(n,k)}$ with $k = 10^{4}$ warm-up steps, which holds the rate constant at 0.01 for the first $10^{4}$ steps and decays it afterwards; and [[hoffmann2022training]] train their language models with a cosine cycle that decays the rate tenfold over the run. What the schedule is for is a separate question from what it is: [[xiong2020layer]] show that for the Post-LN transformer the warmup is not a convenience but a necessity, and [[liu2020understanding]] give an account of why, while [[smith2018decay]] read the decay as annealing the noise of the trajectory.
 
@@ -36,7 +36,7 @@ The wiki holds no exact model of a learning-rate schedule, and no source gives o
 
 Take the noisy gradient model of [[smith2018decay]]: the parameters follow a diffusion in which the learning rate $\varepsilon$ and the batch size $B$ enter only through the noise scale $g \approx \varepsilon N/B$, with $N$ the training-set size. In this model the decay of the rate and the growth of the batch size are the same move: [[smith2018decay]] show that the same reduction in the noise scale is achieved at constant learning rate by increasing the batch size, which is what their batch-size schedules do in place of the decaying rates they replace. The stability side is the quadratic of [[Gradient descent diverges on a quadratic above the stability threshold]]: a step of size $\eta$ on a direction of curvature $\lambda$ diverges when $\eta \lambda > 2$, and below that threshold the step does not diverge along that direction; the claim that a schedule that starts below this bound and rises is therefore stable at initialization is the wiki's reading of the two together, not a statement either source makes.
 
-![[Adam's step early in training is too large and warmup removes it]]
+![[Without warmup a Post-LN transformer trains poorly with Adam and with SGD]]
 
 ![[A schedule that decays the learning rate to a tenth of its peak over the training run gives the best final loss]]
 
@@ -46,7 +46,7 @@ Take the noisy gradient model of [[smith2018decay]]: the parameters follow a dif
 
 ![[Cosine decay]]
 
-![[Adam's step early in training is too large and warmup removes it]]
+![[Without warmup a Post-LN transformer trains poorly with Adam and with SGD]]
 
 ![[A schedule that decays the learning rate to a tenth of its peak over the training run gives the best final loss]]
 
