@@ -1,6 +1,8 @@
 # Site configuration, read by `dlt`.
 title: Deep Learning Theory
 tagline: An open reference on why neural networks work, written to be read by people and by language models.
+# The front page in the tab of a browser and in a search engine's list.
+home_title: "Deep Learning Theory Wiki: an open reference"
 base_url: https://dltheory.wiki/
 repo_url: https://github.com/marbinner/deep-learning-theory
 branch: main
