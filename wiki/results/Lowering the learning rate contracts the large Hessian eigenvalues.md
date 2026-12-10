@@ -7,7 +7,7 @@ source: "[[ghorbani2019investigation]]"
 locator: "Section 3 and Figure 4"
 assumes: ["[[Hessian measured at an iterate on the full-batch loss]]", "[[The full Hessian, not a block of it or a Gauss-Newton approximation]]", "[[A classifying network trained by stochastic gradient descent with momentum]]", "[[Spectrum estimated by Lanczos quadrature, not computed exactly]]"]
 unreported: [data, target, initialization]
-architectures: ["[[Residual connections]]"]
+architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
 
