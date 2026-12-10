@@ -9,7 +9,6 @@ locator: "Theorem 1"
 about: ["[[Flow matching]]"]
 assumes: ["[[Positive marginal density along the probability path]]"]
 independent-of: [data, target, initialization, algorithm, regime]
-uses: ["[[Normalizing flows]]"]
 review: draft
 ---
 
