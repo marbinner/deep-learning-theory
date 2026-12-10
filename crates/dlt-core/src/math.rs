@@ -2,7 +2,9 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::io::Write as _;
 use std::ops::Range;
+use std::path::{Path, PathBuf};
 
 use crate::tex;
 
@@ -12,6 +14,86 @@ type Cache = HashMap<(bool, bool, String), Result<String, String>>;
 thread_local! {
     static CACHE: RefCell<Cache> = RefCell::new(HashMap::new());
     static UNTYPESET: Cell<bool> = const { Cell::new(false) };
+    static VERDICTS: RefCell<Option<Verdicts>> = const { RefCell::new(None) };
+}
+
+/// The version of KaTeX that typesets the formulas. A file of verdicts carries it in its
+/// name, so that another version judges every formula afresh.
+const KATEX: &str = "0.4";
+
+/// What earlier runs found out about formulas, by fingerprint: nothing wrong, or KaTeX's
+/// message. Kept in a file, one line for a formula, to which a new verdict is added at once.
+struct Verdicts {
+    file: PathBuf,
+    known: HashMap<u128, Option<String>>,
+}
+
+impl Verdicts {
+    fn read(file: &Path) -> Verdicts {
+        let mut known = HashMap::new();
+        for line in std::fs::read_to_string(file).unwrap_or_default().lines() {
+            let Some((print, verdict)) = line.split_once(' ') else { continue };
+            let Ok(print) = u128::from_str_radix(print, 16) else { continue };
+            match verdict.split_once(' ') {
+                None if verdict == "ok" => known.insert(print, None),
+                Some(("no", message)) => known.insert(print, Some(message.replace("\\n", "\n"))),
+                _ => continue,
+            };
+        }
+        Verdicts {
+            file: file.to_path_buf(),
+            known,
+        }
+    }
+
+    /// Notes a verdict and adds it to the file. A file that cannot be written is no error:
+    /// the next run then judges the formula again.
+    fn keep(&mut self, print: u128, verdict: Option<String>) {
+        let line = match &verdict {
+            None => format!("{print:032x} ok\n"),
+            Some(message) => format!("{print:032x} no {}\n", message.replace('\n', "\\n")),
+        };
+        if let Some(folder) = self.file.parent() {
+            let _ = std::fs::create_dir_all(folder);
+        }
+        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(&self.file) {
+            let _ = file.write_all(line.as_bytes());
+        }
+        self.known.insert(print, verdict);
+    }
+}
+
+/// A formula's fingerprint: two runs of the FNV-1a hash over how it is typeset and its source.
+fn fingerprint(tex: &str, display: bool, marks: bool) -> u128 {
+    let mut prints = [0xcbf2_9ce4_8422_2325_u64, 0x8422_2325_cbf2_9ce4_u64];
+    for byte in [display as u8, marks as u8].into_iter().chain(tex.bytes()) {
+        for print in &mut prints {
+            *print = (*print ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        prints[1] = prints[1].rotate_left(5);
+    }
+    (u128::from(prints[0]) << 64) | u128::from(prints[1])
+}
+
+/// From now on a formula is judged and not typeset: it is shown as its source, as with
+/// [`leave_untypeset`], but what is wrong with it is still found. The verdict on each formula
+/// is kept in a file of the folder, so that a formula is given to KaTeX once and not in every
+/// run: typesetting takes most of the time of reading the vault, and a command that shows no
+/// formula needs only to know that each can be typeset. A checkout without the file, such as
+/// the one that the checks of a pull request run in, judges every formula.
+pub fn judge_only(folder: &Path) {
+    let file = folder.join(format!("formulas-katex-{KATEX}.txt"));
+    VERDICTS.with(|v| *v.borrow_mut() = Some(Verdicts::read(&file)));
+}
+
+fn judging() -> bool {
+    VERDICTS.with(|v| v.borrow().is_some())
+}
+
+/// A formula as its source, for a command that shows none.
+fn untypeset(tex: &str) -> String {
+    let source = tex.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+    format!("<code class=\"katex\">{source}</code>")
 }
 
 /// From now on formulas are shown as their source and are not typeset, which takes most of
@@ -45,22 +127,42 @@ pub fn render(tex: &str, display: bool) -> Result<String, String> {
 
 fn compile(tex: &str, display: bool, marks: bool) -> Result<String, String> {
     if UNTYPESET.get() {
-        let source = tex.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-        return Ok(format!("<code class=\"katex\">{source}</code>"));
+        return Ok(untypeset(tex));
+    }
+    if judging() {
+        let print = fingerprint(tex, display, marks);
+        let known = VERDICTS.with(|v| v.borrow().as_ref().and_then(|v| v.known.get(&print).cloned()));
+        let verdict = known.unwrap_or_else(|| {
+            let verdict = typeset(tex, display, marks).err();
+            VERDICTS.with(|v| {
+                if let Some(verdicts) = v.borrow_mut().as_mut() {
+                    verdicts.keep(print, verdict.clone());
+                }
+            });
+            verdict
+        });
+        return match verdict {
+            None => Ok(untypeset(tex)),
+            Some(message) => Err(message),
+        };
     }
     let key = (display, marks, tex.to_string());
     if let Some(hit) = CACHE.with(|c| c.borrow().get(&key).cloned()) {
         return hit;
     }
-    let result = katex::Opts::builder()
+    let result = typeset(tex, display, marks);
+    CACHE.with(|c| c.borrow_mut().insert(key, result.clone()));
+    result
+}
+
+fn typeset(tex: &str, display: bool, marks: bool) -> Result<String, String> {
+    katex::Opts::builder()
         .display_mode(display)
         // Only our own `\htmlData` marks need this; `render` has rejected the author's.
         .trust(marks)
         .build()
         .map_err(|e| e.to_string())
-        .and_then(|opts| katex::render_with_opts(tex, &opts).map_err(|e| clean_error(&e.to_string())));
-    CACHE.with(|c| c.borrow_mut().insert(key, result.clone()));
-    result
+        .and_then(|opts| katex::render_with_opts(tex, &opts).map_err(|e| clean_error(&e.to_string())))
 }
 
 fn clean_error(raw: &str) -> String {
@@ -92,6 +194,10 @@ pub struct Mark {
 /// differ, or the marked source does not compile, fewer symbols are marked, and in the end none.
 pub fn render_marked(tex: &str, display: bool, marks: &[Mark]) -> Result<String, String> {
     let plain = render(tex, display)?;
+    // Where no formula is shown, which marks can stand does not matter.
+    if UNTYPESET.get() || judging() {
+        return Ok(plain);
+    }
     let safe: Vec<Mark> = marks.iter().filter(|mark| !mark.risky).cloned().collect();
     for attempt in [marks, safe.as_slice()] {
         if attempt.is_empty() {
@@ -205,6 +311,46 @@ mod tests {
         assert!(err.contains("Unexpected end of input"), "{err}");
         let err = render(r"\href{https://example.org}{x}", false).unwrap_err();
         assert!(err.contains("not allowed"), "{err}");
+    }
+
+    #[test]
+    fn a_formula_is_judged_once_and_the_verdict_is_kept() {
+        let folder = std::env::temp_dir().join(format!("dlt-verdicts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        judge_only(&folder);
+        // A sound formula is shown as its source, and what is wrong with another is still said.
+        assert_eq!(
+            render(r"a < \frac{b}{c}", false).unwrap(),
+            r#"<code class="katex">a &lt; \frac{b}{c}</code>"#
+        );
+        let err = render(r"\frac{a}{", true).unwrap_err();
+        assert!(err.contains("Unexpected end of input"), "{err}");
+        assert!(render(r"\href{https://example.org}{x}", false).is_err());
+        // Which marks can stand is not asked where no formula is shown.
+        assert_eq!(
+            render_marked("n^2", false, &marks("n^2")).unwrap(),
+            r#"<code class="katex">n^2</code>"#
+        );
+        // The file has a line for each formula that KaTeX was given, and the next run reads it.
+        let file = folder.join(format!("formulas-katex-{KATEX}.txt"));
+        let kept = std::fs::read_to_string(&file).unwrap();
+        assert_eq!(kept.lines().count(), 3, "{kept}");
+        assert_eq!(kept.lines().filter(|line| line.ends_with(" ok")).count(), 2, "{kept}");
+        let read = Verdicts::read(&file);
+        assert_eq!(read.known.get(&fingerprint(r"a < \frac{b}{c}", false, false)), Some(&None));
+        assert_eq!(read.known.get(&fingerprint(r"\frac{a}{", true, false)), Some(&Some(err.clone())));
+        // The same source typeset in another way is another formula.
+        assert_ne!(fingerprint("a", false, false), fingerprint("a", true, false));
+        assert_ne!(fingerprint("a", false, false), fingerprint("a", false, true));
+        assert_ne!(fingerprint("ab", false, false), fingerprint("ba", false, false));
+        // A verdict that is in the file is not asked for again: this one is wrong, and stands.
+        std::fs::write(&file, format!("{:032x} ok\nnot a line\n", fingerprint(r"\frac{", false, false))).unwrap();
+        judge_only(&folder);
+        assert!(render(r"\frac{", false).is_ok());
+        assert!(render(r"\frac{a}{", true).is_err());
+        let _ = std::fs::remove_dir_all(&folder);
+        // The name of the file changes with the version of KaTeX.
+        assert!(include_str!("../../../Cargo.toml").contains(&format!("katex = \"{KATEX}\"")));
     }
 
     /// Marks for every symbol of a formula, numbered in order.
