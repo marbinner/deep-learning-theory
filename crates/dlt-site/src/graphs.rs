@@ -260,7 +260,15 @@ pub fn graph_page(ctx: &Ctx) -> String {
     let main = html! {
         main #content .gx-main {
             h1.gx-title { "Graph" " " span.count { (nodes.len()) " pages, " (links.len()) " links" } }
-            div.gx-frame { (PreEscaped(draw::explorer(&nodes, &links, &at))) }
+            // The page's script draws the graph on the canvas from the data beside it, and puts
+            // a link over the page that is pointed at.
+            div.gx-frame {
+                canvas.gx role="img" aria-label={
+                    "The graph of all pages: " (nodes.len()) " pages and " (links.len()) " links between them. "
+                    "The field “Find a page” selects a page, and a panel then lists the pages it is linked with."
+                } {}
+                script #gx-data type="application/json" { (PreEscaped(draw::explorer(&nodes, &links, &at))) }
+            }
             form.gx-tools hidden {
                 div.gx-search {
                     input #gx-find type="search" placeholder="Find a page" aria-label="Find a page in the graph" autocomplete="off";
@@ -297,9 +305,13 @@ pub fn graph_page(ctx: &Ctx) -> String {
                 "Drag to move. Scroll to zoom. Click a page to see what it is linked with; drag a page to rearrange the graph around it."
             }
             noscript {
+                div.gx-still { (PreEscaped(draw::sketch(&nodes, &links, &at))) }
                 div.gx-plain {
                     (legend())
-                    p { "Each dot is a page, larger the more links it has, and opens that page. Moving, zooming and searching need JavaScript." }
+                    p {
+                        "Each dot is a page, larger the more links it has. Naming the pages, moving, zooming and searching need JavaScript; "
+                        a href="../all/" { "the list of all pages" } " needs none."
+                    }
                 }
             }
         }
