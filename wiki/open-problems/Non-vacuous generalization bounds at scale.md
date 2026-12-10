@@ -1,0 +1,51 @@
+---
+type: open-problem
+summary: "A bound that is numerically meaningful for a modern network trained in the standard way."
+home: "[[Open problems]]"
+status: open
+review: draft
+---
+
+> [!open]
+> Does a network trained in the standard way — the architecture, optimizer and data of its field, with no compression imposed during training — have a generalization bound that is numerically meaningful for its size, or does every bound that is known to be non-vacuous rest on a training procedure that changes what the bound is about?
+
+## The question
+
+No paper states this question as a conjecture, so there is no conjecture note to show and the question is stated here in words. What the sources do state, precisely, points at it from three sides:
+
+- [[dziugaite2017computing]] compute the first non-vacuous numerical bounds in the deep learning regime, and state that the bounds pertain to a *stochastic* network — a distribution over weights optimized on the sample — and not to the deterministic solution of stochastic gradient descent; achieving tighter control on the error of the mean neural network is, they write, an interesting direction.
+- [[zhou2019imagenet]] push the first non-vacuous bound to ImageNet, for a pruned and quantized MobileNet whose weights are surrounded by Gaussian noise: the bound is on the error of a randomized classifier, and the paper's own account is that a bound must be selective about the models it covers, covering the models that a training procedure plausibly produces.
+- [[lotfi2024languagemodels]] compute the first non-vacuous bounds for language models, for models pretrained from scratch in a compressible parameterization, and report that the uncompressed model — the one with the best validation performance — gives vacuous bounds; they list computing bounds on a model that has already been trained in the standard way as an open direction.
+
+The question, then, is whether there is a bound — of any family — that is non-vacuous for a model trained in the standard way at the scale of its field: a bound whose complexity term is small enough, and whose loss is controlled enough, that the number it gives is a fraction of the gap between the training loss and the loss of a random guess. A precise statement is missing in two places: "standard way" is not defined by any source, and "numerically meaningful" has no threshold any source fixes; the closest published stand-ins are the random-guess values against which [[lotfi2024languagemodels]] call a bound vacuous, and the compressed sizes against which [[lotfi2022compression]] and [[lotfi2024languagemodels]] compute their bounds.
+
+## What is known
+
+The partial results, in the order the field reached them:
+
+- **The first non-vacuous bounds, in the deep learning regime.** [[dziugaite2017computing]] optimize a PAC-Bayes bound over a distribution on the weights of a stochastic network and compute bounds on the test error of 16–22% for networks with millions of parameters on a binary variant of MNIST, against a held-out test error of about 3%. The bound is data-dependent, holds for the stochastic network and not for the deterministic solution, and is several times the test error. See [[PAC-Bayes bound controls the test error of a randomized classifier]].
+- **The bound reaches ImageNet.** [[zhou2019imagenet]] read the effective compressed size of a pruned and quantized MobileNet as the complexity term of a PAC-Bayes bound and compute a non-vacuous upper bound below 96.5% on the top-1 test error on ImageNet, against a top-1 training accuracy of 65%. The bound is on a stochastic classifier: Gaussian noise added around the compressed weights. Non-vacuous bounds for AlexNet and VGG-16 are out of reach of the compression methods of the paper.
+- **Data-independent bounds, and compression as the mechanism.** [[lotfi2022compression]] compute data-independent non-vacuous bounds on image tasks — 11.6% top-1 on MNIST, 58.2% on CIFAR-10, 93.5% on ImageNet (the text reports the improvement over Zhou et al. as from 96.5% to 94.1%) — the first without data-dependent priors on FashionMNIST, CIFAR-10 and CIFAR-100 — by training in a random linear subspace around a fixed initialization ([[Random linear subspace training]]), quantizing the subspace coordinates and arithmetic-coding them, and reading the compressed size as the complexity term of a finite-class bound. The bounds on the same fixed-size CNNs and MLPs trained with shuffled labels become vacuous — all at 100% error — and with shuffled pixels the CNN bounds become much worse: the compression that makes the bound non-vacuous is driven by the structure in the data.
+- **The bound reaches language models, and grows with them.** [[lotfi2024languagemodels]] derive a finite-hypothesis compression bound that holds for the unbounded negative log-likelihood, by mixing the model with a uniform distribution over the vocabulary (prediction smoothing, [[The test loss of a language model is bounded by its empirical loss and its compressed size]]), and compute the first non-vacuous bounds for GPT-2 variants of 124 million to 849 million parameters pretrained on OpenWebText in the [[SubLoRA]] parameterization: bits-per-dimension bounds of 11.95–12.12 against a random guess of 15.62, and top-1 error bounds near 96% against a random guess of 99.99%. The bounds improve as the model grows.
+
+![[Non-vacuous PAC-Bayes bounds hold for models with nearly a billion parameters trained on the OpenWebText corpus]]
+
+![[Bounds improve as the language model grows from 124 million to 849 million parameters]]
+
+Read together, the four papers have in common that the non-vacuity is bought with a change to training: the distribution over weights of the first, the pruning, quantization and noise of the second, the subspace and low-rank structure of the third and fourth. In no case is the bound computed for the model that the field's standard training procedure returns — this comparison is the writer's reading of the four papers, not a claim any one of them makes; the facts it lists are each supported by the papers (the stochastic-network caveat of dziugaite2017computing, the Gaussian-perturbed compressed MobileNet of zhou2019imagenet, the subspace-trained models of lotfi2022compression, the SubLoRA-pretrained model of lotfi2024languagemodels).
+
+## What a solution would have to show
+
+A solution would have to name a training procedure of the standard kind for one of these settings — stochastic gradient descent with Adam or SGD with momentum on cross-entropy, at the scale of the setting — and give either:
+
+- a bound on the model that the procedure returns, proved for that procedure, whose complexity term is small enough that the bound is a fraction of the gap between the training loss and the random-guess loss; or
+- an argument, proved or measured, that no bound of a stated family can be non-vacuous for the models the procedure returns, which would answer the question in the negative and locate the obstruction.
+
+Read across the four papers, none computes a bound for the deterministic output of a standard training procedure: every bound they compute is either on a stochastic classifier ([[dziugaite2017computing]], [[zhou2019imagenet]]), on a model whose training was restricted to a compressible parameterization ([[lotfi2022compression]], [[lotfi2024languagemodels]]), or on a model whose description length is small by construction. lotfi2024languagemodels bounds a deterministic model, but one trained in the compressible SubLoRA parameterization; this reading is the article's own, drawn across the four papers. How far the bounds are from the errors of the models they bound is also unaddressed: [[zhou2019imagenet]] says its bound is far from tight and that an order of magnitude better compression would give a sharp bound, [[lotfi2022compression]] says it is unlikely to be close to theoretical limits, and [[lotfi2024languagemodels]] reports no test error for the models its bounds cover — a bound that is non-vacuous but loose is not the same as a bound that explains the test error, and no source claims the former explains the latter.
+
+## Approaches tried
+
+- **Optimizing a PAC-Bayes bound over a learned distribution** ([[dziugaite2017computing]]). First non-vacuous bounds in the deep learning regime; stopped at the stochastic network, with tighter control on the error of the mean neural network left as an interesting direction, and at binary MNIST.
+- **Compression as the complexity term** ([[zhou2019imagenet]], [[lotfi2022compression]]). Reading the compressed size of a trained model as the KL term of a PAC-Bayes bound; reached ImageNet with a pruned and quantized MobileNet, then CIFAR-10 and CIFAR-100 with data-independent priors; stopped at models whose training was restricted to a compressible parameterization, and at bounds the papers themselves call far from tight — [[zhou2019imagenet]] says an order of magnitude better compression would give a sharp bound, and [[lotfi2022compression]] says it is unlikely to be close to theoretical limits. The label-randomization experiments of both papers show that breaking the structure of the data makes the models less compressible: [[lotfi2022compression]] finds its bounds vacuous on shuffled labels, and [[zhou2019imagenet]] finds that models with more randomization require more bits to describe.
+- **Compression for unbounded losses and language models** ([[lotfi2024languagemodels]]). Prediction smoothing makes the negative log-likelihood bounded; subspace training with low-rank adaptation ([[SubLoRA]]) makes a GPT-2 of up to 849 million parameters compressible; the bounds improve with model size. Stopped at models pretrained in the SubLoRA parameterization: the uncompressed model gives vacuous bounds, and computing bounds on a standardly pretrained model is listed as an open direction.
+- **What the bounds say about the mechanism.** [[lotfi2022compression]] and [[lotfi2024languagemodels]] both find that breaking the structure of the data — shuffled labels, shuffled tokens — makes the bounds vacuous or nearly so, and [[zhou2019imagenet]] finds that overfitting to random labels inflates the compressed size. None of the three proves that compressibility is necessary for generalization, or that a model that generalizes must be compressible.
