@@ -6,7 +6,7 @@ provenance: published
 source: "[[cohen2021gradient]]"
 locator: "Sections 3.1 and 4"
 assumes: ["[[CIFAR-10]]", "[[Squared loss]]", "[[Gradient descent (definition)]]"]
-architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]", "[[Residual connections]]", "[[Transformers]]"]
+architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]", "[[Transformers]]"]
 unreported: [initialization, regime]
 about: ["[[Progressive sharpening]]"]
 shows: ["[[Progressive sharpening]]"]
