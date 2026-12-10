@@ -18,6 +18,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Mode connectivity]] — independently trained solutions are joined by simple paths of low loss.
 - [[Linear mode connectivity]] — solutions joined by a straight line of low loss, after early training or after permuting units.
 - [[Jamming transition in neural networks]] — the point where a network first fits all of its data, viewed as a constraint-satisfaction transition.
+- [[Linear stability of minima under SGD]] — which minima SGD can stay in, given its learning rate, its batch size and the curvature there.
 
 ## Convergence guarantees
 
@@ -46,3 +47,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Weight decay]] — with normalization and adaptive methods it acts on the effective learning rate more than as a norm penalty.
 - [[Gradient clipping]] — why clipping helps when the smoothness of the loss varies along the trajectory.
 - [[Second-order and natural gradient methods]] — curvature-aware updates and their practical approximations.
+- [[Mirror descent]] — gradient descent in the geometry of a potential, and the implicit bias that this geometry gives.
+- [[Convergence of adaptive methods]] — when Adam, RMSProp and AdaGrad provably converge, and the counterexamples in which they do not.
+- [[Sign descent]] — updating by the sign of the gradient, a simplified model of Adam.
+- [[Min-max optimization]] — gradient methods on saddle-point objectives such as those of GANs, where cycling and divergence can replace convergence.

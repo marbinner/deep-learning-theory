@@ -28,6 +28,7 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Reproducing kernel Hilbert spaces]] — the function spaces in which kernel methods live.
 - [[Marchenko-Pastur law]] — the limiting spectrum of the sample covariance of pure noise.
 - [[Hermite polynomials]] — the orthogonal basis for functions of Gaussian inputs, used to decompose activations and targets.
+- [[Bayesian inference]] — prior, likelihood, posterior and the predictive distribution.
 
 ## Tools from other fields
 
@@ -35,3 +36,9 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Stochastic calculus basics]] — Brownian motion, Ito's formula and the Fokker-Planck equation.
 - [[Statistical mechanics basics]] — partition functions, free energy, order parameters, and quenched and annealed averages.
 - [[Information theory basics]] — entropy, mutual information and Kullback-Leibler divergence.
+- [[Langevin dynamics]] — gradient descent with Gaussian noise, which samples from a Gibbs distribution.
+- [[Gradient flow]] — the continuous-time limit of gradient descent with a small learning rate.
+- [[Covering numbers and metric entropy]] — the size of a function class at a given scale, which controls uniform convergence.
+- [[Fourier analysis of Boolean functions]] — expanding a function on the hypercube in parities, the language of hardness results for parity-like targets.
+- [[Circuit complexity]] — the size and depth of Boolean circuits that compute a function, and the classes that bound what a transformer computes.
+- [[Dynamical systems basics]] — fixed points, stability and attractors of an iterated map or a flow.

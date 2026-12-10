@@ -6,7 +6,7 @@ summary: An algorithmic reasoning task is a synthetic sequence-to-sequence probl
 review: draft
 ---
 
-An **algorithmic reasoning task** is a synthetic sequence-to-sequence problem over a finite alphabet: the input is a problem instance, the output is its answer, and the answer is computed from the input by a fixed rule whose number of steps grows with the length of the input. Copying or reversing a string, sorting a list, adding or multiplying two numbers, deciding the parity of a bit string, and the tasks of SCAN and PCFG are of this kind. A model is trained on instances up to a length threshold and tested on instances of the same kind above it, and its performance is the exact-match accuracy of its answer.
+An **algorithmic reasoning task** is a synthetic sequence-to-sequence problem over a finite alphabet: the input is a problem instance, the output is its answer, and the answer is computed from the input by a fixed rule whose number of steps grows with the length of the input. Copying or reversing a string, sorting a list, adding or multiplying two numbers, deciding the parity of a bit string, and the tasks of SCAN and PCFG are of this kind. A model is trained on instances and tested on instances of the same kind; a result that studies length generalization trains on instances up to a length threshold and tests above it, and reports exact-match accuracy.
 
 ## Remarks
 

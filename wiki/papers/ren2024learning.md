@@ -3,7 +3,7 @@ type: paper
 title: "Learning Orthogonal Multi-Index Models: A Fine-Grained Information Exponent Analysis"
 authors: [Yunwei Ren, Jason D. Lee]
 year: 2024
-venue: "Advances in Neural Information Processing Systems 38 (NeurIPS 2025)"
+venue: "NeurIPS 2025"
 arxiv: "2410.09678"
 summary: Proves that online SGD on a two-layer network recovers the individual directions of an orthogonal multi-index target whose link function has a quadratic and a higher-order Hermite component, with near-linear sample complexity.
 review: draft
@@ -20,7 +20,7 @@ review: draft
 > - $g$ — the link function of the target, a Hermite series; the paper's symbol is a phi.
 
 - Trains a two-layer network of width $\tilde O(P)$ in two stages: online spherical SGD on the correlation loss with the output weights fixed at 1, then ridge regression on the output weights on fresh samples (Section 2.2).
-- Proves that after stage 1 each ground-truth direction has neurons converged to it, and that the whole procedure reaches mean-squared error $\varepsilon_\star$ with probability $1 - O(\delta)$ using $\tilde{O}(d P^{L-1})$ samples and steps (Theorem 2.1), matching the complexity of learning $P$ single-index models with the subspace known.
+- Proves that after stage 1 each ground-truth direction has neurons converged to it, and that the whole procedure reaches mean-squared error $\varepsilon_\star$ with probability $1 - O(\delta)$ using $\tilde{O}(d P^{L-1})$ samples and steps (Theorem 2.1), matching, up to logarithmic terms, the complexity of learning $P$ single-index models with the subspace known in advance, except that the noise scales with $d$.
 
 > [!notation]
 > - $\varepsilon_\star$ — the accuracy the statement reaches.

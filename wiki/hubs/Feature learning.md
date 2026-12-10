@@ -37,11 +37,14 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Dimensional collapse]] — representations that occupy only a low-dimensional subspace of the space available.
 - [[Low-rank bias]] — trained weight matrices and representations tend to have low effective rank.
 - [[Information bottleneck]] — the proposal that layers compress away input information irrelevant to the label, and the dispute over whether they do.
+- [[Identifiability of learned representations]] — when the data determine a learned representation up to a simple transformation.
+- [[Word embeddings as matrix factorization]] — word2vec-style objectives factorize a matrix of shifted pointwise mutual information.
 
 ## Subnetworks and circuits
 
 - [[Lottery ticket hypothesis]] — dense networks contain sparse subnetworks that train to full accuracy from their original initialization.
 - [[Circuits and mechanistic interpretability]] — reverse-engineering the algorithms inside trained networks, as an empirical source of facts for theory.
+- [[Sparse dictionary learning]] — recovering an overcomplete set of directions from their sparse combinations, the model behind sparse autoencoders.
 
 ## Learning signals
 
@@ -49,3 +52,5 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Non-contrastive self-supervised learning]] — how methods with no negative examples avoid collapsing to a constant.
 - [[Knowledge distillation]] — why training on a teacher's outputs transfers more than the labels do.
 - [[Deep ensembles]] — why independently trained networks disagree usefully, and what that says about the solutions found.
+- [[Curriculum learning]] — ordering the training examples from easy to hard, and when that provably helps.
+- [[Algorithmic alignment]] — a network learns a reasoning task from fewer samples when its structure matches the steps of the algorithm.

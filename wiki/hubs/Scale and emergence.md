@@ -39,3 +39,4 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Length generalization]] — when a sequence model trained on short inputs extrapolates to longer ones.
 - [[Compositional generalization]] — combining known parts in new ways, and where transformers fail at it.
 - [[Chain-of-thought expressivity]] — how emitting intermediate tokens enlarges the class of problems a fixed-depth transformer can solve.
+- [[Error accumulation in autoregressive generation]] — errors of next-token prediction compound over a long generation.

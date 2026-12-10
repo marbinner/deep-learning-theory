@@ -41,6 +41,7 @@ Knowing that training converges says little about which of the many solutions it
 - [[Heavy-tailed gradient noise]] — the claim that SGD noise is heavy-tailed, and the evidence for and against it.
 - [[Batch size and learning rate scaling]] — the ratio of learning rate to batch size as the quantity that sets the noise scale.
 - [[Weight averaging]] — averaging iterates along the trajectory, and why it finds wider solutions.
+- [[Label noise and implicit regularization]] — training with noisy labels as a source of gradient noise that drives the weights towards flatter minima.
 
 ## Phases of training
 
