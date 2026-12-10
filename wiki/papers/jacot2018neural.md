@@ -3,7 +3,7 @@ type: paper
 title: "Neural Tangent Kernel: Convergence and Generalization in Neural Networks"
 authors: ["Arthur Jacot", "Franck Gabriel", "Clément Hongler"]
 year: 2018
-venue: "Advances in Neural Information Processing Systems 31 (NeurIPS 2018)"
+venue: "Advances in neural information processing systems 31 (NeurIPS 2018), pp. 8571-8580"
 arxiv: "1806.07572"
 summary: Introduces the neural tangent kernel and proves that, in the infinite-width limit, gradient descent on a fully connected network is kernel gradient descent with a fixed kernel.
 review: draft
