@@ -41,7 +41,7 @@ The test error falls to zero at a finite time, and near that time it scales as a
 
 ![[First-order phase transition at the grokking transition]]
 
-A fully connected one-hidden-layer network trained to equilibrium by Langevin dynamics on a teacher that mixes a linear and a cubic Hermite component shows a first-order phase transition: the posterior over the input-layer weights becomes exactly a mixture of Gaussians in a joint scaling limit, the test error stays constant until the effective interaction crosses a critical value, and then falls. Both models are solvable idealisations — a perceptron on synthetic data, and one hidden layer in a scaling limit — and neither is a trained network on a task; the transition in each is a property of the model, computed exactly, not a measurement.
+A fully connected one-hidden-layer network trained to equilibrium by Langevin dynamics on a teacher that mixes a linear and a cubic Hermite component shows a first-order phase transition: the posterior over the input-layer weights becomes exactly a mixture of Gaussians in a joint scaling limit, and in the modular-algebra model the coefficient that measures the test error stays constant until the effective interaction crosses a critical value, and then falls. Both models are solvable idealisations — a perceptron on synthetic data, and one hidden layer in a scaling limit — and neither is a trained network on a task; the transition in each is a property of the model, computed exactly, not a measurement.
 
 ## Explanations
 
@@ -61,7 +61,7 @@ In the language and in-context regression settings, the account is in terms of t
 
 ### A phase transition of the trained model
 
-In the two solvable models the abruptness is a property of the equilibrium of the trained model, not of the training trajectory: the test error of the perceptron model falls to zero with a critical exponent, and the test error of the teacher–student model stays constant until a saddle crosses in action value. These accounts explain the shape of the transition in their models, and neither says when a real network's transition happens.
+In the two solvable models the abruptness is a property of the equilibrium of the trained model, not of the training trajectory: the test error of the perceptron model falls to zero with a critical exponent, and in the modular-algebra model of the teacher–student model the coefficient that measures the test error stays constant until a saddle crosses in action value. These accounts explain the shape of the transition in their models, and neither says when a real network's transition happens.
 
 ## How robust is it?
 
