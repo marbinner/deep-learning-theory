@@ -3,8 +3,8 @@ type: definition
 kind: object
 summary: "An attention head is a previous token head when it copies information from the previous token into the next token; the paper scores heads empirically for how much of their attention goes from token $i$ to token $i-1$."
 source: "[[olsson2022induction]]"
-locator: "Key Concepts, Induction Heads"
-models: ["[[Transformers]]"]
+locator: "Introduction; Argument 5, Summary of Reverse Engineering; Model Analysis Table, head evaluators"
+architectures: ["[[Transformers]]"]
 review: draft
 ---
 

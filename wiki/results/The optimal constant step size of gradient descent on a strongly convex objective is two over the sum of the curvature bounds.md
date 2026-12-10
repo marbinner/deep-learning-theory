@@ -6,7 +6,7 @@ kind: proposition
 provenance: published
 source: "[[rotaru2024exact]]"
 locator: "Proposition 2.14"
-assumes: ["[[Bounded curvature of the training objective]]", "[[Strong convexity of the training objective]]", "[[Constant step size below the stability threshold]]"]
+assumes: ["[[Bounded curvature of the training objective]]", "[[Strong convexity of the training objective]]", "[[Constant step size below the stability threshold]]", "[[Objective bounded below by its smallest value]]"]
 independent-of: [data, target, architecture, initialization]
 uses: ["[[Gradient descent (definition)]]"]
 quantity: ["[[Gradient norm of the iterates]]"]

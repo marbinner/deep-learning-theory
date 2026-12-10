@@ -22,5 +22,5 @@ Empirical. [[garg2022what]] give the architecture in Appendix A.1, the training 
 ## Remarks
 
 - The error is normalized by the dimension $d$, so that zero is perfect prediction and one is the error of the estimator that always predicts zero.
-- The result does not say which algorithm the trained model implements. The model matches the least squares predictor in its outputs; it need not compute the least squares solution.
+- The result does not say which algorithm the trained model implements. The model matches the least squares predictor in its outputs, and the paper reads this as the model encoding "an algorithm capable of in-context learning linear functions"; it does not claim the model computes the least squares solution.
 - The experiment is at 20 dimensions, with a model of 9.5 million parameters trained for a fixed budget. The paper does not claim the same for larger models or for language data.
