@@ -10,6 +10,7 @@ assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]", "
 independent-of: [target, initialization, algorithm, regime]
 uses: ["[[Every global minimizer of the regularized cross-entropy loss in the unconstrained features model is a simplex ETF]]"]
 models: ["[[Unconstrained features model]]"]
+excludes: ["[[Spurious local minimum]]"]
 review: draft
 ---
 
