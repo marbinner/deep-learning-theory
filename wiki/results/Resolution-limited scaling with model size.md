@@ -6,14 +6,14 @@ kind: theorem
 provenance: published
 source: "[[bahri2024explaining]]"
 locator: "Theorem 3"
-assumes: ["[[Data on a smooth manifold]]", "[[Agreement with the target at as many sampled points as parameters]]", "[[More samples than parameters]]"]
+assumes: ["[[Data on a smooth manifold]]", "[[Agreement with the target at as many sampled points as parameters]]", "[[The model is far smaller than the dataset]]"]
 independent-of: [architecture, initialization, algorithm]
 uses: ["[[Resolution-limited scaling]]"]
 about: ["[[Neural scaling laws]]"]
 review: draft
 ---
 
-Assume [[Data on a smooth manifold]] and [[agreement with the target at as many sampled points as parameters]]: the model equals the target at $p$ points sampled independently from the manifold, where $p$ is the number of parameters of the model. The source takes these points from a training set with [[more samples than parameters]]. Then the test loss is bounded by
+Assume [[Data on a smooth manifold]] and [[agreement with the target at as many sampled points as parameters]]: the model equals the target at $p$ points sampled independently from the manifold. The source obtains a bound on $L(p)$ by imagining the model as a piecewise approximation with roughly $p$ regions, each pinned to the target at one of $p$ points sampled from an arbitrarily large training set, so that $p$ reads as the number of parameters of the model. The source takes these points from a training set with [[more samples than parameters]]. Then the test loss is bounded by
 
 $$R(p) = O\!\left(p^{-1/d}\right),$$
 
