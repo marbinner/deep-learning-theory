@@ -2,12 +2,14 @@
 //! other apart. The method and its constants follow the force simulation of D3: velocity
 //! Verlet steps whose strength, `alpha`, cools from one towards zero.
 //!
-//! Nothing here is random, so the same graph is always laid out in the same way.
+//! Nothing here is random, so the same graph is always laid out in the same way. A node may
+//! weigh more than one, as a node that stands for a whole community does while a large graph is
+//! laid out level by level (see [`crate::layout`]): it pushes as hard as that many nodes would.
 
 use std::f64::consts::PI;
 
 /// The length that a link wants to have.
-const LENGTH: f64 = 95.0;
+pub const LENGTH: f64 = 95.0;
 /// How strongly two nodes repel each other; the force falls with the distance.
 const CHARGE: f64 = 620.0;
 /// How strongly every node is drawn towards the middle, which keeps separate parts together.
@@ -25,6 +27,10 @@ const FAR: f64 = 0.81;
 /// How many nodes a square holds before it is divided, and how often it can be divided.
 const BUCKET: usize = 8;
 const DEPTH: usize = 24;
+/// From this many nodes on, the push on the nodes is worked out on several threads, where
+/// there are any: when the site is built. Each node's push is a sum of its own, so the result
+/// does not depend on how many threads there are.
+const SHARED: usize = 8000;
 
 /// From node `a` to node `b`. Two nodes in one place are pushed apart in a direction that
 /// depends on which nodes they are.
@@ -39,12 +45,12 @@ fn apart(at: &[(f64, f64)], a: usize, b: usize) -> (f64, f64) {
 }
 
 /// How strongly a node at the given offset pushes, for each unit of the offset.
-fn push(dx: f64, dy: f64, alpha: f64) -> f64 {
+pub fn push(dx: f64, dy: f64, alpha: f64) -> f64 {
     CHARGE * alpha / (dx * dx + dy * dy).max(25.0)
 }
 
-/// A square of the plane with the nodes in it: how many, and the sum of their places. A
-/// square with more nodes than `BUCKET` is divided into four.
+/// A square of the plane with the nodes in it: how much they weigh, and the sum of their places
+/// times their weights. A square with more nodes than `BUCKET` is divided into four.
 struct Cell {
     x: f64,
     y: f64,
@@ -74,11 +80,11 @@ impl Cell {
         }
     }
 
-    /// Counts a node at the given place among its nodes.
-    fn take(&mut self, at: (f64, f64)) {
-        self.weight += 1.0;
-        self.sum.0 += at.0;
-        self.sum.1 += at.1;
+    /// Counts a node of the given weight at the given place among its nodes.
+    fn take(&mut self, at: (f64, f64), weight: f64) {
+        self.weight += weight;
+        self.sum.0 += at.0 * weight;
+        self.sum.1 += at.1 * weight;
     }
 
     fn part(&self, at: (f64, f64)) -> usize {
@@ -86,27 +92,41 @@ impl Cell {
     }
 }
 
-/// The nodes sorted into squares within squares, as in the method of Barnes and Hut.
-struct Tree {
+/// The nodes sorted into squares within squares, as in the method of Barnes and Hut. The same
+/// tree finds the nodes in a part of the plane, such as the part that the reader sees.
+pub struct Tree {
     cells: Vec<Cell>,
     next: Vec<usize>,
+    /// What each node weighs; empty when every node weighs one.
+    weight: Vec<f64>,
 }
 
 impl Tree {
-    fn new(at: &[(f64, f64)]) -> Tree {
+    /// The tree of nodes that weigh one each.
+    pub fn new(at: &[(f64, f64)]) -> Tree {
+        Tree::weighted(at, &[])
+    }
+
+    /// The tree of nodes with the given weights; with none, each weighs one.
+    pub fn weighted(at: &[(f64, f64)], weight: &[f64]) -> Tree {
         let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
         for &(x, y) in at {
             (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x), bottom.max(y));
+        }
+        if at.is_empty() {
+            (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
         }
         let half = ((right - left).max(bottom - top) / 2.0).max(1.0) * 1.001;
         let mut tree = Tree {
             cells: vec![Cell::new((left + right) / 2.0, (top + bottom) / 2.0, half, 0)],
             next: vec![0; at.len()],
+            weight: weight.to_vec(),
         };
         for i in 0..at.len() {
+            let weight = tree.weight_of(i);
             let mut c = 0;
             loop {
-                tree.cells[c].take(at[i]);
+                tree.cells[c].take(at[i], weight);
                 if tree.cells[c].child == 0 {
                     tree.keep(c, i);
                     if tree.cells[c].count > BUCKET && tree.cells[c].depth < DEPTH {
@@ -118,6 +138,35 @@ impl Tree {
             }
         }
         tree
+    }
+
+    fn weight_of(&self, i: usize) -> f64 {
+        self.weight.get(i).copied().unwrap_or(1.0)
+    }
+
+    /// Calls `each` with every node in the rectangle from `low` to `high`, and with some near
+    /// it: those that share a square of the tree with one in it.
+    pub fn within(&self, low: (f64, f64), high: (f64, f64), mut each: impl FnMut(usize)) {
+        let mut todo = vec![0];
+        while let Some(c) = todo.pop() {
+            let cell = &self.cells[c];
+            if cell.count == 0 && cell.child == 0 {
+                continue;
+            }
+            let (x, y, half) = (cell.x, cell.y, cell.half);
+            if x + half < low.0 || x - half > high.0 || y + half < low.1 || y - half > high.1 {
+                continue;
+            }
+            if cell.child != 0 {
+                todo.extend(cell.child..cell.child + 4);
+                continue;
+            }
+            let mut node = cell.first;
+            while node != 0 {
+                each(node - 1);
+                node = self.next[node - 1];
+            }
+        }
     }
 
     /// Puts node `i` on the list of the square `c`.
@@ -140,7 +189,8 @@ impl Tree {
             let i = node - 1;
             node = self.next[i];
             let part = self.cells[c].part(at[i]);
-            self.cells[part].take(at[i]);
+            let weight = self.weight_of(i);
+            self.cells[part].take(at[i], weight);
             self.keep(part, i);
         }
         for part in child..child + 4 {
@@ -168,7 +218,7 @@ impl Tree {
                     node = self.next[b];
                     if b != a {
                         let (dx, dy) = apart(at, a, b);
-                        let push = push(dx, dy, alpha);
+                        let push = self.weight_of(b) * push(dx, dy, alpha);
                         vx -= dx * push;
                         vy -= dy * push;
                     }
@@ -197,14 +247,27 @@ pub struct Simulation {
     /// A node that the reader holds stays where it was put.
     held: Vec<bool>,
     links: Vec<(usize, usize)>,
+    /// The length that each link wants to have.
+    length: Vec<f64>,
     degree: Vec<f64>,
+    /// What each node weighs: how many nodes it pushes as. Empty when every node weighs one.
+    weight: Vec<f64>,
     pub alpha: f64,
+    /// The share of its strength that the simulation loses with each step.
+    decay: f64,
 }
 
 impl Simulation {
     /// The nodes start on a spiral, each new one a golden angle further round, which spreads
     /// them evenly. Links to a node that does not exist, and from a node to itself, are dropped.
     pub fn new(nodes: usize, links: &[(usize, usize)]) -> Simulation {
+        let links: Vec<(usize, usize, f64)> = links.iter().map(|&(a, b)| (a, b, LENGTH)).collect();
+        Simulation::weighted(&vec![1.0; nodes], &links)
+    }
+
+    /// Nodes with the given weights, and links that each want the given length.
+    pub fn weighted(weight: &[f64], links: &[(usize, usize, f64)]) -> Simulation {
+        let nodes = weight.len();
         let at = (0..nodes)
             .map(|i| {
                 let radius = 12.0 * (0.5 + i as f64).sqrt();
@@ -212,9 +275,13 @@ impl Simulation {
                 (radius * angle.cos(), radius * angle.sin())
             })
             .collect();
-        let links: Vec<(usize, usize)> = links.iter().copied().filter(|&(a, b)| a != b && a < nodes && b < nodes).collect();
+        let kept: Vec<(usize, usize, f64)> = links
+            .iter()
+            .copied()
+            .filter(|&(a, b, _)| a != b && a < nodes && b < nodes)
+            .collect();
         let mut degree = vec![0.0; nodes];
-        for &(a, b) in &links {
+        for &(a, b, _) in &kept {
             degree[a] += 1.0;
             degree[b] += 1.0;
         }
@@ -222,9 +289,16 @@ impl Simulation {
             at,
             velocity: vec![(0.0, 0.0); nodes],
             held: vec![false; nodes],
-            links,
+            links: kept.iter().map(|&(a, b, _)| (a, b)).collect(),
+            length: kept.iter().map(|&(_, _, length)| length).collect(),
             degree,
+            weight: if weight.iter().all(|&w| w == 1.0) {
+                Vec::new()
+            } else {
+                weight.to_vec()
+            },
             alpha: 1.0,
+            decay: 0.0228,
         }
     }
 
@@ -234,6 +308,13 @@ impl Simulation {
             *node = position;
         }
         self.alpha = 0.0;
+    }
+
+    /// Gives the simulation the strength `alpha` and has it come to rest in `steps` steps: less
+    /// strength and fewer steps for nodes that are near their places already.
+    pub fn warm(&mut self, alpha: f64, steps: usize) {
+        self.alpha = alpha.max(REST);
+        self.decay = 1.0 - (REST / self.alpha).powf(1.0 / steps.max(1) as f64);
     }
 
     pub fn resting(&self) -> bool {
@@ -262,16 +343,22 @@ impl Simulation {
 
     /// One step. With `grouped`, the push of far nodes is taken group by group.
     fn advance(&mut self, grouped: bool) {
+        self.advance_on(grouped, threads(self.at.len()));
+    }
+
+    /// One step, with the push worked out on the given number of threads.
+    fn advance_on(&mut self, grouped: bool, threads: usize) {
         let n = self.at.len();
-        // Cooling: the strength falls to a thousandth in 300 steps.
-        self.alpha -= self.alpha * 0.0228;
+        // Cooling: unless the simulation was warmed otherwise, the strength falls to a
+        // thousandth in 300 steps.
+        self.alpha -= self.alpha * self.decay;
         let alpha = self.alpha;
         // Links are springs. A node with many links is moved less by each of them.
-        for &(a, b) in &self.links {
+        for (&(a, b), &wanted) in self.links.iter().zip(&self.length) {
             let dx = self.at[b].0 + self.velocity[b].0 - self.at[a].0 - self.velocity[a].0;
             let dy = self.at[b].1 + self.velocity[b].1 - self.at[a].1 - self.velocity[a].1;
             let length = (dx * dx + dy * dy).sqrt().max(1e-6);
-            let pull = (length - LENGTH) / length * alpha / self.degree[a].min(self.degree[b]);
+            let pull = (length - wanted) / length * alpha / self.degree[a].min(self.degree[b]);
             let share = self.degree[a] / (self.degree[a] + self.degree[b]);
             self.velocity[b].0 -= dx * pull * share;
             self.velocity[b].1 -= dy * pull * share;
@@ -281,23 +368,38 @@ impl Simulation {
         // Every pair of nodes repels. In a large graph the nodes far from a node are taken
         // group by group.
         if !grouped {
+            let weight = |i: usize| self.weight.get(i).copied().unwrap_or(1.0);
             for a in 0..n {
                 for b in a + 1..n {
                     let (dx, dy) = apart(&self.at, a, b);
                     let push = push(dx, dy, alpha);
-                    self.velocity[a].0 -= dx * push;
-                    self.velocity[a].1 -= dy * push;
-                    self.velocity[b].0 += dx * push;
-                    self.velocity[b].1 += dy * push;
+                    let (wa, wb) = (weight(a), weight(b));
+                    self.velocity[a].0 -= dx * push * wb;
+                    self.velocity[a].1 -= dy * push * wb;
+                    self.velocity[b].0 += dx * push * wa;
+                    self.velocity[b].1 += dy * push * wa;
                 }
             }
         } else {
-            let tree = Tree::new(&self.at);
-            let mut todo = Vec::with_capacity(4 * DEPTH);
-            for a in 0..n {
-                let (vx, vy) = tree.push_on(&self.at, a, alpha, &mut todo);
-                self.velocity[a].0 += vx;
-                self.velocity[a].1 += vy;
+            let tree = Tree::weighted(&self.at, &self.weight);
+            let at = &self.at;
+            let pushes = |part: &mut [(f64, f64)], first: usize| {
+                let mut todo = Vec::with_capacity(4 * DEPTH);
+                for (k, velocity) in part.iter_mut().enumerate() {
+                    let (vx, vy) = tree.push_on(at, first + k, alpha, &mut todo);
+                    velocity.0 += vx;
+                    velocity.1 += vy;
+                }
+            };
+            if threads > 1 {
+                let share = n.div_ceil(threads);
+                std::thread::scope(|scope| {
+                    for (k, part) in self.velocity.chunks_mut(share).enumerate() {
+                        scope.spawn(move || pushes(part, k * share));
+                    }
+                });
+            } else {
+                pushes(&mut self.velocity, 0);
             }
         }
         for i in 0..n {
@@ -320,6 +422,15 @@ impl Simulation {
             self.step();
         }
     }
+}
+
+/// How many threads share the work of a step on `n` nodes: one in the browser and for a small
+/// graph, and for a large graph as many as the machine has, up to eight.
+fn threads(n: usize) -> usize {
+    if cfg!(target_arch = "wasm32") || n < SHARED {
+        return 1;
+    }
+    std::thread::available_parallelism().map_or(1, |count| count.get().min(8))
 }
 
 #[cfg(test)]
@@ -366,7 +477,7 @@ mod tests {
     }
 
     /// Places that look random and are the same every time.
-    fn scattered(nodes: usize, width: f64) -> Vec<(f64, f64)> {
+    pub(crate) fn scattered(nodes: usize, width: f64) -> Vec<(f64, f64)> {
         let mut state = 12345u64;
         let mut next = || {
             state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
@@ -382,8 +493,10 @@ mod tests {
         for place in at.iter_mut().take(20) {
             *place = (7.0, -3.0);
         }
-        let tree = Tree::new(&at);
-        assert_eq!(tree.cells[0].weight, 1500.0);
+        // Some nodes weigh more than one, as communities do while a graph is laid out.
+        let weight: Vec<f64> = (0..1500).map(|i| if i % 7 == 0 { 3.0 } else { 1.0 }).collect();
+        let tree = Tree::weighted(&at, &weight);
+        assert_eq!(tree.cells[0].weight, weight.iter().sum::<f64>());
         let mut todo = Vec::new();
         // The error for each node, set against the size of the push on an average node.
         let (mut worst, mut error, mut size) = (0.0f64, 0.0, 0.0);
@@ -392,8 +505,8 @@ mod tests {
             let mut exact = (0.0, 0.0);
             for b in (0..at.len()).filter(|&b| b != a) {
                 let (dx, dy) = apart(&at, a, b);
-                exact.0 -= dx * push(dx, dy, 1.0);
-                exact.1 -= dy * push(dx, dy, 1.0);
+                exact.0 -= dx * push(dx, dy, 1.0) * weight[b];
+                exact.1 -= dy * push(dx, dy, 1.0) * weight[b];
             }
             worst = worst.max(distance(grouped, exact));
             error += distance(grouped, exact);
@@ -401,6 +514,27 @@ mod tests {
         }
         assert!(error < 0.01 * size, "mean error {}, mean push {}", error / 1500.0, size / 1500.0);
         assert!(worst < 0.05 * size / 1500.0, "worst error {worst}, mean push {}", size / 1500.0);
+    }
+
+    #[test]
+    fn the_tree_finds_the_nodes_in_a_rectangle() {
+        let at = scattered(3000, 1000.0);
+        let tree = Tree::new(&at);
+        let (low, high) = ((-100.0, 50.0), (220.0, 130.0));
+        let mut found = Vec::new();
+        tree.within(low, high, |i| found.push(i));
+        let inside = |p: (f64, f64)| p.0 >= low.0 && p.0 <= high.0 && p.1 >= low.1 && p.1 <= high.1;
+        // Every node inside is found, and none twice; what else is found lies near.
+        assert!(at.iter().enumerate().all(|(i, &p)| !inside(p) || found.contains(&i)));
+        let mut once = found.clone();
+        once.sort_unstable();
+        once.dedup();
+        assert_eq!(once.len(), found.len());
+        let inner = at.iter().filter(|&&p| inside(p)).count();
+        assert!(inner > 50 && found.len() < 3 * inner, "{inner} inside, {} found", found.len());
+        let mut none = Vec::new();
+        Tree::new(&[]).within(low, high, |i| none.push(i));
+        assert!(none.is_empty());
     }
 
     #[test]
@@ -435,6 +569,32 @@ mod tests {
         let mut simulation = Simulation::new(nodes, &links);
         simulation.settle();
         assert_eq!(simulation.at, at);
+    }
+
+    #[test]
+    fn a_step_on_many_threads_is_the_step_on_one() {
+        let nodes = SHARED + 500;
+        let links: Vec<(usize, usize)> = (0..nodes).map(|i| (i, (i * 7 + 1) % nodes)).collect();
+        let mut shared = Simulation::new(nodes, &links);
+        let mut alone = Simulation::new(nodes, &links);
+        for _ in 0..3 {
+            shared.advance_on(true, 5);
+            alone.advance_on(true, 1);
+        }
+        assert_eq!(shared.at, alone.at);
+    }
+
+    #[test]
+    fn a_warmed_simulation_comes_to_rest_in_the_steps_it_was_given() {
+        let mut simulation = Simulation::new(5, &[(0, 1), (1, 2), (2, 3), (3, 4)]);
+        simulation.settle();
+        simulation.warm(0.3, 40);
+        let mut steps = 0;
+        while !simulation.resting() {
+            simulation.step();
+            steps += 1;
+        }
+        assert!((39..=41).contains(&steps), "{steps}");
     }
 
     #[test]

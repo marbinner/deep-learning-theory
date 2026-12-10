@@ -150,37 +150,53 @@ fn part<'a>(text: &'a str, open: &str, close: &str) -> &'a str {
 fn the_graph_shows_every_linked_page_once() {
     let site = Site::new("graph");
     let page = site.page("graph/index.html");
-    // The graph is data that the page's script draws on a canvas.
-    assert!(page.contains("<canvas class=\"gx\" role=\"img\" aria-label=\"The graph of all pages: 8 pages and "));
-    let data = part(&page, "<script id=\"gx-data\" type=\"application/json\">", "</script>");
+    // The graph is drawn with WebGL by the page's script and the module, from two files beside
+    // the page that carry the number of the build.
+    assert!(page.contains("<canvas class=\"gx\" tabindex=\"0\" role=\"img\""));
+    assert!(page.contains("aria-label=\"The graph of all pages: 8 pages and "));
+    assert!(page.contains("<canvas class=\"gx-names\" aria-hidden=\"true\">"));
+    let stamp = part(&page, "data-stamp=\"", "\">").trim_start_matches("data-stamp=\"").to_string();
+    assert!(
+        page.contains(&format!("data-numbers=\"graph.bin?v={stamp}\" data-names=\"names.txt?v={stamp}\"")),
+        "{page}"
+    );
+    let script = site.page("assets/site.js");
+    assert!(script.contains("wasm.gx_load(") && script.contains("canvas.getContext(\"webgl2\""));
+    let numbers = fs::read(site.dir.join("out/graph/graph.bin")).unwrap();
+    let graph = dlt_graph::data::Graph::read(&numbers, &site.page("graph/names.txt")).unwrap();
     // Home, the hub, the article, the paper, two results, a definition and an assumption. The
     // definition that nothing links to and the page about the wiki are not in the picture.
-    assert_eq!(data.matches("\"../").count(), 8, "{data}");
-    assert!(data.contains("\"../wiki/main-theorem/\"") && data.contains(",\"../\","));
-    assert!(!data.contains("wiki/margin/") && !data.contains("wiki/rules/"));
-    // A paper is named as it is cited, and every page has its family.
-    assert!(data.contains("\"Smith 2020\",\"../wiki/smith2020result/\""));
+    assert_eq!(graph.nodes(), 8);
+    assert!(graph.slugs.contains(&"main-theorem".to_string()) && graph.slugs.contains(&String::new()));
+    assert!(!graph.slugs.contains(&"margin".to_string()) && !graph.slugs.contains(&"rules".to_string()));
+    // A paper is named as it is cited, and every page has the colour of its family.
+    assert!(graph.labels.contains(&"Smith 2020".to_string()));
+    let colours: Vec<&str> = graph.kind.iter().map(|&k| graph.tables.kinds[k as usize].colour.as_str()).collect();
     for family in ["article", "statement", "paper", "hub"] {
-        assert!(part(data, "\"families\":[", "]").contains(&format!("\"{family}\"")), "{data}");
+        assert!(colours.contains(&family), "{colours:?}");
     }
-    // A pair of pages has one link.
-    let links = part(data, "\"links\":[", "]").trim_start_matches("\"links\":[");
-    let ends: Vec<usize> = links.split(',').map(|end| end.parse().unwrap()).collect();
-    let mut pairs: Vec<(usize, usize)> = ends.chunks(2).map(|pair| (pair[0].min(pair[1]), pair[0].max(pair[1]))).collect();
+    // A pair of pages has one link, named by its relation.
+    let mut pairs: Vec<(u32, u32)> = graph.ends.iter().map(|&(a, b)| (a.min(b), a.max(b))).collect();
     let count = pairs.len();
     pairs.sort_unstable();
     pairs.dedup();
-    assert!(count >= 8 && pairs.len() == count && ends.iter().all(|&end| end < 8), "{links}");
-    assert!(!data.contains("NaN"));
-    // A page can be asked for by its topic and by how far it has been checked. The theorem
-    // names no topic of its own: it has that of the article that shows it.
-    assert!(data.contains("\"fields\":[\"topic\",\"review\"]"));
-    assert!(data.contains("\"../wiki/main-theorem/\",\"topic\",\"draft\"]"), "{data}");
-    assert!(data.contains("\"../wiki/smith2020result/\",\"topic\","));
-    // Without the script there is the picture of the graph, and it has every page.
-    assert_eq!(part(&page, "<noscript>", "</noscript>").matches("<circle").count(), 8);
-    // With one topic and one state there is nothing to choose between.
-    assert!(!page.contains("<select"));
+    assert!(count >= 8 && pairs.len() == count, "{:?}", graph.ends);
+    let theorem = graph.slugs.iter().position(|slug| slug == "main-theorem").unwrap() as u32;
+    let paper = graph.slugs.iter().position(|slug| slug == "smith2020result").unwrap() as u32;
+    let k = graph.ends.iter().position(|&(a, b)| (a, b) == (theorem, paper)).unwrap();
+    assert_eq!(graph.tables.relations[graph.relation[k] as usize].key, "source");
+    assert!(graph.at.iter().all(|&(x, y)| x.is_finite() && y.is_finite()));
+    // What the reader can choose: a lens, how many steps stand out, the types of page and the
+    // kinds of link that occur.
+    assert!(page.contains("<select name=\"lens\"") && page.contains("data-key=\"rests-on\""));
+    assert!(page.contains("<select name=\"depth\""));
+    assert!(page.contains("name=\"kind\"") && page.contains("name=\"group\""));
+    // Without the script there is the small picture of the graph, and it has every page; it is
+    // there too where the graph cannot be explored, and leads to the list of all pages.
+    assert!(part(&page, "<noscript>", "</noscript>").contains(&format!("<img src=\"sketch.svg?v={stamp}\"")));
+    assert_eq!(site.page("graph/sketch.svg").matches("<circle").count(), 8);
+    assert!(page.contains(&format!("<div class=\"gx-still\" hidden data-picture=\"sketch.svg?v={stamp}\">")));
+    assert!(page.contains("href=\"../all/\""));
     // The graph has the whole window: a bar with the way back in place of the sidebar. What
     // works the graph is hidden until the script that works it has run.
     assert!(page.contains("<body class=\"view\"") && !page.contains("class=\"sidebar\""));
