@@ -1,16 +1,15 @@
 //! The pages and the parts of pages that draw the graph of notes: the neighbourhood of one
-//! page, the whole graph, and the map of dependencies between statements.
+//! page and the whole graph.
 
 use std::collections::BTreeSet;
 
 use maud::{Markup, PreEscaped, html};
 
-use dlt_core::model::{DEPENDENCY_PROPS, LINK_PROPS, NoteType, REVIEW_VALUES, link_prop};
+use dlt_core::model::{LINK_PROPS, NoteType, REVIEW_VALUES};
 use dlt_graph::draw::{self, Group, Link, Node};
 use dlt_graph::force::Simulation;
-use dlt_graph::layered;
 
-use crate::page::{Ctx, Page, layout, view};
+use crate::page::{Ctx, Page, view};
 
 /// The families of notes, which the drawings tell apart by colour, with their names.
 const FAMILIES: [(&str, &str); 4] = [
@@ -317,77 +316,7 @@ pub fn graph_page(ctx: &Ctx) -> String {
         }
     };
     let tools = html! {
-        a href="../map/" { "Map of statements" }
         a href="../graph.json" { "Data" }
     };
     view(ctx, &Page::of("Graph", summary, "graph/"), ("../", "Back to the wiki"), tools, main)
-}
-
-/// The statements in layers, each to the right of everything that it depends on.
-pub fn map_page(ctx: &Ctx) -> String {
-    let shown: Vec<usize> = (0..ctx.vault.notes.len())
-        .filter(|&i| ctx.vault.notes[i].kind.is_statement())
-        .collect();
-    let mut position: Vec<Option<usize>> = vec![None; ctx.vault.notes.len()];
-    for (place, &i) in shown.iter().enumerate() {
-        position[i] = Some(place);
-    }
-    // The relations that say that one statement depends on another, and whether the note
-    // that declares the relation is the one that depends.
-    let mut kinds: Vec<(usize, &str, bool)> = DEPENDENCY_PROPS.iter().map(|&key| (link_prop(key), key, true)).collect();
-    kinds.push((link_prop("implies"), "implies", false));
-    let mut seen = BTreeSet::new();
-    let mut links: Vec<Link> = Vec::new();
-    for relation in &ctx.an.relations {
-        let Some(&(_, key, forward)) = kinds.iter().find(|kind| kind.0 == relation.prop) else {
-            continue;
-        };
-        if let (Some(a), Some(b)) = (position[relation.from], position[relation.to]) {
-            let (from, to) = if forward { (a, b) } else { (b, a) };
-            if from != to && seen.insert((from, to)) {
-                links.push(Link {
-                    from,
-                    to,
-                    kind: key.to_string(),
-                });
-            }
-        }
-    }
-    let nodes: Vec<Node> = shown
-        .iter()
-        .map(|&i| {
-            let note = &ctx.vault.notes[i];
-            Node {
-                label: note.title.clone(),
-                href: ctx.href(i),
-                family: note.kind.key(),
-                data: Vec::new(),
-            }
-        })
-        .collect();
-    let depends: Vec<(usize, usize)> = links.iter().map(|link| (link.from, link.to)).collect();
-    let rows = layered::layers(nodes.len(), &depends);
-    let summary = "Every definition, assumption, result and conjecture, to the right of what it depends on.";
-    let main = html! {
-        article {
-            header.page-head {
-                h1.page-title { "Map of statements" }
-                p.page-summary { (summary) }
-            }
-            div.body {
-                p {
-                    "A line joins a statement to one that it assumes, uses, uses in its proof or follows from; "
-                    "the dot is at the statement that depends on the other. Statements in the first column depend on no other statement."
-                }
-                ul.graph-legend {
-                    @for kind in [NoteType::Definition, NoteType::Assumption, NoteType::Result, NoteType::Conjecture] {
-                        li { span class={ "graph-key g-" (kind.key()) } {} (kind.plural()) }
-                    }
-                }
-                div.graph-scroll { (PreEscaped(draw::map(&nodes, &links, &rows))) }
-                p { "All pages and all links, not only statements and their dependencies: the " a href="../graph/" { "graph" } "." }
-            }
-        }
-    };
-    layout(ctx, &Page::of("Map of statements", summary, "map/"), main)
 }

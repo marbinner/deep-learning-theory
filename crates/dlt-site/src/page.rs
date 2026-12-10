@@ -982,11 +982,6 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             "Graph",
             "Every page and every link between two pages, to move through.".to_string(),
         ),
-        (
-            "map/",
-            "Map of statements",
-            "Definitions, assumptions, results and conjectures, each to the right of what it depends on.".to_string(),
-        ),
         ("known/", "What is known", {
             let count = known::count(ctx.vault, ctx.an);
             format!(

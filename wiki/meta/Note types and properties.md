@@ -225,7 +225,7 @@ Some relations are read off the text, so that they cannot be forgotten. A link t
 
 `assumes`, `uses` and `proof-uses` together must not form a cycle, and neither must `generalizes`.
 
-The site draws these relations. Every page ends with its neighbourhood: the pages that lead to it and the pages it leads to, each under the relation that joins them. The graph shows all pages and all links, and the map of statements places every statement to the right of what it depends on. A relation that is missing from a note is missing from all three.
+The site draws these relations. Every page ends with its neighbourhood: the pages that lead to it and the pages it leads to, each under the relation that joins them. The graph shows all pages and all links. A relation that is missing from a note is missing from all three.
 
 ### What a definition defines
 
