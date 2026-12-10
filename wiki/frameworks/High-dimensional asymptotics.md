@@ -1,0 +1,70 @@
+---
+type: framework
+aliases: [Proportional asymptotics (framework), High-dimensional statistics]
+summary: "The proportional regime in which samples, dimensions and parameters grow together."
+home: "[[Frameworks]]"
+prerequisites: []
+review: draft
+---
+
+> [!claim]
+> When the number of samples and the sizes of the model grow to infinity together, with their ratios fixed, the test error of least squares and of random features regression has an exact limit: an explicit formula in the ratios, the signal strength and the noise, and not a bound.
+
+**High-dimensional asymptotics** is the regime in which the number of training samples $n$ and the sizes of the model — the number of parameters $p$, the input dimension $d$, the number of features $m$ — grow to infinity together, with their ratios converging to constants ([[proportional asymptotics]]). It replaced the classical asymptotics, in which the sample size grows with the model held fixed, because the two regimes disagree about what happens at the interpolation threshold. Its statements are exact limits: the test error of a named estimator converges, as the sizes grow, to an explicit function of the ratios, the signal strength and the noise variance. The limit is computed with the tools of [[random matrix theory]], whose planned page collects them, and it says what the estimator does at a size large enough that the finite-size correction is invisible. The regime is the setting of the two phenomena this wiki treats with it, [[double descent]] and [[benign overfitting]], and of the models on which they are computed exactly, [[linear regression]] and the [[random features model]].
+
+```widget
+id: double-descent-least-squares
+caption: The risk of the [[minimum-norm least squares estimator]] against the number of parameters per sample. The curve and the two shaded parts are the limit in [[Asymptotic risk of minimum-norm least squares with isotropic features]], in units of the noise variance $\sigma^2$, so that the signal strength $r^2$ is the signal-to-noise ratio. The dots are a simulation at a finite size: the [[out-of-sample prediction risk]] for inputs with independent standard normal entries, averaged over several draws of the inputs. They approach the curve as $n$ grows.
+```
+
+## The idea
+
+The regime has one condition and one payoff. The condition is [[proportional asymptotics]]: $n, p \to \infty$ with $p/n \to \gamma \in (0, \infty)$, and when the model has more than one size, such as an input dimension $d$ and a number of features $m$, every ratio converges, $m/d \to \psi_1$ and $n/d \to \psi_2$. The payoff is that the random quantities of the problem — the eigenvalues of the sample covariance, the norm of the fit to the noise — stop being random and become explicit functions of the ratios. The limit is a formula, and the formula can be read: each term is a bias, a variance or an approximation error, and the point where a term diverges is a point of the curve that the finite-size data shows as a peak.
+
+The regime is not a single asymptotic procedure but a family of them, and the statements that use it say which sizes grow and in what proportion. The two that this wiki computes exactly are the pair $n, p$ with $p/n \to \gamma$, for [[linear regression]], and the triple $m, n, d$ with $m/d \to \psi_1$ and $n/d \to \psi_2$, for the [[random features model]] ([[mei2022generalization]], Assumption 2). Both papers write their ratios as limits of the finite-size ratios; the assumption note collects them under one name.
+
+The classical regime answers a different question. There the sample size grows with the model fixed, and the test error of a well-specified estimator falls to the error of the best approximation in the class; the interpolation threshold does not exist, because the model never outgrows the data. This account of the classical regime is the writer's own: no paper this page cites states it, and [[nakkiran2021optimal]] only say that prior double-descent analyses rely on asymptotic assumptions that send one size to infinity. The proportional regime keeps the threshold at a fixed finite ratio, so that the behaviour at and beyond it — the peak of [[double descent]], the divergence of the variance, the harmless fit to noisy labels of [[benign overfitting]] — is inside the limit and not beyond it.
+
+## A worked example
+
+The smallest model in which the regime computes an answer is least squares on isotropic features: $n$ samples $(x_i, y_i)$ in $\mathbb{R}^p$ with $y_i = x_i^\top \beta + \varepsilon_i$, the noise of variance $\sigma^2$ independent of the input, the entries of $x_i$ independent with mean zero, variance one and a finite moment of order $4 + \delta$ ([[isotropic features with independent entries]]), and the signal strength $\lVert \beta \rVert^2 = r^2$. Fit by [[minimum-norm least squares estimator]] and take $p/n \to \gamma$. The risk has an exact limit.
+
+![[Asymptotic risk of minimum-norm least squares with isotropic features]]
+
+The formula in the statement is the whole curve. Below the threshold ($\gamma < 1$) every parameter is determined by the data, the estimator is unbiased, and the risk is pure variance, $\sigma^2 \gamma / (1 - \gamma)$, which diverges as $\gamma \to 1$. Above it ($\gamma > 1$) the minimum-norm estimate is confined to the row space of the training matrix $X$, a subspace of dimension $n$ in the $p$-dimensional feature space, so a bias appears, $r^2 (1 - 1/\gamma)$, while the variance $\sigma^2 / (\gamma - 1)$ falls as parameters are added. The two terms move in opposite directions, and their sum is the shape of the figure: the peak at the interpolation threshold and the second descent. The divergence at $\gamma = 1$ is an explosion of the variance of the fit: the variance term $\sigma^2 / (\gamma - 1)$ blows up as $\gamma \to 1$ ([[hastie2022surprises]], Proposition 2 and equation (8)). [[mei2022generalization]] relates this explosion, in its introduction, to a divergence of the condition number of the design matrix, as a feature the random covariates model shares with the double-descent scenario. The [[double descent]] page gives the random-matrix picture behind this — the eigenvalues of $X^\top X / n$ fill an interval whose lower edge reaches zero exactly at $\gamma = 1$ — which follows from the Marchenko–Pastur law ([[hastie2022surprises]], Appendix C).
+
+The same computation in the [[random features model]] — $m$ frozen random features, ridge regression with penalty $\lambda$, inputs and features uniform on spheres of radius $\sqrt{d}$ — gives the curve of a two-layer network without training its first layer.
+
+![[Asymptotic test error of random features ridge regression]]
+
+The limit is no longer a two-term formula but an explicit function of $\psi_1$, $\psi_2$, the activation and the penalty, computed by a pair of fixed-point equations (Definition 1 of [[mei2022generalization]]). What it adds to the linear case is that the model can now be misspecified: with a non-linear part in the target, the test error keeps a floor $F_\star^2$ that no amount of data removes. The paper observes in its figures that, for fixed penalty $\lambda$, the minimum of the test error over $\psi_1$ lies at $\psi_1 \to \infty$, the highly overparametrized regime ("We repeatedly observe that", Section 2); when the penalty is also tuned optimally, vanishing regularization is optimal exactly when the signal-to-noise ratio is above a critical value that the paper gives explicitly (Section 5.2.2 and Proposition 5.2 of [[mei2022generalization]]). This is the first analytically tractable model that satisfies the two requirements the paper lists for [[double descent]]: large overparameterization is necessary for optimal prediction, and no special misspecification structure needs to be postulated (Section 2 of [[mei2022generalization]]).
+
+## What it has explained
+
+The regime is the setting in which the phenomena of this wiki are computed rather than observed.
+
+**Double descent, exactly.** That the peak of the test error at the interpolation threshold is not a peculiarity of neural networks is [[mei2022generalization]]'s claim: the double-descent scenario "is far from being specific to neural networks" and elements of it "have been demonstrated in much simpler settings, including linear regression with random covariates". In the least-squares model the peak is the divergence of the variance of the fit at $\gamma = 1$, and the second descent is the fall of that variance once parameters exceed samples. The statement above computes both from one formula, and the figure shows the limit with finite-size simulations approaching it.
+
+**Benign overfitting, and its price.** The regime also answers when fitting noisy labels costs nothing. [[bartlett2020benign]] characterize the minimum-norm interpolant for sub-Gaussian covariates by the [[effective rank of a covariance]]: the noise can be hidden in a tail of directions that are unimportant for prediction, and — for a sequence of covariances as the sample size grows — the least-norm interpolant converges exactly when three effective-rank quantities vanish at once: $r_0(\Sigma_n)/n$, $k_n^\star/n$ and $n/R_{k_n^\star}(\Sigma_n)$ (Theorem 4 and its reading, Section 3.1 of [[bartlett2020benign]]). The characterization and its reading are on the [[Benign overfitting]] page; what belongs to this page is that the answer is a statement about the spectrum of the covariance in the proportional regime, of the kind the regime produces.
+
+The regime makes the price of interpolation visible: every interpolating solution pays at least of order $n/m$ in test error, and for Gaussian features the ideal interpolator attains that order.
+
+![[The fundamental price of interpolation is of order n over m]]
+
+**What the peak is not.** The regime also separates the phenomenon from the prescription. The peak belongs to the unregularized estimator: with the penalty tuned optimally, the expected risk of ridge regression is monotone in the sample size at every finite $n$ and $d$ for isotropic Gaussian inputs and a linear target ([[nakkiran2021optimal]], Theorem 1), and in a separate projection model it is monotone in the model size at every finite size ([[nakkiran2021optimal]], Theorem 3). With the penalty at the optimum, the paper writes, "appropriate regularization can eliminate this effect" of the non-monotonicity (Section 7).
+
+![[Optimal ridge regression is monotone in the sample size]]
+
+![[Optimal ridge regression is monotone in the model size]]
+
+These statements are of two kinds: the exact limits are asymptotic, and the monotonicity theorems are non-asymptotic — they hold at every finite size — which is why the regime's limits and the monotonicity theorems complement each other: the limit says what the curve looks like for an unregularized fit, and the theorems say what tuning removes.
+
+## Where it stops working
+
+**The limit is a limit.** The formula is the behaviour as the sizes grow together, and the finite-size correction is part of the content of every statement above: the dots in the figure are the risk at $n = 25, 50, 100, 200$, and they approach the curve as $n$ grows. A statement about a model of a fixed, practical size is not what the regime computes.
+
+**It computes linear models with fixed features.** Every exact result above is about least squares or ridge regression on inputs or features that do not change during training. A network that learns its features is a different problem, and the regime has no exact answer for it. What the regime does give for such a network is its linearization: the first-order expansion around the initialization is a random features model with features that are the gradient of the network at its random initialization. [[hastie2022surprises]] pose the minimum-norm interpolant of that expansion as a linear regression problem and say that carrying out such a study in any generality "is an outstanding mathematical challenge" (Section 1.2); they do not compute its risk. What they do compute is the min-norm risk of a related one-layer random-features model, in which the inputs pass through a one-layer network with Gaussian pre-activations and a random weight matrix (their Section 8, Theorem 8). The statement is about the linearized model, not about the trained network.
+
+**The feature map has a degree budget.** For the linearization, and for any rotationally invariant kernel method, the regime says what the model can learn is bounded by the degree of a polynomial. A target with no projection on low-degree polynomials cannot be learned by a kernel method unless the sample size grows as a power of the dimension, and the same holds in the neural tangent regime for the neural tangent kernel of an infinitely wide fully connected network with i.i.d. Gaussian weights, which is rotationally invariant ([[ghorbani2021linearized]], Section 1.4). This is a statement about approximation and sample size: the exactly solved models have features that are random but not trained, and a degree budget bounds what such a kernel can learn.
+
+**Universality is a hypothesis, not a theorem.** The exact limits are computed for particular input distributions — isotropic, Gaussian, uniform on the sphere — and extended to general covariates by the universality hypothesis: that the asymptotic risk does not change when the joint distribution of the inputs is replaced by a Gaussian with the same covariance ([[hastie2022surprises]], Section 1.2). The paper confirms the hypothesis in one model of its own — its Section 8 computes the min-norm risk of a one-layer random-features model whose inputs pass through a random network layer with Gaussian pre-activations and, for a purely nonlinear activation whose mean and linear part both vanish, finds exactly the bias and variance of the linear isotropic case (Theorem 8) — and refers to Section 1.3 for examples confirmed elsewhere. The hypothesis is not expected to hold for every distribution of the data and every function, and it is not a general theorem, so a result that rests on it inherits that status.
