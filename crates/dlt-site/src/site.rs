@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail};
 use include_dir::{Dir, include_dir};
 use serde_json::{Value, json};
 
+use crate::catalogue;
 use crate::conditions;
 use crate::figures;
 use crate::graphs;
@@ -16,7 +17,7 @@ use crate::page::{self, Ctx};
 use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::{Config, SITE_PAGES};
-use dlt_core::model::{Axis, LINK_PROPS, NoteType};
+use dlt_core::model::{Axis, FAMILIES, LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault};
 use dlt_search::{Entry, Index};
 
@@ -158,6 +159,14 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         write(
             &format!("{}index.html", conditions::axis_path(axis)),
             conditions::axis_page(&two_up, axis).as_bytes(),
+        )?;
+    }
+    // The catalogue: the families, and a table for each.
+    write("catalogue/index.html", catalogue::index_page(&one_up).as_bytes())?;
+    for family in &FAMILIES {
+        write(
+            &format!("{}index.html", catalogue::family_path(family)),
+            catalogue::family_page(&two_up, family).as_bytes(),
         )?;
     }
     write("open/index.html", page::open(&one_up).as_bytes())?;
@@ -389,6 +398,17 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
                         fields.insert(key.into(), json!(axes.iter().map(|axis| axis.key()).collect::<Vec<_>>()));
                     }
                 }
+                // An entry of the catalogue: its family, and the values it gives the
+                // properties of the family.
+                if let Some(family) = note.family {
+                    fields.insert("family".into(), json!(family.key));
+                    let values: serde_json::Map<String, Value> = family
+                        .props()
+                        .zip(&note.values)
+                        .filter_map(|(prop, datum)| datum.as_ref().map(|datum| (prop.key.to_string(), datum.json(vault))))
+                        .collect();
+                    fields.insert("properties".into(), Value::Object(values));
+                }
             }
             if note.kind == NoteType::Paper {
                 fields.insert("authors".into(), json!(note.authors));
@@ -407,6 +427,8 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
         .map(|w| {
             json!({
                 "name": w.name,
+                "type": w.kind.key(),
+                "family": w.family,
                 "description": w.gloss,
                 "listed_on": names(&w.listed_on),
                 "linked_from": names(&w.linked_from),
@@ -461,7 +483,7 @@ pub fn graph(vault: &Vault, an: &Analysis) -> Value {
         .map(|s| json!({ "unwanted": s.bad, "wanted": s.good, "reason": s.reason, "declared_in": vault.notes[s.note].name }))
         .collect();
     json!({
-        "about": "Notes of the deep learning theory wiki and the typed links between them. Link lists hold note names. `link_properties` defines each typed link. `relations` lists every typed link between notes that exist; `derived` marks one read off the text of a statement and not declared in its front matter. `symbols` lists every declared symbol as LaTeX, with the note that declares it and the notes whose formulas use it; a symbol that is `wiki_wide` means the same on every page, any other holds for its note and the notes that build on it. `spellings` lists LaTeX spellings the wiki does not use. `wanted` lists pages that are planned but not written.",
+        "about": "Notes of the deep learning theory wiki and the typed links between them. Link lists hold note names. `link_properties` defines each typed link. `relations` lists every typed link between notes that exist; `derived` marks one read off the text of a statement, or off a property of an entry of the catalogue that names another entry, and not declared in its front matter. A definition with a `family` is an entry of the catalogue, and `properties` holds what it gives the properties of its family. `symbols` lists every declared symbol as LaTeX, with the note that declares it and the notes whose formulas use it; a symbol that is `wiki_wide` means the same on every page, any other holds for its note and the notes that build on it. `spellings` lists LaTeX spellings the wiki does not use. `wanted` lists pages that are planned but not written.",
         "schema_version": 3,
         "link_properties": properties,
         "notes": notes,
@@ -506,6 +528,9 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     }
     for axis in Axis::ALL {
         entry(&conditions::axis_path(axis), newest);
+    }
+    for family in &FAMILIES {
+        entry(&catalogue::family_path(family), newest);
     }
     for figure in dlt_figures::all() {
         entry(&format!("figures/{}/", figure.id), None);

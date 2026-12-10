@@ -1,7 +1,7 @@
 ---
 type: definition
 kind: quantity
-aliases: [Score function, Stein score]
+aliases: [Stein score]
 summary: The gradient of the log-density of a distribution with respect to its input, a vector field that points towards higher density and does not depend on the normalization constant.
 source: "[[song2019generative]]"
 locator: "Section 2"

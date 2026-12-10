@@ -67,9 +67,13 @@ enum Command {
         /// Show at most this many.
         #[arg(long)]
         limit: Option<usize>,
-        /// Show only the pages of this type, for example: phenomenon.
+        /// Show only the pages of this type, for example: phenomenon, or definition for the
+        /// planned entries of the catalogue.
         #[arg(long = "type")]
         kind: Option<String>,
+        /// Show only the planned entries of this family of the catalogue, for example: activation.
+        #[arg(long)]
+        family: Option<String>,
     },
     /// List the statements that nobody but their writers has checked, those that the most
     /// pages show first, each with its source, whether it keeps the words of its source, and
@@ -103,12 +107,14 @@ enum Command {
     },
     /// Show where a statement holds, part by part of the setup, or put two statements side by
     /// side: on which parts the two hold under the same conditions, on which the one is within
-    /// the other, on which they differ and on which a note does not say.
+    /// the other, on which they differ and on which a note does not say. Entries of the
+    /// catalogue of one family are put side by side property by property instead, with the
+    /// properties in which they differ marked.
     Compare {
-        /// A result or a conjecture, by name.
-        first: String,
-        /// Another one, to compare the first with. Without it, the setting of the first.
-        second: Option<String>,
+        /// A result or a conjecture, and another one to compare it with; or one or more
+        /// entries of the catalogue of one family. By name.
+        #[arg(required = true)]
+        names: Vec<String>,
         #[arg(long)]
         json: bool,
     },
@@ -167,6 +173,10 @@ enum Command {
         /// For a definition: what it defines. One of object, quantity, property, procedure.
         #[arg(long = "kind")]
         defines: Option<String>,
+        /// For a definition that is an entry of the catalogue: its family, as `dlt schema`
+        /// lists them. The note then lists the properties of the family, to fill in.
+        #[arg(long)]
+        family: Option<String>,
     },
     /// Compare the work with the branch it is meant for: what a pull request of it adds, and
     /// whether it keeps the rules for a change. With `--description`, the text of the pull
@@ -235,8 +245,9 @@ enum Command {
         #[arg(long, conflicts_with_all = ["json", "markdown"])]
         out: Option<PathBuf>,
     },
-    /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX: what a
-    /// quote is copied from and compared with. Needs the network and `curl`.
+    /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX, or of an
+    /// article as its research site shows it: what a quote is copied from and compared with.
+    /// Needs the network and `curl`.
     Source {
         /// The citation key of the paper.
         paper: String,
@@ -460,7 +471,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             site::build(&cfg, &vault, &an, out, module.as_deref())?;
             println!(
                 "wrote {} pages to {}",
-                vault.notes.len() + 14 + dlt_figures::all().len(),
+                vault.notes.len() + 15 + dlt_core::model::FAMILIES.len() + dlt_figures::all().len(),
                 out.display()
             );
             Ok(ExitCode::SUCCESS)
@@ -684,9 +695,51 @@ fn run(cli: Cli) -> Result<ExitCode> {
             );
             Ok(ExitCode::SUCCESS)
         }
-        Command::Compare { first, second, json } => {
+        Command::Compare { names, json } => {
             use dlt_site::conditions;
             let (_, vault, an) = load(&cli)?;
+            // Entries of the catalogue are compared by the properties of their family.
+            let found: Vec<Option<usize>> = names.iter().map(|name| vault.resolve(name)).collect();
+            if found.iter().flatten().any(|&i| vault.notes[i].family.is_some()) {
+                let mut entries = Vec::new();
+                for (name, i) in names.iter().zip(&found) {
+                    let i = i.with_context(|| format!("no note is called \"{name}\""))?;
+                    if vault.notes[i].family.is_none() {
+                        bail!(
+                            "{} is no entry of the catalogue, and entries are compared with entries; `dlt compare` puts two results side by side as well",
+                            vault.notes[i].title
+                        );
+                    }
+                    entries.push(i);
+                }
+                let family = vault.notes[entries[0]].family.expect("an entry has a family");
+                if let Some(&other) = entries
+                    .iter()
+                    .find(|&&i| vault.notes[i].family.is_some_and(|f| f.key != family.key))
+                {
+                    bail!(
+                        "{} is an entry of the family {} and {} of the family {}: entries are compared within one family, which gives them the same properties",
+                        vault.notes[entries[0]].title,
+                        family.key,
+                        vault.notes[other].title,
+                        vault.notes[other].family.map_or("", |f| f.key)
+                    );
+                }
+                if *json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&dlt_core::catalogue::compare_json(&vault, family, &entries))?
+                    );
+                } else {
+                    print!("{}", dlt_core::catalogue::compare_text(&vault, family, &entries));
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            let (first, second) = match names.as_slice() {
+                [first] => (first, None),
+                [first, second] => (first, Some(second)),
+                _ => bail!("give one result or conjecture, or two to put side by side; entries of the catalogue can be more"),
+            };
             let statement = |name: &str| -> Result<usize> {
                 let note = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
                 if !conditions::has_setting(&vault.notes[note]) {
@@ -1077,20 +1130,38 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::Wanted { json, limit, kind } => {
+        Command::Wanted { json, limit, kind, family } => {
             let (cfg, vault, an) = load(&cli)?;
             let only = match kind {
                 Some(key) => Some(
                     NoteType::from_key(key)
-                        .filter(|kind| kind.is_knowledge())
-                        .with_context(|| format!("\"{key}\" is no type of article; the types are {}", dlt_core::model::article_keys()))?,
+                        .filter(|kind| kind.is_knowledge() || *kind == NoteType::Definition)
+                        .with_context(|| {
+                            format!(
+                                "\"{key}\" is no type of article, and no definition; the types are {}",
+                                dlt_core::model::article_keys()
+                            )
+                        })?,
                 ),
+                None => None,
+            };
+            let family = match family {
+                Some(key) => Some(dlt_core::model::family(key).with_context(|| {
+                    format!(
+                        "\"{key}\" is no family of the catalogue; the families are {}",
+                        dlt_core::model::family_keys()
+                    )
+                })?),
                 None => None,
             };
             let mut wanted: Vec<_> = an
                 .wanted
                 .values()
-                .filter(|w| !w.listed_on.is_empty() && only.is_none_or(|kind| kind == w.kind))
+                .filter(|w| {
+                    !w.listed_on.is_empty()
+                        && only.is_none_or(|kind| kind == w.kind)
+                        && family.is_none_or(|family| w.family == Some(family.key))
+                })
                 .collect();
             wanted.sort_by(|a, b| {
                 (b.listed_on.len() + b.linked_from.len())
@@ -1105,6 +1176,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         json!({
                             "name": w.name,
                             "type": w.kind.key(),
+                            "family": w.family,
                             "file": format!("{}/{}/{}.md", cfg.vault, w.kind.folder(), w.name),
                             "sections": vault.outline(w.kind),
                             "description": w.gloss,
@@ -1117,10 +1189,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             } else {
                 for w in wanted {
                     let hubs: Vec<&str> = w.listed_on.iter().map(|&i| vault.notes[i].name.as_str()).collect();
+                    let kind = match w.family {
+                        Some(family) => format!("{}, family {family}", w.kind.key()),
+                        None => w.kind.key().to_string(),
+                    };
                     println!(
-                        "{} ({}) [{}; {} links] {}",
+                        "{} ({kind}) [{}; {} links] {}",
                         w.name,
-                        w.kind.key(),
                         hubs.join(", "),
                         w.listed_on.len() + w.linked_from.len(),
                         w.gloss.as_deref().unwrap_or("")
@@ -1137,7 +1212,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::New { kind, name, axis, defines } => {
+        Command::New {
+            kind,
+            name,
+            axis,
+            defines,
+            family,
+        } => {
             let (cfg, vault, an) = load(&cli)?;
             let creatable = |k: &NoteType| !matches!(k, NoteType::Home | NoteType::Hub | NoteType::Meta);
             // The type may be left out for a page that a hub plans: the hub says what it is.
@@ -1168,6 +1249,33 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     "\"{kind}\" is neither a note type nor the first word of a page that a hub plans. The types are concept, phenomenon, framework, model, architecture, foundation, open-problem, definition, assumption, result, conjecture, paper, path and notation; `dlt wanted` lists the planned pages"
                 ),
             };
+            // The family of an entry of the catalogue: from the command, or from the hub that
+            // plans it.
+            let families = || {
+                dlt_core::model::FAMILIES
+                    .iter()
+                    .map(|family| format!("  {:<20} {}", family.key, family.about))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            };
+            let family = match (family.as_deref(), planned.and_then(|w| w.family)) {
+                (Some(key), plan) => {
+                    let Some(found) = dlt_core::model::family(key) else {
+                        bail!("\"{key}\" is no family of the catalogue. The families are:\n{}", families());
+                    };
+                    if kind != NoteType::Definition {
+                        bail!("`--family` is for a definition: an entry of the catalogue is a definition with a family");
+                    }
+                    if let Some(plan) = plan
+                        && plan != found.key
+                    {
+                        bail!("\"{name}\" is planned as an entry of the family {plan}, not {key}");
+                    }
+                    Some(found)
+                }
+                (None, Some(plan)) => dlt_core::model::family(plan),
+                (None, None) => None,
+            };
             // A planned page keeps the spelling of the hub that plans it.
             let name = planned.map_or(name, |w| w.name.clone());
             let template_path = cfg.vault_dir().join("meta/templates").join(format!("{}.md", kind.key()));
@@ -1176,6 +1284,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let mut text = template.replace("{{title}}", &name);
             if let Some(w) = planned {
                 text = planned_properties(&text, w, &vault);
+            }
+            if let Some(family) = family {
+                text = family_properties(&text, family);
             }
             // What a condition restricts and what a definition defines, if the command says so.
             let mut axes: Vec<Axis> = Vec::new();
@@ -1252,7 +1363,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     Axis::keys(&Axis::ALL)
                 );
             }
-            if kind == NoteType::Definition && defines.is_none() {
+            if let Some(family) = family {
+                println!(
+                    "  an entry of the catalogue of {}: the note lists the properties of the family, empty. Fill in what the source gives and leave the rest empty; `dlt schema` says what each takes",
+                    family.label.to_lowercase()
+                );
+                println!("  an entry names its `source`, and keeps the passage that defines it in a `quote` block");
+            } else if kind == NoteType::Definition && defines.is_none() {
                 println!("  a definition says what it defines: set `kind` to one of object, quantity, property, procedure");
             }
             // The same thing under another name would be a duplicate.
@@ -1333,6 +1450,31 @@ fn set_property(template: &str, key: &str, line: &str, after: &str) -> String {
     out.join("\n") + "\n"
 }
 
+/// A definition that is an entry of the catalogue: its family, the kind and the axis that the
+/// family gives a new entry, and the properties of the family, empty, after its `locator`.
+fn family_properties(template: &str, family: &dlt_core::model::Family) -> String {
+    let mut text = set_property(template, "kind", &format!("kind: {}", family.kind), "type");
+    text = set_property(&text, "family", &format!("family: {}", family.key), "kind");
+    match family.axis {
+        [] => {}
+        [one] => text = set_property(&text, "axis", &format!("axis: {}", one.key()), "summary"),
+        several => text = set_property(&text, "axis", &format!("axis: [{}]", Axis::keys(several)), "summary"),
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for group in family.groups {
+        if family.is_grouped() {
+            lines.push(format!("# {}", group.label));
+        }
+        lines.extend(group.props.iter().map(|prop| format!("{}:", prop.key)));
+    }
+    let after = if text.lines().any(|line| line.starts_with("locator:")) {
+        "locator"
+    } else {
+        "source"
+    };
+    set_property(&text, "family-properties", &lines.join("\n"), after)
+}
+
 fn planned_properties(template: &str, wanted: &dlt_core::analyze::Wanted, vault: &Vault) -> String {
     let quoted = |text: &str| format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""));
     let summary = wanted.gloss.as_deref().map(|gloss| {
@@ -1367,4 +1509,122 @@ fn planned_properties(template: &str, wanted: &dlt_core::analyze::Wanted, vault:
         })
         .collect();
     lines.join("\n") + "\n"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A repository in a temporary folder with the template of a definition, a hub that plans
+    /// an entry of the catalogue, and a paper. Removed when the test ends.
+    struct Repo {
+        dir: PathBuf,
+    }
+
+    impl Repo {
+        fn new(name: &str) -> Repo {
+            let dir = std::env::temp_dir().join(format!("dlt-cli-{}-{name}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            let repo = Repo { dir };
+            repo.write("site.yaml", "title: Test\n");
+            repo.write(
+                "wiki/meta/templates/definition.md",
+                include_str!("../../../wiki/meta/templates/definition.md"),
+            );
+            repo.write("wiki/Home.md", "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]].\n");
+            repo.write(
+                "wiki/hubs/Topic.md",
+                "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Ramp]] (activation) — the ramp function.\n- [[Batch scaling (definition)]] (normalization) — a layer.\n",
+            );
+            repo.write(
+                "wiki/papers/smith2020result.md",
+                "---\ntype: paper\ntitle: \"A result\"\nauthors: [Ann Smith]\nyear: 2020\narxiv: \"2001.00001\"\nsummary: A paper.\nreview: draft\n---\nText.\n",
+            );
+            repo
+        }
+
+        fn write(&self, rel: &str, content: &str) {
+            let path = self.dir.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, content).unwrap();
+        }
+
+        fn read(&self, rel: &str) -> String {
+            fs::read_to_string(self.dir.join(rel)).unwrap_or_else(|_| panic!("no file {rel}"))
+        }
+
+        fn run(&self, words: &[&str]) -> Result<ExitCode> {
+            let config = self.dir.join("site.yaml");
+            let mut arguments = vec!["dlt", "--config", config.to_str().unwrap()];
+            arguments.extend(words);
+            run(Cli::parse_from(arguments))
+        }
+    }
+
+    impl Drop for Repo {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    #[test]
+    fn new_creates_a_planned_entry_of_the_catalogue_with_its_family() {
+        let repo = Repo::new("new");
+        repo.run(&["new", "Ramp"]).unwrap();
+        let text = repo.read("wiki/definitions/Ramp.md");
+        let front = text.split("---").nth(1).unwrap();
+        for line in [
+            "type: definition",
+            "kind: object",
+            "family: activation",
+            "summary: \"The ramp function.\"",
+            "axis: architecture",
+            "formula:",
+            "smooth:",
+            "gated:",
+        ] {
+            assert!(front.lines().any(|l| l == line), "{line}: {text}");
+        }
+        // The kind and the axis that the family gives come right after where they belong.
+        assert!(front.find("kind:").unwrap() < front.find("family:").unwrap());
+        // A planned name with "(definition)" keeps it in the file name and gets no title.
+        repo.run(&["new", "Batch scaling (definition)"]).unwrap();
+        let text = repo.read("wiki/definitions/Batch scaling (definition).md");
+        assert!(text.contains("family: normalization\n") && text.contains("normalizes-over:\n") && !text.contains("title:"));
+        // A family that the command names: a trained model has its properties in groups.
+        repo.run(&["new", "definition", "Model A", "--family", "trained-model"]).unwrap();
+        let text = repo.read("wiki/definitions/Model A.md");
+        assert!(text.contains("# Size\nparameters:\nactive-parameters:\n"), "{text}");
+        assert!(text.contains("axis: architecture\n"), "{text}");
+        // An evaluation is no part of a setup: a benchmark gets no axis.
+        repo.run(&["new", "definition", "Test set", "--family", "benchmark"]).unwrap();
+        let text = repo.read("wiki/definitions/Test set.md");
+        assert!(text.contains("family: benchmark\n") && !text.contains("axis:"), "{text}");
+        // A family that does not exist is answered with the list of them.
+        let wrong = repo.run(&["new", "definition", "Other", "--family", "activations"]).unwrap_err();
+        assert!(wrong.to_string().contains("trained-model"), "{wrong}");
+        let wrong = repo.run(&["new", "result", "Other", "--family", "activation"]).unwrap_err();
+        assert!(wrong.to_string().contains("for a definition"), "{wrong}");
+    }
+
+    #[test]
+    fn compare_puts_entries_of_one_family_side_by_side() {
+        let repo = Repo::new("compare");
+        for (name, family, rest) in [
+            ("Model A", "trained-model", "layers: 61\n"),
+            ("Model B", "trained-model", "layers: 32\n"),
+            ("Ramp", "activation", "axis: architecture\nsmooth: no\n"),
+        ] {
+            repo.write(
+                &format!("wiki/definitions/{name}.md"),
+                &format!(
+                    "---\ntype: definition\nkind: object\nfamily: {family}\nsummary: An entry.\nsource: \"[[smith2020result]]\"\nreview: draft\n{rest}---\nThe **entry**.\n"
+                ),
+            );
+        }
+        assert_eq!(repo.run(&["compare", "Model A", "Model B"]).unwrap(), ExitCode::SUCCESS);
+        assert_eq!(repo.run(&["compare", "Model A", "Model B", "--json"]).unwrap(), ExitCode::SUCCESS);
+        let mixed = repo.run(&["compare", "Model A", "Ramp"]).unwrap_err();
+        assert!(mixed.to_string().contains("within one family"), "{mixed}");
+    }
 }

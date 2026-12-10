@@ -38,6 +38,7 @@ The type of an article is not chosen by whoever writes it. The hubs plan the art
 - A hub that is a catalogue of one type says so with `lists:` in its properties. [[Phenomena]] has `lists: phenomenon`, and every page on its list is a phenomenon.
 - An entry of a list says it for itself, in brackets after the link: `- [[Transformers]] (architecture) — theory specific to attention-based sequence models.`
 - A page about which no hub says anything is a `concept`.
+- A family of the catalogue in the brackets plans a definition that is an entry of that family: `- [[GELU]] (activation) — the Gaussian error linear unit.` See [Entries of the catalogue](#Entries of the catalogue).
 
 A page has one type: two hubs cannot give it two. A note has the type that the hubs give it, and the linter reports a note that has another. `dlt wanted` shows the type of every planned page, and `dlt new "Name of the page"` creates it with that type, in the right folder, with the hubs that list it as its `home`.
 
@@ -47,7 +48,7 @@ Each type of article has an outline: the headings of its template in `meta/templ
 
 ## File names
 
-The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`. If the proper title needs other characters, put it in `title`.
+The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`, and a dot between two letters or digits, as in the version of a model (`DeepSeek-V3.1.md`). If the proper title needs other characters, put it in `title`.
 
 - A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
 - When a definition would have the name of an article, add `(definition)`.
@@ -240,6 +241,78 @@ A definition says what it defines, with `kind`:
 
 An object, a property or a procedure that a setup is built from also has an `axis`, and is then a condition that a statement can hold under: see [The setting of a statement](#The setting of a statement). A quantity has none: it is measured in a setup and is no part of one.
 
+### Entries of the catalogue
+
+The catalogue holds the design choices of deep learning, the trained models built from them, and the datasets and benchmarks they are measured on. An entry of the catalogue is a definition with a `family`. It is the same note that results name in `assumes` and `uses`: [[Adam]] is the definition of Adam, and with `family: optimizer` it is also the row of Adam in the table of optimizers. There is no second note for it.
+
+The family gives the definition further properties, which a definition without a family may not have. The site shows them in the box of the definition's page and in the table of the family, under "Methods, models and data", where entries can be sorted by any property and ticked to be compared side by side. `dlt compare "<Name>" "<Name>"` compares entries of one family in the terminal.
+
+Every property of a family may be left out. What an entry leaves out is not known, or not disclosed: a closed model fills in only what its developer has published. The site shows a dash for it, and a comparison treats it as differing from nothing. Fill in what the source says and nothing more.
+
+An entry has a `kind` and a `source`, as every published definition has, and the passage that defines it in a `quote` block. It also has an `axis`, unless it is a benchmark or a trained model. `dlt new definition "<Name>" --family <family>` writes the kind and the axis that the family usually has, and lists the properties of the family, empty. A note may change the kind and the axis that `new` wrote, as the source requires.
+
+| Property | Points to | Meaning | Shown on the other note as |
+|---|---|---|---|
+| `family` | | The family of the catalogue that the definition is an entry of. | |
+| `variant-of` | an entry of the same family | The entry that this one changes: RMSNorm changes layer normalization, AdamW changes Adam. | Variants |
+| `built-from` | entries of any family | What the entry is made of, where no property of its family names it. | Used in |
+
+A property of a family that takes entries, such as the `activation` of a trained model, names them as wikilinks, written or planned, and only entries of the family it takes: `normalization: "[[RMSNorm]]"`, or a list, `token-mixer: ["[[Multi-head latent attention]]", "[[Sliding-window attention]]"]`. What such a property names counts as `built-from`, and the named entry lists the model under "Used in". `variant-of` must not go round in a circle.
+
+The page of an entry lists the statements that name it, in any relation: these are the findings about it.
+
+The value of a property has one of these forms:
+
+| Form | What it takes | For example |
+|---|---|---|
+| yes or no | `true` or `false`, or `yes` or `no` | `smooth: yes` |
+| one of a list | one of the values that `dlt schema` lists for it | `decay: cosine` |
+| one or more of a list | one value, or a list of them | `modalities: [text, image]` |
+| count | a whole number, 0 or more | `layers: 61` |
+| number | a number, 0 or more, as digits or in e-notation; the site writes it as 671 B | `parameters: 6.71e11` |
+| text | text | `layer-pattern: "3 linear : 1 full"` |
+| month | `YYYY-MM`, or a day as `YYYY-MM-DD`, in quotes | `released: "2024-12"` |
+| web address | a full address | `config: https://...` |
+| formula | LaTeX without dollar signs, in quotes, with the backslashes doubled | `formula: "\\max(0, z)"` |
+| entries | a wikilink to an entry of the family it takes, or a list of them | `optimizer: "[[AdamW]]"` |
+
+The families, with the kind and the axis that `dlt new` gives a new entry, and their properties:
+
+| `family` | What it holds | Kind and axis | Its properties |
+|---|---|---|---|
+| `activation` | The nonlinearity of a unit. | object, architecture | `formula`, `smooth`, `monotone`, `bounded`, `positively-homogeneous`, `polynomial`, `gated` |
+| `normalization` | Layers that rescale activations or weights by their statistics. | object, architecture | `normalizes-over`, `centres`, `learned-scale`, `learned-shift`, `batch-statistics` |
+| `optimizer` | Rules that turn gradients into updates. | procedure, algorithm | `order`, `adaptive`, `momentum`, `decoupled-weight-decay`, `state-per-parameter`, `update-geometry` |
+| `schedule` | How the learning rate changes over training. | procedure, algorithm | `warmup`, `decay` |
+| `initialization` | How the parameters are drawn before training. | object, initialization | `distribution`, `variance-scaling`, `depth-scaled` |
+| `positional-encoding` | How a sequence model is told where a token stands. | object, architecture | `scheme`, `learned`, `applied-to` |
+| `token-mixer` | Attention and its alternatives. | object, architecture | `mechanism`, `cost-in-length`, `state`, `key-value-sharing` |
+| `connection` | Residual and skip connections. | object, architecture | `topology`, `streams`, `mixing`, `constraint` |
+| `routing` | How a mixture of experts sends tokens to experts. | object, architecture | `routing`, `top-k`, `load-balancing`, `shared-experts` |
+| `regularizer` | Penalties and perturbations added to training. | procedure, objective | `penalizes`, `stochastic` |
+| `loss` | The functions that training minimizes. | object, objective | `task`, `proper-scoring-rule` |
+| `rl-algorithm` | Algorithms of reinforcement learning, and of training language models from rewards or preferences. | procedure, algorithm | `approach`, `on-policy`, `value-function`, `world-model`, `trust-region`, `baseline`, `action-space` |
+| `environment` | Environments of reinforcement learning. | object, data | `action-space`, `observation`, `multi-agent`, `reward` |
+| `dataset` | The data on which networks are trained. | object, data | `modality`, `task`, `examples`, `classes`, `input-size`, `synthetic` |
+| `benchmark` | The tests on which trained models are scored. | object, no axis | `measures`, `domain`, `metric`, `items` |
+| `trained-model` | Released models, open and closed. | object, architecture, which it may leave out | see below |
+
+A benchmark has no axis because an evaluation is no part of the setup in which a network is trained. A trained model is given the architecture, since it is one network that a statement can hold for, and may leave it out. The properties of a trained model are in groups, which the box and the table show as such:
+
+| Group | Its properties |
+|---|---|
+| Release | `developer`, `released`, `open-weights`, `license`, `modalities`, `config` (the address of the published configuration file, where the numbers of an open-weight model are read) |
+| Size | `parameters`, `active-parameters`, `layers`, `width`, `ffn-width`, `head-dimension`, `attention-heads`, `key-value-heads`, `vocabulary`, `context-length`, `tied-embeddings` |
+| Attention | `token-mixer`, `layer-pattern`, `positional-encoding`, `qk-norm` |
+| Feed-forward | `activation`, `experts`, `active-experts`, `shared-experts`, `routing`, `dense-layers` |
+| Residual stream | `normalization`, `norm-placement`, `connection` |
+| Pretraining | `training-tokens`, `optimizer`, `schedule`, `batch-size`, `precision`, `multi-token-prediction`, `data` |
+| Post-training | `post-training` (entries of the families `rl-algorithm` or `loss`), `reasoning-mode`, `distilled-from` |
+
+`dlt schema` lists every property of every family with the form and the values it takes, and what it means.
+
+An entry is named as any definition is. Where an article has the name already, the entry adds `(definition)`, as in `Batch normalization (definition)`, and the tables of the catalogue leave that out. A hub plans an entry with its family in brackets, and `dlt new "<Name>"` then creates it with its family.
+
 ### Open questions
 
 The page "What is open" lists the questions that the field has not answered, and `dlt open` prints the same. Nobody writes it: it is made from the notes.
@@ -295,14 +368,14 @@ Theorem 1. Suppose that ... Then for all $n$ ...
 ## Proof
 ````
 
-- **Copied, not retold.** `dlt source <key>` prints the text of a cited paper as arXiv renders it, with each formula as LaTeX between dollar signs. Copy the passage from there, or from the paper itself.
+- **Copied, not retold.** `dlt source <key>` prints the text of a cited paper as arXiv renders it, with each formula as LaTeX between dollar signs, or, for an article that a research site publishes itself, as its page shows it. Copy the passage from there, or from the paper itself.
 - **The passage that states it.** The theorem, the definition, or the sentences that report the finding: between 8 and 200 words, not counting formulas. Write `[...]` for what you leave out. The parts on either side of it may come from different places of the paper, such as a theorem and the paragraph that fixes its setting, and each has at least four words.
 - **In the paper's notation.** The statement above the quote is written in this wiki's notation, and the quote is not: it is the paper's. The linter does not hold a quote to the notation, and a formula in it that cannot be typeset is shown as it is written.
 - **One block for each statement, and only where there is a `source`.** An original statement has none, and neither has an article.
 
 The page of the statement, and every article that shows the statement, has the quote folded away under it, as "In the words of Belkin et al. 2019, Theorem 1".
 
-`dlt verify "<name of the statement>"` reads the paper and looks for the quote in it; `dlt verify <key>` does so for every statement that quotes that paper. It compares the words outside formulas, whatever their case, the punctuation and the line breaks, and every word has to be the paper's: a quote in which one word differs can say the opposite. Formulas are not compared, so read them against the paper; a dollar sign that is not the mark of a formula is written `\$`. A quote that the paper does not have is an error, and the error names the nearest passage of the paper. The tool reads a paper from arXiv alone: where the source has no arXiv identifier, or arXiv has no rendering of it, `verify` warns that the quote was not compared, and it is compared by hand.
+`dlt verify "<name of the statement>"` reads the paper and looks for the quote in it; `dlt verify <key>` does so for every statement that quotes that paper. It compares the words outside formulas, whatever their case, the punctuation and the line breaks, and every word has to be the paper's: a quote in which one word differs can say the opposite. Formulas are not compared, so read them against the paper; a dollar sign that is not the mark of a formula is written `\$`. A quote that the paper does not have is an error, and the error names the nearest passage of the paper. The tool reads a paper from arXiv, and an article that Transformer Circuits, Anthropic's research pages, Goodfire and Distill publish on their own sites from the address in its note's `url`, where the note has no arXiv identifier. Where it can read neither, `verify` warns that the quote was not compared, and it is compared by hand.
 
 A quote shows that the paper has these words. Whether the statement says what they say is for a reader to judge, and is what a check of the page compares (see [[Contributing]]).
 

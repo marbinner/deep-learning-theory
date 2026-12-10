@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: procedure
+family: optimizer
 summary: Adam with the weight decay applied to the parameters directly, outside the adaptive step, rather than added to the gradient.
 axis: algorithm
 source: "[[loshchilov2019decoupled]]"
