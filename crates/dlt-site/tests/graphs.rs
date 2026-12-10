@@ -1332,3 +1332,82 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
     assert!(page.contains("Shown by") && page.contains("Excluded by"), "{page}");
     assert!(site.page("wiki/risk/index.html").contains("Statements about this quantity"));
 }
+
+#[test]
+fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties() {
+    let site = Site::new("catalogue");
+    let entry = |family: &str, axis: &str| {
+        format!(
+            "---\ntype: definition\nkind: object\nfamily: {family}\nsummary: An entry.\n{axis}source: \"[[smith2020result]]\"\nreview: draft\n"
+        )
+    };
+    site.write(
+        "definitions/Ramp.md",
+        &(entry("activation", "axis: architecture\n")
+            + "formula: \"\\\\max(0, z)\"\nsmooth: no\n---\nThe **ramp** keeps positive inputs.\n"),
+    );
+    site.write(
+        "definitions/Model A.md",
+        &(entry("trained-model", "")
+            + "released: \"2024-12\"\nparameters: 6.71e11\nlayers: 61\nactivation: \"[[Ramp]]\"\nconfig: https://example.org/a/config.json\n---\nThe **model A** is a trained model.\n"),
+    );
+    site.write(
+        "definitions/Model B.md",
+        &(entry("trained-model", "") + "parameters: 7e9\nlayers: 32\n---\nThe **model B** is a trained model.\n"),
+    );
+    site.write("results/Model A trains fast.md", &format!("{RESULT}[[Model A]] trains fast.\n"));
+    site.build("out", None);
+
+    // The box of an entry: its family, and every property of the family in its groups, with a
+    // dash where the entry gives nothing.
+    let page = site.page("wiki/model-a/index.html");
+    let family = part(&page, "<div class=\"infobox-family\">", "</aside>");
+    for group in [
+        "Release",
+        "Size",
+        "Attention",
+        "Feed-forward",
+        "Residual stream",
+        "Pretraining",
+        "Post-training",
+    ] {
+        assert!(family.contains(&format!("<h3>{group}</h3>")), "{group}: {family}");
+    }
+    assert!(family.contains(">Parameters</dt><dd>671 B</dd>"), "{family}");
+    assert!(family.contains(">Layers</dt><dd>61</dd>"));
+    assert!(family.contains(">Vocabulary</dt><dd class=\"missing\" title=\"Not given\">—</dd>"));
+    assert!(family.contains("href=\"../../wiki/ramp/\""), "{family}");
+    assert!(family.contains("<a class=\"external\" href=\"https://example.org/a/config.json\">example.org</a>"));
+    assert!(page.contains("href=\"../../catalogue/trained-model/\">Trained models</a>"));
+    assert!(page.contains("badge-family"));
+    // The statements that name it are its findings.
+    let about = part(&page, "id=\"about-it\"", "</section>");
+    assert!(about.contains("href=\"../../wiki/model-a-trains-fast/\""), "{about}");
+    // What the model is built from, the activation lists as what it is used in.
+    let ramp = site.page("wiki/ramp/index.html");
+    assert!(part(&ramp, "<dt>Used in</dt>", "</dd>").contains("Model A"), "{ramp}");
+    assert!(ramp.contains("class=\"katex\""));
+
+    // The page of the catalogue lists the families with their entries counted.
+    let index = site.page("catalogue/index.html");
+    assert!(index.contains("href=\"../catalogue/trained-model/\">Trained models</a>"), "{index}");
+    assert!(part(&index, "Trained models</a>", "</tr>").contains("<td class=\"num\">2</td>"));
+    // The table of a family: a row for each entry, a column for each property in its groups,
+    // which sorts and compares.
+    let table = site.page("catalogue/trained-model/index.html");
+    assert!(table.contains("<table class=\"sortable catalogue-table\" id=\"catalogue-table\" data-family=\"trained-model\">"));
+    assert!(table.contains("<th scope=\"colgroup\" colspan=\"11\">Size</th>"), "{table}");
+    let row = part(&table, "<tr data-slug=\"model-a\"", "</tr>");
+    assert!(
+        row.contains("data-sort=\"671000000000\" data-value=\"671000000000\">671 B</td>"),
+        "{row}"
+    );
+    assert!(row.contains("<td class=\"num\" data-sort=\"1\">1</td>"), "{row}");
+    assert!(table.contains("<tr data-slug=\"model-b\" data-name=\"Model B\">"));
+    assert!(table.contains("id=\"catalogue-compare\" hidden"));
+    assert!(site.page("catalogue/activation/index.html").contains("<tr data-slug=\"ramp\""));
+    // Programs read the family and the values of an entry.
+    let graph = site.page("graph.json");
+    assert!(graph.contains("\"family\": \"trained-model\""));
+    assert!(graph.contains("\"parameters\": 671000000000.0"), "{graph}");
+}

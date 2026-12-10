@@ -7,9 +7,10 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde_json::{Map, Value};
 
+use crate::catalogue::{Datum, families_with};
 use crate::model::{
-    Axis, CONJECTURE_STATUS_VALUES, DEFINITION_KIND_VALUES, Diagnostic, LINK_PROPS, NoteType, PROVENANCE_VALUES, RESULT_KIND_VALUES,
-    REVIEW_VALUES, RIGOR_VALUES, STATUS_VALUES, allowed_keys, article_keys, link_prop, value_label,
+    Axis, CONJECTURE_STATUS_VALUES, DEFINITION_KIND_VALUES, Diagnostic, Family, FamilyProp, Form, LINK_PROPS, NoteType, PROVENANCE_VALUES,
+    RESULT_KIND_VALUES, REVIEW_VALUES, RIGOR_VALUES, STATUS_VALUES, allowed_keys, article_keys, family_keys, link_prop, value_label,
 };
 
 /// The longest formula that a hub may have as its symbol, in characters of LaTeX.
@@ -43,6 +44,11 @@ pub struct Note {
     pub result_kind: Option<String>,
     /// What a definition defines: an object, a quantity, a property or a procedure.
     pub definition_kind: Option<String>,
+    /// For a definition that is an entry of the catalogue: its family.
+    pub family: Option<&'static Family>,
+    /// For an entry of the catalogue: the value it gives each property of its family, in the
+    /// order of [`Family::props`], and `None` where it gives none.
+    pub values: Vec<Option<Datum>>,
     /// The parts of the setup that an assumption restricts, or that a definition fixes. A note
     /// that has any is a condition: a statement can hold under it.
     pub axes: Vec<Axis>,
@@ -117,6 +123,12 @@ impl Note {
             self.review.as_deref(),
             Some("source-checked" | "independently-checked" | "expert-reviewed")
         )
+    }
+
+    /// The value that an entry of the catalogue gives a property of its family.
+    pub fn value(&self, key: &str) -> Option<&Datum> {
+        let at = self.family?.position(key)?;
+        self.values.get(at)?.as_ref()
     }
 
     /// Whether the note keeps the words of its source, in a `quote` block.
@@ -525,6 +537,133 @@ impl Props<'_> {
             }
         }
     }
+
+    /// The family of a definition that is an entry of the catalogue. The second value says
+    /// whether the note names a family that does not exist.
+    fn family(&mut self) -> (Option<&'static Family>, bool) {
+        let Some(key) = self.string("family") else {
+            return (None, false);
+        };
+        match crate::model::family(&key) {
+            Some(family) => (Some(family), false),
+            None => {
+                self.error(
+                    "unknown-family",
+                    "family",
+                    format!("there is no family \"{key}\"; the families are {}", family_keys()),
+                );
+                (None, true)
+            }
+        }
+    }
+
+    /// The value that an entry gives a property of its family, if it gives one.
+    fn datum(&mut self, prop: &FamilyProp) -> Option<Datum> {
+        let key = prop.key;
+        let value = self.map.get(key).cloned().filter(|value| !value.is_null())?;
+        let found = match &value {
+            Value::String(text) => format!("\"{text}\""),
+            other => other.to_string(),
+        };
+        let wrong = format!("`{key}` takes {}, and {found} is not that", crate::schema::form(prop.form));
+        let texts = |value: &Value| -> Option<Vec<String>> {
+            match value {
+                Value::String(text) => Some(vec![text.trim().to_string()]),
+                Value::Array(items) => items.iter().map(|item| item.as_str().map(|text| text.trim().to_string())).collect(),
+                _ => None,
+            }
+        };
+        let datum = match (prop.form, &value) {
+            (Form::YesNo, Value::Bool(yes)) => Some(Datum::YesNo(*yes)),
+            (Form::YesNo, Value::String(text)) => match text.trim().to_ascii_lowercase().as_str() {
+                "yes" => Some(Datum::YesNo(true)),
+                "no" => Some(Datum::YesNo(false)),
+                _ => None,
+            },
+            (Form::Choice(values), Value::String(text)) => value_label(values, text.trim()).map(|_| Datum::Choice(text.trim().to_string())),
+            (Form::Choices(values), _) => match texts(&value) {
+                Some(keys) if !keys.is_empty() && keys.iter().all(|key| value_label(values, key).is_some()) => {
+                    let mut seen = keys.clone();
+                    seen.sort();
+                    seen.dedup();
+                    if seen.len() < keys.len() {
+                        self.error("bad-value", key, format!("`{key}` names a value twice"));
+                    }
+                    Some(Datum::Choices(keys))
+                }
+                _ => None,
+            },
+            (Form::Count, Value::Number(number)) => number.as_u64().map(Datum::Count),
+            (Form::Amount, Value::Number(number)) => number.as_f64().filter(|x| x.is_finite() && *x >= 0.0).map(Datum::Amount),
+            (Form::Amount, Value::String(text))
+                if text
+                    .trim()
+                    .chars()
+                    .all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '+' | '-')) =>
+            {
+                text.trim()
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|x| x.is_finite() && *x >= 0.0)
+                    .map(Datum::Amount)
+            }
+            (Form::Text, Value::String(text)) if !text.trim().is_empty() => Some(Datum::Text(text.trim().to_string())),
+            (Form::Text, Value::Number(number)) => Some(Datum::Text(number.to_string())),
+            (Form::Month, Value::String(text)) if is_month(text.trim()) => Some(Datum::Month(text.trim().to_string())),
+            (Form::Address, Value::String(text))
+                if (text.starts_with("https://") || text.starts_with("http://")) && !text.trim().contains(char::is_whitespace) =>
+            {
+                Some(Datum::Address(text.trim().to_string()))
+            }
+            (Form::Formula, Value::String(text)) => {
+                let tex = text.trim().trim_matches('$').trim().to_string();
+                match crate::math::render(&tex, false) {
+                    Ok(_) if !tex.is_empty() => Some(Datum::Formula(tex)),
+                    Ok(_) => None,
+                    Err(why) => {
+                        self.error("bad-value", key, format!("`{key}` is not a formula that can be set: {why}"));
+                        return None;
+                    }
+                }
+            }
+            (Form::Entries { many, .. }, _) => {
+                let line = self.line_of(key);
+                match texts(&value) {
+                    Some(written) if !written.is_empty() => {
+                        if !many && written.len() > 1 {
+                            self.error("bad-value", key, format!("`{key}` takes a single link"));
+                        }
+                        let mut links = Vec::new();
+                        for text in &written {
+                            match parse_wikilink(text) {
+                                Some(target) => links.push(LinkRef { target, line }),
+                                None => self.error(
+                                    "bad-value",
+                                    key,
+                                    format!(
+                                        "`{key}` takes {}, written as quoted wikilinks such as \"[[RMSNorm]]\", and \"{text}\" is not one",
+                                        crate::schema::form(prop.form)
+                                    ),
+                                ),
+                            }
+                        }
+                        return (!links.is_empty()).then_some(Datum::Links(links));
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        };
+        if datum.is_none() {
+            self.error("bad-value", key, wrong);
+        }
+        datum
+    }
+}
+
+/// Whether `s` is a month written as YYYY-MM, or a day written as YYYY-MM-DD.
+fn is_month(s: &str) -> bool {
+    is_iso_date(s) || is_iso_date(&format!("{s}-01"))
 }
 
 pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut Vec<Diagnostic>) -> Option<Note> {
@@ -622,24 +761,49 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         p.error(
             "bad-file-name",
             "type",
-            format!("file names may use only ASCII letters, digits, spaces and - , ' ( ), found \"{name}\"; put typographic titles in the `title` property"),
+            format!("file names may use only ASCII letters, digits, spaces and - , ' ( ), and a dot between two letters or digits, found \"{name}\"; put typographic titles in the `title` property"),
         );
     }
 
+    // A definition with a `family` is an entry of the catalogue, and has the properties of its
+    // family besides those of every definition.
+    let (family, unknown_family) = if kind == NoteType::Definition { p.family() } else { (None, false) };
+
     // Unknown properties are almost always typos.
-    let allowed = allowed_keys(kind);
+    let mut allowed = allowed_keys(kind);
+    if let Some(family) = family {
+        allowed.extend(family.props().map(|prop| prop.key));
+    }
     let unknown: Vec<String> = p.map.keys().filter(|k| !allowed.contains(&k.as_str())).cloned().collect();
     for key in unknown {
-        p.error(
-            "unknown-property",
-            &key,
-            format!(
+        let owners = families_with(&key);
+        if kind == NoteType::Definition && !owners.is_empty() && unknown_family {
+            // The family is misspelt, and that is reported already.
+            continue;
+        }
+        let message = match family {
+            Some(family) => format!(
+                "`{key}` is not a property of the family \"{}\" (its properties: {}; and those of every definition: {})",
+                family.key,
+                family.keys(),
+                allowed_keys(kind).join(", ")
+            ),
+            None if kind == NoteType::Definition && !owners.is_empty() => format!(
+                "`{key}` is a property of the entries of the catalogue in the family {}: give the definition its `family` first",
+                owners.join(", ")
+            ),
+            None => format!(
                 "`{key}` is not a property of {} notes (allowed: {})",
                 kind.key(),
                 allowed.join(", ")
             ),
-        );
+        };
+        p.error("unknown-property", &key, message);
     }
+    let values: Vec<Option<Datum>> = match family {
+        Some(family) => family.props().map(|prop| p.datum(prop)).collect(),
+        None => Vec::new(),
+    };
 
     let title = p.string("title").filter(|t| !t.is_empty()).unwrap_or_else(|| name.clone());
     let aliases = p.strings("aliases");
@@ -806,6 +970,37 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
             "axis",
             "a quantity is measured in a setup and is no part of one: remove `axis`, or give the definition another `kind`".to_string(),
         );
+    }
+    if let Some(family) = family {
+        if family.needs_axis && axes.is_empty() && p.map.get("axis").is_none_or(Value::is_null) {
+            p.error(
+                "no-axis",
+                "family",
+                format!(
+                    "an entry of the family \"{}\" is part of a setup: add `axis:`, usually {}",
+                    family.key,
+                    family.axis.iter().map(|axis| axis.key()).collect::<Vec<_>>().join(", ")
+                ),
+            );
+        }
+        if links[link_prop("source")].is_empty() && provenance.as_deref() != Some("original") {
+            p.error(
+                "no-source",
+                "family",
+                "an entry of the catalogue names its `source`: the paper, report or page that introduces or describes it, as a paper note"
+                    .to_string(),
+            );
+        }
+    } else if kind == NoteType::Definition && !unknown_family {
+        for key in ["variant-of", "built-from"] {
+            if !links[link_prop(key)].is_empty() {
+                p.error(
+                    "unknown-property",
+                    key,
+                    format!("`{key}` links entries of the catalogue: give the definition its `family` first"),
+                );
+            }
+        }
     }
     if kind == NoteType::Assumption && axes.len() > 2 {
         p.error(
@@ -1006,6 +1201,8 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         rigor,
         result_kind,
         definition_kind,
+        family,
+        values,
         axes,
         independent_of,
         unreported,
@@ -1173,8 +1370,19 @@ pub fn slugify(s: &str) -> String {
 pub fn is_valid_name(name: &str) -> bool {
     !name.is_empty()
         && name.trim() == name
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || " -,'()".contains(c))
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || " -,'().".contains(c))
         && name.chars().any(|c| c.is_ascii_alphanumeric())
+        && dots_between_letters(name)
+}
+
+/// A dot in a name stands between two letters or digits, as in a version number ("DeepSeek-V3.1",
+/// "Claude Opus 4.5"), so that it can never be taken for the start of a file's extension or a
+/// folder that is hidden.
+fn dots_between_letters(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    bytes.iter().enumerate().all(|(i, &b)| {
+        b != b'.' || (i > 0 && i + 1 < bytes.len() && bytes[i - 1].is_ascii_alphanumeric() && bytes[i + 1].is_ascii_alphanumeric())
+    })
 }
 
 fn is_citekey(name: &str) -> bool {
@@ -1280,5 +1488,21 @@ mod tests {
         let (yaml, body, line) = split_front_matter("---\ntype: hub\n---\nBody\n").unwrap();
         assert_eq!((yaml, body, line), ("type: hub\n", "Body\n", 4));
         assert!(split_front_matter("no front matter").is_none());
+    }
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::is_valid_name;
+
+    #[test]
+    fn names_may_have_a_dot_between_letters() {
+        assert!(is_valid_name("DeepSeek-V3.1"));
+        assert!(is_valid_name("Claude Opus 4.5"));
+        assert!(is_valid_name("BitNet b1.58 2B4T"));
+        assert!(!is_valid_name("Version 3."));
+        assert!(!is_valid_name(".hidden"));
+        assert!(!is_valid_name("A..B"));
+        assert!(!is_valid_name("Name .md"));
     }
 }

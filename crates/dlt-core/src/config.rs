@@ -70,7 +70,13 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 13] = [
+pub const SITE_PAGES: [SitePage; 14] = [
+    SitePage {
+        key: "catalogue",
+        path: "catalogue/",
+        title: "Methods, models and data",
+        about: "The catalogue: activation functions, normalizations, optimizers, token mixers, trained models, datasets, benchmarks and the other families of design choices, each in a table to sort and compare.",
+    },
     SitePage {
         key: "graph",
         path: "graph/",

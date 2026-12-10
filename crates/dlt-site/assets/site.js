@@ -283,6 +283,208 @@ const cards = (() => {
   apply();
 })();
 
+// Tables that sort by a column when its heading is pressed. A cell gives what it sorts by in
+// `data-sort`; a column whose heading says `data-type="number"` sorts as numbers, and a cell
+// with nothing to sort by goes last in either direction.
+(() => {
+  for (const table of document.querySelectorAll("table.sortable")) {
+    const head = table.tHead.rows[table.tHead.rows.length - 1];
+    const body = table.tBodies[0];
+    for (const th of Array.from(head.cells)) {
+      if (th.dataset.nosort !== undefined) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sort";
+      while (th.firstChild) button.appendChild(th.firstChild);
+      th.appendChild(button);
+      button.addEventListener("click", () => {
+        const ascending = th.getAttribute("aria-sort") !== "ascending";
+        for (const other of head.cells) other.removeAttribute("aria-sort");
+        th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+        const at = th.cellIndex;
+        const numeric = th.dataset.type === "number";
+        const key = (row) => {
+          const cell = row.cells[at];
+          return cell ? (cell.dataset.sort ?? cell.textContent.trim().toLowerCase()) : "";
+        };
+        const rows = Array.from(body.rows);
+        rows.sort((a, b) => {
+          const x = key(a);
+          const y = key(b);
+          if (x === "" || y === "") return (x === "") - (y === "");
+          const order = numeric ? parseFloat(x) - parseFloat(y) : x.localeCompare(y);
+          return ascending ? order : -order;
+        });
+        for (const row of rows) body.appendChild(row);
+      });
+    }
+  }
+})();
+
+// The catalogue: tick entries of a family and see them side by side, property by property, with
+// the properties in which they differ marked. The address keeps the entries, as
+// `?compare=deepseek-v3,qwen3-235b-a22b`, so that a comparison can be linked to.
+(() => {
+  const table = document.getElementById("catalogue-table");
+  const panel = document.getElementById("catalogue-compare");
+  if (!table || !panel) return;
+  const tools = document.getElementById("catalogue-tools");
+  const compareButton = document.getElementById("compare-button");
+  const clearButton = document.getElementById("compare-clear");
+  const count = document.getElementById("compare-count");
+  const differOnly = document.getElementById("compare-differ");
+  const holder = document.getElementById("compare-table");
+  const link = document.getElementById("compare-link");
+  const slug = (text) =>
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean)
+      .join("-");
+
+  // A column of boxes to tick, before the names.
+  const heads = Array.from(table.tHead.rows);
+  heads.forEach((row, k) => {
+    const cell = document.createElement(k === heads.length - 1 ? "th" : "td");
+    if (k === heads.length - 1) {
+      cell.scope = "col";
+      cell.className = "pick";
+      cell.dataset.nosort = "";
+      const words = document.createElement("span");
+      words.className = "sr-only";
+      words.textContent = "Compare";
+      cell.appendChild(words);
+    }
+    row.insertBefore(cell, row.firstChild);
+  });
+  const rows = Array.from(table.tBodies[0].rows);
+  for (const row of rows) {
+    const cell = document.createElement("td");
+    cell.className = "pick";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.setAttribute("aria-label", "Compare " + row.dataset.name);
+    box.addEventListener("change", () => {
+      row.classList.toggle("picked", box.checked);
+      update();
+    });
+    cell.appendChild(box);
+    row.insertBefore(cell, row.firstChild);
+  }
+  const ticked = () => Array.from(table.tBodies[0].rows).filter((row) => row.querySelector(".pick input").checked);
+  const update = () => {
+    const n = ticked().length;
+    compareButton.disabled = n < 2;
+    clearButton.disabled = n === 0;
+    count.textContent = n === 0 ? "" : n === 1 ? "1 entry ticked" : n + " entries ticked";
+  };
+
+  const remember = (chosen) => {
+    const params = new URLSearchParams(location.search);
+    if (chosen.length) params.set("compare", chosen.map((row) => row.dataset.slug).join(","));
+    else params.delete("compare");
+    const query = params.toString().replace(/%2C/g, ",");
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+    link.href = location.href;
+  };
+
+  const show = (focus) => {
+    const chosen = ticked();
+    if (!chosen.length) return;
+    const last = table.tHead.rows[table.tHead.rows.length - 1];
+    const props = Array.from(last.cells).filter((th) => th.dataset.key !== undefined);
+    const out = document.createElement("table");
+    out.className = "compare-table";
+    const caption = document.createElement("caption");
+    caption.className = "sr-only";
+    caption.textContent = "The ticked entries side by side, one column for each";
+    out.appendChild(caption);
+    const thead = out.createTHead();
+    const top = thead.insertRow();
+    const corner = document.createElement("th");
+    corner.scope = "col";
+    corner.textContent = "Property";
+    top.appendChild(corner);
+    for (const row of chosen) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      const name = row.querySelector("th a");
+      if (name) th.appendChild(name.cloneNode(true));
+      else th.textContent = row.dataset.name;
+      top.appendChild(th);
+    }
+    const tbody = out.createTBody();
+    let group = null;
+    let groupRow = null;
+    for (const prop of props) {
+      if (prop.dataset.group && prop.dataset.group !== group) {
+        group = prop.dataset.group;
+        groupRow = tbody.insertRow();
+        groupRow.className = "compare-group same";
+        const th = document.createElement("th");
+        th.scope = "colgroup";
+        th.colSpan = chosen.length + 1;
+        th.textContent = group;
+        groupRow.appendChild(th);
+      }
+      const cells = chosen.map((row) => row.cells[prop.cellIndex]);
+      const known = new Set(cells.map((cell) => cell.dataset.value).filter((value) => value));
+      const differ = known.size > 1;
+      const tr = tbody.insertRow();
+      tr.className = differ ? "differ" : "same";
+      if (differ && groupRow) groupRow.className = "compare-group";
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = prop.textContent.trim();
+      if (differ) {
+        const mark = document.createElement("span");
+        mark.className = "differ-mark";
+        mark.title = "The entries differ here";
+        mark.setAttribute("aria-label", "differs");
+        mark.textContent = "≠";
+        th.appendChild(mark);
+      }
+      tr.appendChild(th);
+      for (const cell of cells) {
+        const td = document.createElement("td");
+        if (cell.classList.contains("num")) td.className = "num";
+        for (const child of cell.childNodes) td.appendChild(child.cloneNode(true));
+        tr.appendChild(td);
+      }
+    }
+    holder.replaceChildren(out);
+    panel.hidden = false;
+    remember(chosen);
+    if (focus) document.getElementById("compare-title").focus();
+  };
+
+  tools.hidden = false;
+  for (const hint of document.querySelectorAll(".compare-hint")) hint.hidden = false;
+  compareButton.addEventListener("click", () => show(true));
+  clearButton.addEventListener("click", () => {
+    for (const row of rows) {
+      row.querySelector(".pick input").checked = false;
+      row.classList.remove("picked");
+    }
+    panel.hidden = true;
+    holder.replaceChildren();
+    remember([]);
+    update();
+  });
+  differOnly.addEventListener("change", () => panel.classList.toggle("only-differences", differOnly.checked));
+
+  // The entries that the address names.
+  const asked = (new URLSearchParams(location.search).get("compare") || "").split(",").map(slug).filter(Boolean);
+  for (const row of rows) {
+    if (asked.includes(row.dataset.slug)) {
+      row.querySelector(".pick input").checked = true;
+      row.classList.add("picked");
+    }
+  }
+  update();
+  if (ticked().length) show(false);
+})();
+
 // The part of the tool that runs here, compiled to WebAssembly. It is fetched once, when a page
 // first needs it.
 const wasmModule = (() => {
