@@ -76,6 +76,10 @@ Three limits of the theory are worth stating. The order of [[The fundamental pri
 
 ![[Ridge regularization preserves benign overfitting in the tail]]
 
+For kernel machines there is a theorem in the noiseless case: any interpolating function in the Gaussian-kernel RKHS is uniformly close to a target in that space, with an error that falls as the sample size grows ([[belkin2019reconciling]], Appendix A). The bound needs noiseless labels and a target inside the space, and it bounds the approximation error rather than the prediction risk, so it does not cover the measurements above.
+
+![[Any interpolating function in the Gaussian-kernel RKHS is uniformly close to the target]]
+
 ## Relation to other ideas
 
 - [[Double descent]] is the curve of the test error against model capacity, whose peak is the interpolation threshold. The exact fit is the boundary that the peak marks.

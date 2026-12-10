@@ -76,6 +76,7 @@ impl Site {
         Config {
             title: "Test".to_string(),
             tagline: String::new(),
+            home_title: None,
             base_url: String::new(),
             repo_url: String::new(),
             branch: "main".to_string(),
@@ -186,9 +187,9 @@ fn the_graph_shows_every_linked_page_once() {
     assert!(page.contains("<a class=\"view-back\" href=\"../\" data-back>"));
     assert!(page.contains("<form class=\"gx-tools\" hidden>") && page.contains("<div class=\"gx-zoom\" hidden>"));
     assert!(page.contains("<aside class=\"gx-panel\" hidden"));
-    assert!(page.contains("href=\"../graph.json\"") && page.contains("href=\"../map/\""));
+    assert!(page.contains("href=\"../graph.json\""));
     // Every other page lists the graph in its sidebar.
-    assert!(site.page("map/index.html").contains("href=\"../graph/\""));
+    assert!(site.page("all/index.html").contains("href=\"../graph/\""));
 }
 
 #[test]
@@ -252,6 +253,26 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
     // What stands before the first section is the introduction, beside a sketch of the graph.
     let hero = part(&page, "<header class=\"home-hero\">", "</header>");
     assert!(hero.contains("<h1 class=\"home-title\">Test</h1>") && hero.contains("<p class=\"home-lede\">Home.</p>"));
+    // In the tab of a browser the front page has the site's title, or the fuller name that the
+    // configuration gives it; every other page has its own title before the site's.
+    assert!(page.contains("<title>Test</title>"), "{}", part(&page, "<title>", "</title>"));
+    let named = Config {
+        home_title: Some("Test Wiki: a reference".to_string()),
+        ..site.config()
+    };
+    site.build_as(&named, "named", None);
+    let page = fs::read_to_string(site.dir.join("named/index.html")).unwrap();
+    assert!(
+        page.contains("<title>Test Wiki: a reference</title>")
+            && page.contains("<meta property=\"og:title\" content=\"Test Wiki: a reference\">")
+    );
+    assert!(page.contains("<h1 class=\"home-title\">Test</h1>"));
+    let article = fs::read_to_string(site.dir.join("named/wiki/article/index.html")).unwrap();
+    assert!(
+        article.contains("<title>Article · Test</title>"),
+        "{}",
+        part(&article, "<title>", "</title>")
+    );
     assert!(hero.contains("See <a ") && hero.contains("<svg class=\"gs\"") && hero.contains("href=\"graph/\""));
     // It counts nothing: how much the wiki holds is on the pages that list it.
     assert!(!hero.contains("<strong>") && !page.contains("home-numbers"));
@@ -283,7 +304,6 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
     let tools = part(&page, "<ul class=\"tools\">", "</ul>");
     for href in [
         "graph/",
-        "map/",
         "figures/",
         "bibliography/",
         "symbols/",
@@ -298,25 +318,6 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
         );
     }
     assert!(page.contains("<p>Words.</p>"));
-}
-
-#[test]
-fn the_map_orders_the_statements_by_what_they_depend_on() {
-    let site = Site::new("map");
-    let page = site.page("map/index.html");
-    let svg = part(&page, "<svg class=\"lm\"", "</svg>");
-    assert!(svg.contains("in 3 layers"), "{svg}");
-    // All five statements are there, also the one that nothing depends on.
-    assert_eq!(svg.matches("<a class=\"wikilink lm-node ").count(), 5);
-    let column = |slug: &str| -> f64 {
-        let node = part(svg, &format!("href=\"../wiki/{slug}/\""), "</a>");
-        part(node, "<rect x=\"", "\" y=").trim_start_matches("<rect x=\"").parse().unwrap()
-    };
-    assert!(column("risk") < column("key-lemma") && column("key-lemma") < column("main-theorem"));
-    assert_eq!(column("gaussian-inputs"), column("risk"));
-    // The theorem assumes, uses and uses in its proof; the lemma uses.
-    assert_eq!(svg.matches("<path class=\"k-").count(), 4);
-    assert!(svg.contains("lm-node g-definition") && svg.contains("lm-node g-assumption"));
 }
 
 #[test]
@@ -938,6 +939,7 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     let site = Site::new("discovery");
     let cfg = Config {
         tagline: "A test of a wiki.".to_string(),
+        home_title: None,
         base_url: "https://example.org/dlt/".to_string(),
         repo_url: "https://example.org/repo".to_string(),
         nav: vec![NavSection {

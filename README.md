@@ -1,4 +1,6 @@
-# Deep Learning Theory
+# [Deep Learning Theory](https://dltheory.wiki/)
+
+**The website: [dltheory.wiki](https://dltheory.wiki/)**
 
 An open reference on why neural networks work: why they train, why they generalize, how they learn features. It is written to be read by people and by language models, and both can contribute.
 
@@ -9,13 +11,15 @@ The repository holds two things.
 
 ## Reading
 
-- On the web: <https://marbinner.github.io/deep-learning-theory/>. Every page shows the pages around it; the [graph](https://marbinner.github.io/deep-learning-theory/graph/) shows all pages and links over the whole window, each [figure](https://marbinner.github.io/deep-learning-theory/figures/) has a page of its own, where it can be moved and zoomed, every article has a picture, and the [map of statements](https://marbinner.github.io/deep-learning-theory/map/) orders every definition, assumption, result and conjecture by what it depends on.
+- On the web: <https://dltheory.wiki/>. Every page shows the pages around it; the [graph](https://dltheory.wiki/graph/) shows all pages and links over the whole window, each [figure](https://dltheory.wiki/figures/) has a page of its own, where it can be moved and zoomed, and every article has a picture.
 - In Obsidian: open the `wiki/` folder as a vault.
 - As data: the site publishes every page as Markdown, every article and statement also as one file with everything it depends on (`wiki/<name>.pack.md`: the statements it shows written out, what they rest on, the symbols and the references), plus `graph.json` (all notes and typed links), `llms.txt` (an index for language models), `llms-full.txt` (the whole wiki as one text), `sitemap.xml` and `feed.xml` (the newest changes).
 
 ## Working on it
 
 To write or change pages you need a checkout and nothing else: `./dlt` fetches the tool as a ready-made program for Linux, macOS or Windows (there in Git Bash or WSL) and runs it, for example `./dlt check`. You can do without the checkout too: every page of the site has an "Edit" tab that opens it in GitHub's editor, and the checks on the pull request mark what they find beside the line.
+
+To propose a paper without writing anything, open an issue with the form [Propose a paper](https://github.com/marbinner/deep-learning-theory/issues/new?template=paper.yml) and give its address on arXiv: an agent reads the paper and opens a pull request with what it adds to the wiki.
 
 To change the tool, the figures or the experiments you need [rustup](https://rustup.rs) and a C compiler. `rust-toolchain.toml` names the compiler that the checks use and the WebAssembly target that the figures are compiled for, and rustup installs both the first time you run `cargo`.
 

@@ -120,6 +120,9 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
     // never shows the page with the ones it kept from an earlier build.
     let stamp = ctx.stamp;
     let (title, description) = (page.title, page.description);
+    // The front page is named in full, for whoever meets it in a list of search results.
+    let front = title == cfg.title;
+    let named = if front { cfg.home_title.as_deref().unwrap_or(title) } else { title };
     // What a search engine, a link preview and a program need: where the page lives, what it
     // is, and where the same text is as Markdown.
     let address = page
@@ -140,7 +143,7 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             meta charset="utf-8";
             meta name="viewport" content="width=device-width, initial-scale=1";
             title {
-                @if title == cfg.title { (title) } @else { (title) " · " (cfg.title) }
+                @if front { (named) } @else { (title) " · " (cfg.title) }
             }
             meta name="description" content=(description);
             @if page.path.is_none() { meta name="robots" content="noindex"; }
@@ -150,7 +153,7 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
                 meta property="og:image" content={ (cfg.base_url) "assets/card.png" };
             }
             meta property="og:site_name" content=(cfg.title);
-            meta property="og:title" content=(title);
+            meta property="og:title" content=(named);
             meta property="og:description" content=(description);
             meta property="og:type" content=(if note.is_some_and(|note| note.kind != NoteType::Home) { "article" } else { "website" });
             meta name="twitter:card" content="summary_large_image";
@@ -981,11 +984,6 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             "graph/",
             "Graph",
             "Every page and every link between two pages, to move through.".to_string(),
-        ),
-        (
-            "map/",
-            "Map of statements",
-            "Definitions, assumptions, results and conjectures, each to the right of what it depends on.".to_string(),
         ),
         ("known/", "What is known", {
             let count = known::count(ctx.vault, ctx.an);

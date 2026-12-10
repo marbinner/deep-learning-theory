@@ -651,12 +651,12 @@ svg.fig { display: block; width: 100%; height: auto; overflow: visible; outline-
 .graph-note { margin: 0.4rem 0; color: var(--muted); font-size: 0.875rem; }
 .graph-scroll { margin: 0.6rem 0; overflow-x: auto; }
 .graph-scroll svg { display: block; max-width: none; margin: 0 auto; }
-svg.nb text, svg.lm text { fill: var(--fg); font: 12px var(--sans); }
+svg.nb text { fill: var(--fg); font: 12px var(--sans); }
 .gn circle { fill: var(--c); stroke: var(--bg); stroke-width: 2px; }
-a.gn:hover, a.lm-node:hover { text-decoration: none; }
-.gn:hover text, .gn:focus-visible text, .lm-node:hover text { text-decoration: underline; }
-/* The focus is shown on the dot or the box, which has the shape of the node. */
-a.gn:focus, a.lm-node:focus { outline: none; }
+a.gn:hover { text-decoration: none; }
+.gn:hover text, .gn:focus-visible text { text-decoration: underline; }
+/* The focus is shown on the dot, which has the shape of the node. */
+a.gn:focus { outline: none; }
 .gn:focus-visible circle { stroke: var(--fg); }
 
 .neighbourhood { margin-top: 2rem; }
@@ -725,11 +725,6 @@ canvas.gx { display: block; width: 100%; height: 100%; cursor: grab; }
 svg.gs { display: block; width: 100%; height: auto; }
 .gs-links { fill: none; stroke: var(--border); stroke-width: 1.5px; }
 svg.gs circle { fill: var(--c); }
-
-.lm-links path { fill: none; stroke: var(--muted); opacity: 0.55; }
-.lm-links circle { fill: var(--muted); }
-.lm-node rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.5px; }
-.lm-node:hover rect, .lm-node:focus-visible rect { stroke-width: 3px; }
 
 /* ---- The front page --------------------------------------------------------------- */
 
