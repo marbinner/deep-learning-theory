@@ -149,25 +149,35 @@ fn part<'a>(text: &'a str, open: &str, close: &str) -> &'a str {
 fn the_graph_shows_every_linked_page_once() {
     let site = Site::new("graph");
     let page = site.page("graph/index.html");
-    let svg = part(&page, "<svg class=\"gx\"", "</svg>");
+    // The graph is data that the page's script draws on a canvas.
+    assert!(page.contains("<canvas class=\"gx\" role=\"img\" aria-label=\"The graph of all pages: 8 pages and "));
+    let data = part(&page, "<script id=\"gx-data\" type=\"application/json\">", "</script>");
     // Home, the hub, the article, the paper, two results, a definition and an assumption. The
     // definition that nothing links to and the page about the wiki are not in the picture.
-    assert_eq!(svg.matches("<a class=\"wikilink gn ").count(), 8, "{svg}");
-    assert!(svg.contains("href=\"../wiki/main-theorem/\"") && svg.contains("href=\"../\""));
-    assert!(!svg.contains("wiki/margin/") && !svg.contains("wiki/rules/"));
-    // A paper is named as it is cited, and every page is coloured by its family.
-    assert!(svg.contains("g-paper") && svg.contains(">Smith 2020<"));
-    assert!(svg.contains("g-article") && svg.contains("g-statement") && svg.contains("g-hub"));
-    // A pair of pages has one line, named by the typed relation where there is one.
-    assert_eq!(svg.matches("<line class=\"k-source ").count(), 2);
-    assert_eq!(svg.matches("<line class=\"k-proof-uses ").count(), 1);
-    assert!(svg.contains("<line class=\"k-link "));
-    assert!(!svg.contains("NaN"));
+    assert_eq!(data.matches("\"../").count(), 8, "{data}");
+    assert!(data.contains("\"../wiki/main-theorem/\"") && data.contains(",\"../\","));
+    assert!(!data.contains("wiki/margin/") && !data.contains("wiki/rules/"));
+    // A paper is named as it is cited, and every page has its family.
+    assert!(data.contains("\"Smith 2020\",\"../wiki/smith2020result/\""));
+    for family in ["article", "statement", "paper", "hub"] {
+        assert!(part(data, "\"families\":[", "]").contains(&format!("\"{family}\"")), "{data}");
+    }
+    // A pair of pages has one link.
+    let links = part(data, "\"links\":[", "]").trim_start_matches("\"links\":[");
+    let ends: Vec<usize> = links.split(',').map(|end| end.parse().unwrap()).collect();
+    let mut pairs: Vec<(usize, usize)> = ends.chunks(2).map(|pair| (pair[0].min(pair[1]), pair[0].max(pair[1]))).collect();
+    let count = pairs.len();
+    pairs.sort_unstable();
+    pairs.dedup();
+    assert!(count >= 8 && pairs.len() == count && ends.iter().all(|&end| end < 8), "{links}");
+    assert!(!data.contains("NaN"));
     // A page can be asked for by its topic and by how far it has been checked. The theorem
     // names no topic of its own: it has that of the article that shows it.
-    let theorem = part(svg, "href=\"../wiki/main-theorem/\"", ">");
-    assert!(theorem.contains("data-topic=\"topic\" data-review=\"draft\""), "{theorem}");
-    assert!(part(svg, "href=\"../wiki/smith2020result/\"", ">").contains("data-topic=\"topic\""));
+    assert!(data.contains("\"fields\":[\"topic\",\"review\"]"));
+    assert!(data.contains("\"../wiki/main-theorem/\",\"topic\",\"draft\"]"), "{data}");
+    assert!(data.contains("\"../wiki/smith2020result/\",\"topic\","));
+    // Without the script there is the picture of the graph, and it has every page.
+    assert_eq!(part(&page, "<noscript>", "</noscript>").matches("<circle").count(), 8);
     // With one topic and one state there is nothing to choose between.
     assert!(!page.contains("<select"));
     // The graph has the whole window: a bar with the way back in place of the sidebar. What

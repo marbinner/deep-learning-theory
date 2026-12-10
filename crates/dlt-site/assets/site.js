@@ -62,7 +62,7 @@ const cards = (() => {
     if (!(node instanceof Element) || node.closest(".card-pop")) return null;
     const el = node.closest(SOURCES);
     // The page that is selected in the graph has its card in the panel beside the graph.
-    if (!el || (el.classList.contains("found") && el.closest("svg.gx"))) return null;
+    if (!el || (el.classList.contains("found") && el.closest(".gx-frame"))) return null;
     return cards.addressOf(el) ? el : null;
   };
 
@@ -80,7 +80,7 @@ const cards = (() => {
       { rootMargin: "100% 0px" },
     );
     document.querySelectorAll(SOURCES).forEach((el) => {
-      if (!el.closest("svg.gx") && cards.addressOf(el)) ahead.observe(el);
+      if (!el.closest(".gx-frame") && cards.addressOf(el)) ahead.observe(el);
     });
   }
 
@@ -176,7 +176,7 @@ const cards = (() => {
     const x = event.clientX;
     // A card appears at once. In the graph of all pages the pointer crosses many pages on
     // its way, so there a card waits until the pointer has been on a page for a moment.
-    if (!el.closest("svg.gx")) return show(el, x);
+    if (!el.closest(".gx-frame")) return show(el, x);
     cards.load(cards.addressOf(el));
     waiting = el;
     showTimer = setTimeout(() => show(el, x), 250);
@@ -207,7 +207,7 @@ const cards = (() => {
   });
   // A page of the graph that is pressed is about to be dragged or selected.
   document.addEventListener("pointerdown", (event) => {
-    if (event.target instanceof Element && event.target.closest("svg.gx")) hide();
+    if (event.target instanceof Element && event.target.closest(".gx-frame")) hide();
   });
   // Touch: a symbol is not a link, so a tap can show its card. A tap elsewhere closes it.
   document.addEventListener("click", (event) => {
@@ -955,72 +955,122 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
 });
 
-// The graph of all pages, over the whole window. It is drawn when the site is built; here it
-// can be moved, zoomed, searched and narrowed. A page that is clicked is selected: its links
-// stand out and a panel lists the pages it is linked with, so that the reader can walk from
-// page to page. A page that is dragged pulls its neighbours along, by the same simulation
-// that laid the graph out.
+// The graph of all pages, over the whole window. The site's build lays it out and gives it to
+// the page as data; here it is drawn on a canvas, so that thousands of pages and links cost
+// one drawing for each frame and not an element each. It can be moved, zoomed, searched and
+// narrowed. A page that is clicked is selected: its links stand out and a panel lists the
+// pages it is linked with, so that the reader can walk from page to page. A page that is
+// dragged pulls its neighbours along, by the same simulation that laid the graph out.
 (() => {
-  const svg = document.querySelector("svg.gx");
-  if (!svg) return;
-  const main = svg.closest(".gx-main") || document.body;
-  const nodes = [...svg.querySelectorAll(".gn")];
-  const lines = [...svg.querySelectorAll(".gx-links line")];
-  const ends = lines.map((line) => [+line.dataset.a, +line.dataset.b]);
-  const at = nodes.map((node) => node.getAttribute("transform").match(/-?[\d.]+/g).map(Number));
+  const canvas = document.querySelector("canvas.gx");
+  const source = document.getElementById("gx-data");
+  if (!canvas || !source || !canvas.getContext) return;
+  let data;
+  try {
+    data = JSON.parse(source.textContent);
+  } catch {
+    return;
+  }
+  const frame = canvas.parentElement;
+  const main = canvas.closest(".gx-main") || document.body;
+  const pen = canvas.getContext("2d");
+  const count = data.nodes.length;
+  const at = data.nodes.map((node) => [node[0], node[1]]);
+  const family = data.nodes.map((node) => data.families[node[2]]);
+  const label = data.nodes.map((node) => node[3]);
+  const address = data.nodes.map((node) => node[4]);
+  const field = (name) => {
+    const k = data.fields.indexOf(name);
+    return data.nodes.map((node) => (k < 0 ? "" : node[5 + k]));
+  };
+  const topics = field("topic").map((text) => text.split(" "));
+  const review = field("review");
+  const ends = [];
+  for (let k = 0; k + 1 < data.links.length; k += 2) ends.push([data.links[k], data.links[k + 1]]);
   // For each page, the pages it is linked with and the lines that say so.
-  const near = nodes.map(() => []);
-  const edges = nodes.map(() => []);
+  const near = at.map(() => []);
+  const edges = at.map(() => []);
   ends.forEach(([a, b], k) => {
     near[a].push(b);
     near[b].push(a);
     edges[a].push(k);
     edges[b].push(k);
   });
-  const label = nodes.map((node) => node.dataset.label || node.textContent);
   const lower = label.map((text) => text.toLowerCase());
-  const family = nodes.map((node) => [...node.classList].find((name) => name.startsWith("g-")).slice(2));
+  // A page is a dot, larger the more links it has, with the start of its name under it.
+  const radius = near.map((list) => 4 + 1.6 * Math.sqrt(list.length));
+  const name = label.map((text) => {
+    const letters = Array.from(text);
+    return letters.length <= 30 ? text : letters.slice(0, 29).join("").trimEnd() + "…";
+  });
   // What the reader has left out: families of pages, and the pages outside a topic or a
   // state of review.
   const hidden = new Set();
-  const off = nodes.map(() => false);
+  const off = at.map(() => false);
   const gone = (i) => off[i] || hidden.has(family[i]);
 
-  // Where each page is drawn. While the simulation runs, most pages move by less than can
-  // be seen from one frame to the next: a page is drawn again only when it has moved by
-  // `least`, and a line only when one of its ends has.
-  const drawn = at.map((p) => [p[0], p[1]]);
-  const moved = new Set();
-  const place = (i, x, y, least = 0) => {
-    at[i] = [x, y];
-    if (Math.abs(x - drawn[i][0]) < least && Math.abs(y - drawn[i][1]) < least) return;
-    drawn[i] = [x, y];
-    moved.add(i);
-    nodes[i].setAttribute("transform", "translate(" + x + " " + y + ")");
+  // Colours and type are the stylesheet's, for the light scheme and the dark one.
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  frame.append(probe);
+  let ink = { family: {}, faint: {} };
+  // A colour between two of the stylesheet's: the share of the first, on the second. What
+  // does not stand out is drawn in such a colour and not through a veil, which would have
+  // the browser work out where thousands of lines cross.
+  const blend = (first, second, share) => {
+    const parts = (colour) => {
+      pen.fillStyle = "#000000";
+      pen.fillStyle = colour;
+      const hex = pen.fillStyle;
+      return /^#[0-9a-f]{6}$/i.test(hex) ? [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)) : null;
+    };
+    const [a, b] = [parts(first), parts(second)];
+    if (!a || !b) return first;
+    return "rgb(" + a.map((value, k) => Math.round(value * share + b[k] * (1 - share))).join(",") + ")";
   };
-  const join = () => {
-    const stale = new Set();
-    moved.forEach((i) => edges[i].forEach((k) => stale.add(k)));
-    moved.clear();
-    stale.forEach((k) => {
-      const [a, b] = [drawn[ends[k][0]], drawn[ends[k][1]]];
-      const line = lines[k];
-      line.setAttribute("x1", a[0]);
-      line.setAttribute("y1", a[1]);
-      line.setAttribute("x2", b[0]);
-      line.setAttribute("y2", b[1]);
+  const dip = () => {
+    const root = getComputedStyle(document.documentElement);
+    const value = (key, otherwise) => root.getPropertyValue(key).trim() || otherwise;
+    ink = {
+      fg: value("--fg", "#202122"),
+      bg: value("--bg", "#ffffff"),
+      line: value("--border", "#c8ccd1"),
+      lit: value("--muted", "#54595d"),
+      font: "11px " + value("--sans", "sans-serif"),
+      family: {},
+      faint: {},
+    };
+    ink.faintLine = blend(ink.line, ink.bg, 0.25);
+    ink.faintName = blend(ink.fg, ink.bg, 0.2);
+    data.families.forEach((key) => {
+      probe.className = "g-" + key;
+      ink.family[key] = getComputedStyle(probe).getPropertyValue("--c").trim() || ink.lit;
+      ink.faint[key] = blend(ink.family[key], ink.bg, 0.2);
     });
+    pen.font = ink.font;
+  };
+  // The width of each name on the screen, measured when it is first needed.
+  const wide = new Float32Array(count);
+  const width = (i) => {
+    if (!wide[i]) {
+      pen.font = ink.font;
+      wide[i] = pen.measureText(name[i]).width || 1;
+    }
+    return wide[i];
   };
 
   // The part of the plane that is shown. The picture keeps its proportions, so one scale
   // holds for both directions: `unit` is the width of a pixel in the coordinates of the graph.
-  const all = svg.viewBox.baseVal;
-  const whole = { x: all.x, y: all.y, w: all.width, h: all.height };
+  const whole = { x: data.box[0], y: data.box[1], w: data.box[2], h: data.box[3] };
   let view = { ...whole };
-  let size = [svg.clientWidth || 1, svg.clientHeight || 1];
+  let size = [canvas.clientWidth || 1, canvas.clientHeight || 1];
+  let dense = 1; // how many dots of the screen a pixel has
   const unit = () => Math.max(view.w / size[0], view.h / size[1]) || 1;
+  // Where a point of the graph is in the picture, in pixels from its corner.
+  const across = (x, scale) => (x - view.x - view.w / 2) / scale + size[0] / 2;
+  const down = (y, scale) => (y - view.y - view.h / 2) / scale + size[1] / 2;
 
-  // The page under the pointer or with the focus, and the page that is selected.
+  // The page under the pointer, and the page that is selected.
   let hover = null;
   let selected = null;
 
@@ -1028,12 +1078,8 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   // shows its name if there is room for it; another shows its name when it is pointed at.
   // Only the pages in view are looked at, and what is in the way is found through a grid, so
   // that the work grows with the number of pages in view and not with its square.
-  const order = nodes.map((_, i) => i).sort((a, b) => near[b].length - near[a].length || a - b);
-  const room = nodes.map((node) => [
-    node.querySelector("text").textContent.length * 6.2,
-    +node.querySelector("circle").getAttribute("r") + 2,
-  ]);
-  const quiet = nodes.map((node) => node.classList.contains("quiet"));
+  const order = at.map((_, i) => i).sort((a, b) => near[b].length - near[a].length || a - b);
+  const quiet = new Uint8Array(count);
   const names = () => {
     const scale = unit();
     const cell = 96 * scale;
@@ -1072,56 +1118,159 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     const shown = [...first].filter(seen).concat(order.filter((i) => !first.has(i) && seen(i)));
     // What is in the way: first every dot.
     for (const i of shown) {
-      const r = (room[i][1] - 2) * scale;
+      const r = radius[i] * scale;
       keep([at[i][0] - r, at[i][1] - r, 2 * r, 2 * r]);
     }
     for (const i of shown) {
-      const [w, h] = [room[i][0] * scale, 13 * scale];
-      const box = [at[i][0] - w / 2, at[i][1] + room[i][1] * scale, w, h];
+      const [w, h] = [width(i) * scale, 13 * scale];
+      const box = [at[i][0] - w / 2, at[i][1] + (radius[i] + 2) * scale, w, h];
       const hide = clash(box);
       if (!hide) keep(box);
-      if (hide !== quiet[i]) {
-        quiet[i] = hide;
-        nodes[i].classList.toggle("quiet", hide);
-      }
+      quiet[i] = hide ? 1 : 0;
     }
   };
 
-  // Every change of the view is drawn once, with the next frame. A page keeps its size on the
-  // screen while the reader zooms, which means a new size for every page. In a large graph
-  // that is too much for every frame: there the pages are sized a few times a second, and
-  // once more when the zooming stops.
-  const large = nodes.length > 600;
-  let due = false;
-  let sized = 0;
-  let settle = 0;
-  const resize = () => {
-    sized = performance.now();
-    svg.style.setProperty("--gx-scale", unit());
-    names();
+  // What stands out: the page under the pointer and the pages it is linked with, and
+  // otherwise those of the page that is selected.
+  const bright = new Uint8Array(count);
+  const marked = new Uint8Array(ends.length);
+  let dim = false;
+
+  // The link over the page that is pointed at. It is what the pointer is on: a link to open
+  // in a new tab or to copy, and what the card of the page is shown for.
+  let link = null;
+  const cover = (scale = unit()) => {
+    if (!link || hover === null) return;
+    const i = hover;
+    const half = Math.max(radius[i] + 3, width(i) / 2 + 2);
+    link.style.left = across(at[i][0], scale) - half + "px";
+    link.style.top = down(at[i][1], scale) - radius[i] - 3 + "px";
+    link.style.width = 2 * half + "px";
+    link.style.height = 2 * radius[i] + 20 + "px";
   };
-  const draw = () => {
+
+  // The picture. Everything is drawn again for each frame: the lines in one stroke, the dots
+  // of each family in one, and the names that have room.
+  const sx = new Float32Array(count);
+  const sy = new Float32Array(count);
+  const draw = (rename = true) => {
     due = false;
-    svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
-    clearTimeout(settle);
-    if (!large || performance.now() - sized > 150) return resize();
-    names();
-    settle = setTimeout(resize, 160);
+    if (rename) names();
+    const scale = unit();
+    const [w, h] = size;
+    pen.setTransform(dense, 0, 0, dense, 0, 0);
+    pen.clearRect(0, 0, w, h);
+    const there = new Uint8Array(count); // 1: shown; 2: shown and inside the picture
+    for (let i = 0; i < count; i += 1) {
+      if (gone(i)) continue;
+      sx[i] = across(at[i][0], scale);
+      sy[i] = down(at[i][1], scale);
+      there[i] = sx[i] > -160 && sx[i] < w + 160 && sy[i] > -40 && sy[i] < h + 40 ? 2 : 1;
+    }
+    // The links. One that has both ends beyond the same edge of the picture is not in it.
+    const lines = (wanted) => {
+      pen.beginPath();
+      for (let k = 0; k < ends.length; k += 1) {
+        const [a, b] = ends[k];
+        if (!there[a] || !there[b] || (dim && marked[k] !== wanted)) continue;
+        if (there[a] === 1 && there[b] === 1) {
+          if ((sx[a] < 0 && sx[b] < 0) || (sx[a] > w && sx[b] > w) || (sy[a] < 0 && sy[b] < 0) || (sy[a] > h && sy[b] > h)) continue;
+        }
+        pen.moveTo(sx[a], sy[a]);
+        pen.lineTo(sx[b], sy[b]);
+      }
+      pen.stroke();
+    };
+    pen.lineWidth = 1;
+    pen.strokeStyle = dim ? ink.faintLine : ink.line;
+    lines(0);
+    if (dim) {
+      pen.strokeStyle = ink.lit;
+      lines(1);
+    }
+    // The pages: those that do not stand out first and faint, then the others.
+    pen.textAlign = "center";
+    pen.textBaseline = "alphabetic";
+    pen.lineJoin = "round";
+    pen.font = ink.font;
+    for (const wanted of dim ? [0, 1] : [0]) {
+      const faint = dim && !wanted;
+      for (const key of data.families) {
+        if (hidden.has(key)) continue;
+        pen.beginPath();
+        for (let i = 0; i < count; i += 1) {
+          if (there[i] !== 2 || family[i] !== key || (dim && bright[i] !== wanted)) continue;
+          pen.moveTo(sx[i] + radius[i], sy[i]);
+          pen.arc(sx[i], sy[i], radius[i], 0, 2 * Math.PI);
+        }
+        pen.fillStyle = faint ? ink.faint[key] : ink.family[key];
+        pen.fill();
+        pen.lineWidth = 2;
+        pen.strokeStyle = ink.bg;
+        pen.stroke();
+      }
+      // The page that is selected and the page that is pointed at have a ring.
+      for (const [i, thick] of [
+        [selected, 3],
+        [hover, 2],
+      ]) {
+        if (i === null || there[i] !== 2 || (dim && bright[i] !== wanted) || (thick === 2 && i === selected)) continue;
+        pen.beginPath();
+        pen.arc(sx[i], sy[i], radius[i], 0, 2 * Math.PI);
+        pen.lineWidth = thick;
+        pen.strokeStyle = faint ? ink.faintName : ink.fg;
+        pen.stroke();
+      }
+      pen.lineWidth = 3;
+      pen.strokeStyle = ink.bg;
+      pen.fillStyle = faint ? ink.faintName : ink.fg;
+      for (let i = 0; i < count; i += 1) {
+        if (there[i] !== 2 || (quiet[i] && i !== hover) || (dim && bright[i] !== wanted)) continue;
+        const y = sy[i] + radius[i] + 12;
+        pen.strokeText(name[i], sx[i], y);
+        pen.fillText(name[i], sx[i], y);
+      }
+    }
+    cover(scale);
   };
+  // Every change is drawn once, with the next frame.
+  let due = false;
   const show = () => {
     if (due) return;
     due = true;
-    requestAnimationFrame(draw);
+    requestAnimationFrame(() => draw());
   };
+
   // A point of the window in the coordinates of the graph.
   const point = (event) => {
-    const box = svg.getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
     const scale = unit();
     return [
       view.x + view.w / 2 + (event.clientX - box.left - box.width / 2) * scale,
       view.y + view.h / 2 + (event.clientY - box.top - box.height / 2) * scale,
       scale,
     ];
+  };
+  // The page at a point of the window: the one whose dot is nearest, and otherwise the one
+  // whose name is there.
+  const hit = (event) => {
+    const box = canvas.getBoundingClientRect();
+    const scale = unit();
+    const [px, py] = [event.clientX - box.left, event.clientY - box.top];
+    let [best, least] = [null, Infinity];
+    for (let i = 0; i < count; i += 1) {
+      if (gone(i)) continue;
+      const [dx, dy] = [px - across(at[i][0], scale), py - down(at[i][1], scale)];
+      const reach = radius[i] + 3;
+      let far = dx * dx + dy * dy;
+      if (far > reach * reach) {
+        const named = (!quiet[i] || i === hover) && dy > 0 && dy < radius[i] + 17 && Math.abs(dx) < width(i) / 2 + 2;
+        if (!named) continue;
+        far += 1e6; // a dot comes before a name
+      }
+      if (far < least) [best, least] = [i, far];
+    }
+    return best;
   };
   // The closest view shows about three hundred units of the graph, a handful of pages.
   const zoom = (factor, x = view.x + view.w / 2, y = view.y + view.h / 2) => {
@@ -1140,39 +1289,42 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     return Math.abs(dx) < (size[0] / 2 - 60) * scale && Math.abs(dy) < (size[1] / 2 - 60) * scale;
   };
 
-  // A page and the pages it is linked with stand out: the page under the pointer or with the
-  // focus, and otherwise the page that is selected.
-  let lit = [[], []];
   const light = () => {
     const i = hover !== null ? hover : selected;
-    lit[0].forEach((k) => nodes[k].classList.remove("lit"));
-    lit[1].forEach((k) => lines[k].classList.remove("lit"));
-    lit = i === null ? [[], []] : [[i, ...near[i]], edges[i]];
-    lit[0].forEach((k) => nodes[k].classList.add("lit"));
-    lit[1].forEach((k) => lines[k].classList.add("lit"));
-    svg.classList.toggle("dim", i !== null);
-    names();
+    bright.fill(0);
+    marked.fill(0);
+    dim = i !== null;
+    if (dim) {
+      bright[i] = 1;
+      near[i].forEach((k) => (bright[k] = 1));
+      edges[i].forEach((k) => (marked[k] = 1));
+    }
+    show();
   };
-  const point_at = (i) => {
+  // `under` says that the pointer is on the page: then the page gets its link.
+  const point_at = (i, under = false) => {
+    if (i === hover && (!under || link)) return;
     hover = i;
+    if (link) link.remove();
+    link = null;
+    if (i !== null && under) {
+      link = document.createElement("a");
+      link.className = "gx-at wikilink" + (i === selected ? " found" : "");
+      link.href = address[i];
+      link.tabIndex = -1;
+      link.draggable = false;
+      link.setAttribute("aria-label", label[i]);
+      cover();
+      frame.append(link);
+    }
     light();
   };
-  nodes.forEach((node, i) => {
-    node.addEventListener("pointerenter", () => point_at(i));
-    node.addEventListener("pointerleave", () => point_at(null));
-    node.addEventListener("focus", () => {
-      // A page reached with the keyboard is brought into view.
-      if (!inView(i)) centre(i);
-      point_at(i);
-    });
-    node.addEventListener("blur", () => point_at(null));
-  });
 
   // The page that is selected, and the panel that says what it is and lists its links.
   const panel = main.querySelector(".gx-panel");
-  const slug = (i) => (nodes[i].getAttribute("href").match(/(?:^|\/)wiki\/([^\/#]+)\/$/) || [])[1];
-  const element = (name, className, text) => {
-    const made = document.createElement(name);
+  const slug = (i) => (address[i].match(/(?:^|\/)wiki\/([^\/#]+)\/$/) || [])[1];
+  const element = (tag, className, text) => {
+    const made = document.createElement(tag);
     if (className) made.className = className;
     if (text !== undefined) made.textContent = text;
     return made;
@@ -1191,13 +1343,13 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     close.setAttribute("aria-label", "Close");
     const card = element("div", "gx-card");
     card.append(element("div", "card-title", label[i]));
-    const address = cards.addressOf(nodes[i]);
-    if (address)
-      cards.load(address).then((html) => {
+    const open = element("a", "gx-open", "Open this page");
+    open.href = address[i];
+    const card_at = cards.addressOf(open);
+    if (card_at)
+      cards.load(card_at).then((html) => {
         if (selected === i && html) cards.fill(card, html);
       });
-    const open = element("a", "gx-open", "Open this page");
-    open.href = nodes[i].getAttribute("href");
     const linked = near[i].filter((k) => !gone(k)).sort((a, b) => lower[a].localeCompare(lower[b]));
     const heading = element("h2", "", linked.length === 1 ? "Linked with 1 page" : "Linked with " + linked.length + " pages");
     const list = element("ul", "gx-links-list");
@@ -1211,22 +1363,21 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     panel.scrollTop = 0;
   };
   const select = (i, bring = true) => {
-    if (selected !== null) nodes[selected].classList.remove("found");
     selected = i;
+    if (link) link.classList.toggle("found", i !== null && i === hover);
     const query = i !== null && slug(i) ? "?at=" + slug(i) : "";
     window.history.replaceState(null, "", window.location.pathname + query);
     if (i === null) {
       if (panel) panel.hidden = true;
       return light();
     }
-    nodes[i].classList.add("found");
     describe(i);
     if (bring && !inView(i)) centre(i);
     light();
   };
   // A click on a page selects it; a click on the page that is selected opens it.
   const pick = (i) => {
-    if (i === selected) window.location.href = nodes[i].getAttribute("href");
+    if (i === selected) window.location.href = address[i];
     else select(i);
   };
   if (panel) {
@@ -1239,11 +1390,16 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
       const button = event.target.closest(".gx-near");
       if (button) point_at(+button.dataset.i);
     });
+    panel.addEventListener("focusin", (event) => {
+      const button = event.target.closest(".gx-near");
+      if (button) point_at(+button.dataset.i);
+    });
     panel.addEventListener("pointerout", () => point_at(null));
   }
 
   // Dragging. The background moves the view. A page moves itself, and with the module loaded
   // the simulation moves the others; a drag is not a click, so it selects nothing.
+  const large = count > 600;
   let wasm = null;
   let started = false;
   let running = false;
@@ -1259,24 +1415,22 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     if (running || !wasm) return;
     running = true;
     let frames = 0;
-    const frame = () => {
+    const step = () => {
       const answer = wasm && ask(large ? "step\n1" : "step\n2");
       if (!answer) return (running = false);
       const [state, places] = answer.split("\n");
       const going = state === "move" || !!drag;
-      // A third of a pixel is not seen. At rest every page is put where it belongs.
-      const least = going ? unit() / 3 : 0;
       places.split(" ").forEach((text, i) => {
         const comma = text.indexOf(",");
-        place(i, +text.slice(0, comma), +text.slice(comma + 1), least);
+        at[i] = [+text.slice(0, comma), +text.slice(comma + 1)];
       });
-      join();
       frames += 1;
-      if (!large || !going || frames % 6 === 0) names();
-      if (going) requestAnimationFrame(frame);
+      // Which names have room is decided a few times a second while the pages move.
+      draw(!going || frames % 6 === 0);
+      if (going) requestAnimationFrame(step);
       else running = false;
     };
-    requestAnimationFrame(frame);
+    requestAnimationFrame(step);
   };
   const begin = () => {
     if (started) return;
@@ -1304,21 +1458,24 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     if (drag.node !== null && wasm) ask("release\n" + drag.node);
     dragged = drag.moved;
     drag = null;
-    svg.classList.remove("moving");
+    frame.classList.remove("moving");
     run();
   };
   const hint = main.querySelector(".gx-hint");
-  svg.addEventListener("pointerdown", (event) => {
+  frame.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     if (hint) hint.hidden = true;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     if (fingers.size > 1) return drop();
-    const node = event.target.closest(".gn");
-    drag = { node: node ? +node.dataset.i : null, last: [event.clientX, event.clientY], travel: 0, moved: false };
+    drag = { node: hit(event), last: [event.clientX, event.clientY], travel: 0, moved: false };
     dragged = false;
   });
-  svg.addEventListener("pointermove", (event) => {
-    if (!fingers.has(event.pointerId)) return;
+  frame.addEventListener("pointermove", (event) => {
+    if (!fingers.has(event.pointerId)) {
+      // The pointer is over the graph with no button down: the page under it stands out.
+      if (event.pointerType !== "touch" && !event.buttons && !drag) point_at(hit(event), true);
+      return;
+    }
     const before = fingers.size === 2 ? spread()[0] : 0;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     if (fingers.size === 2) {
@@ -1335,8 +1492,8 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     if (!drag.moved) {
       // From here on the pointer belongs to the graph, also when it leaves the picture.
       drag.moved = true;
-      svg.setPointerCapture(event.pointerId);
-      svg.classList.add("moving");
+      frame.setPointerCapture(event.pointerId);
+      frame.classList.add("moving");
     }
     const [x, y, scale] = point(event);
     if (drag.node === null) {
@@ -1346,36 +1503,41 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
       return;
     }
     begin();
-    place(drag.node, x, y);
+    at[drag.node] = [x, y];
     if (wasm) {
       ask("hold\n" + drag.node + " " + x + " " + y);
       run();
     } else {
-      join();
+      show();
     }
   });
   const lift = (event) => {
     fingers.delete(event.pointerId);
     drop();
   };
-  svg.addEventListener("pointerup", lift);
-  svg.addEventListener("pointercancel", lift);
-  svg.addEventListener(
+  frame.addEventListener("pointerup", lift);
+  frame.addEventListener("pointercancel", lift);
+  frame.addEventListener("pointerleave", (event) => {
+    if (!drag && event.pointerType !== "touch") point_at(null);
+  });
+  // The browser would drag the link of the page away as a link.
+  frame.addEventListener("dragstart", (event) => event.preventDefault());
+  frame.addEventListener(
     "click",
     (event) => {
-      const node = event.target.closest(".gn");
+      const node = hit(event);
       const drew = dragged;
       dragged = false;
       // With a modifier key the browser opens the page, in a new tab or window.
-      if (node && !drew && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+      if (node !== null && !drew && event.target === link && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
       event.preventDefault();
       if (drew) return;
-      if (node) pick(+node.dataset.i);
+      if (node !== null) pick(node);
       else select(null);
     },
     true,
   );
-  svg.addEventListener(
+  frame.addEventListener(
     "wheel",
     (event) => {
       event.preventDefault();
@@ -1409,9 +1571,9 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
       return point_at(null);
     }
     const ranked = [];
-    lower.forEach((name, i) => {
+    lower.forEach((text, i) => {
       if (gone(i)) return;
-      const rank = name === query ? 0 : name.startsWith(query) ? 1 : name.includes(" " + query) ? 2 : name.includes(query) ? 3 : -1;
+      const rank = text === query ? 0 : text.startsWith(query) ? 1 : text.includes(" " + query) ? 2 : text.includes(query) ? 3 : -1;
       if (rank >= 0) ranked.push([rank, i]);
     });
     ranked.sort((a, b) => a[0] - b[0] || near[b[1]].length - near[a[1]].length || a[1] - b[1]);
@@ -1431,7 +1593,7 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     results.hidden = true;
     search.value = "";
     found = [];
-    hover = null;
+    point_at(null);
     select(i);
   };
 
@@ -1466,33 +1628,29 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     });
     // A family of pages can be left out, and the graph narrowed to one topic or one state of
     // review: the pages outside it are left out, with their links.
-    const narrow = () => {
-      const want = {};
-      tools.querySelectorAll("select").forEach((select) => (want[select.name] = select.value));
-      nodes.forEach((node, i) => {
-        const out =
-          !!(want.topic && !(node.dataset.topic || "").split(" ").includes(want.topic)) ||
-          !!(want.review && node.dataset.review !== want.review);
-        if (out !== off[i]) node.classList.toggle("off", (off[i] = out));
-      });
-      lines.forEach((line, k) => line.classList.toggle("off", off[ends[k][0]] || off[ends[k][1]]));
-      after();
-    };
     const after = () => {
+      if (hover !== null && gone(hover)) point_at(null);
       if (selected !== null && gone(selected)) select(null);
       else if (selected !== null) describe(selected);
       show();
       if (!results.hidden) find();
     };
+    const narrow = () => {
+      const want = {};
+      tools.querySelectorAll("select").forEach((choice) => (want[choice.name] = choice.value));
+      for (let i = 0; i < count; i += 1) {
+        off[i] = !!(want.topic && !topics[i].includes(want.topic)) || !!(want.review && review[i] !== want.review);
+      }
+      after();
+    };
     tools.querySelectorAll("input[type=checkbox]").forEach((box) =>
       box.addEventListener("change", () => {
-        svg.classList.toggle("hide-" + box.name, !box.checked);
         if (box.checked) hidden.delete(box.name);
         else hidden.add(box.name);
         after();
       }),
     );
-    tools.querySelectorAll("select").forEach((select) => select.addEventListener("change", narrow));
+    tools.querySelectorAll("select").forEach((choice) => choice.addEventListener("change", narrow));
   }
 
   const fit = () => {
@@ -1531,15 +1689,33 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     event.preventDefault();
   });
 
-  new ResizeObserver(() => {
-    size = [svg.clientWidth || 1, svg.clientHeight || 1];
+  // The picture has as many dots as the screen shows in its place. A new size empties it, so
+  // it is drawn again at once.
+  const measure = () => {
+    size = [canvas.clientWidth || 1, canvas.clientHeight || 1];
+    dense = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(size[0] * dense);
+    canvas.height = Math.round(size[1] * dense);
+    draw();
+  };
+  dip();
+  new ResizeObserver(measure).observe(canvas);
+  measure();
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    dip();
     show();
-  }).observe(svg);
-  draw();
+  });
+  // The names are measured in the site's type, which may arrive after the first drawing.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      wide.fill(0);
+      show();
+    });
+  }
 
   // A link from a page's neighbourhood names the page to show.
   const wanted = new URLSearchParams(window.location.search).get("at");
-  const i = wanted ? nodes.findIndex((node, k) => slug(k) === wanted) : -1;
+  const i = wanted ? address.findIndex((_, k) => slug(k) === wanted) : -1;
   if (i >= 0) {
     zoom(0.6);
     centre(i);

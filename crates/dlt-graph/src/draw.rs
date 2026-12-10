@@ -1,5 +1,6 @@
-//! The drawings of the graph, as SVG without any script. Colours and type come from the
-//! site's stylesheet through class names. Every node is a link to its page.
+//! The drawings of the graph, as SVG without any script, and the graph of all pages as data
+//! for the page's script to draw. Colours and type come from the site's stylesheet through
+//! class names. Every node is a link to its page.
 
 use std::fmt::Write as _;
 
@@ -79,49 +80,36 @@ fn radius(links: usize) -> f64 {
     4.0 + 1.6 * (links as f64).sqrt()
 }
 
-/// How many characters of a name the whole graph shows.
-const NAME: usize = 30;
-/// The width that a character of a name takes on average, and the height of a name. The
-/// page's script uses the same numbers.
-const LETTER: (f64, f64) = (6.2, 13.0);
-
-/// Which names to leave out so that no name lies over another name or over the dot of
-/// another page, when a pixel is `unit` wide in the coordinates of the drawing. The page with
-/// more links keeps its name.
-fn quiet(names: &[usize], degree: &[usize], at: &[(f64, f64)], unit: f64) -> Vec<bool> {
-    let mut order: Vec<usize> = (0..names.len()).collect();
-    order.sort_by_key(|&i| (std::cmp::Reverse(degree[i]), i));
-    // What is in the way, as (left, top, width, height): first every dot.
-    let mut kept: Vec<(f64, f64, f64, f64)> = (0..names.len())
-        .map(|i| {
-            let r = radius(degree[i]) * unit;
-            (at[i].0 - r, at[i].1 - r, 2.0 * r, 2.0 * r)
-        })
-        .collect();
-    let mut out = vec![false; names.len()];
-    for i in order {
-        let (width, height) = (names[i] as f64 * LETTER.0 * unit, LETTER.1 * unit);
-        let (left, top) = (at[i].0 - width / 2.0, at[i].1 + (radius(degree[i]) + 2.0) * unit);
-        let clash = kept
-            .iter()
-            .any(|k| left < k.0 + k.2 && k.0 < left + width && top < k.1 + k.3 && k.1 < top + height);
-        if clash {
-            out[i] = true;
-        } else {
-            kept.push((left, top, width, height));
+/// A text as a JSON string that may stand inside a `script` element of a page.
+fn json(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            // No end of the `script` element and no start of a comment inside the data.
+            '<' => out.push_str("\\u003c"),
+            c if (c as u32) < 0x20 || c == '\u{2028}' || c == '\u{2029}' => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
         }
     }
+    out.push('"');
     out
 }
 
-/// The whole graph with its nodes at the given places. The picture names every link by the
-/// positions of its two nodes in `nodes`, so that the page's script can move them.
+/// The whole graph with its nodes at the given places, as JSON for the page's script, which
+/// draws it on a canvas: thousands of pages and links are too many to be elements of the
+/// page, each of which the browser would style and lay out again whenever the view moves.
+///
+/// `box` is the part of the plane that holds every node, as left, top, width and height.
+/// `families` and `fields` name what the nodes give by position. A node is its place, the
+/// position of its family in `families`, its name, the address of its page, and one text for
+/// each of `fields` (the names of its `data`). `links` holds the two ends of every link, one
+/// after the other, as positions in `nodes`.
 pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
-    let mut degree = vec![0usize; nodes.len()];
-    for link in links {
-        degree[link.from] += 1;
-        degree[link.to] += 1;
-    }
     let pad = 70.0;
     let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
     for &(x, y) in at {
@@ -130,63 +118,54 @@ pub fn explorer(nodes: &[Node], links: &[Link], at: &[(f64, f64)]) -> String {
     if at.is_empty() {
         (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
     }
-    // The names that would lie over others are left out, as the graph is first shown: in a
-    // frame of about 900 by 680 pixels. The page's script decides again whenever the view
-    // changes.
-    let names: Vec<String> = nodes.iter().map(|node| clip(&node.label, NAME)).collect();
-    let lengths: Vec<usize> = names.iter().map(|name| name.chars().count()).collect();
-    let unit = ((right - left + 2.0 * pad) / 900.0).max((bottom - top + 2.0 * pad) / 680.0);
-    let quiet = quiet(&lengths, &degree, at, unit);
+    let mut families: Vec<&str> = Vec::new();
+    for node in nodes {
+        if !families.contains(&node.family) {
+            families.push(node.family);
+        }
+    }
+    let fields: Vec<&str> = nodes
+        .first()
+        .map(|node| node.data.iter().map(|(name, _)| *name).collect())
+        .unwrap_or_default();
+    let list = |texts: &[&str]| texts.iter().map(|text| json(text)).collect::<Vec<_>>().join(",");
     let mut out = String::new();
     let _ = write!(
         out,
-        "<svg class=\"gx\" viewBox=\"{} {} {} {}\" role=\"group\" aria-label=\"The graph of all pages: {} pages and {} links between them\">",
+        "{{\"box\":[{},{},{},{}],\"families\":[{}],\"fields\":[{}],\"nodes\":[",
         px(left - pad),
         px(top - pad),
         px(right - left + 2.0 * pad),
         px(bottom - top + 2.0 * pad),
-        nodes.len(),
-        links.len()
+        list(&families),
+        list(&fields)
     );
-    out.push_str("<g class=\"gx-links\">");
-    for link in links {
-        let (a, b) = (at[link.from], at[link.to]);
-        let _ = write!(
-            out,
-            "<line class=\"k-{} a-{} b-{}\" data-a=\"{}\" data-b=\"{}\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"/>",
-            esc(&link.kind),
-            nodes[link.from].family,
-            nodes[link.to].family,
-            link.from,
-            link.to,
-            px(a.0),
-            px(a.1),
-            px(b.0),
-            px(b.1)
-        );
-    }
-    out.push_str("</g><g class=\"gx-nodes\">");
     for (i, node) in nodes.iter().enumerate() {
-        let r = radius(degree[i]);
+        let family = families.iter().position(|&family| family == node.family).unwrap_or(0);
         let _ = write!(
             out,
-            "<a class=\"wikilink gn g-{}{}\" href=\"{}\" data-i=\"{i}\" data-label=\"{}\"{} transform=\"translate({} {})\"><g><circle r=\"{}\"/><text y=\"{}\" text-anchor=\"middle\">{}</text></g></a>",
-            node.family,
-            if quiet[i] { " quiet" } else { "" },
-            esc(&node.href),
-            esc(&node.label),
-            node.data
-                .iter()
-                .map(|(name, value)| format!(" data-{name}=\"{}\"", esc(value)))
-                .collect::<String>(),
+            "{}[{},{},{family},{},{}",
+            if i == 0 { "" } else { "," },
             px(at[i].0),
             px(at[i].1),
-            px(r),
-            px(r + 12.0),
-            esc(&names[i])
+            json(&node.label),
+            json(&node.href)
         );
+        for name in &fields {
+            let value = node
+                .data
+                .iter()
+                .find(|(key, _)| key == name)
+                .map_or("", |(_, value)| value.as_str());
+            let _ = write!(out, ",{}", json(value));
+        }
+        out.push(']');
     }
-    out.push_str("</g></svg>");
+    out.push_str("],\"links\":[");
+    for (k, link) in links.iter().enumerate() {
+        let _ = write!(out, "{}{},{}", if k == 0 { "" } else { "," }, link.from, link.to);
+    }
+    out.push_str("]}");
     out
 }
 
@@ -505,37 +484,46 @@ mod tests {
                 kind: "link".to_string(),
             },
         ];
-        let svg = explorer(&nodes, &links, &[(0.0, 0.0), (50.0, 10.0), (-20.0, 80.0)]);
-        assert!(svg.starts_with("<svg class=\"gx\" viewBox=\"-90 -70 210 220\""));
-        assert_eq!(svg.matches("<a class=\"wikilink gn g-statement\"").count(), 3);
-        assert!(
-            svg.contains(
-                "<line class=\"k-uses a-statement b-statement\" data-a=\"0\" data-b=\"1\" x1=\"0\" y1=\"0\" x2=\"50\" y2=\"10\"/>"
-            )
+        let data = explorer(&nodes, &links, &[(0.0, 0.0), (50.0, 10.0), (-20.0, 80.0)]);
+        // Every node with its place, its family, its name and its address, and the ends of
+        // every link. Nothing in a name can end the element that holds the data.
+        assert_eq!(
+            data,
+            "{\"box\":[-90,-70,210,220],\"families\":[\"statement\"],\"fields\":[],\"nodes\":[\
+             [0,0,0,\"A \\u003cb>\",\"../a-\\u003cb>/\"],[50,10,0,\"B\",\"../b/\"],[-20,80,0,\"C\",\"../c/\"]],\
+             \"links\":[0,1,2,1]}"
         );
-        assert!(svg.contains("data-i=\"1\" data-label=\"B\" transform="));
-        assert!(svg.contains("A &lt;b&gt;") && !svg.contains("<b>"));
-        // What the page's script filters by is written on the node.
-        let tagged = [Node {
-            data: vec![("topic", "a \"b\"".to_string()), ("review", "draft".to_string())],
-            ..node("A")
-        }];
-        let svg = explorer(&tagged, &[], &[(0.0, 0.0)]);
+        // What the page's script filters by is given for every node, in the order of `fields`.
+        let tagged = [
+            Node {
+                data: vec![("topic", "a \"b\"".to_string()), ("review", "draft".to_string())],
+                ..node("A")
+            },
+            Node {
+                family: "paper",
+                data: vec![("topic", String::new()), ("review", "back\\slash\n".to_string())],
+                ..node("B")
+            },
+        ];
+        let data = explorer(&tagged, &[], &[(0.0, 0.0), (1.5, -2.25)]);
         assert!(
-            svg.contains("data-label=\"A\" data-topic=\"a &quot;b&quot;\" data-review=\"draft\" transform="),
-            "{svg}"
+            data.contains("\"families\":[\"statement\",\"paper\"],\"fields\":[\"topic\",\"review\"]"),
+            "{data}"
         );
-        assert!(explorer(&[], &[], &[]).contains("0 pages and 0 links"));
+        assert!(data.contains("[0,0,0,\"A\",\"../a/\",\"a \\\"b\\\"\",\"draft\"]"), "{data}");
+        assert!(
+            data.contains("[1.5,-2.2,1,\"B\",\"../b/\",\"\",\"back\\\\slash\\u000a\"]"),
+            "{data}"
+        );
+        assert_eq!(
+            explorer(&[], &[], &[]),
+            "{\"box\":[-70,-70,140,140],\"families\":[],\"fields\":[],\"nodes\":[],\"links\":[]}"
+        );
         // The small picture has the same pages and links, and no names.
         let small = sketch(&nodes[..2], &links[..1], &[(0.0, 0.0), (100.0, 40.0)]);
         assert!(small.starts_with("<svg class=\"gs\" viewBox=\"-24 -24 148 88\""), "{small}");
         assert!(small.contains("d=\"M0 0L100 40\"") && small.matches("<circle").count() == 2 && !small.contains("<text"));
         assert!(sketch(&[], &[], &[]).contains("viewBox=\"-24 -24 48 48\""));
-
-        // Of two names that would lie over each other, the page with more links keeps its own.
-        let svg = explorer(&nodes, &links, &[(0.0, 0.0), (4.0, 3.0), (300.0, 0.0)]);
-        assert!(svg.contains("gn g-statement quiet\" href=\"../a-&lt;b&gt;/\""), "{svg}");
-        assert_eq!(svg.matches(" quiet\"").count(), 1);
     }
 
     #[test]

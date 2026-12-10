@@ -255,6 +255,11 @@ fn main() -> ExitCode {
 
 fn load(cli: &Cli) -> Result<(Config, Vault, Analysis)> {
     let cfg = Config::load(&cli.config)?;
+    // Only the site shows formulas typeset. Every other command needs to know of each formula
+    // whether it can be typeset, and keeps what it found for the next run.
+    if !matches!(cli.command, Command::Build { .. } | Command::Serve { .. }) {
+        dlt_core::math::judge_only(&cfg.root.join(".dlt"));
+    }
     let vault = Vault::load(&cfg.vault_dir(), &cfg.vault)?;
     let an = analyze(&cfg, &vault);
     Ok((cfg, vault, an))
