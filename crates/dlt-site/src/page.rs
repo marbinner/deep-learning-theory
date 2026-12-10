@@ -159,6 +159,8 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             meta name="twitter:card" content="summary_large_image";
             link rel="icon" type="image/svg+xml" href={ (pre) "assets/icon.svg" };
             link rel="icon" type="image/png" sizes="32x32" href={ (pre) "assets/icon-32.png" };
+            // Search engines show an icon whose side is a multiple of 48 pixels.
+            link rel="icon" type="image/png" sizes="192x192" href={ (pre) "assets/icon-192.png" };
             link rel="apple-touch-icon" href={ (pre) "assets/icon-180.png" };
             link rel="manifest" href={ (pre) "site.webmanifest" };
             meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)";
