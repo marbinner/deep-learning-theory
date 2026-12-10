@@ -11,6 +11,10 @@ pub struct Config {
     pub title: String,
     #[serde(default)]
     pub tagline: String,
+    /// What the front page is called in the tab of a browser and in the list of a search
+    /// engine, where the title alone does not say what the site is. Without it, the title.
+    #[serde(default)]
+    pub home_title: Option<String>,
     /// Public address of the site, with trailing slash. Used for absolute links in `llms.txt`.
     #[serde(default)]
     pub base_url: String,

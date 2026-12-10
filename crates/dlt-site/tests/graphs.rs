@@ -76,6 +76,7 @@ impl Site {
         Config {
             title: "Test".to_string(),
             tagline: String::new(),
+            home_title: None,
             base_url: String::new(),
             repo_url: String::new(),
             branch: "main".to_string(),
@@ -252,6 +253,26 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
     // What stands before the first section is the introduction, beside a sketch of the graph.
     let hero = part(&page, "<header class=\"home-hero\">", "</header>");
     assert!(hero.contains("<h1 class=\"home-title\">Test</h1>") && hero.contains("<p class=\"home-lede\">Home.</p>"));
+    // In the tab of a browser the front page has the site's title, or the fuller name that the
+    // configuration gives it; every other page has its own title before the site's.
+    assert!(page.contains("<title>Test</title>"), "{}", part(&page, "<title>", "</title>"));
+    let named = Config {
+        home_title: Some("Test Wiki: a reference".to_string()),
+        ..site.config()
+    };
+    site.build_as(&named, "named", None);
+    let page = fs::read_to_string(site.dir.join("named/index.html")).unwrap();
+    assert!(
+        page.contains("<title>Test Wiki: a reference</title>")
+            && page.contains("<meta property=\"og:title\" content=\"Test Wiki: a reference\">")
+    );
+    assert!(page.contains("<h1 class=\"home-title\">Test</h1>"));
+    let article = fs::read_to_string(site.dir.join("named/wiki/article/index.html")).unwrap();
+    assert!(
+        article.contains("<title>Article · Test</title>"),
+        "{}",
+        part(&article, "<title>", "</title>")
+    );
     assert!(hero.contains("See <a ") && hero.contains("<svg class=\"gs\"") && hero.contains("href=\"graph/\""));
     // It counts nothing: how much the wiki holds is on the pages that list it.
     assert!(!hero.contains("<strong>") && !page.contains("home-numbers"));
@@ -938,6 +959,7 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     let site = Site::new("discovery");
     let cfg = Config {
         tagline: "A test of a wiki.".to_string(),
+        home_title: None,
         base_url: "https://example.org/dlt/".to_string(),
         repo_url: "https://example.org/repo".to_string(),
         nav: vec![NavSection {
