@@ -235,8 +235,9 @@ enum Command {
         #[arg(long, conflicts_with_all = ["json", "markdown"])]
         out: Option<PathBuf>,
     },
-    /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX: what a
-    /// quote is copied from and compared with. Needs the network and `curl`.
+    /// Print the text of a cited paper as arXiv renders it, with its formulas as LaTeX, or of an
+    /// article as its research site shows it: what a quote is copied from and compared with.
+    /// Needs the network and `curl`.
     Source {
         /// The citation key of the paper.
         paper: String,

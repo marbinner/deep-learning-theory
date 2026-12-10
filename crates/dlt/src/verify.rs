@@ -1,7 +1,8 @@
 //! `dlt verify`: ask the DOI registry what each cited paper is, and compare the answers with
-//! the paper notes; and read each paper that a statement quotes, as arXiv renders it, and
-//! look for the quote in it. This is the only part of the tool that uses the network. It
-//! sends the identifiers of papers and nothing else, through the `curl` program.
+//! the paper notes; and read each paper that a statement quotes, as arXiv renders it or, for an
+//! article published on a research site, as its page shows it, and look for the quote in it.
+//! This is the only part of the tool that uses the network. It sends the identifiers and
+//! addresses of papers and nothing else, through the `curl` program.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -204,6 +205,70 @@ fn text_of(root: &Path, id: &str) -> Result<std::result::Result<String, String>>
     Ok(Err(why))
 }
 
+/// The sites whose research articles are sources in their own right, published there and not
+/// on arXiv: their pages carry the whole text of the article.
+const ARTICLE_SITES: [&str; 5] = [
+    "transformer-circuits.pub",
+    "anthropic.com",
+    "goodfire.ai",
+    "goodfire.com",
+    "distill.pub",
+];
+
+/// Whether a web address is an article on one of [`ARTICLE_SITES`].
+pub(crate) fn on_article_site(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://")) else {
+        return false;
+    };
+    let full = rest.split(['/', '?', '#']).next().unwrap_or("").to_ascii_lowercase();
+    let host = full.strip_prefix("www.").unwrap_or(&full);
+    // An article has a path: the front page of the site is not one.
+    ARTICLE_SITES.contains(&host) && !rest[full.len()..].trim_matches('/').is_empty()
+}
+
+/// The text of an article on a research site, from its page.
+fn text_of_article(root: &Path, name: &str, url: &str) -> Result<std::result::Result<String, String>> {
+    let file = kept(root, name);
+    let recent = fs::metadata(&file)
+        .and_then(|data| data.modified())
+        .is_ok_and(|written| written.elapsed().is_ok_and(|age| age < KEPT_FOR));
+    if recent && let Ok(text) = fs::read_to_string(&file) {
+        return Ok(Ok(text));
+    }
+    Ok(match fetch(url, None)? {
+        Answer::Found(page) => {
+            let text = quote::text_of_page(&page);
+            if quote::words(&text).len() >= 300 {
+                if let Some(folder) = file.parent() {
+                    let _ = fs::create_dir_all(folder).and_then(|()| fs::write(&file, &text));
+                }
+                Ok(text)
+            } else {
+                Err(format!("{url} has too little text to be the article"))
+            }
+        }
+        Answer::Missing => Err(format!("there is no page at {url}")),
+        Answer::Unreachable(reason) => Err(format!("{url} could not be read: {reason}")),
+    })
+}
+
+/// The text of a paper, from arXiv or from the research site that published it.
+fn text_of_paper(root: &Path, paper: &Note) -> Result<std::result::Result<String, String>> {
+    if let Some(id) = paper.arxiv.as_deref().map(arxiv_key) {
+        return Ok(text_of(root, &id)?.map_err(|why| format!("the text of arXiv:{id} could not be read ({why})")));
+    }
+    match paper.url.as_deref() {
+        Some(url) if on_article_site(url) => {
+            Ok(text_of_article(root, &paper.name, url)?.map_err(|why| format!("the text of {} could not be read ({why})", paper.name)))
+        }
+        _ => Ok(Err(format!(
+            "{} has no arXiv identifier and no address on a research site whose articles the tool reads ({})",
+            paper.name,
+            ARTICLE_SITES.join(", ")
+        ))),
+    }
+}
+
 /// The paper that a statement names as its source.
 fn source_of<'a>(vault: &'a Vault, statement: &Note) -> Option<&'a Note> {
     let link = statement.linked("source").first()?;
@@ -219,15 +284,9 @@ pub fn source(root: &Path, vault: &Vault, name: &str) -> Result<String> {
     else {
         bail!("there is no paper note named \"{name}\"");
     };
-    let Some(id) = paper.arxiv.as_deref().map(arxiv_key) else {
-        bail!(
-            "{} has no arXiv identifier, and the tool reads the text of a paper from arXiv alone. Open the paper where its note says it is",
-            paper.name
-        );
-    };
-    match text_of(root, &id)? {
+    match text_of_paper(root, paper)? {
         Ok(text) => Ok(text),
-        Err(why) => bail!("the text of arXiv:{id} could not be read: {why}"),
+        Err(why) => bail!("{why}. Open the paper where its note says it is"),
     }
 }
 
@@ -247,12 +306,7 @@ pub fn quotes(root: &Path, vault: &Vault, only: &[String]) -> Result<Vec<Diagnos
     let (mut compared, mut read) = (0, 0);
     for (name, quoting) in &by_paper {
         let paper = &vault.notes[vault.resolve(name).expect("the source was resolved above")];
-        let text = match paper.arxiv.as_deref().map(arxiv_key) {
-            Some(id) => text_of(root, &id)?.map_err(|why| format!("the text of arXiv:{id} could not be read ({why})")),
-            None => Err(format!(
-                "{name} has no arXiv identifier, and the tool reads the text of a paper from arXiv alone"
-            )),
-        };
+        let text = text_of_paper(root, paper)?;
         read += usize::from(text.is_ok());
         for &i in quoting {
             let note = &vault.notes[i];
@@ -278,7 +332,7 @@ pub fn quotes(root: &Path, vault: &Vault, only: &[String]) -> Result<Vec<Diagnos
                                 &note.display_path,
                                 line,
                                 format!(
-                                    "{part} is not in the text of {name} as arXiv renders it: {} of its {} words differ from the nearest passage, which begins \"{}\". Copy the passage from what `dlt source {name}` prints, and write `[...]` for words you leave out",
+                                    "{part} is not in the text of {name} as its page shows it: {} of its {} words differ from the nearest passage, which begins \"{}\". Copy the passage from what `dlt source {name}` prints, and write `[...]` for words you leave out",
                                     miss.differ, miss.of, miss.nearest
                                 ),
                             ));
@@ -340,4 +394,28 @@ pub fn run(vault: &Vault, only: &[String]) -> Result<Vec<Diagnostic>> {
     let checked = records.values().map(Vec::len).sum::<usize>();
     eprintln!("compared {} paper notes with {checked} records", papers.len());
     Ok(diags)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::on_article_site;
+
+    #[test]
+    fn an_article_on_a_research_site_is_read_and_another_address_is_not() {
+        assert!(on_article_site("https://transformer-circuits.pub/2022/toy_model/index.html"));
+        assert!(on_article_site(
+            "https://www.anthropic.com/research/tracing-thoughts-language-model"
+        ));
+        assert!(on_article_site(
+            "https://www.goodfire.com/research/can-saes-capture-neural-geometry"
+        ));
+        assert!(on_article_site("https://distill.pub/2020/circuits/zoom-in/"));
+        // The front page of a site is not an article, and a site that only resembles one is not it.
+        assert!(!on_article_site("https://transformer-circuits.pub/"));
+        assert!(!on_article_site("https://www.anthropic.com/"));
+        assert!(!on_article_site("https://anthropic.com.example.org/research/x"));
+        assert!(!on_article_site("https://notanthropic.com/research/x"));
+        assert!(!on_article_site("https://openreview.net/forum?id=x"));
+        assert!(!on_article_site("ftp://distill.pub/x"));
+    }
 }
