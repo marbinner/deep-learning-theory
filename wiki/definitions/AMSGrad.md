@@ -1,10 +1,12 @@
 ---
 type: definition
 kind: procedure
+family: optimizer
 summary: Adam with the second-moment estimate replaced by the largest one seen so far, the variant that keeps a non-increasing per-coordinate learning rate.
 axis: algorithm
 source: "[[reddi2018convergence]]"
 locator: "Algorithm 2"
+variant-of: "[[Adam]]"
 review: draft
 ---
 
