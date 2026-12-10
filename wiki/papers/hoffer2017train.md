@@ -6,7 +6,7 @@ authors:
   - Itay Hubara
   - Daniel Soudry
 year: 2017
-venue: arXiv preprint
+venue: "Advances in Neural Information Processing Systems 30 (NeurIPS) 2017"
 arxiv: "1705.08741"
 summary: Shows that the generalization gap of large-batch training comes from the few weight updates rather than the batch size, and closes it by training proportionally longer.
 review: draft

@@ -107,6 +107,22 @@ The NNGP is the prior-side counterpart of the [[neural tangent kernel]]. [[jacot
 
 The NNGP belongs to the family of [[kernel methods]]. The kernel regime that the neural tangent kernel describes, and its limitations, are the subject of [[lazy and rich regimes]] and [[limitations of the kernel regime]]. The NNGP also gives a concrete prior for [[Bayesian deep learning]], and it is one of the [[infinite-width limits]].
 
+## How far from Gaussian the activations of one network are
+
+The limit averages over the weights at a fixed set of inputs. A different average gives a statement about one random network as its input varies, and that statement comes with a rate. Averaged over the weights, the squared cumulants of order three and above of a layer's preactivation, as a function of a Gaussian input at fixed weights, vanish as the width grows, so a typical draw of the weights is close to Gaussian:
+
+![[Cumulants of the preactivations of a wide random network decay with the width]]
+
+This is a different statement from [[Wide fully connected networks converge to a Gaussian process]]: there the output itself is averaged over the weights at fixed inputs, while here the cumulants are taken over the input at fixed weights and their squared size is averaged over the weights. What the rate buys is a way of computing the network's expected output without drawing inputs at all. Instead of averaging the output over samples, a procedure tracks the low-order cumulants of each layer and reads the mean off the last one, and for a wide enough network it reaches a target mean squared error in the time sampling needs for the same accuracy:
+
+![[Cumulant propagation matches sampling at estimating the expected output of a wide random MLP]]
+
+Keeping the cumulant tensor of the largest order in a factored form, the lower orders being left unfactored, makes that a factor of the width cheaper than sampling, once the target error is of order one over the squared width:
+
+![[The factorized cumulant propagation procedure is a factor of the width faster than sampling]]
+
+The three statements are for polynomial activations and for the weights at initialization; [[wu2026estimating]] reports experiments on ReLU networks of width up to 256 and does not claim its guarantees for a partly trained network (Sections 6.2 and 7.2).
+
 ## Where it stops working
 
 - **It is a statement about the prior, not about training.** The theorem describes the distribution of the output at initialization. [[lee2018deep]] say in Section 4 that whether gradient-based training approximates Bayesian inference is an open question, and [[matthews2018gaussian]] compare Bayesian posteriors, not trained networks.
