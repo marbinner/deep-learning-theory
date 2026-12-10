@@ -131,7 +131,6 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
     write("graph/index.html", graphs::graph_page(&one_up).as_bytes())?;
-    write("map/index.html", graphs::map_page(&one_up).as_bytes())?;
     // Every figure on a page of its own, as deep as the page of a note, and the list of them.
     let two_up = Ctx {
         cfg,

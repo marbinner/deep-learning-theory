@@ -2,10 +2,9 @@
 type: paper
 title: "Sharpness-Aware Minimization for Efficiently Improving Generalization"
 authors: [Pierre Foret, Ariel Kleiner, Hossein Mobahi, Behnam Neyshabur]
-year: 2020
+year: 2021
 venue: "International Conference on Learning Representations (ICLR) 2021"
 arxiv: "2010.01412"
-doi: 10.48550/arXiv.2010.01412
 summary: Introduces Sharpness-Aware Minimization, which seeks parameters whose whole neighbourhood has low training loss, and reports empirical results showing that this improves generalization across image classification and finetuning tasks.
 review: draft
 ---

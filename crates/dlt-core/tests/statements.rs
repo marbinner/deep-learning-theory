@@ -74,6 +74,7 @@ impl Fixture {
         let cfg = Config {
             title: "Test".to_string(),
             tagline: String::new(),
+            home_title: None,
             base_url: String::new(),
             repo_url: String::new(),
             branch: "main".to_string(),

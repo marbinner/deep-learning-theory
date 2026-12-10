@@ -11,6 +11,10 @@ pub struct Config {
     pub title: String,
     #[serde(default)]
     pub tagline: String,
+    /// What the front page is called in the tab of a browser and in the list of a search
+    /// engine, where the title alone does not say what the site is. Without it, the title.
+    #[serde(default)]
+    pub home_title: Option<String>,
     /// Public address of the site, with trailing slash. Used for absolute links in `llms.txt`.
     #[serde(default)]
     pub base_url: String,
@@ -66,18 +70,12 @@ pub struct SitePage {
     pub about: &'static str,
 }
 
-pub const SITE_PAGES: [SitePage; 14] = [
+pub const SITE_PAGES: [SitePage; 13] = [
     SitePage {
         key: "graph",
         path: "graph/",
         title: "Graph",
         about: "Every page and every link between two pages, to move through.",
-    },
-    SitePage {
-        key: "map",
-        path: "map/",
-        title: "Map of statements",
-        about: "Definitions, assumptions, results and conjectures, each to the right of what it depends on.",
     },
     SitePage {
         key: "known",
