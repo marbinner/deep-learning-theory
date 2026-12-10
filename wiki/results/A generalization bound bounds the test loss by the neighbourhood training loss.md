@@ -5,15 +5,14 @@ rigor: proved
 kind: theorem
 provenance: published
 source: "[[foret2021sharpness]]"
-locator: "Section 2, Theorem 1 (stated informally); full bound in Appendix A.1, Theorem 2"
-assumes: ["[[A Gaussian perturbation does not decrease the test loss]]"]
+locator: "Section 2, Theorem (stated informally) 1; full bound in Appendix A.1, Theorem 2"
+assumes: ["[[Training set drawn independently from the data distribution]]"]
 independent-of: [target, architecture, initialization, algorithm, regime]
-shows: ["[[Flat minima]]"]
 quantity: ["[[Neighborhood loss sharpness (definition)]]"]
 review: draft
 ---
 
-For any neighbourhood radius $\rho>0$ and with high probability over a training sample drawn from a distribution, the test loss of a parameter vector $\theta$ is bounded by the maximum training loss over the ball of radius $\rho$ around $\theta$, plus a term that grows with the magnitude of $\theta$ relative to $\rho$. The bound is a property of a single parameter vector and the losses around it; it holds for any training sample from the distribution, and the paper makes no claim about how the vector was found. The paper states this informally as Theorem 1; the full PAC-Bayes bound, with the dependence on the number of parameters and the sample size and an explicit probability over the training set, is Theorem 2 in Appendix A.1.
+For any neighbourhood radius $\rho>0$ and with high probability over a training sample of $n$ examples drawn i.i.d. from the distribution, the test loss of a parameter vector $\theta$ is bounded by the maximum training loss over the ball of radius $\rho$ around $\theta$, plus a term that grows with the magnitude of $\theta$ relative to $\rho$, under technical conditions on the population loss that the paper does not spell out. The bound is a property of a single parameter vector and the losses around it; it holds for a training sample drawn i.i.d. from the distribution, and the paper makes no claim about how the vector was found. The paper states this informally as Theorem 1; the full PAC-Bayes bound, with the dependence on the number of parameters and the sample size and an explicit probability over the training set, is Theorem 2 in Appendix A.1, whose condition is the Gaussian-perturbation one.
 
 > [!notation]
 > - $\rho$ — the radius of the neighbourhood over which the training loss is maximised, and the standard deviation of the Gaussian perturbation.
