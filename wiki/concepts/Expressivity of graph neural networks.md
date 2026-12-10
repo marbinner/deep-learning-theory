@@ -13,7 +13,7 @@ review: draft
 ---
 
 > [!claim]
-> A graph neural network that updates nodes by message passing distinguishes pairs of graphs no better than the Weisfeiler-Leman test, and with injective aggregation and a sufficient number of layers no better: the two separate exactly the same pairs ([[xu2018how]]; [[morris2019weisfeiler]]).
+> A graph neural network that updates nodes by message passing distinguishes pairs of graphs no better than the Weisfeiler-Leman test, and with injective aggregation and readout and a sufficient number of layers it does as well: the two then separate exactly the same pairs ([[xu2018how]]; [[morris2019weisfeiler]]).
 
 **Expressivity of graph neural networks** is what a message-passing [[Graph neural networks|graph neural network]] can distinguish: which pairs of input graphs it maps to different embeddings, and how that compares with the [[Weisfeiler-Leman test]] of graph isomorphism. [[xu2018how]] set the question for the class of aggregation-based GNNs and answered it in two directions — no such GNN separates graphs the test does not, and one with injective aggregation and enough layers separates every pair the test does; [[morris2019weisfeiler]] proved the same equivalence for the one-dimensional tests and networks node by node, and lifted it to higher orders. The criterion matters because it bounds what any message-passing architecture — whatever its weights, depth or training — can represent: pairs of graphs the test cannot separate, such as regular graphs, are out of reach for every network in the class.
 
