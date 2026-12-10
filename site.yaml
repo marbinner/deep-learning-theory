@@ -1,7 +1,7 @@
 # Site configuration, read by `dlt`.
 title: Deep Learning Theory
 tagline: An open reference on why neural networks work, written to be read by people and by language models.
-base_url: https://marbinner.github.io/deep-learning-theory/
+base_url: https://dltheory.wiki/
 repo_url: https://github.com/marbinner/deep-learning-theory
 branch: main
 vault: wiki
