@@ -1,0 +1,21 @@
+name: Propose a paper
+description: Name a paper on arXiv that the wiki should take in. An agent reads it and opens a pull request with what it adds.
+title: "Paper: "
+labels: ["paper"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Name a paper on arXiv that proves, derives or measures something about deep learning that a page of the wiki should cite.
+
+        A program reads this issue within a few minutes and answers here. An agent then reads the paper, writes its note and a statement for each main finding, and shows them on the pages they belong to. A second agent compares what was written with the paper. The work arrives as a pull request that names this issue, and merging it closes the issue. If the agent finds that the wiki has the paper's findings already, or that the paper is outside the wiki's subject, it says so here and changes nothing.
+
+        Of what you write, only the arXiv addresses are used. A paper that is not on arXiv cannot be taken in this way yet: write the page change yourself, as [Contributing](https://github.com/marbinner/deep-learning-theory/blob/main/wiki/meta/Contributing.md) describes.
+  - type: textarea
+    id: papers
+    attributes:
+      label: The paper on arXiv
+      description: Its address or its identifier. One issue takes up to five papers, one on each line.
+      placeholder: https://arxiv.org/abs/1812.11118
+    validations:
+      required: true

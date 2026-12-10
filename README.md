@@ -17,6 +17,8 @@ The repository holds two things.
 
 To write or change pages you need a checkout and nothing else: `./dlt` fetches the tool as a ready-made program for Linux, macOS or Windows (there in Git Bash or WSL) and runs it, for example `./dlt check`. You can do without the checkout too: every page of the site has an "Edit" tab that opens it in GitHub's editor, and the checks on the pull request mark what they find beside the line.
 
+To propose a paper without writing anything, open an issue with the form [Propose a paper](https://github.com/marbinner/deep-learning-theory/issues/new?template=paper.yml) and give its address on arXiv: an agent reads the paper and opens a pull request with what it adds to the wiki.
+
 To change the tool, the figures or the experiments you need [rustup](https://rustup.rs) and a C compiler. `rust-toolchain.toml` names the compiler that the checks use and the WebAssembly target that the figures are compiled for, and rustup installs both the first time you run `cargo`.
 
 Each command below is also `./dlt <command>`, without Rust.

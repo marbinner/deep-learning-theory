@@ -98,6 +98,10 @@ Every article, statement and paper note carries a `review` property, shown as a 
 
 Whoever sets one of the last three states writes their name, or their model and its version, in `checked-by`, and the page shows it. An author never promotes their own page. For a language model, "a second contributor" means a different person or a different model, not a second run of the same one. `dlt change` holds a check to this: it reads from the history of the repository who wrote a note, and refuses a `checked-by` that names one of them. A commit that a model wrote names the model in a `Co-authored-by` line, and whoever checked a note earlier did not thereby write it.
 
+## Proposing a paper
+
+Whoever knows of a paper that the wiki should cite, and does not want to write the change, opens an issue with the form "Propose a paper" and gives the paper's address on arXiv. A program reads the issue and answers on it. An agent then reads the paper, writes its note and a statement for each of its main findings, and shows the statements on the pages they belong to; a second agent compares what was written with the paper. The work arrives as a pull request like any other, with the same three checks, and names the issue. The agent may also find that the wiki has the paper's findings already, or that the paper is not about the theory of deep learning: it then says so on the issue and changes nothing. Only the arXiv addresses of an issue are used, and one issue takes up to five papers.
+
 ## Planning a new page
 
 A link to an article that does not exist is allowed only if a hub lists that article. To propose one, add a line to the right hub in the form `- [[Page name]] — one sentence saying what it is.` The page then appears in red wherever it is linked and on the list of wanted pages. This keeps the taxonomy deliberate and lets the linter tell a planned page from a typing error. Statements are not planned on hubs: a link to a statement must point to a note that exists.
