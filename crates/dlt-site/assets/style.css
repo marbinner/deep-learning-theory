@@ -186,7 +186,10 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
 }
 
 /* The sidebar scrolls down and never sideways: a symbol that is wider than its room is cut. */
-.sidebar { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-x: hidden; overflow-y: auto; font-size: 0.9rem; }
+/* The sidebar scrolls on its own when it is taller than the window. Its scroll bar gets a strip
+   of its own beside the names and symbols, and does not cover them: the gutter for a bar that
+   takes room, and the padding for one that is drawn over the content. */
+.sidebar { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; padding-right: 0.6rem; font-size: 0.9rem; }
 .nav-section h2 { margin: 0 0 0.25rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .nav-section ul { margin: 0 0 1.1rem; padding: 0; list-style: none; }
 .nav-section li { padding: 0.12rem 0; }
