@@ -7,7 +7,9 @@ use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
-use crate::model::{ARTICLES, Axis, DEFINITION_KIND_VALUES, Form, LINK_PROPS, NoteType, STATEMENTS, VALUE_PROPS, definition_kind_about};
+use crate::model::{
+    ARTICLES, Axis, DEFINITION_KIND_VALUES, FAMILIES, Family, Form, LINK_PROPS, NoteType, STATEMENTS, VALUE_PROPS, definition_kind_about,
+};
 
 fn keys(types: &[NoteType]) -> Vec<&'static str> {
     types.iter().map(|kind| kind.key()).collect()
@@ -44,6 +46,29 @@ pub fn form(form: Form) -> String {
         Form::ArticleType => "a type of article".to_string(),
         Form::Figure => "a figure, by the name that `dlt figures` lists".to_string(),
         Form::Experiment => "an experiment, by the name that `dlt experiments` lists".to_string(),
+        Form::Family => "a family of the catalogue".to_string(),
+        Form::YesNo => "yes or no".to_string(),
+        Form::Choices(values) => format!(
+            "one or more of: {}",
+            values.iter().map(|(key, _)| *key).collect::<Vec<_>>().join(", ")
+        ),
+        Form::Count => "a whole number, 0 or more".to_string(),
+        Form::Amount => "a number, 0 or more, such as 6.71e11".to_string(),
+        Form::Month => "a month, as \"YYYY-MM\", or a day, as \"YYYY-MM-DD\"".to_string(),
+        Form::Address => "a web address".to_string(),
+        Form::Formula => "a formula in LaTeX".to_string(),
+        Form::Entries { families, many } => {
+            let of = if families.len() == 1 {
+                format!("the family {}", families[0])
+            } else {
+                format!("the families {}", families.join(" or "))
+            };
+            if many {
+                format!("links to entries of {of}")
+            } else {
+                format!("a link to an entry of {of}")
+            }
+        }
     }
 }
 
@@ -60,7 +85,75 @@ fn form_key(form: Form) -> &'static str {
         Form::ArticleType => "article-type",
         Form::Figure => "figure",
         Form::Experiment => "experiment",
+        Form::Family => "family",
+        Form::YesNo => "yes-no",
+        Form::Choices(_) => "choices",
+        Form::Count => "count",
+        Form::Amount => "amount",
+        Form::Month => "month",
+        Form::Address => "address",
+        Form::Formula => "formula",
+        Form::Entries { many: false, .. } => "entry",
+        Form::Entries { many: true, .. } => "entries",
     }
+}
+
+/// The values a form takes, as data.
+fn values(form: Form) -> Vec<Value> {
+    match form {
+        Form::Choice(values) | Form::Choices(values) => values.iter().map(|(key, label)| json!({ "value": key, "label": label })).collect(),
+        Form::Axes => Axis::ALL
+            .iter()
+            .map(|axis| json!({ "value": axis.key(), "label": axis.label() }))
+            .collect(),
+        Form::SetupAxes => Axis::SETUP
+            .iter()
+            .map(|axis| json!({ "value": axis.key(), "label": axis.label() }))
+            .collect(),
+        Form::Family => FAMILIES
+            .iter()
+            .map(|family| json!({ "value": family.key, "label": family.label }))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// A family of the catalogue as data.
+pub fn family_json(family: &Family) -> Value {
+    let groups: Vec<Value> = family
+        .groups
+        .iter()
+        .map(|group| {
+            let props: Vec<Value> = group
+                .props
+                .iter()
+                .map(|prop| {
+                    let mut entry = json!({
+                        "key": prop.key,
+                        "label": prop.label,
+                        "form": form_key(prop.form),
+                        "values": values(prop.form),
+                        "meaning": prop.meaning,
+                    });
+                    if let Form::Entries { families, .. } = prop.form {
+                        entry["families"] = json!(families);
+                    }
+                    entry
+                })
+                .collect();
+            json!({ "group": group.label, "properties": props })
+        })
+        .collect();
+    json!({
+        "family": family.key,
+        "label": family.label,
+        "one": family.one,
+        "what": family.about,
+        "kind": family.kind,
+        "axis": family.axis.iter().map(|axis| axis.key()).collect::<Vec<_>>(),
+        "axis_required": family.needs_axis,
+        "groups": groups,
+    })
 }
 
 /// The schema as data.
@@ -80,24 +173,12 @@ pub fn json() -> Value {
     let properties: Vec<Value> = VALUE_PROPS
         .iter()
         .map(|prop| {
-            let values: Vec<Value> = match prop.form {
-                Form::Choice(values) => values.iter().map(|(key, label)| json!({ "value": key, "label": label })).collect(),
-                Form::Axes => Axis::ALL
-                    .iter()
-                    .map(|axis| json!({ "value": axis.key(), "label": axis.label() }))
-                    .collect(),
-                Form::SetupAxes => Axis::SETUP
-                    .iter()
-                    .map(|axis| json!({ "value": axis.key(), "label": axis.label() }))
-                    .collect(),
-                _ => Vec::new(),
-            };
             json!({
                 "key": prop.key,
                 "on": if prop.on.is_empty() { keys(&NoteType::ALL) } else { keys(prop.on) },
                 "required_on": keys(prop.required),
                 "form": form_key(prop.form),
-                "values": values,
+                "values": values(prop.form),
                 "meaning": prop.meaning,
             })
         })
@@ -132,12 +213,14 @@ pub fn json() -> Value {
         .iter()
         .map(|(key, label)| json!({ "kind": key, "label": label, "what": definition_kind_about(key) }))
         .collect();
+    let families: Vec<Value> = FAMILIES.iter().map(family_json).collect();
     json!({
         "types": types,
         "properties": properties,
         "relations": relations,
         "axes": axes,
         "definition_kinds": kinds,
+        "families": families,
         "reference": "wiki/meta/Note types and properties.md",
     })
 }
@@ -194,6 +277,25 @@ pub fn text() -> String {
     for (key, _) in DEFINITION_KIND_VALUES {
         let _ = writeln!(out, "  {:<15} {}", key, definition_kind_about(key));
     }
+    out.push_str("\nThe families of the catalogue (the `family` of a definition, which then has the properties of its family)\n");
+    for family in &FAMILIES {
+        let axis = if family.axis.is_empty() {
+            "no axis".to_string()
+        } else {
+            format!("axis {}", Axis::keys(family.axis))
+        };
+        let optional = if family.needs_axis { "" } else { ", which it may leave out" };
+        let _ = writeln!(out, "  {:<19} {}", family.key, family.about);
+        let _ = writeln!(out, "  {:<19} new entries: kind {}, {axis}{optional}", "", family.kind);
+        for group in family.groups {
+            if family.is_grouped() {
+                let _ = writeln!(out, "    {}", group.label);
+            }
+            for prop in group.props {
+                let _ = writeln!(out, "    {:<24} {}: {}", prop.key, form(prop.form), prop.meaning);
+            }
+        }
+    }
     out.push_str("\nThe rules in words: wiki/meta/Note types and properties.md\n");
     out
 }
@@ -232,6 +334,12 @@ mod tests {
         }
         for axis in Axis::ALL {
             named(axis.key());
+        }
+        for family in &FAMILIES {
+            named(family.key);
+            for prop in family.props() {
+                named(prop.key);
+            }
         }
         assert!(missing.is_empty(), "the reference page does not name: {}", missing.join(", "));
     }

@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 aliases: [ImageNet 2012 classification dataset, ILSVRC]
 summary: An image classification data set of 1000 classes, with 1.28 million training images and 50,000 validation images.
 axis: [data, target]

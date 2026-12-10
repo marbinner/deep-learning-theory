@@ -1,6 +1,8 @@
 ---
 type: definition
 kind: procedure
+family: token-mixer
+axis: architecture
 summary: A multi-head attention layer projects the queries, keys and values with several learned linear maps, applies scaled dot-product attention on each projection in parallel, and concatenates and projects the results.
 source: "[[vaswani2017attention]]"
 locator: "Section 3.2.2"
