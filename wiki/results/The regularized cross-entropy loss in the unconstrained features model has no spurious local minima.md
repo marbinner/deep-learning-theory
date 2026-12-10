@@ -6,8 +6,10 @@ kind: theorem
 provenance: published
 source: "[[zhu2021geometric]]"
 locator: "Theorem 3.2"
-assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]", "[[Feature dimension at least the number of classes]]"]
+assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]", "[[Feature dimension at least the number of classes]]", "[[Weight decay on the classifier, the features and the bias]]"]
+independent-of: [target, initialization, algorithm, regime]
 uses: ["[[Every global minimizer of the regularized cross-entropy loss in the unconstrained features model is a simplex ETF]]"]
+models: ["[[Unconstrained features model]]"]
 review: draft
 ---
 
@@ -18,7 +20,7 @@ Consider the loss $f$ of [[Every global minimizer of the regularized cross-entro
 
 ## Proof
 
-The source proves it in Appendix C as Theorem 3.2; the paper's main text mistakenly points to Appendix B, which proves Theorem 3.1. The negative-curvature direction at a strict saddle is constructed inside the null space of the classifier matrix, which is where the condition $m > C$ enters. The proof connects the nonconvex problem to a low-rank convex counterpart and characterises all critical points through the optimality conditions of the convex problem.
+The source proves it in Appendix C as Theorem 3.2, as the appendix overview and the heading "Proof of Theorem 3.2" place it; the main text's line "We defer all details of this proof to Appendix B" is the paper's own inconsistency, since Appendix B is headed "Proof of Theorem 3.1". The negative-curvature direction at a strict saddle is constructed inside the null space of the classifier matrix, which is where the condition $m > C$ enters. The proof connects the nonconvex problem to a low-rank convex counterpart and characterises all critical points through the optimality conditions of the convex problem.
 
 ## Remarks
 

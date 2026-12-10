@@ -21,7 +21,7 @@ is the weight matrix after one step of gradient descent with learning rate $\eta
 
 $$\frac{1}{2n}\sum_{i=1}^{n}\left\lVert A x_i - y_i\right\rVert^2 .$$
 
-For a query token whose label coordinate is initialized to zero, negating the updated coordinate gives the prediction of the updated linear model.
+For a query token whose $y$-entry is initialized to $-A x_{\text{query}}$, negating the updated $y$-entry gives the prediction of the updated linear model. In the experiments of [[vonoswald2023transformers]] the query token is set so that the initial prediction is zero.
 
 > [!notation]
 > - $e_j$ — token $j$ of the sequence that the attention layer acts on: the pair of an input and its label.

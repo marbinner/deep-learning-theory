@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "Removing the heads that score as induction heads at test time removes almost all of the in-context learning of small attention-only models; the evidence is causal but only for the small models."
+summary: "Removing the heads that score as induction heads at test time removes almost all of the in-context learning of small attention-only models, which the paper says appears to come from these heads."
 rigor: empirical
 provenance: published
 source: "[[olsson2022induction]]"
@@ -8,12 +8,11 @@ locator: "Argument 3, Direct ablation; Model Analysis Table, Ablation attributio
 about: ["[[Induction heads]]"]
 assumes: ["[[Filtered web-text corpus]]", "[[Autoregressive next-token prediction]]", "[[Autoregressive next-token objective]]"]
 unreported: [initialization, algorithm]
-models: ["[[Transformers]]"]
-architectures: ["[[Transformers]]", "[[Attention mechanism]]"]
+architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-When the heads of a small attention-only model that score as [[Induction head|induction heads]] are removed at test time, the in-context learning of the model decreases by almost all of its value, from the start of the phase change through the end of training. In small models with MLPs the same ablation also decreases the in-context learning, but the paper says the evidence there is only suggestive, because attention and MLP layers can interact and the marginal effect of removing one head then understates its role. The full-scale models are not ablated.
+When the heads of a small attention-only model that score as [[Induction head|induction heads]] are removed at test time, almost all of the model's in-context learning appears to come from these heads: removing them removes it, from the start of the phase change through the end of training. In small models with MLPs the same ablation also decreases the in-context learning, but the paper says the evidence there is only suggestive, because attention and MLP layers can interact and the marginal effect of removing one head then understates its role. The full-scale models are not ablated.
 
 ```quote
 In fact, almost all the in-context learning in small attention-only models appears to come from these induction heads! This begins at the start of the phase change, and remains true through the end of training. [...] Unfortunately, we do not have ablations for our full-scale models. [...] All things considered, we feel comfortable concluding from this that induction heads are the primary mechanism for in-context learning in small attention-only models, but see this evidence as only suggestive for the MLP case. [...] With the exception of the attention head ablations (which are the most computationally-intensive, and so were run only on the small models), we measure these properties on all snapshots of all models across training [...] Note also that ablation experiments were not conducted for the full-scale models.
