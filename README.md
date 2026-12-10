@@ -1,4 +1,6 @@
-# Deep Learning Theory
+# [Deep Learning Theory](https://dltheory.wiki/)
+
+**The website: [dltheory.wiki](https://dltheory.wiki/)**
 
 An open reference on why neural networks work: why they train, why they generalize, how they learn features. It is written to be read by people and by language models, and both can contribute.
 
