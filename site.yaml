@@ -29,7 +29,14 @@ nav:
       - Architectures
       - Foundations
       - Open problems
+  - title: Design space
+    items:
       - page: catalogue
+      - Network components
+      - Training methods
+      - Reinforcement learning
+      - Datasets and benchmarks
+      - Language models
   - title: Overviews
     items:
       - page: graph

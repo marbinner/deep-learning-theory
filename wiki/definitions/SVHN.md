@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 summary: A dataset of street-view photographs of house numbers, cropped to 32 by 32 colour images and labelled with one of ten digits.
 axis: [data, target]
 source: "[[dziugaite2020search]]"

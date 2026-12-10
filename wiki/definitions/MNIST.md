@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 summary: A dataset of handwritten digit images in ten classes, with 60,000 training examples of 784 features.
 axis: [data, target]
 source: "[[belkin2019reconciling]]"

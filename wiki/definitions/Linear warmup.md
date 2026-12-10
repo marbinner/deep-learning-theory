@@ -1,6 +1,8 @@
 ---
 type: definition
 kind: procedure
+family: schedule
+axis: algorithm
 aliases: [Warmup, Learning rate warm-up, Learning rate ramp-up]
 summary: The rule that raises the learning rate from zero to its maximum over a set number of steps at the start of training, before the decay schedule takes over.
 source: "[[xiong2020layer]]"

@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 summary: A corpus of about 888 thousand words of English text used for word-level language modelling.
 axis: [data, target]
 source: "[[bai2019deep]]"

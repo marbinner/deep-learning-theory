@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: procedure
+family: normalization
 summary: A layer that standardizes the summed inputs of a layer over its hidden units on each example separately, then rescales and shifts each unit with a learned gain and shift.
 axis: architecture
 source: "[[ba2016layer]]"

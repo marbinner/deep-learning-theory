@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: procedure
+family: loss
 aliases: [InfoNCE]
 summary: The contrastive loss that pulls the embedding of an example towards the embedding of its augmented view and pushes it away from the embeddings of the other examples in the batch.
 axis: objective
