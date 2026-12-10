@@ -15,7 +15,7 @@ For networks on $\mathbb{R}^d$ the norm is usually the supremum norm on a compac
 
 > [!notation]
 > - $\varepsilon$ — the accuracy of the approximation.
-> - $\mathcal{K}$ — the compact set of inputs.
+> - $\mathcal{K}$ — the compact subset of $\mathbb{R}^d$ on which the target is approximated.
 
 ```quote
 Universal Approximation Theorems (UATs) answer the above questions by making the expressivity of neural nets mathematically precise. They show that, under mild assumptions on the activation function $\sigma$, neural networks are dense in suitable function spaces, typically continuous functions on compact subsets of $\mathbb{R}^{d}$ with respect to the uniform norm, $L^{p}$ spaces, or Sobolev spaces.
