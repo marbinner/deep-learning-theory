@@ -31,7 +31,7 @@ For any $f\in\mathcal{B}$ and $m>0$, there exists a two-layer neural network $f_
 
 ## Proof
 
-Theorem 4 of [[e2021barron]], proved in its Section 2.5.2 by a law of large numbers: the target is an expectation over single ReLU units, and $m$ units drawn from the distribution that represents it give a Monte Carlo estimate whose expected squared error is at most $3\lVert f^\star \rVert_{\mathrm{B}}^2/m$; the path norm of the drawn network is bounded by $2\lVert f^\star \rVert_{\mathrm{B}}$ with positive probability.
+Theorem 4 of [[e2021barron]], proved in its Section 2.5.3 by a law of large numbers: the target is an expectation over single ReLU units, and $m$ units drawn from the distribution that represents it give a Monte Carlo estimate whose expected squared error is at most $3\lVert f^\star \rVert_{\mathrm{B}}^2/m$; the path norm of the drawn network is bounded by $2\lVert f^\star \rVert_{\mathrm{B}}$ with positive probability.
 
 ## Remarks
 
