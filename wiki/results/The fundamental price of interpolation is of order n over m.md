@@ -14,15 +14,15 @@ models: ["[[Linear regression]]"]
 review: draft
 ---
 
-Assume the [[linear model with additive noise]] with [[Gaussian label noise]], $m$ features, $m > n$, so that there are [[more parameters than samples]], [[isotropic Gaussian covariates]] and a training matrix $X$ of rank $n$. Let $\hat\theta$ be any estimator that interpolates the training labels, $X\hat\theta = y$, and let $R_X(\hat\theta;\theta^\star)$ be its [[out-of-sample prediction risk]]. For every $\omega \in (0,1)$, with probability at least $1 - \exp(-n/2) - \exp(-\omega^2 n/8)$,
+Assume the [[linear model with additive noise]] with [[Gaussian label noise]], $m$ features, $m > n$, so that there are [[more parameters than samples]], the features are Gaussian (the source's Assumption 3: the whitened training matrix has independent standard normal entries, which is exactly the case of a feature vector that is a centred Gaussian with any positive definite covariance, the isotropic case of the identity among them) and a training matrix $X$ of rank $n$. Let $\hat\theta$ be any estimator that interpolates the training labels, $X\hat\theta = y$, and let $R_X(\hat\theta;\theta^\star)$ be its [[out-of-sample prediction risk]]. The source bounds the *excess* risk, the prediction risk minus the noise variance $\sigma^2$, which is the quantity the source's Definition 1 calls the test MSE. For every $\omega \in (0,1)$, with probability at least $1 - \exp(-n/2) - \exp(-\omega^2 n/8)$,
 
-$$R_X(\hat\theta;\theta^\star) \ge \frac{n(1-\omega)}{(\sqrt{m}+2\sqrt{n})^2}\,\sigma^2 .$$
+$$R_X(\hat\theta;\theta^\star) - \sigma^2 \ge \frac{n(1-\omega)}{(\sqrt{m}+2\sqrt{n})^2}\,\sigma^2 .$$
 
 The ideal interpolator, the interpolating solution with the smallest risk, satisfies, with probability at least $1 - \exp(-n/2) - \exp(-\omega^2 n/8)$,
 
-$$R_X(\hat\theta;\theta^\star) \le \frac{n(1+\omega)}{(\sqrt{m}-2\sqrt{n})^2}\,\sigma^2 .$$
+$$R_X(\hat\theta;\theta^\star) - \sigma^2 \le \frac{n(1+\omega)}{(\sqrt{m}-2\sqrt{n})^2}\,\sigma^2 .$$
 
-Consequently, when $m/n \to \infty$, the fundamental price of interpolation is of order $\sigma^2 n/m$, and it vanishes.
+Consequently, when $m/n \to \infty$, the fundamental price of interpolation — the excess risk of the best interpolating solution — is of order $\sigma^2 n/m$, and it vanishes.
 
 > [!notation]
 > - $\omega$ — the parameter of the probability bound.
@@ -44,4 +44,4 @@ In [[muthukumar2020harmless]], Theorem 1 gives the exact risk of the ideal inter
 - The source writes `d` for the number of features; this note writes $m$.
 - The noise is Gaussian in the source (Section 2), and the probabilities of the bounds are for that noise. The predictor is linear, and an estimator that fits the training labels exactly is an [[exact minimizer of the training objective]] of [[Linear regression (definition)|linear regression]] with [[no explicit regularization]]: the bounds are about such estimators however they are computed, so nothing is initialized.
 - The lower bound holds for every interpolating solution; the upper bound is for the ideal interpolator, which is a benchmark that depends on the true coefficient vector and need not be computable from the data.
-- The source's Corollaries 1 and 2 display an additional additive $\sigma^2$; the inequalities above are the bounds (9)–(12) from which the source draws its conclusion that the price scales as $\sigma^2 n/m$.
+- The source's Corollaries 1 and 2 display an additional additive $+\sigma^2$ on the right-hand side. That term is the irreducible noise error $\sigma^2$ that the source's test MSE has already subtracted (Definition 1): its "$+1$" in units of $\sigma^2$ is this note's $+\sigma^2$ on the left-hand side. The inequalities above are the bounds (9)–(12) from which the source draws its conclusion that the price scales as $\sigma^2 n/m$.

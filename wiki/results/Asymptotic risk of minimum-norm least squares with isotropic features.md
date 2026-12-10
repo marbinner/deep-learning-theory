@@ -17,15 +17,17 @@ experiment: least-squares-risk-limit
 review: draft
 ---
 
-Assume the [[linear model with additive noise]] with signal strength $\lVert \beta \rVert^2 = r^2$, [[isotropic features with independent entries]], and [[proportional asymptotics]] with $p/n \to \gamma$. Then the [[out-of-sample prediction risk]] of the [[minimum-norm least squares estimator]] $\hat\beta$ of [[Linear regression (definition)|linear regression]] converges almost surely:
+Assume the [[linear model with additive noise]] with signal strength $\lVert \beta \rVert^2 = r^2$ and [[proportional asymptotics]] with $p/n \to \gamma$. Assume further that the inputs are [[isotropic features with independent entries]]. Then the [[out-of-sample prediction risk]] of the [[minimum-norm least squares estimator]] $\hat\beta$ of [[Linear regression (definition)|linear regression]] converges almost surely:
 
 $$R_X(\hat\beta; \beta) \to \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \text{for } \gamma < 1, \\[2ex] r^2 \left(1 - \dfrac{1}{\gamma}\right) + \sigma^2 \dfrac{1}{\gamma - 1} & \text{for } \gamma > 1. \end{cases}$$
+
+The two halves have different conditions. The $\gamma < 1$ half is Proposition 2, which needs only a finite fourth moment; it does not require the covariance to be the identity, and holds for any input that is a fixed positive-definite covariance matrix times a vector with i.i.d. zero-mean unit-variance entries with a finite fourth moment, provided the smallest eigenvalue of that covariance stays above a positive constant. The $\gamma > 1$ half is Theorem 1, which needs the finite moment of order $4 + \eta$ of [[isotropic features with independent entries]].
 
 For $\gamma > 1$ the first term is the limit of the squared bias and the second is the limit of the variance. For $\gamma < 1$ there is no bias.
 
 > [!notation]
-> - $r$ — the signal strength: the norm $\lVert \beta \rVert$ of the coefficient vector.
-> - $\mathrm{SNR}$ — the signal-to-noise ratio, $r^2 / \sigma^2$.
+> - $r$ — the signal strength in the well-specified model: the norm $\lVert \beta \rVert$ of the coefficient vector.
+> - $\mathrm{SNR}$ — the signal-to-noise ratio in the well-specified model, $r^2 / \sigma^2$.
 
 ```quote
 Theorem 1. Assume the model (1), (2), where $x\sim P_{x}$ has i.i.d. entries with zero mean, unit variance, and a finite moment of order $4+\eta$, for some $\eta>0$. Also assume that $\|\beta\|_{2}^{2}=r^{2}$ for all $n,p$. Then for the min-norm least squares estimator $\hat{\beta}$ in (4), as $n,p\to\infty$, such that $p/n\to\gamma\in(0,\infty)$, it holds almost surely that

@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[akyurek2023what]]"
 locator: "Theorem 1"
-uses: ["[[Gradient descent]]", "[[In-context learning (definition)]]"]
+uses: ["[[Gradient descent (definition)]]", "[[In-context learning (definition)]]"]
 models: ["[[Linear regression]]"]
 review: draft
 ---
@@ -15,7 +15,7 @@ Let $(x_i, y_i)$ be an in-context example and $x_{\text{query}}$ a query input, 
 
 $$w'^\top x_{\text{query}}, \qquad w' = w - \eta\left(\left(w^\top x_i - y_i\right) x_i + \lambda w\right),$$
 
-which is the prediction after one step of [[Gradient descent|gradient descent]] with learning rate $\eta$ on the ridge-regularized objective
+which is the prediction after one step of [[Gradient descent (definition)|gradient descent]] with learning rate $\eta$ on the ridge-regularized objective
 
 $$\left(w^\top x_i - y_i\right)^2 + \lambda \lVert w\rVert^2 ,$$
 
