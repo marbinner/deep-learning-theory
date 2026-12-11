@@ -51,3 +51,5 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[Stochastic differential equation approximations of SGD]] — continuous-time models of SGD and the conditions under which they are valid.
 - [[Optimal transport and Wasserstein gradient flows]] — the geometry in which mean-field training is a gradient flow.
 - [[Geometric deep learning]] — symmetry and equivariance as the organizing principle of architectures.
+- [[Information geometry]] — the geometry of families of probability distributions, behind natural gradient methods.
+- [[Renormalization group and deep learning]] — the analogies between coarse-graining in physics and the layers of a network.
