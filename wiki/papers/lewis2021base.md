@@ -13,8 +13,8 @@ review: draft
 
 - Token-to-expert assignment during training is formulated as a linear assignment problem that maximizes the total token–expert affinity while every expert receives an equal number of tokens, solved with the auction algorithm; at test time each token is greedily sent to its highest-scoring expert.
 - The expert output is mixed into the residual stream softly, with weight the sigmoid of the token–expert affinity, so an expert can learn to specialize without any auxiliary loss.
-- In experiments with models of up to 110B parameters trained for about 2.5 days on 128 GPUs, a single BASE layer matches or exceeds the compute efficiency of sparsely-gated mixture-of-experts and Switch baselines re-implemented under the same budget, and interleaving several BASE layers improves further.
-- The trained models show a reasonably balanced assignment of tokens to experts with no balancing loss, and the assignment decisions depend often on very local context.
+- In experiments with models of up to 117B parameters trained for about 2.5 days on 128 GPUs, a single BASE layer of 44.4B parameters reaches similar compute efficiency to a re-implemented [[Sparsely-gated mixture of experts]] baseline of 52.5B parameters and a better validation perplexity than a re-implemented Switch baseline of the same size, and a separate ablation finds that interleaving three BASE layers performs best.
+- The trained model learns a reasonably balanced assignment with no balancing loss, though the paper reports that its top-1 assignment is less balanced than those of models with an explicit balancing loss and more balanced than the second expert of a [[Sparsely-gated mixture of experts]] model, and that many assignment decisions appear to depend primarily on very local syntactic information.
 
 ## Limits
 

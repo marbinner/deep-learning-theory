@@ -27,6 +27,19 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[Muon]] (optimizer) — momentum orthogonalized by Newton-Schulz iteration, for matrix parameters.
 - [[AdEMAMix]] (optimizer) — Adam with a mixture of a fast and a slow moving average of the gradient.
 - [[Schedule-free optimization]] (optimizer) — an optimizer that needs no learning-rate schedule, by averaging its iterates.
+- [[Adadelta]] (optimizer) — an adaptive method that scales each step by running averages of squared gradients and squared updates.
+- [[Adamax]] (optimizer) — the variant of Adam with the infinity norm, from the same paper.
+- [[NAdam]] (optimizer) — Adam with Nesterov momentum.
+- [[RAdam]] (optimizer) — Adam with a rectified variance term that removes the need for warmup.
+- [[AdaBelief]] (optimizer) — Adam with the variance of the gradient around its moving average in place of its second moment.
+- [[Lookahead optimizer]] (optimizer) — slow weights that move towards the fast weights of an inner optimizer every few steps.
+- [[Adan]] (optimizer) — adaptive Nesterov momentum.
+- [[Prodigy]] (optimizer) — a learning-rate-free variant of Adam that estimates the distance to the solution.
+- [[D-Adaptation]] (optimizer) — learning-rate-free methods that adapt the step to an estimate of the distance to the solution.
+- [[Yogi]] (optimizer) — Adam with an additive update of the second moment.
+- [[SM3]] (optimizer) — a memory-efficient adaptive method that keeps second moments over covers of the parameters.
+- [[Cautious optimizers]] (optimizer) — the update of an optimizer masked where its sign disagrees with the gradient.
+- [[MARS optimizer]] (optimizer) — variance reduction by scaled recursive gradient corrections on top of an adaptive method.
 
 ## Learning-rate schedules
 
@@ -40,6 +53,9 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[Cosine annealing with warm restarts]] (schedule) — cosine decay restarted at intervals.
 - [[One-cycle schedule]] (schedule) — a single cycle that raises and then lowers the learning rate.
 - [[Exponential decay]] (schedule) — the learning rate multiplied by a constant factor at each step.
+- [[Polynomial decay]] (schedule) — the learning rate decayed as a power of the remaining fraction of training.
+- [[Cyclical learning rates]] (schedule) — the learning rate swept up and down between two bounds.
+- [[Reduce on plateau]] (schedule) — the learning rate divided when the validation loss stops improving.
 
 ## Losses
 
@@ -53,3 +69,10 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[Masked language modelling]] (loss) — the likelihood of masked tokens given the rest of the sequence.
 - [[Multi-token prediction]] (loss) — predicting several future tokens at each position.
 - [[Denoising score matching]] — the loss of diffusion models: predicting the noise added to the data.
+- [[Contrastive loss]] (loss) — the pairwise loss that pulls similar pairs together and pushes dissimilar ones beyond a margin.
+- [[Knowledge distillation loss]] (loss) — the cross-entropy against the softened outputs of a teacher network.
+- [[Huber loss]] (loss) — squared for small errors and absolute for large ones.
+- [[Supervised contrastive loss]] (loss) — a contrastive loss whose positives are the examples of the same class.
+- [[VICReg loss]] (loss) — variance, invariance and covariance terms on the embeddings of two views.
+- [[Sigmoid contrastive loss]] (loss) — the pairwise sigmoid loss of SigLIP for language-image pretraining.
+- [[Unlikelihood loss]] (loss) — a penalty on the probability of tokens that should not be generated.

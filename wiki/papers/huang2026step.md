@@ -1,0 +1,244 @@
+---
+type: paper
+title: "Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters"
+authors:
+  - Ailin Huang
+  - Ang Li
+  - Aobo Kong
+  - Bin Wang
+  - Binxing Jiao
+  - Bo Dong
+  - Bojun Wang
+  - Boyu Chen
+  - Brian Li
+  - Buyun Ma
+  - Chang Su
+  - Changxin Miao
+  - Changyi Wan
+  - Chao Lou
+  - Chen Hu
+  - Chen Xu
+  - Chenfeng Yu
+  - Chengting Feng
+  - Chengyuan Yao
+  - Chunrui Han
+  - Dan Ma
+  - Dapeng Shi
+  - Daxin Jiang
+  - Dehua Ma
+  - Deshan Sun
+  - Di Qi
+  - Enle Liu
+  - Fajie Zhang
+  - Fanqi Wan
+  - Guanzhe Huang
+  - Gulin Yan
+  - Guoliang Cao
+  - Guopeng Li
+  - Han Cheng
+  - Hangyu Guo
+  - Hanshan Zhang
+  - Hao Nie
+  - Haonan Jia
+  - Haoran Lv
+  - Hebin Zhou
+  - Hekun Lv
+  - Heng Wang
+  - Heung-Yeung Shum
+  - Hongbo Huang
+  - Hongbo Peng
+  - Hongyu Zhou
+  - Hongyuan Wang
+  - Houyong Chen
+  - Huangxi Zhu
+  - Huimin Wu
+  - Huiyong Guo
+  - Jia Wang
+  - Jian Zhou
+  - Jianjian Sun
+  - Jiaoren Wu
+  - Jiaran Zhang
+  - Jiashu Lv
+  - Jiashuo Liu
+  - Jiayi Fu
+  - Jiayu Liu
+  - Jie Cheng
+  - Jie Luo
+  - Jie Yang
+  - Jie Zhou
+  - Jieyi Hou
+  - Jing Bai
+  - Jingcheng Hu
+  - Jingjing Xie
+  - Jingwei Wu
+  - Jingyang Zhang
+  - Jishi Zhou
+  - Junfeng Liu
+  - Junzhe Lin
+  - Ka Man Lo
+  - Kai Liang
+  - Kaibo Liu
+  - Kaijun Tan
+  - Kaiwen Yan
+  - Kaixiang Li
+  - Kang An
+  - Kangheng Lin
+  - Lei Yang
+  - Liang Lv
+  - Liang Zhao
+  - Liangyu Chen
+  - Lieyu Shi
+  - Liguo Tan
+  - Lin Lin
+  - Lina Chen
+  - Luck Ma
+  - Mengqiang Ren
+  - Michael Li
+  - Ming Li
+  - Mingliang Li
+  - Mingming Zhang
+  - Mingrui Chen
+  - Mitt Huang
+  - Na Wang
+  - Peng Liu
+  - Qi Han
+  - Qian Zhao
+  - Qinglin He
+  - Qinxin Du
+  - Qiuping Wu
+  - Quan Sun
+  - Rongqiu Yang
+  - Ruihang Miao
+  - Ruixin Han
+  - Ruosi Wan
+  - Ruyan Guo
+  - Shan Wang
+  - Shaoliang Pang
+  - Shaowen Yang
+  - Shengjie Fan
+  - Shijie Shang
+  - Shiliang Yang
+  - Shiwei Li
+  - Shuangshuang Tian
+  - Siqi Liu
+  - Siye Wu
+  - Siyu Chen
+  - Song Yuan
+  - Tiancheng Cao
+  - Tianchi Yue
+  - Tianhao Cheng
+  - Tianning Li
+  - Tingdan Luo
+  - Wang You
+  - Wei Ji
+  - Wei Yuan
+  - Wei Zhang
+  - Weibo Wu
+  - Weihao Xie
+  - Wen Sun
+  - Wenjin Deng
+  - Wenzhen Zheng
+  - Wuxun Xie
+  - Xiangfeng Wang
+  - Xiangwen Kong
+  - Xiangyu Liu
+  - Xiangyu Zhang
+  - Xiaobo Yang
+  - Xiaojia Liu
+  - Xiaolan Yuan
+  - Xiaoran Jiao
+  - Xiaoxiao Ren
+  - Xiaoyun Zhang
+  - Xin Li
+  - Xin Liu
+  - Xin Wu
+  - Xing Chen
+  - Xingping Yang
+  - Xinran Wang
+  - Xu Zhao
+  - Xuan He
+  - Xuanti Feng
+  - Xuedan Cai
+  - Xuqiang Zhou
+  - Yanbo Yu
+  - Yang Li
+  - Yang Xu
+  - Yanlin Lai
+  - Yanming Xu
+  - Yaoyu Wang
+  - Yeqing Shen
+  - Yibo Zhu
+  - Yichen Lv
+  - Yicheng Cao
+  - Yifeng Gong
+  - Yijing Yang
+  - Yikun Yang
+  - Yin Zhao
+  - Yingxiu Zhao
+  - Yinmin Zhang
+  - Yitong Zhang
+  - Yixuan Zhang
+  - Yiyang Chen
+  - Yongchi Zhao
+  - Yongshen Long
+  - Yongyao Wang
+  - Yousong Guan
+  - Yu Zhou
+  - Yuang Peng
+  - Yuanhao Ding
+  - Yuantao Fan
+  - Yuanwei Lu
+  - Yuanzhen Yang
+  - Yuchu Luo
+  - Yudi Zhao
+  - Yue Peng
+  - Yueqiang Lin
+  - Yufan Lu
+  - Yuling Zhao
+  - Yunzhou Ju
+  - Yurong Zhang
+  - Yusheng Li
+  - Yuxiang Yang
+  - Yuyang Chen
+  - Yuzhu Cai
+  - Zejia Weng
+  - Zetao Hong
+  - Zexi Li
+  - Zhe Xie
+  - Zheng Ge
+  - Zheng Gong
+  - Zheng Zeng
+  - Zhenyi Lu
+  - Zhewei Huang
+  - Zhichao Chang
+  - Zhiguo Huang
+  - Zhiheng Hu
+  - Zidong Yang
+  - Zili Wang
+  - Ziqi Ren
+  - Zixin Zhang
+  - Zixuan Wang
+year: 2026
+venue: "arXiv preprint, arXiv:2602.10604"
+arxiv: "2602.10604"
+url: https://arxiv.org/abs/2602.10604
+summary: The technical report of Step 3.5 Flash, StepFun's open-weight sparse mixture-of-experts language model with 196B parameters in all and 11B active per token, hybrid sliding-window attention and three multi-token-prediction heads.
+review: draft
+---
+
+The technical report of Step 3.5 Flash, StepFun's open-weight sparse mixture-of-experts language model. It describes the architecture (a 45-layer transformer with 3 dense and 42 mixture-of-experts blocks, 288 routed experts plus one shared expert per block and the top 8 active per token, a 3:1 interleaving of sliding-window and full attention with 64 query heads in the full layers and 96 in the sliding-window layers, head-wise gated attention, grouped-query attention with 8 key and value heads, zero-centred RMSNorm, RoPE and three multi-token-prediction heads), the pre-training and mid-training curriculum (17.6T tokens at 4k to 32k context and 750B tokens at 32k to 128k context, with the Muon optimizer), the stability diagnostics that the authors build for large sparse mixture-of-experts training, and the post-training recipe (supervised fine-tuning, domain-specific reinforcement learning, self-distillation into one generalist, and MIS-PO for large-scale off-policy reinforcement learning).
+
+## What it shows
+
+- The model has 45 transformer blocks, the first 3 with a dense feed-forward block and the other 42 a mixture of experts with 288 routed experts and one shared expert each, of which the top 8 routed experts act on a token; the total is 196B parameters and 11B act on a token (Sections 1 and 2.2, Table 6).
+- Its attention interleaves three sliding-window layers of window 512 with one full-attention layer, uses grouped-query attention with 8 key and value heads, raises the query heads of the sliding-window layers from 64 to 96, and multiplies each head's output by a learned input-dependent gate (Sections 2.2 and 2.3, Appendix A.1).
+- It attaches three multi-token-prediction heads, each a sliding-window attention layer and a dense feed-forward block; the three add 0.81B parameters in all, Table 6 counts 198B in total with them, and they predict the tokens at offsets 1, 2 and 3 beyond the next token (Section 2.2).
+- It is pretrained on approximately 17.6T tokens at 4k to 32k context with the Muon optimizer, weight decay 0.1, a linear warm-up and cosine decay, and mid-trained on 750B tokens at 32k to 128k context with the Muon optimizer and a learning rate warmed up over the first 3% of iterations, held constant in Mid-training Stage 1 and decayed to $7.3\times 10^{-6}$ in Stage 2 (Sections 4.2.2 and 4.2.3).
+- Its post-training starts from a unified supervised fine-tuning model, builds domain-specific expert models by reinforcement learning, distils them into one generalist by rejection sampling, and scales reinforcement learning with MIS-PO, which filters tokens and trajectories whose probability ratio falls outside a trust region instead of weighting them continuously (Sections 5.1 and 5.2).
+- On the benchmarks the report lists, it reaches 85.4% on IMO-AnswerBench, 86.4% on LiveCodeBench-v6, 88.2% on tau-squared-Bench, 69.0% on BrowseComp with context management and 51.0% on Terminal-Bench 2.0 (Section 6).
+
+## Limits
+
+- The report gives no per-layer parameter breakdown and no exact total of the released weights; its Table 6 counts 196B backbone parameters, 11B activated per token, and 198B and 13B with the three multi-token-prediction heads, while the model card states 196.81B in all.
+- The report does not name the pre-training batch size's unit, and it does not state the number of training tokens of the reinforcement-learning stage.
+- The benchmark comparisons are the authors' own runs or reproductions, except the scores marked with a dagger, which are quoted from non-official sources or independent evaluation platforms (Table 5); no independent evaluation of Step 3.5 Flash itself is included.
