@@ -1,9 +1,10 @@
 name: Citations
 
-# Every paper note is compared with the record of its arXiv identifier and its DOI, and the
-# words that a statement quotes from a paper are looked for in the text of the paper: when a
-# pull request or a push changes a paper note, a statement or the tool, and once a week in
-# any case, since records change and addresses die.
+# Paper notes are compared with the records of their arXiv identifiers and DOIs, and the words
+# that a statement quotes from a paper are looked for in the text of the paper. A pull request
+# or a push to the main branch compares the notes that it adds or changes, with the statements
+# that quote a paper note it changes; one that changes the tool or this workflow compares all
+# of them, and so does the run once a week, since records change and addresses die.
 on:
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "crates/**"
       - ".github/workflows/citations.yml"
   push:
+    branches: [main]
     paths:
       - "wiki/papers/**"
       - "wiki/results/**"
@@ -30,14 +32,52 @@ on:
 permissions:
   contents: read
 
+# A newer commit of the same pull request or branch replaces a run that has not finished.
+concurrency:
+  group: citations-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.95.0"
       - uses: Swatinem/rust-cache@v2
+      - name: Choose the notes to compare
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A pull request is checked out as its merge into the main branch, whose first parent
+          # is the main branch: the difference between the two is what the pull request changes.
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;
+            push) git fetch -q --depth=1 origin "$BEFORE" && base=$BEFORE || base= ;;
+            *) base= ;;
+          esac
+          if [ -z "$base" ] || git diff --name-only "$base" HEAD | grep -q -v '^wiki/'; then
+            echo "all" > chosen.txt
+            echo "every paper note and every quote"
+          else
+            git diff --name-only --no-renames --diff-filter=AM "$base" HEAD \
+              | grep -E '^wiki/(papers|results|definitions|assumptions|conjectures)/[^/]+\.md$' \
+              | sed -e 's|^.*/||' -e 's|\.md$||' > chosen.txt || true
+            echo "$(wc -l < chosen.txt) notes:"
+            cat chosen.txt
+          fi
       - name: Compare the paper notes with arXiv and the DOI registry, and the quotes with the papers
-        run: cargo run --locked -- verify
+        run: |
+          if [ "$(cat chosen.txt)" = all ]; then
+            cargo run --locked -- verify
+          elif [ -s chosen.txt ]; then
+            mapfile -t chosen < chosen.txt
+            cargo run --locked -- verify "${chosen[@]}"
+          else
+            echo "the change adds or changes no paper note and no statement"
+          fi
