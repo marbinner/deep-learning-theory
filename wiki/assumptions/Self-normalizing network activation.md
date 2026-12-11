@@ -42,7 +42,7 @@ for positive net inputs.
 ```
 
 > [!notation]
-> - $\varphi_{\mathrm{SELU}}$ — the scaled exponential linear unit: the activation above with the two constants of this assumption.
+> - $\varphi_{\mathrm{SELU}}$ — the scaled exponential linear unit: the activation above with the two constants of this definition.
 > - $\alpha_{\mathrm{s}}$ — the first constant of the scaled exponential linear unit: the negative branch rises from its saturation value $-\lambda_{\mathrm{s}}\alpha_{\mathrm{s}}$ to zero.
 > - $\lambda_{\mathrm{s}}$ — the second constant of the scaled exponential linear unit: the slope of its positive branch.
 > - $\alpha_{\mathrm{01}}$, $\lambda_{\mathrm{01}}$ — the values of those two constants at the fixed point of zero mean and unit variance.
@@ -54,7 +54,7 @@ The source writes this activation as `selu` and the two constants as `alpha` and
 
 ## Remarks
 
-- The assumption names the activation. It says nothing about the weights: the source's Theorem 1 needs in addition that the two weight moments of each unit lie in the intervals it states, and the initialization the paper uses is Gaussian weights with mean zero and variance $1/n$. Those are conditions on the initialization, and the statement that uses this assumption records them.
+- The assumption names the activation: it fixes the function and its two constants, and says nothing about the weights. The source's Theorem 1 restricts four variables to intervals — the mean and the variance of a layer's activations, $\mu \in [-0.1, 0.1]$ and $\nu \in [0.8, 1.5]$, and the two weight moments of a unit, $\omega_{\mathrm{w}} \in [-0.1, 0.1]$ and $\tau_{\mathrm{w}} \in [0.95, 1.1]$ — and the initialization the paper uses is Gaussian weights with mean zero and variance $1/n$. Those are conditions on the moments of the activations and of the weights, not on the activation, so this assumption does not state them; the statement that uses this assumption records them.
 - The four properties the source asks of such an activation are, in its words: negative and positive values for controlling the mean, saturation regions where the derivative approaches zero to dampen the variance when it is too large in the layer below, a slope larger than one to increase the variance when it is too small, and a continuous curve. The source says that it cannot derive an SNN from scaled or unscaled rectified linear units, sigmoid units, $\tanh$ units or leaky rectified linear units; it offers no proof that no such map exists for them.
 - This is one activation, not the general notion: [[Self-normalizing feed-forward network]] is the property, and this assumption is one activation for which the source proves that property.
 - The activation is continuous and is not a polynomial, so it meets [[Continuous activation]] and [[Non-polynomial activation]]. Its derivative is at most $\lambda_{\mathrm{s}}$ on the positive branch and strictly below $\lambda_{\mathrm{s}}\alpha_{\mathrm{s}}$ on the negative one, so it is Lipschitz continuous and meets [[Lipschitz continuous activation]]; that bound on the derivative is a computation of this wiki, and the source states no bound on it. It is bounded below, by $-\lambda_{\mathrm{s}}\alpha_{\mathrm{s}}$, and not above, but it does meet [[Activation with a linear envelope]]: it is linear above and tends to $-\lambda_{\mathrm{s}}\alpha_{\mathrm{s}}$ below, and [[matthews2018gaussian]] names the ELU and the SeLU among the nonlinearities that have the property.
