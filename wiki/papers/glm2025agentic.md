@@ -1,0 +1,26 @@
+---
+type: paper
+title: "GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models"
+authors: [GLM-4.5 Team, Aohan Zeng, Xin Lv, Qinkai Zheng, Zhenyu Hou, Bin Chen, Chengxing Xie, Cunxiang Wang, Da Yin, Hao Zeng, Jiajie Zhang, Kedong Wang, Lucen Zhong, Mingdao Liu, Rui Lu, Shulin Cao, Xiaohan Zhang, Xuancheng Huang, Yao Wei, Yean Cheng, Yifan An, Yilin Niu, Yuanhao Wen, Yushi Bai, Zhengxiao Du, Zihan Wang, Zilin Zhu, Bohan Zhang, Bosi Wen, Bowen Wu, Bowen Xu, Can Huang, Casey Zhao, Changpeng Cai, Chao Yu, Chen Li, Chendi Ge, Chenghua Huang, Chenhui Zhang, Chenxi Xu, Chenzheng Zhu, Chuang Li, Congfeng Yin, Daoyan Lin, Dayong Yang, Dazhi Jiang, Ding Ai, Erle Zhu, Fei Wang, Gengzheng Pan, Guo Wang, Hailong Sun, Haitao Li, Haiyang Li, Haiyi Hu, Hanyu Zhang, Hao Peng, Hao Tai, Haoke Zhang, Haoran Wang, Haoyu Yang, He Liu, He Zhao, Hongwei Liu, Hongxi Yan, Huan Liu, Huilong Chen, Ji Li, Jiajing Zhao, Jiamin Ren, Jian Jiao, Jiani Zhao, Jianyang Yan, Jiaqi Wang, Jiayi Gui, Jiayue Zhao, Jie Liu, Jijie Li, Jing Li, Jing Lu, Jingsen Wang, Jingwei Yuan, Jingxuan Li, Jingzhao Du, Jinhua Du, Jinxin Liu, Junkai Zhi, Junli Gao, Ke Wang, Lekang Yang, Liang Xu, Lin Fan, Lindong Wu, Lintao Ding, Lu Wang, Man Zhang, Minghao Li, Minghuan Xu, Mingming Zhao, Mingshu Zhai, Pengfan Du, Qian Dong, Shangde Lei, Shangqing Tu, Shangtong Yang, Shaoyou Lu, Shijie Li, Shuang Li, Shuang-Li, Shuxun Yang, Sibo Yi, Tianshu Yu, Wei Tian, Weihan Wang, Wenbo Yu, Weng Lam Tam, Wenjie Liang, Wentao Liu, Xiao Wang, Xiaohan Jia, Xiaotao Gu, Xiaoying Ling, Xin Wang, Xing Fan, Xingru Pan, Xinyuan Zhang, Xinze Zhang, Xiuqing Fu, Xunkai Zhang, Yabo Xu, Yandong Wu, Yida Lu, Yidong Wang, Yilin Zhou, Yiming Pan, Ying Zhang, Yingli Wang, Yingru Li, Yinpei Su, Yipeng Geng, Yitong Zhu, Yongkun Yang, Yuhang Li, Yuhao Wu, Yujiang Li, Yunan Liu, Yunqing Wang, Yuntao Li, Yuxuan Zhang, Zezhen Liu, Zhen Yang, Zhengda Zhou, Zhongpei Qiao, Zhuoer Feng, Zhuorui Liu, Zichen Zhang, Zihan Wang, Zijun Yao, Zikang Wang, Ziqiang Liu, Ziwei Chai, Zixuan Li, Zuodong Zhao, Wenguang Chen, Jidong Zhai, Bin Xu, Minlie Huang, Hongning Wang, Juanzi Li, Yuxiao Dong, Jie Tang]
+year: 2025
+venue: "arXiv preprint"
+arxiv: "2508.06471"
+summary: Introduces GLM-4.5 and GLM-4.5-Air, open-weight mixture-of-experts language models with thinking and direct-answer modes, pretrained on 23T tokens and post-trained by expert iteration and reinforcement learning.
+review: draft
+---
+
+## What it shows
+
+- GLM-4.5 is a mixture-of-experts language model with 355B total and 32B activated parameters: 3 blocks hold a dense feed-forward block and 89 a mixture of 160 routed experts, of which 8 act on a token and 1 further expert is shared, with a hidden size of 5120, a dense feed-forward width of 12288 and an expert width of 1536, 96 attention heads of dimension 128 and 8 key and value heads, grouped-query attention with partial RoPE, QK-norm, and one multi-token-prediction layer (Section 2.1, Table 1).
+- Pretraining uses 23T tokens of webpages, social media, books, papers and code in English, Chinese and other languages, in two stages, followed by mid-training on repository-level code, synthetic reasoning data and long-context agent data that raises the sequence length from 4,096 to 131,072 (Sections 2.2 and 2.3).
+- Training uses the Muon optimizer for every parameter except the embeddings, biases and RMSNorm weights, a cosine-decayed learning rate warmed up to $2.5 \times 10^{-4}$ and decayed to $2.5 \times 10^{-5}$, a batch size raised from 16M to 64M tokens over the first 500B tokens, weight decay 0.1 and no dropout (Section 2.4).
+- The mixture of experts routes with sigmoid gates and loss-free load balancing, whose bias update rate is 0.001 for the first 15T tokens and 0 afterwards, and adds a sequence-level balance loss of weight 0.0001 (Sections 2.1 and 2.4).
+- Post-training runs in two stages: expert training of reasoning, agent and general-chat models by supervised fine-tuning and reinforcement learning, then a unified training that distils the experts into one model with both thinking and direct-response modes; the RL algorithm is GRPO without the KL term (Sections 3.1 to 3.4).
+- The report gives 70.1% on TAU-Bench, 91.0% on AIME 24, 79.1% on GPQA, 72.9% on LiveCodeBench, 64.2% on SWE-bench Verified and 37.5% on Terminal-Bench for GLM-4.5 (Abstract and Section 1).
+
+## Limits
+
+- The report is a technical description of two trained models: it states no theorem and gives no guarantee, and the comparisons with other models are the report's own evaluation, not an independent benchmark.
+- The architecture section describes the blocks and the routing but not the activation function of the feed-forward blocks or the normalization beyond the RMSNorm weights that the optimizer excludes; those are read from the published configuration file and the released implementation.
+- The parameter counts are the report's: it counts the multi-token-prediction layers but not the word embeddings and the output layer, so they differ from the number of weights in the released checkpoints.
+- The account of the post-training data is qualitative: the report says that millions of samples were collected and that synthetic agentic tasks were generated, without giving their numbers.
