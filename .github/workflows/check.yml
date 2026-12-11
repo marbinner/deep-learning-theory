@@ -1,12 +1,19 @@
 name: Check
 
-# Every branch is checked when it is pushed, and every pull request when it is opened or updated.
+# Every pull request is checked when it is opened or updated, and the main branch when it is
+# pushed. A branch without a pull request is not: open one to have it checked.
 on:
   pull_request:
   push:
+    branches: [main]
 
 permissions:
   contents: read
+
+# A newer commit of the same pull request or branch replaces a run that has not finished.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
