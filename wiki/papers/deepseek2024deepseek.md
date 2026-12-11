@@ -5,21 +5,19 @@ authors: ["DeepSeek-AI", "Aixin Liu", "Bei Feng", "Bin Wang", "Bingxuan Wang", "
 year: 2024
 venue: "arXiv preprint"
 arxiv: "2405.04434"
-summary: "Introduces DeepSeek-V2, a Mixture-of-Experts language model with Multi-head Latent Attention, which compresses the keys and values into a low-rank latent vector to shrink the key-value cache, and DeepSeekMoE."
+summary: Introduces DeepSeek-V2, a 236-billion-parameter mixture-of-experts language model with multi-head latent attention, and its 15.7-billion-parameter release DeepSeek-V2-Lite.
 review: draft
 ---
 
 ## What it shows
 
-- Introduces Multi-head Latent Attention (MLA): the keys and values of every head are compressed into one low-rank latent vector, which, together with one shared positional key, is the only key-value quantity cached during generation, and the up-projections into keys and values can be absorbed into the query and output projections so that keys and values need not be computed out for attention (Section 2.1.2, Equations 9–11 and the prose after them; Appendix C restates the absorption as `W^UK` into `W^UQ` and `W^UV` into `W^O`).
-- Compresses the queries too, to reduce activation memory during training (Section 2.1.2, Equations 12–13).
-- Introduces the decoupled rotary position embedding strategy, because rotary position embedding on the compressed keys would couple the key up-projection with a position-sensitive matrix and break its absorption: additional per-head queries and one shared key carry the rotary embedding, and each head's query and key are the concatenation of the compressed part and the positional part (Section 2.1.3, Equations 14–19).
-- Reports that the key-value cache per token is `(d_c + d_h^R) l` elements, equal to grouped-query attention with only 2.25 groups, and that for DeepSeek-V2 `d_c = 4 d_h` and `d_h^R = d_h / 2` (Table 1 and Section 2.1.4).
-- Sets the architecture of DeepSeek-V2: 60 layers, hidden dimension 5120, 128 heads of per-head dimension 128, key-value compression dimension 512, query compression dimension 1536, decoupled per-head dimension 64, all feed-forward layers except the first replaced with DeepSeekMoE layers of 2 shared and 160 routed experts of 1536 intermediate width with 6 routed experts active per token, 236B total parameters and 21B activated (Section 3.1.2).
-- Reports that MLA shows better performance than multi-head attention on four hard benchmarks while requiring 14% (small MoE models) and 4% (large MoE models) of its key-value cache (Appendix D.2, Table 9).
-- Describes the pre-training of 8.1T tokens with the AdamW optimizer and a warmup-and-step-decay schedule, and the alignment of DeepSeek-V2 Chat with supervised fine-tuning and Group Relative Policy Optimization (Sections 3 and 4).
-- Releases DeepSeek-V2-Lite, a 15.7B model with 2.4B activated parameters that uses MLA without query compression (Appendix B).
+- DeepSeek-V2 is a 236B-parameter mixture-of-experts language model with 21B parameters activated per token, and it uses Multi-head Latent Attention (MLA) and DeepSeekMoE.
+- DeepSeek-V2-Lite is a smaller model with 27 layers, a hidden dimension of 2048, 16 attention heads of dimension 128, MLA with a KV compression dimension of 512 and a decoupled per-head dimension of 64, and DeepSeekMoE layers with 2 shared experts and 64 routed experts of intermediate width 1408, of which 6 act on each token.
+- DeepSeek-V2-Lite has 15.7B total parameters, 2.4B active parameters per token and a context length of 32K, and is trained from scratch on 5.7T tokens of the DeepSeek-V2 corpus.
+- DeepSeek-V2-Lite is trained with AdamW, a warmup-and-step-decay learning-rate schedule, a maximum learning rate of $4.2 \times 10^{-4}$ and a constant batch size of 4608 sequences.
+- DeepSeek-V2 is pretrained on 8.1T tokens, then aligned with supervised fine-tuning and Group Relative Policy Optimization (GRPO); the larger model extends its context from 4K to 128K with YaRN.
 
 ## Limits
 
-The paper is a technical report on one model family: it gives no theorem about the key-value cache or about the quality of the attention, and the claim that MLA is better than multi-head attention rests on ablations at two scales, two small mixture-of-experts models of about 16B total parameters trained on 1.33T tokens and two large ones of about 250B trained on 420B tokens, each pair sharing one architecture except for the attention mechanism (Appendix D.2). The paper does not report what the latent vectors themselves encode, and it gives no ablation of the decoupled rotary strategy against alternatives; it argues for it by the absorption that applying RoPE to the compressed keys would break (Section 2.1.3).
+- The report gives architectural details of DeepSeek-V2-Lite only in Appendix B, and some of its numbers differ from the published configuration file of the released weights, which this wiki prefers for the entry.
+- The report does not state the training precision, the normalization placement or the exact total of parameters beyond one decimal place in billions.
