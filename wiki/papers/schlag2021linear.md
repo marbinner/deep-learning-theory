@@ -14,8 +14,8 @@ review: draft
 - Shows the formal equivalence between linearised self-attention mechanisms and Fast Weight Programmers from the early '90s: removing the softmax from a self-attention layer makes its update the accumulation of additive outer products of keys and values, and its output a matrix-vector product, which is the fast-weight update and retrieval of a fast weight programmer.
 - Recasts linearised-softmax attention variants (element-wise feature maps, random-feature approximations) as fast weight programmers with a normalisation denominator.
 - Infers a memory-capacity limitation: because information is stored in a matrix and retrieved by matrix multiplication, storing more associations than the key space has dimensions makes retrieval interfere, and the model may enter an overcapacity regime; the argument is demonstrated on toy retrieval tasks.
-- Proposes a delta-rule-like programming instruction with a model-generated write strength, so the memory can correct the value currently paired with a key, and a deterministic parameter-free projection (DPFP) that raises the key-space dimension without random features.
-- Experiments on synthetic retrieval, WMT14 English–German translation and WikiText-103 language modelling show the delta rule beats the sum update rule, and that DPFP trades off between the simple element-wise map and random-feature approximations.
+- Proposes the delta-rule-like programming instruction of the [[DeltaNet]] layer, with a model-generated write strength, so the memory can correct the value currently paired with a key, and a deterministic parameter-free projection (DPFP) that raises the key-space dimension without random features.
+- Experiments on synthetic retrieval and WikiText-103 language modelling show the delta rule beats the sum update rule, and the WMT14 English–German translation experiment shows that DPFP outperforms both the element-wise feature map of the Linear Transformer and the random-feature approximation of the Performer when the dot-product dimension is small, a trade-off between simplicity and performance.
 
 ## Limits
 
