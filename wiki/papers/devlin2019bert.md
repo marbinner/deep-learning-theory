@@ -14,7 +14,7 @@ review: draft
 
 - Introduces BERT, a transformer encoder pre-trained on a large text corpus by masked language modelling, in which 15% of the token positions of each sequence are chosen at random and predicted from the whole context, and next-sentence prediction, and fine-tuned with one additional output layer for a range of tasks; it reports new state of the art on eleven tasks, pushing the GLUE score to 80.5% and the SQuAD v1.1 Test F1 to 93.2 (Sections 1, 3 and 4).
 - Pre-training uses Adam with learning rate 1e-4, $\beta_1 = 0.9$, $\beta_2 = 0.999$, L2 weight decay 0.01, learning rate warmup over the first 10,000 steps and linear decay of the learning rate, with a batch of 256 sequences (128,000 tokens) for 1,000,000 steps (Appendix A.2).
-- The deep bidirectional model beats the left-to-right and deep concatenation alternatives: in the ablation of Table 5, the left-to-right model without next-sentence prediction performs worse than the masked language model on all tasks, with large drops on MRPC and SQuAD (Section 4.1).
+- The deep bidirectional model beats the left-to-right alternative: in the ablation of Table 5, the left-to-right model without next-sentence prediction performs worse than the masked language model on all tasks, with large drops on MRPC and SQuAD (Section 5.1).
 
 > [!notation]
 > - $\beta_1$, $\beta_2$ — the exponential decay rates of the first and second moment estimates of [[Adam]]; the source writes them `${\beta}_{1}$` and `${\beta}_{2}$`.

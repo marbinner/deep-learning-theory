@@ -23,3 +23,4 @@ review: draft
 - The three methods extrapolate power laws fitted over a limited range of compute, and the paper notes that there is "significant uncertainty extrapolating out many orders of magnitude".
 - The fitted exponent of the parametric model (`0.46`) is below those of the other two methods, and the paper says this is a consequence of negative curvature in the frontier that the parametric fit weights more heavily.
 - The analysis assumes the loss is a power law in each of model size and tokens, and does not test whether the exponents change at larger scale.
+- The title above is the arXiv record's; the NeurIPS 2022 proceedings list the paper as "An empirical analysis of compute-optimal large language model training" (Advances in Neural Information Processing Systems 35, pages 30016-30030), with the author spellings Thomas Hennigan, Katherine Millican, Karén Simonyan and Jack Rae.

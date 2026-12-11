@@ -35,6 +35,10 @@ Expressivity asks what a network *can* compute, leaving aside whether training f
 - [[Expressivity of graph neural networks]] — message passing distinguishes graphs no better than the Weisfeiler-Leman test.
 - [[Universality of invariant and equivariant networks]] — which symmetric functions an architecture that respects a symmetry can represent.
 - [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
+- [[Expressivity of state space models]] — what linear recurrences and state space models can and cannot compute, compared with attention.
+- [[Looped transformers]] — transformers that apply the same block repeatedly, and the algorithms they can express.
+- [[Approximation theory of convolutional networks]] — approximation rates of convolutional networks and the functions they represent efficiently.
+- [[Expressivity of mixture of experts]] — what sparsely gated mixtures of experts can represent that dense networks of the same compute cannot.
 
 ## From representable to learnable
 
