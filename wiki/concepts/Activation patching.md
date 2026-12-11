@@ -1,7 +1,6 @@
 ---
 type: concept
 summary: "A causal intervention that restores one component's activation from a clean run into a corrupted run, to locate the components a behaviour depends on."
-aliases: [Causal tracing, Interchange intervention]
 home: "[[Interpretability]]"
 prerequisites: ["[[Circuit]]", "[[Transformers]]"]
 frameworks: []
