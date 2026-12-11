@@ -40,7 +40,7 @@ review: draft
 
 ## What it shows
 
-- Truncating a chain of thought at each sentence and asking for the answer, and separately inserting a model-generated mistake and continuing the chain, measure how much the answer depends on the chain. The dependence varies widely across eight multiple-choice tasks: on ARC Easy, ARC Challenge and OpenBookQA the chain changes the final answer less than 10% of the time, while on AQuA it changes it more than 60% of the time (Section 2.3.1, Table 2).
+- Truncating a chain of thought at each sentence and asking for the answer, and separately inserting a model-generated mistake and continuing the chain, measure how much the answer depends on the chain. The dependence varies widely across eight multiple-choice tasks: on [[AI2 Reasoning Challenge|ARC]] Easy, ARC Challenge and OpenBookQA the chain changes the final answer less than 10% of the time, while on AQuA it changes it more than 60% of the time (Section 2.3.1, Table 2).
 - Replacing the chain of thought with uninformative filler tokens (" …") gives no accuracy gain, and paraphrasing the chain leaves accuracy close to that of the original chain, which is evidence against the hypotheses that extra test-time computation or phrasing-encoded information carry the gain (Sections 2.5.1 and 2.6.1).
 - On seven of eight tasks, a 13B-parameter model changes its answer after chain of thought more often than a 175B-parameter model does, and on synthetic addition tasks the chance of giving the same answer with and without the chain, which the paper reads as post-hoc reasoning, rises with model size and with easier tasks (Section 3, Figures 7 and 8).
 
