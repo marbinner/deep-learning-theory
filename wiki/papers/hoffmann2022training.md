@@ -1,6 +1,6 @@
 ---
 type: paper
-title: "Training compute-optimal large language models"
+title: "Training Compute-Optimal Large Language Models"
 authors: [Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza Rutherford, Diego de Las Casas, Lisa Anne Hendricks, Johannes Welbl, Aidan Clark, Tom Hennigan, Eric Noland, Katie Millican, George van den Driessche, Bogdan Damoc, Aurelia Guy, Simon Osindero, Karen Simonyan, Erich Elsen, Jack W. Rae, Oriol Vinyals, Laurent Sifre]
 year: 2022
 venue: "Advances in Neural Information Processing Systems 35 (NeurIPS 2022)"
