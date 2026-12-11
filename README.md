@@ -88,7 +88,7 @@ crates/
   dlt-search/          the search: the same in the command-line tool and in the reader's browser
   dlt-web/             the figures, the graph's layout and the search compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool
-.github/               the checks on every branch and pull request, the deployment from main,
+.github/               the checks on every pull request and on main, the deployment from main,
                        the template of a pull request, and who reviews changes to the rules
 ```
 
