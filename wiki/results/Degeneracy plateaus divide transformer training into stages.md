@@ -1,12 +1,12 @@
 ---
 type: result
-summary: A two-layer attention-only transformer trained on next-token prediction from the Pile develops five stages, divided at plateaus of the estimated local learning coefficient, and each boundary coincides with an interpretable change.
+summary: A two-layer attention-only transformer trained on next-token prediction from the Pile develops five stages, divided at plateaus of the estimated local learning coefficient; most boundaries coincide with an interpretable change.
 rigor: empirical
 provenance: published
 source: "[[hoogland2024loss]]"
 locator: "Sections 5 and 6"
 about: ["[[Abrupt transitions in training]]", "[[Grokking]]"]
-unreported: [data, target, algorithm]
+unreported: [initialization]
 review: draft
 ---
 
@@ -24,7 +24,7 @@ Plateaus in LLC estimates (Figures 1(a) and 1(a)) reveal five developmental stag
 
 ## Method
 
-The model is a two-layer attention-only transformer with a residual stream of $256$ dimensions, eight attention heads per layer, a learnable Shortformer positional embedding and layer normalization, $3{,}355{,}016$ parameters in total. Training uses weight decay, no dropout and no learning-rate scheduler, on a single epoch over $50{,}000$ steps of about $5$ billion tokens: a resampled subset of the DSIR-filtered Pile, with a batch of $100$ sequences of length $1024$. The local learning coefficient is estimated at checkpoints with stochastic-gradient Langevin dynamics, following the estimator of Lau et al. (2025): $20$ independent chains of $200$ steps, lightly smoothed with a Gaussian process, and stage boundaries are taken as local minima of the absolute derivative of the smoothed curve that fall below a small threshold. The same stage division arises for independent training runs (Section B.4), and a one-layer attention-only transformer shows a similar division, with the bigram stage ending at the same checkpoint (Appendix E). The behavioural and structural metrics are defined in Appendix C.
+The model is a two-layer attention-only transformer with a residual stream of $256$ dimensions, eight attention heads per layer, a learnable Shortformer positional embedding and layer normalization, $3{,}355{,}016$ parameters in total. Training uses AdamW with learning rate $0.001$ and weight decay $0.05$, no dropout and no learning-rate scheduler, on a single epoch over $50{,}000$ steps of about $5$ billion tokens: a resampled subset of the DSIR-filtered Pile, with a batch of $100$ sequences of length $1024$ and the empirical cross-entropy loss to the true next token. The local learning coefficient is estimated at checkpoints with stochastic-gradient Langevin dynamics, following the estimator of Lau et al. (2025): $20$ independent chains of $200$ steps, lightly smoothed with a Gaussian process, and stage boundaries are taken as local minima of the absolute derivative of the smoothed curve that fall below a small threshold. The checkpoints are not local minima of the population loss, where the local learning coefficient is defined; the paper applies the estimator throughout training and reports stable estimates with sufficiently strong localization (Sections 4 and A.7). Similar stage divisions arise in five independent training runs, which show stages LM1 to LM4 in each seed and subdivide LM5 in three of the five (Section B.4); a one-layer attention-only transformer reaches the same bigram, positional-embedding and $n$-gram developments at the same checkpoint of $900$ steps, though at its second rather than its first stage boundary (Appendix E). The behavioural and structural metrics are defined in Appendix C.
 
 ## Remarks
 
