@@ -18,4 +18,4 @@ The model's attention uses the [[Rotary position embedding|rotary position embed
 
 - The condition restricts the architecture: it fixes which positional encoding the attention layers carry, and says nothing about the data, the target or the training.
 - It does not say what the base is: the sources that vary it treat the base as a knob, and [[liu2023scaling]] states its theorems for a base that is fixed during fine-tuning, while the bound of [[xiong2023effective]] compares two embeddings at a fixed adjusted base and says nothing about training.
-- The original rotary paper of Su et al. is not cited here; its arXiv record could not be opened (see the pull request description). The definition and the fixed base are quoted from [[chen2023extending]], which describes the encoding as the one LLaMA uses.
+- The definition is [[RoPE]], quoted from [[su2024roformer]]; the fixed base is the one [[chen2023extending]] describes as the encoding of LLaMA.

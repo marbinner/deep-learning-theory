@@ -8,7 +8,7 @@ locator: "Section 4.1"
 review: draft
 ---
 
-**MSCOCO** is the Microsoft Common Objects in Context dataset, used here for image captioning: a set of images, each with five captions that describe it. In the experiments of [[bengio2015scheduled]] the training set is 75,000 images and the development set is 5,000 further images, and the task is to generate a caption of an image, so the definition fixes the data and the target together. The input is an image, encoded by a pretrained convolutional network, and the target is a sequence of words.
+**MSCOCO** is the [[COCO|Microsoft Common Objects in Context]] dataset, used here for image captioning: a set of images, each with five captions that describe it. In the experiments of [[bengio2015scheduled]] the training set is 75,000 images and the development set is 5,000 further images, and the task is to generate a caption of an image, so the definition fixes the data and the target together. The input is an image, encoded by a pretrained convolutional network, and the target is a sequence of words.
 
 ```quote
 We used the MSCOCO dataset from [19] to train our model. We trained on 75k images and report results on a separate development set of 5k additional images. Each image in the corpus has 5 different captions, so the training procedure picks one at random, creates a mini-batch of examples, and optimizes the objective function defined in (4).
