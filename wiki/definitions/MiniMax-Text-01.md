@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "MiniMax's open-weight hybrid-attention mixture-of-experts language model of January 2025, with 456 billion parameters of which 45.9 billion act on each token and a context window of one million tokens in training."
 axis: architecture
-source: "[[minimax2025lightning]]"
+source: "[[minimax2025minimax]]"
 locator: "Section 2"
 # Release
 developer: MiniMax
