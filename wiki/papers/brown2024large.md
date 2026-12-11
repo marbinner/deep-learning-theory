@@ -11,10 +11,10 @@ review: draft
 
 ## What it shows
 
-- Across five pass-fail tasks coverage grows with the number of samples, which are drawn independently at positive temperature (Section 5, Appendix A); on MATH and CodeContests the models span 70 million to 70 billion parameters (Section 2.2).
+- Across five pass-fail tasks coverage grows with the number of samples, which are drawn independently at positive temperature (Section 2, Section 5, Appendix A); on MATH and CodeContests the models span 70 million to 70 billion parameters (Section 2.2).
 - The coverage curve is often close to log-linear over four orders of magnitude, from 1 to 10,000 samples, and is fitted by an exponentiated power law, in which the coverage is the exponential of a constant times a power of the number of samples (Section 3.1, Equation 3).
-- Where answers can be checked automatically, higher coverage becomes a higher solve rate: on SWE-bench Lite, 250 samples from DeepSeek-Coder-V2-Instruct solve 56% of issues against 15.9% for one sample (Section 2.1).
-- Where they cannot, majority voting and reward-model selection plateau around 100 samples while coverage keeps rising: on MATH with Llama-3-8B-Instruct, coverage rises from 82.9% to 98.44% between 100 and 10,000 samples while selection rises from 40.50% to 41.41% (Section 4.1).
+- Where answers can be checked automatically, higher coverage becomes a higher solve rate: on SWE-bench Lite, 250 samples from [[DeepSeek-Coder-V2|DeepSeek-Coder-V2-Instruct]] solve 56% of issues against 15.9% for one sample (Section 2.1).
+- Where they cannot, majority voting and reward-model selection plateau around 100 samples while coverage keeps rising: on MATH with Llama-3-8B-Instruct, coverage rises from 82.9% to 98.44% between 100 and 10,000 samples while selection rises from 40.50% to 41.41% (Introduction, Section 4.1).
 
 ## Limits
 
