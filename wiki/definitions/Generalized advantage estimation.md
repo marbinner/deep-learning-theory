@@ -11,9 +11,7 @@ approach: policy-gradient
 on-policy: true
 value-function: true
 world-model: false
-trust-region: none
 baseline: critic
-action-space: continuous
 review: draft
 ---
 
@@ -59,5 +57,6 @@ $\displaystyle=\sum_{l=0}^{\infty}(\gamma\lambda)^{l}\delta^{V}_{t+l}$
 ## Remarks
 
 - The source writes the policy as `π` and the probability of an action under it as `π_θ(a_t | s_t)`; this note does not write the policy, because $\pi$ is the wiki's circle constant. It writes the source's `λ` as $\kappa$, because $\lambda$ is the strength of a penalty in the wiki's notation, and it keeps the source's `V` and `δ` as $V$ and $\delta^V$.
+- The source states no action space the estimator serves and no trust region of its own: the estimator is defined for any policy gradient (Equation 9), the experiments are on continuous control tasks, and the algorithm of Section 6.1 optimizes the policy by [[Trust region policy optimization]], whose update solves a constrained problem; the properties `action-space` and `trust-region` are therefore left empty, recording what the source states and nothing more.
 - The estimator is defined for an undiscounted objective, in which the discount is an algorithm parameter that trades bias against variance and is no part of the problem; the source notes that a discounted problem can be handled as an instance of the undiscounted one by absorbing the discount factor into the reward (Section 2).
-- The source uses the estimator with trust region policy optimization and fits the value function within a trust region, and says that generalized advantage estimation can be used with a variety of policy-gradient methods (Section 6.1).
+- The source fits the value function within a trust region whose constraint bounds the average squared change of the value function's predictions, scaled by the mean squared error of the old value function on the batch (Equation 29), and says that this is equivalent to bounding the average KL divergence between the two value functions taken as conditional Gaussians of that variance; it solves the problem by conjugate gradients on the equivalent quadratic program in the parameters, whose constraint bounds the change in the parameters under the Gauss–Newton matrix (Equation 30) (Section 5). It says that generalized advantage estimation can be used with a variety of policy-gradient methods, while its own experiments perform the policy updates with [[Trust region policy optimization]] (Section 6.1).
