@@ -38,7 +38,7 @@ optimizer: "[[AdEMAMix]]"
 schedule: "[[Warmup-stable-decay]]"
 batch-size: 8.4M to 16.8M tokens
 precision: bf16
-multi-token-prediction: false
+multi-token-prediction:
 data: FineWeb-2 and English web crawls, DCLM-Edu, StarCoderData, FineMath and MegaMath, in 1811 languages
 review: draft
 ---
@@ -61,7 +61,7 @@ Overview. The Apertus architecture is a dense decoder-only Transformer (Vaswani 
 ## Remarks
 
 - The numbers of the architecture are those of the configuration file of the released weights. It agrees with Table 1 of the report on the depth, the width, the feed-forward width, the query and key-value heads and the context length, and it gives the vocabulary of 131,072 tokens and the untied input and output embeddings, which Table 1 does not list.
-- The model has no routed experts: the feed-forward block of every layer is dense, and the report says that sparsely gated mixture-of-experts layers were considered but not used. Every parameter therefore acts on every token, and the entry leaves `active-parameters` to the 70 billion of `parameters` rather than repeat it.
+- The report describes the model as a dense decoder-only Transformer and says that sparsely-gated Mixture-of-Experts layers of [[Sparsely-gated mixture of experts]] were investigated but not derisked in time for pretraining.
 - The report gives no head dimension; the configuration's width of 8192 over 64 query heads gives 128.
 - The report writes the activation as `xIELU(x)` with `α_p` and `α_n` for the two scalars, and the long-context extension raises the rotary base from 500,000 to 12,000,000 with an NTK-aware scaling factor of 8.
-- The report gives 70 billion parameters; the model card of the released weights counts 71 billion, and the configuration gives about 70.6 billion, the feed-forward block of an ungated activation having two matrices where a gated one has three.
+- The report gives 70 billion parameters and the safetensors index of the released weights counts 70,599,864,480, about 70.6 billion, which is what `parameters` records; the model card gives no parameter count beyond the name.
