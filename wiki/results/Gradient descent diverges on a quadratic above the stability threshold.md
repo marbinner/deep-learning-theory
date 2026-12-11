@@ -6,7 +6,10 @@ kind: proposition
 provenance: published
 source: "[[cohen2021gradient]]"
 locator: "Appendix B, Proposition 1"
+assumes: ["[[Quadratic model of training (definition)]]", "[[Gradient descent (definition)]]"]
+independent-of: ["data", "target", "architecture", "initialization", "regime"]
 about: ["[[Edge of stability]]"]
+models: ["[[Quadratic models of training]]"]
 review: draft
 ---
 

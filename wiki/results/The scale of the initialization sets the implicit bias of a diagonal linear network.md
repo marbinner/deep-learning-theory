@@ -21,18 +21,17 @@ where the regularizer
 
 $$Q_\alpha(c) = \alpha^2 \sum_{i=1}^{d} q\!\bigl(c_i / \alpha^2\bigr), \qquad q(z) = \int_0^z \operatorname{arcsinh}(\xi/2)\, \mathrm{d}\xi$$
 
-It interpolates between the two norms: as $\alpha \to \infty$, $Q_\alpha$ is proportional to the squared $\ell_2$ norm, and as $\alpha \to 0$, $Q_\alpha(c)/\log(1/\alpha^2)$ converges to the $\ell_1$ norm. Moreover, for every $0 < \zeta < d$, a polynomially large $\alpha$ makes $\lVert c^\infty_\alpha \rVert_2^2$ within a factor $1 + \zeta$ of $\lVert \beta_{\ell_2}^\star \rVert_2^2$, while an exponentially small $\alpha$ suffices for $\lVert c^\infty_\alpha \rVert_1$ within the same factor, and is necessary for $Q_\alpha$ to be proportional to the $\ell_1$ norm, so that for certain problems it must be exponentially small.
+It interpolates between the two norms: as $\alpha \to \infty$, $Q_\alpha$ is proportional to the squared $\ell_2$ norm, and as $\alpha \to 0$, $Q_\alpha(c)/\log(1/\alpha^2)$ converges to the $\ell_1$ norm. Moreover, for every $0 < \zeta < d$, a polynomially large $\alpha$ makes $\lVert c^\infty_\alpha \rVert_2^2$ within a factor $1 + \zeta$ of $\lVert \beta_{\ell_2}^\star \rVert_2^2$, while an exponentially small $\alpha$ suffices for $\lVert c^\infty_\alpha \rVert_1$ within the same factor. An exponentially small $\alpha$ is also necessary for $Q_\alpha$ to be proportional to the $\ell_1$ norm for every unit vector at once, which the source notes indicates that $\alpha$ must be exponentially small to approximate the $\ell_1$ solution for certain problems.
 
-The scale of the initialization selects the interpolant that training reaches: the large-scale limit is the kernel solution, the minimum norm of the reproducing kernel Hilbert space of the initial kernel, and the small-scale limit is a sparse solution that no kernel's norm selects.
+The scale of the initialization selects the interpolant that training reaches. At this initialization the tangent kernel is a scaling of the inner-product kernel, so the large-scale limit is the minimum-$\ell_2$-norm interpolant, the minimum-norm solution of the reproducing kernel Hilbert space of that kernel, while the small-scale limit is the minimum-$\ell_1$-norm interpolant, a norm that no kernel's reproducing kernel Hilbert space selects.
 
 > [!notation]
 > - $\alpha$ — the scale of the output: the factor by which the output of the model is multiplied before the loss is applied.
-> - $Q_\alpha$ — the regularizer that the gradient flow limit minimizes, at depth $D$ and scale $\alpha$.
-> - $q$ — the coordinate function of the regularizer at depth $D$, a function of one variable.
+> - $q$ — the coordinate function of the regularizer $Q_\alpha$, a function of one variable.
 > - $z$ — the argument of $q$: the coefficient $c_i$ divided by $\alpha^2$.
 > - $\xi$ — the dummy variable of the integral that defines $q$.
 > - $\operatorname{arcsinh}$ — the inverse hyperbolic sine.
-> - $c^\infty_\alpha$ — the limit of the gradient flow at scale $\alpha$ and depth $D$, written in the coefficients of the linear predictor.
+> - $c^\infty_\alpha$ — the limit of the gradient flow at scale $\alpha$, written in the coefficients of the linear predictor.
 > - $\zeta$ — the accuracy that the finite-scale bounds guarantee.
 > - $r^\star$ — the number of nonzero entries of the target coefficient vector.
 > - $\beta_{\ell_2}^\star$ — the minimum $\ell_2$-norm interpolant, the solution the kernel regime reaches.

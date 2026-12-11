@@ -5,6 +5,7 @@ summary: The training objective lies above a quadratic around every point, with 
 axis: objective
 source: "[[rotaru2024exact]]"
 locator: "Section 1.1, Definition 1.1"
+implies: ["[[Polyak-Lojasiewicz condition (definition)]]"]
 review: draft
 ---
 

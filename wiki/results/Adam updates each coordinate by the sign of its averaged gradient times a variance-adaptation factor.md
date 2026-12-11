@@ -4,7 +4,7 @@ summary: The update direction of Adam factors, in every coordinate, into the sig
 rigor: proved
 kind: lemma
 provenance: published
-source: "[[balles2017dissecting]]"
+source: "[[balles2018dissecting]]"
 locator: "Section 1.1, Eq. (7)"
 about: ["[[Adaptive gradient methods]]"]
 uses: ["[[Adam]]", "[[Sign descent (definition)]]"]
@@ -14,7 +14,7 @@ shows: ["[[Implicit bias]]"]
 review: draft
 ---
 
-[[balles2017dissecting]] show that the update of [[Adam]] is, in every coordinate, the product of the [[Sign descent (definition)|sign]] of its averaged gradient and a factor that depends only on the relative variance of the coordinate. Writing $\mu_t$ for the running average of the gradient and $\nu_t$ for the running average of its entrywise square, as in [[Adam]], and ignoring the constant $\xi$ in the denominator,
+[[balles2018dissecting]] show that the update of [[Adam]] is, in every coordinate, the product of the [[Sign descent (definition)|sign]] of its averaged gradient and a factor that depends only on the relative variance of the coordinate. Writing $\mu_t$ for the running average of the gradient and $\nu_t$ for the running average of its entrywise square, as in [[Adam]], and ignoring the constant $\xi$ in the denominator,
 
 $$\frac{\mu_t}{\sqrt{\nu_t}} = \sqrt{\frac{1}{1 + \hat\eta_t^2}} \odot \operatorname{sign}(\mu_t), \qquad \hat\eta_t^2 := \frac{\nu_t - \mu_t^2}{\mu_t^2},$$
 
@@ -38,5 +38,5 @@ The source derives it in Section 1.1, Eq. (7), by dividing the numerator and the
 ## Remarks
 
 - The source writes the averages `m_t` and `v_t`, the relative standard deviation `\hat{\eta}` and the factor `\gamma`; this wiki writes $\mu_t$, $\nu_t$ as in [[Adam]] and declares $\hat\eta_t$ and $\gamma_t$ here.
-- The factorization is an algebraic identity, not a claim that the factor is the best choice: [[balles2017dissecting]] show in their Lemma 1 that the factor minimizing the expected squared distance to the true update direction is $(1+\varepsilon_i^2)^{-1}$ for a stochastic gradient and $2\rho_i - 1$ for the sign of one, where $\rho_i$ is the probability that the sign of the stochastic gradient in coordinate $i$ has the correct sign; under a Gaussian assumption the optimal sign factor is $\operatorname{erf}[(\sqrt{2}\varepsilon_i)^{-1}]$, and the source notes that Adam's $(1+\varepsilon_i^2)^{-1/2}$ closely approximates that expression, so Adam is an approximate realization of the optimal scheme for the sign, with the caveat that it applies the factor to the sign of the averaged gradient rather than to the sign of a single stochastic gradient.
+- The factorization is an algebraic identity, not a claim that the factor is the best choice: [[balles2018dissecting]] show in their Lemma 1 that the factor minimizing the expected squared distance to the true update direction is $(1+\varepsilon_i^2)^{-1}$ for a stochastic gradient and $2\rho_i - 1$ for the sign of one, where $\rho_i$ is the probability that the sign of the stochastic gradient in coordinate $i$ has the correct sign; under a Gaussian assumption the optimal sign factor is $\operatorname{erf}[(\sqrt{2}\varepsilon_i)^{-1}]$, and the source notes that Adam's $(1+\varepsilon_i^2)^{-1/2}$ closely approximates that expression, so Adam is an approximate realization of the optimal scheme for the sign, with the caveat that it applies the factor to the sign of the averaged gradient rather than to the sign of a single stochastic gradient.
 - The two aspects it separates are compared experimentally in the source: on its four problems the sign aspect dominates, and its usefulness is problem-dependent.

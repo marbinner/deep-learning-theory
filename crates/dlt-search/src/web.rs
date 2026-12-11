@@ -37,6 +37,22 @@ pub fn respond(request: &str) -> Result<String, String> {
     }
 }
 
+/// The addresses of what a search finds, the best first, once the index has been handed over:
+/// for a page that shows what is found in a way of its own, as the graph of all pages does.
+pub fn addresses(query: &str, limit: usize) -> Option<Vec<String>> {
+    INDEX.with(|held| {
+        let held = held.borrow();
+        let index = held.as_ref()?;
+        let options = Options {
+            group: None,
+            key: None,
+            limit,
+        };
+        let found = index.search(query, &options);
+        Some(found.hits.iter().map(|hit| index.docs[hit.doc].address.clone()).collect())
+    })
+}
+
 /// What a `find` asks for.
 struct Asked<'a> {
     query: &'a str,
@@ -313,6 +329,15 @@ mod tests {
         ];
         let text = Index::build(entries).to_text();
         assert_eq!(respond(&format!("load\n{text}")), Ok("3".to_string()));
+    }
+
+    #[test]
+    fn a_page_that_shows_pages_its_own_way_is_told_their_addresses() {
+        load();
+        assert_eq!(addresses("ntk", 5), Some(vec!["wiki/neural-tangent-kernel/".to_string()]));
+        assert_eq!(addresses("overfitting", 1).map(|found| found.len()), Some(1));
+        // Before the index is handed over there is nothing to ask.
+        std::thread::spawn(|| assert_eq!(addresses("ntk", 5), None)).join().unwrap();
     }
 
     #[test]

@@ -1,0 +1,61 @@
+---
+type: concept
+summary: "Information from distant nodes is compressed through bottlenecks in the graph."
+home: "[[Architectures]]"
+prerequisites: ["[[Message-passing GNN]]", "[[Oversquashing (definition)]]"]
+frameworks: []
+models: []
+explains: []
+status: partial
+review: draft
+---
+
+> [!claim]
+> On a graph that branches, the number of nodes within $r$ hops of a node grows exponentially with $r$, so the features of all of them must be compressed into the fixed-size vector a node carries, and the messages that reach the node are distorted summaries in which the information of distant nodes is lost; this is [[Oversquashing (definition)|over-squashing]], which [[alon2021bottleneck]] propose as the explanation for why a [[Message-passing GNN|message-passing]] GNN of [[Graph neural networks]] struggles to fit a task whose answer depends on the interaction of nodes at a distance.
+
+**Oversquashing** is a failure mode of message-passing graph neural networks on tasks with long-range dependencies. A [[Message-passing GNN|message-passing]] network updates each node from its neighbors, layer by layer, so after $r$ layers a node holds a summary of its $r$-hop neighborhood. When the graph branches, that neighborhood has exponentially many nodes, and the summary is a fixed-size vector: the network must squeeze an exponentially growing amount of information into a constant number of entries, and the messages of distant nodes arrive distorted or not at all. [[alon2021bottleneck]] named the phenomenon and the structural properties of the graph that cause it *bottlenecks*; [[topping2022understanding]] gave it its first precise description, through the sensitivity of a node's representation to a distant feature, and traced it to bottlenecks through a combinatorial curvature of the graph's edges. The property is defined at [[Oversquashing (definition)]]; this page collects the results that explain it and the evidence for it, and states what is still open.
+
+## Intuition
+
+The mechanism is a squeeze. Take a node $v$ and let the graph grow outward: at each hop the number of nodes it can reach multiplies, so the number of nodes within $r$ hops of $v$ grows exponentially in $r$ on any graph that branches. A message-passing network carries one fixed-size feature vector per node, so the $r$-layer representation of $v$ must be a single vector no matter how many nodes contributed to it. The information of the exponentially many nodes in the receptive field is compressed into that vector, and the compression is lossy: [[alon2021bottleneck]] report that the bottleneck prevented the models from distinguishing between different training examples, even after they were observed tens of thousands of times, and that the messages that would carry the distant information to $v$ are summaries in which it is lost. [[alon2021bottleneck]] state it as the receptive field growing exponentially with the number of layers, so that an exponentially growing amount of information is squashed into a fixed-length vector and crucial messages fail to reach their distant destinations.
+
+Two things are not the cause. **Under-reaching** is a node simply not seeing nodes farther than its number of layers; over-squashing can occur even when every distant node is reachable, as [[alon2021bottleneck]] show on QM9, whose graph diameters are below the number of layers for at least $90\%$ of the examples, so the distant nodes are in range and the information is still lost. **Oversmoothing** is the collapse of the features of different nodes towards one another as layers stack ([[Oversmoothing (definition)]]); the two occur in different kinds of problems, and [[alon2021bottleneck]] give a tree on which over-squashing occurs with no oversmoothing, and a triangle on which the reverse holds.
+
+## The smallest model that shows it
+
+The smallest setting that shows the squeeze is the synthetic problem of [[alon2021bottleneck]], Tree-NeighborsMatch. The input is a binary tree of depth $r$ rooted at the target node: the root is the node whose label is to be predicted, the $2^r$ leaves at depth $r$ each carry a one-hot label and a count, and the internal nodes carry a learned vector. The target node's label is a function of the leaves' labels, so the task has problem radius $r$: to answer it, the network must carry information from the leaves, which are $r$ hops away, up to the root. As $r$ grows the number of leaves grows as $2^r$, and the fixed-size vector at the root must summarize all of them.
+
+The result is that the squeeze bites at a small radius. [[Message-passing GNN|message-passing]] GNNs fit the training data perfectly up to $r = 3$, and from $r = 4$ the graph convolutional network (GCN) and the Graph Isomorphism Network (GIN) stop fitting, with the training accuracy of GCN at $r = 4$ near seventy percent; at $r = 5$ all four architectures tested — GCN, GIN, the graph attention network (GAT) and the gated graph neural network (GGNN) — fail to fit the data perfectly, even after the examples were seen tens of thousands of times. GAT reaches perfect accuracy at $r = 4$, one radius further than GCN and GIN, which aggregate all neighbors before combining them with the node's own representation: the source attributes this to GAT weighting the incoming messages by the target's own representation, so that at the last layer it absorbs only the relevant incoming edge and compresses only half of the leaves into one vector, and expects the architectures that compress only half of the information to succeed at a radius larger by one. For GGNN the source offers only a hypothesis, following Levy et al. (2018), that its GRU cell filters incoming edges as GAT does but as element-wise attention. A control that keeps the long range but removes the growing compression — a tree of depth $2$ whose branching root is joined to a chain of length up to $6$, with the target at the far end of the chain, so the leaves stay far from the target — lets every architecture fit the data to close to one hundred percent at every distance, which is what reads the failure as over-squashing rather than under-reaching.
+
+## Formal statement
+
+The property is defined at [[Oversquashing (definition)]], and the first precise description of it is a bound on how much a node's representation depends on a distant feature. [[topping2022understanding]] bound that dependence by a power of the normalized augmented adjacency of the graph: with [[Bounded-derivative message and update functions|bounded-derivative]] message and update functions, the sensitivity of the representation of a node to the feature of a node at distance $r+1$ is at most a power of the adjacency, and on a binary tree that power decays exponentially in the distance.
+
+![[The dependence on a distant feature decays with a power of the adjacency]]
+
+The bound says where the squeeze is worst: on a graph that branches, the adjacency power is small between distant nodes, so the dependence decays. The same source traces the decay to the geometry of the graph through a combinatorial curvature. The Balanced Forman curvature of an edge is negative when the edge acts as a bridge between the one-hop neighborhoods of its endpoints, and [[topping2022understanding]] prove that an edge whose curvature is negatively curved enough forces the representations of many nodes two hops away to depend only weakly on the feature at one endpoint: negatively curved edges are where over-squashing is born.
+
+![[Negatively curved edges cause over-squashing]]
+
+The curvature is a property of the input graph alone, so the curvature theorem bounds, before any network is trained, how weakly the representations of the nodes two hops from a negatively curved edge depend on the feature at one endpoint; the source reads this as showing that negatively curved edges are the ones causing bottlenecks, conditional on the task having long-range dependencies. The evidence that the mechanism is the one that bites in practice is the two interventions below: relieving the squeeze by making the last layer fully adjacent, and relieving it by rewiring the negatively curved edges.
+
+![[Breaking the graph bottleneck with a fully-adjacent layer improves long-range benchmarks]]
+
+![[Graph rewiring by curvature improves node classification and preserves the graph]]
+
+## Evidence and limits
+
+The evidence is of three kinds, and each has a limit the source states.
+
+The controlled problem of [[alon2021bottleneck]] is synthetic by design: the leaf labels are counts, not features from a real graph, and the source designed the problem to control the problem radius, and calls it contrived but resembling real-world problems. The finding is an observation on that problem at the sizes tried, not a theorem: it says the models as trained failed to fit, which the source reads as over-squashing because the control that removes the compression returns the fit. The same paper derives a combinatorial lower bound on the hidden size for fitting the problem perfectly — the number of label assignments of the exponentially many leaves must fit in the number of distinguishable states of the node vector — but it is a counting argument over floating-point states, not a training guarantee, and the source says the empirical minimum is higher than the combinatorial one because gradient descent is not guaranteed to find a storing solution.
+
+The fully-adjacent intervention of [[alon2021bottleneck]] is an observation on four real but heterogeneous benchmarks — QM9, ENZYMES, NCI1 and VarMisuse — on models tuned by previous work. The gain of a single intervention, making the last layer fully adjacent, measures how much over-squashing was leaving on the table, not how well a fully-adjacent last layer can be tuned to be; the source says the layer is "a simple solution" whose purpose is to show the problem is prevalent, not to be the best fix. The diameter argument that rules out reachability is made on QM9 only.
+
+The curvature results of [[topping2022understanding]] are theorems, but they hold for simple, unweighted, connected graphs and message-passing networks with bounded-derivative message and update functions, and the source says its results "do not currently extend to multi-graphs" and that its methodology is "agnostic to information beyond the graph topology, such as node features". The curvature is a property of the input graph alone, so the theory says nothing about how the weights of a trained network shape the bottleneck, and the bound of the curvature theorem is an average over a set of nodes whose size depends on a constant, not a per-edge statement. The rewiring experiment is on nine semi-supervised node-classification datasets with a graph convolutional base model and per-dataset tuned hyperparameters, and the improvement over the diffusion-based rewiring is a "matches or outperforms on most datasets", not a win on all.
+
+## Relation to other ideas
+
+- [[Graph neural networks]] is the architecture this failure belongs to. The page states what the architecture is and the theory specific to it; the companion failure on that page, the collapse of node features as layers stack, is [[Oversmoothing (definition)|oversmoothing]], defined at [[Oversmoothing (definition)]], and the two are distinct: [[alon2021bottleneck]] give problems on which each occurs without the other.
+- [[Message-passing GNN]] is the update rule every result on this page holds under, and [[Bounded-derivative message and update functions]] is the condition the two theorems of [[topping2022understanding]] add to it.
+- [[Oversquashing (definition)]] states what the term means; this page is the article that collects the results and the evidence for it.
+- What is open is whether the curvature of the input graph is the whole story. The theory of [[topping2022understanding]] is blind to node features and to trained weights, so it says nothing about how a network that has learned to route around a bottleneck behaves, and the rewiring that targets the negatively curved edges is evidence, not a proof, that the curvature is the right target.

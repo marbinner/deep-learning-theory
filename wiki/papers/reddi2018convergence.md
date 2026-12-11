@@ -1,26 +1,23 @@
 ---
 type: paper
 title: "On the Convergence of Adam and Beyond"
-authors: ["Sashank J. Reddi", "Satyen Kale", "Sanjiv Kumar"]
+authors: [Sashank J. Reddi, Satyen Kale, Sanjiv Kumar]
 year: 2018
-venue: "International Conference on Learning Representations (ICLR)"
+venue: "International Conference on Learning Representations (ICLR) 2018"
 arxiv: "1904.09237"
-summary: Shows that Adam and RMSProp fail to converge on simple convex problems, identifies the exponential moving average of squared gradients as the cause, and proposes AMSGrad, which keeps the largest past average.
+summary: "Shows that Adam and RMSprop can fail to converge to the optimum even on one-dimensional convex problems, identifies the flaw in the convergence proof of Kingma and Ba, and proposes AMSGrad, which carries a regret bound."
 review: draft
 ---
 
 ## What it shows
 
-> [!notation]
-> - $\beta_1$, $\beta_2$ — the exponential decay rates of the first and second moment estimates of [[Adam]]; the sources write them `${\beta}_{1}$` and `${\beta}_{2}$`.
-> - $T$ — the number of steps of the optimization.
-
-- **A general framework of adaptive methods** (Section 2, Algorithm 1): an adaptive method picks, at every step, a direction and a diagonal preconditioner built from the gradients seen so far, and takes a step in the preconditioned direction; SGD, Adagrad and Adam are instances of it, differing in the two averaging rules.
-- **Adam does not always converge** (Theorems 1-3, Section 3): there is an online convex problem, with linear loss functions on an interval, on which Adam's average regret does not go to zero; the same holds for any constant decay rates $\beta_1, \beta_2$ with $\beta_1 < \sqrt{\beta_2}$, and for a stochastic convex problem. The example has gradients that are large once every three steps and small the other two steps, and the exponential moving average lets the frequent small gradients dominate.
-- **AMSGrad** (Algorithm 2, Theorems 4-5, Section 4): keeping the running maximum of the second-moment average restores convergence, with a data-dependent regret bound that grows like the square root of the number of steps in the worst case, and better than the bound of SGD when the gradients are sparse or small.
-- **The step size and the decay rates matter** (Section 3, remarks): the examples use constant step size and constant decay rates; the authors note that their examples can be extended to decreasing $\beta_1$ as long as $\beta_2$ stays bounded away from one, and that the critical parameter is $\beta_2$.
+- Gives an explicit sequence of one-dimensional linear convex functions on which [[Adam]] — and RMSprop, Adam with any positive constant in the denominator, and Adam for any decay rates with the first below the square root of the second — has non-zero average regret, in the online setting (Theorems 1, 2 and 6) and in the stochastic setting (Theorem 3): the iterate converges to the worst point of the feasible set.
+- Identifies the quantity whose sign breaks the convergence proof of [[kingma2015adam]]: the change of the inverse learning rate of an exponential moving average method can be negative, and the previous proof wrongly assumed it positive semi-definite (Appendix D).
+- Proposes AMSGrad, which normalizes by the largest second-moment estimate seen so far, and proves a regret bound of order the square root of the number of steps for it on online convex problems with a feasible set of bounded diameter and bounded gradients (Theorem 4, Corollary 1), and a matching bound for the variant AdamNc (Theorem 5).
+- Shows empirically that on logistic regression, a one-hidden-layer network on MNIST and Cifarnet on CIFAR-10, AMSGrad matches or beats Adam (Section 5).
 
 ## Limits
 
-- The non-convergence examples are online convex constructions; the authors say they are "carefully constructed to demonstrate the problems in Adam" while "not unrealistic to imagine scenarios where such an issue can at the very least slow down convergence". [[zhang2022adamconverge]] later shows that with the problem fixed before the hyperparameters, as in practice, Adam converges for large $\beta_2$.
-- The empirical study of AMSGrad is on synthetic problems, logistic regression and small neural networks; the paper reports that it performs similarly to or better than Adam on them.
+- The convergence and non-convergence results are for convex problems: the online setting and the stochastic convex setting. The experiments with neural networks are empirical and carry no theorem.
+- The regret bound of AMSGrad needs a step size decaying as the inverse square root of the step number and a decreasing schedule for the first-moment decay rate in the proof, although the algorithm is usually run with that rate held constant.
+- The non-convergence examples hold the two decay rates constant; the paper states that its analysis extends to a decreasing first-moment rate because the critical parameter is the second one, bounded away from 1.

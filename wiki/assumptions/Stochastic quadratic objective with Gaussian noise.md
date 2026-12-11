@@ -2,7 +2,7 @@
 type: assumption
 summary: The loss is a quadratic form with a symmetric positive definite matrix and the stochastic gradients are Gaussian around the true gradient with covariance proportional to that matrix squared.
 axis: objective
-source: "[[balles2017dissecting]]"
+source: "[[balles2018dissecting]]"
 locator: "Section 2, Model Problem (sQP)"
 review: draft
 ---

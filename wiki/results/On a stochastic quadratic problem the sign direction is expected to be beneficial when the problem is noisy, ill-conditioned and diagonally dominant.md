@@ -3,7 +3,7 @@ type: result
 summary: On stochastic quadratic problems the expected decrease of one optimally sized sign-descent step over that of a gradient step is governed by the diagonal mass of the Hessian and by the interaction of the noise with its eigenvalues.
 rigor: heuristic
 provenance: published
-source: "[[balles2017dissecting]]"
+source: "[[balles2018dissecting]]"
 locator: "Section 2, Eq. (12)-(14)"
 about: ["[[Adaptive gradient methods]]"]
 uses: ["[[Sign descent (definition)]]"]
@@ -13,7 +13,7 @@ shows: ["[[Implicit bias]]"]
 review: draft
 ---
 
-[[balles2017dissecting]] compare the update directions of stochastic gradient descent and of [[Sign descent (definition)|sign descent]] on stochastic quadratic problems, where both can be computed in closed form. The loss is quadratic with a symmetric positive definite Hessian $Q$, the inputs come from a Gaussian centred at the minimizer with variance $\sigma_\star^2$, and the stochastic gradients are Gaussian with covariance $\sigma_\star^2 Q Q$. For any update direction, the expected decrease of one step of the optimal step size is
+[[balles2018dissecting]] compare the update directions of stochastic gradient descent and of [[Sign descent (definition)|sign descent]] on stochastic quadratic problems, where both can be computed in closed form. The loss is quadratic with a symmetric positive definite Hessian $Q$, the inputs come from a Gaussian centred at the minimizer with variance $\sigma_\star^2$, and the stochastic gradients are Gaussian with covariance $\sigma_\star^2 Q Q$. For any update direction, the expected decrease of one step of the optimal step size is
 
 $$\mathcal{I} = \frac{(\nabla\mathcal{L}^\top \mathbb{E}[z])^2}{2\,\mathbb{E}[z^\top Q z]},$$
 

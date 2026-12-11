@@ -7,7 +7,7 @@ provenance: published
 source: "[[loshchilov2019decoupled]]"
 locator: "Propositions 1-3"
 about: ["[[Adaptive gradient methods]]"]
-uses: ["[[Adam]]", "[[AdamW]]", "[[Weight decay]]"]
+uses: ["[[Adam]]", "[[AdamW]]", "[[Weight decay (definition)]]"]
 assumes: ["[[Adam]]"]
 independent-of: [data, target, architecture, initialization]
 shows: ["[[Implicit bias]]"]

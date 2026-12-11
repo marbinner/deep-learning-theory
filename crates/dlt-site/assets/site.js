@@ -50,10 +50,8 @@ const cards = (() => {
   document.body.append(pop);
 
   let anchor = null; // the element whose card is shown, or is being fetched to be shown
-  let waiting = null; // in the graph: the element whose card is shown once the pointer rests
   let closed = null; // the element whose card the reader closed while pointing at it
   let focused = null; // the link whose card is shown because the link has the focus
-  let showTimer = 0;
   let hideTimer = 0;
 
   // What has a card: a symbol, and a link to a page of the wiki, wherever the link stands.
@@ -108,17 +106,12 @@ const cards = (() => {
     pop.style.top = top + window.scrollY + "px";
   };
 
-  const unwait = () => {
-    clearTimeout(showTimer);
-    waiting = null;
-  };
   const stay = () => {
     clearTimeout(hideTimer);
     hideTimer = 0;
   };
 
   const hide = () => {
-    unwait();
     stay();
     if (anchor) anchor.removeAttribute("aria-describedby");
     anchor = null;
@@ -130,12 +123,10 @@ const cards = (() => {
   // that the pointer can cross over to it. There is only ever one such wait, and it ends when
   // the pointer reaches a link or the card.
   const leave = (ms) => {
-    unwait();
     if (!hideTimer && (anchor || !pop.hidden)) hideTimer = setTimeout(hide, ms);
   };
 
   const show = (el, x) => {
-    unwait();
     stay();
     if (anchor && anchor !== el) anchor.removeAttribute("aria-describedby");
     anchor = el;
@@ -171,15 +162,9 @@ const cards = (() => {
     if (el !== closed) closed = null;
     if (!el) return leave(220);
     stay();
-    if (el === anchor || el === waiting || el === closed) return;
-    unwait();
-    const x = event.clientX;
-    // A card appears at once. In the graph of all pages the pointer crosses many pages on
-    // its way, so there a card waits until the pointer has been on a page for a moment.
-    if (!el.closest(".gx-frame")) return show(el, x);
-    cards.load(cards.addressOf(el));
-    waiting = el;
-    showTimer = setTimeout(() => show(el, x), 250);
+    if (el === anchor || el === closed) return;
+    // A card appears at once, in the graph of all pages too.
+    show(el, event.clientX);
   };
   document.addEventListener("mouseover", point);
   document.addEventListener("mousemove", point);
@@ -283,6 +268,208 @@ const cards = (() => {
   apply();
 })();
 
+// Tables that sort by a column when its heading is pressed. A cell gives what it sorts by in
+// `data-sort`; a column whose heading says `data-type="number"` sorts as numbers, and a cell
+// with nothing to sort by goes last in either direction.
+(() => {
+  for (const table of document.querySelectorAll("table.sortable")) {
+    const head = table.tHead.rows[table.tHead.rows.length - 1];
+    const body = table.tBodies[0];
+    for (const th of Array.from(head.cells)) {
+      if (th.dataset.nosort !== undefined) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sort";
+      while (th.firstChild) button.appendChild(th.firstChild);
+      th.appendChild(button);
+      button.addEventListener("click", () => {
+        const ascending = th.getAttribute("aria-sort") !== "ascending";
+        for (const other of head.cells) other.removeAttribute("aria-sort");
+        th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+        const at = th.cellIndex;
+        const numeric = th.dataset.type === "number";
+        const key = (row) => {
+          const cell = row.cells[at];
+          return cell ? (cell.dataset.sort ?? cell.textContent.trim().toLowerCase()) : "";
+        };
+        const rows = Array.from(body.rows);
+        rows.sort((a, b) => {
+          const x = key(a);
+          const y = key(b);
+          if (x === "" || y === "") return (x === "") - (y === "");
+          const order = numeric ? parseFloat(x) - parseFloat(y) : x.localeCompare(y);
+          return ascending ? order : -order;
+        });
+        for (const row of rows) body.appendChild(row);
+      });
+    }
+  }
+})();
+
+// The catalogue: tick entries of a family and see them side by side, property by property, with
+// the properties in which they differ marked. The address keeps the entries, as
+// `?compare=deepseek-v3,qwen3-235b-a22b`, so that a comparison can be linked to.
+(() => {
+  const table = document.getElementById("catalogue-table");
+  const panel = document.getElementById("catalogue-compare");
+  if (!table || !panel) return;
+  const tools = document.getElementById("catalogue-tools");
+  const compareButton = document.getElementById("compare-button");
+  const clearButton = document.getElementById("compare-clear");
+  const count = document.getElementById("compare-count");
+  const differOnly = document.getElementById("compare-differ");
+  const holder = document.getElementById("compare-table");
+  const link = document.getElementById("compare-link");
+  const slug = (text) =>
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean)
+      .join("-");
+
+  // A column of boxes to tick, before the names.
+  const heads = Array.from(table.tHead.rows);
+  heads.forEach((row, k) => {
+    const cell = document.createElement(k === heads.length - 1 ? "th" : "td");
+    if (k === heads.length - 1) {
+      cell.scope = "col";
+      cell.className = "pick";
+      cell.dataset.nosort = "";
+      const words = document.createElement("span");
+      words.className = "sr-only";
+      words.textContent = "Compare";
+      cell.appendChild(words);
+    }
+    row.insertBefore(cell, row.firstChild);
+  });
+  const rows = Array.from(table.tBodies[0].rows);
+  for (const row of rows) {
+    const cell = document.createElement("td");
+    cell.className = "pick";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.setAttribute("aria-label", "Compare " + row.dataset.name);
+    box.addEventListener("change", () => {
+      row.classList.toggle("picked", box.checked);
+      update();
+    });
+    cell.appendChild(box);
+    row.insertBefore(cell, row.firstChild);
+  }
+  const ticked = () => Array.from(table.tBodies[0].rows).filter((row) => row.querySelector(".pick input").checked);
+  const update = () => {
+    const n = ticked().length;
+    compareButton.disabled = n < 2;
+    clearButton.disabled = n === 0;
+    count.textContent = n === 0 ? "" : n === 1 ? "1 entry ticked" : n + " entries ticked";
+  };
+
+  const remember = (chosen) => {
+    const params = new URLSearchParams(location.search);
+    if (chosen.length) params.set("compare", chosen.map((row) => row.dataset.slug).join(","));
+    else params.delete("compare");
+    const query = params.toString().replace(/%2C/g, ",");
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+    link.href = location.href;
+  };
+
+  const show = (focus) => {
+    const chosen = ticked();
+    if (!chosen.length) return;
+    const last = table.tHead.rows[table.tHead.rows.length - 1];
+    const props = Array.from(last.cells).filter((th) => th.dataset.key !== undefined);
+    const out = document.createElement("table");
+    out.className = "compare-table";
+    const caption = document.createElement("caption");
+    caption.className = "sr-only";
+    caption.textContent = "The ticked entries side by side, one column for each";
+    out.appendChild(caption);
+    const thead = out.createTHead();
+    const top = thead.insertRow();
+    const corner = document.createElement("th");
+    corner.scope = "col";
+    corner.textContent = "Property";
+    top.appendChild(corner);
+    for (const row of chosen) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      const name = row.querySelector("th a");
+      if (name) th.appendChild(name.cloneNode(true));
+      else th.textContent = row.dataset.name;
+      top.appendChild(th);
+    }
+    const tbody = out.createTBody();
+    let group = null;
+    let groupRow = null;
+    for (const prop of props) {
+      if (prop.dataset.group && prop.dataset.group !== group) {
+        group = prop.dataset.group;
+        groupRow = tbody.insertRow();
+        groupRow.className = "compare-group same";
+        const th = document.createElement("th");
+        th.scope = "colgroup";
+        th.colSpan = chosen.length + 1;
+        th.textContent = group;
+        groupRow.appendChild(th);
+      }
+      const cells = chosen.map((row) => row.cells[prop.cellIndex]);
+      const known = new Set(cells.map((cell) => cell.dataset.value).filter((value) => value));
+      const differ = known.size > 1;
+      const tr = tbody.insertRow();
+      tr.className = differ ? "differ" : "same";
+      if (differ && groupRow) groupRow.className = "compare-group";
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = prop.textContent.trim();
+      if (differ) {
+        const mark = document.createElement("span");
+        mark.className = "differ-mark";
+        mark.title = "The entries differ here";
+        mark.setAttribute("aria-label", "differs");
+        mark.textContent = "≠";
+        th.appendChild(mark);
+      }
+      tr.appendChild(th);
+      for (const cell of cells) {
+        const td = document.createElement("td");
+        if (cell.classList.contains("num")) td.className = "num";
+        for (const child of cell.childNodes) td.appendChild(child.cloneNode(true));
+        tr.appendChild(td);
+      }
+    }
+    holder.replaceChildren(out);
+    panel.hidden = false;
+    remember(chosen);
+    if (focus) document.getElementById("compare-title").focus();
+  };
+
+  tools.hidden = false;
+  for (const hint of document.querySelectorAll(".compare-hint")) hint.hidden = false;
+  compareButton.addEventListener("click", () => show(true));
+  clearButton.addEventListener("click", () => {
+    for (const row of rows) {
+      row.querySelector(".pick input").checked = false;
+      row.classList.remove("picked");
+    }
+    panel.hidden = true;
+    holder.replaceChildren();
+    remember([]);
+    update();
+  });
+  differOnly.addEventListener("change", () => panel.classList.toggle("only-differences", differOnly.checked));
+
+  // The entries that the address names.
+  const asked = (new URLSearchParams(location.search).get("compare") || "").split(",").map(slug).filter(Boolean);
+  for (const row of rows) {
+    if (asked.includes(row.dataset.slug)) {
+      row.querySelector(".pick input").checked = true;
+      row.classList.add("picked");
+    }
+  }
+  update();
+  if (ticked().length) show(false);
+})();
+
 // The part of the tool that runs here, compiled to WebAssembly. It is fetched once, when a page
 // first needs it.
 const wasmModule = (() => {
@@ -310,12 +497,36 @@ const wasmModule = (() => {
   return { load, call };
 })();
 
+// The index of the search, fetched once and handed to the module once, for everything on the
+// page that searches. It gives the module with the index in it, or without the module the index
+// as text.
+const searchIndex = (() => {
+  let asked = null;
+  return () =>
+    asked ||
+    (asked = fetch((document.body.dataset.prefix || "") + "search-index.txt?v=" + (document.body.dataset.stamp || ""))
+      .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))))
+      .then((index) =>
+        wasmModule
+          .load()
+          .then((wasm) => {
+            wasmModule.call(wasm, "search\nload\n" + index);
+            return { wasm, index };
+          })
+          .catch(() => ({ wasm: null, index })),
+      )
+      .catch((error) => {
+        // An index that did not arrive is asked for again the next time.
+        asked = null;
+        throw error;
+      }));
+})();
+
 // Search. The engine is the tool's own, compiled to WebAssembly, so that the site finds what
 // `dlt search` finds. It is handed the index of the site once, when the reader first turns to
 // a search box, and answers each search with the list to show, as HTML.
 (() => {
   const prefix = document.body.dataset.prefix || "";
-  const stamp = document.body.dataset.stamp || "";
   const input = document.getElementById("search-input");
   const list = document.getElementById("search-results");
   const box = document.getElementById("search-page-input");
@@ -364,19 +575,9 @@ const wasmModule = (() => {
   let engine = null;
   const ready = () =>
     engine ||
-    (engine = fetch(prefix + "search-index.txt?v=" + stamp)
-      .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))))
-      .then((index) =>
-        wasmModule
-          .load()
-          .then((wasm) => {
-            wasmModule.call(wasm, "search\nload\n" + index);
-            return (request) => wasmModule.call(wasm, "search\nfind\n" + request);
-          })
-          .catch(() => plain(index)),
-      )
+    (engine = searchIndex()
+      .then(({ wasm, index }) => (wasm ? (request) => wasmModule.call(wasm, "search\nfind\n" + request) : plain(index)))
       .catch((error) => {
-        // An index that did not arrive is asked for again the next time.
         engine = null;
         throw error;
       }));
@@ -955,653 +1156,701 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
   box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
 });
 
-// The graph of all pages, over the whole window. The site's build lays it out and gives it to
-// the page as data; here it is drawn on a canvas, so that thousands of pages and links cost
-// one drawing for each frame and not an element each. It can be moved, zoomed, searched and
-// narrowed. A page that is clicked is selected: its links stand out and a panel lists the
-// pages it is linked with, so that the reader can walk from page to page. A page that is
-// dragged pulls its neighbours along, by the same simulation that laid the graph out.
+// The graph of all pages, over the whole window. Everything that decides what is seen is the
+// tool's own, compiled to WebAssembly: where the view is, which pages and links are shown,
+// dimmed or left out, which names have room, what is under the pointer, what is selected or
+// dragged, and the path between two pages. Here the reader's actions are handed to it, and
+// what it wrote into its memory is drawn with WebGL: the places of the pages are a texture,
+// every link is drawn in one call and every page in one call, and the names it chose are
+// written on a canvas over the picture. Without WebGL 2 or WebAssembly the page shows a small
+// picture of the graph and leads to the list of all pages.
 (() => {
-  const canvas = document.querySelector("canvas.gx");
-  const source = document.getElementById("gx-data");
-  if (!canvas || !source || !canvas.getContext) return;
-  let data;
-  try {
-    data = JSON.parse(source.textContent);
-  } catch {
-    return;
-  }
-  const frame = canvas.parentElement;
-  const main = canvas.closest(".gx-main") || document.body;
-  const pen = canvas.getContext("2d");
-  const count = data.nodes.length;
-  const at = data.nodes.map((node) => [node[0], node[1]]);
-  const family = data.nodes.map((node) => data.families[node[2]]);
-  const label = data.nodes.map((node) => node[3]);
-  const address = data.nodes.map((node) => node[4]);
-  const field = (name) => {
-    const k = data.fields.indexOf(name);
-    return data.nodes.map((node) => (k < 0 ? "" : node[5 + k]));
+  const frame = document.querySelector(".gx-frame");
+  if (!frame) return;
+  const main = frame.closest(".gx-main") || document.body;
+  const canvas = frame.querySelector("canvas.gx");
+  const overlay = frame.querySelector("canvas.gx-names");
+  const still = main.querySelector(".gx-still[data-picture]");
+  const prefix = document.body.dataset.prefix || "";
+
+  const fallback = () => {
+    frame.hidden = true;
+    main.querySelectorAll(".gx-tools, .gx-zoom, .gx-panel, .gx-hint").forEach((part) => (part.hidden = true));
+    if (!still || !still.hidden) return;
+    const picture = document.createElement("img");
+    picture.src = still.dataset.picture;
+    picture.alt = "The graph of all pages as a small picture";
+    still.prepend(picture);
+    still.hidden = false;
   };
-  const topics = field("topic").map((text) => text.split(" "));
-  const review = field("review");
-  const ends = [];
-  for (let k = 0; k + 1 < data.links.length; k += 2) ends.push([data.links[k], data.links[k + 1]]);
-  // For each page, the pages it is linked with and the lines that say so.
-  const near = at.map(() => []);
-  const edges = at.map(() => []);
-  ends.forEach(([a, b], k) => {
-    near[a].push(b);
-    near[b].push(a);
-    edges[a].push(k);
-    edges[b].push(k);
-  });
-  const lower = label.map((text) => text.toLowerCase());
-  // A page is a dot, larger the more links it has, with the start of its name under it.
-  const radius = near.map((list) => 4 + 1.6 * Math.sqrt(list.length));
-  const name = label.map((text) => {
+  const gl = window.WebAssembly && canvas && overlay && canvas.getContext("webgl2", { alpha: false, antialias: false, premultipliedAlpha: false });
+  if (!gl) return fallback();
+  const pen = overlay.getContext("2d");
+
+  const got = (response) => (response.ok ? response : Promise.reject(new Error(response.statusText)));
+  Promise.all([
+    wasmModule.load(),
+    fetch(frame.dataset.numbers).then(got).then((response) => response.arrayBuffer()),
+    fetch(frame.dataset.names).then(got).then((response) => response.text()),
+  ])
+    .then(([wasm, numbers, names]) => explore(wasm, numbers, names))
+    .catch(fallback);
+
+  // The numbers that the module and this script share (see `dlt_graph::live` and
+  // `dlt_graph::explore`).
+  const BUFFER = { places: 0, nodes: 1, ends: 2, links: 3, labels: 4, view: 5, hover: 6, dirty: 7 };
+  const CHANGED = { places: 1, nodes: 2, links: 4, panel: 8, more: 16, address: 32 };
+  const STYLE = { faint: 1, strong: 2, community: 3 };
+  const KEY = { ArrowLeft: 1, ArrowRight: 2, ArrowUp: 3, ArrowDown: 4, "+": 5, "=": 5, "-": 6, _: 6, 0: 7, Enter: 8, Escape: 9 };
+  const OPEN = 2;
+
+  // The shaders. A place is looked up in the texture by its number; the view is a handful of
+  // numbers, so that moving it changes no buffer. What stands out is nearer than what is dimmed,
+  // and the depth test keeps it in front whatever the order in which things are drawn.
+  const common = (width) => `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D u_places;
+uniform vec4 u_camera; // the middle of the view, the zoom, and the share of its radius a dot is drawn at
+uniform vec4 u_screen; // the size of the picture, the number of pages, the number of links
+uniform vec4 u_layers; // how strongly the pages, their links and the communities are drawn; dots per pixel
+const vec4 AWAY = vec4(2.0, 2.0, 2.0, 1.0);
+vec2 place(int i) { return texelFetch(u_places, ivec2(i % ${width}, i / ${width}), 0).xy; }
+vec2 screen(vec2 p) { return (p - u_camera.xy) * u_camera.z + 0.5 * u_screen.xy; }
+vec4 clip(vec2 s, float depth) { return vec4(2.0 * s.x / u_screen.x - 1.0, 1.0 - 2.0 * s.y / u_screen.y, 2.0 * depth - 1.0, 1.0); }
+// How much of a pixel lies within r of the middle: 1 inside, 0 outside, soft over one dot.
+float within(float d, float r) { return clamp((r - d) * u_layers.w + 0.5, 0.0, 1.0); }
+`;
+  const LINK_VERTEX = `
+layout(location = 0) in uvec2 a_ends;
+layout(location = 1) in vec4 a_colour;
+layout(location = 2) in float a_width;
+layout(location = 3) in vec2 a_corner; // which end, and which side
+out float v_across;
+out float v_width;
+out vec4 v_colour;
+void main() {
+  bool bridge = a_ends.x >= uint(u_screen.z);
+  float alpha = a_colour.a * (bridge ? u_layers.z : u_layers.y);
+  if (alpha < 0.004 || a_width <= 0.0) { gl_Position = AWAY; return; }
+  vec2 a = screen(place(int(a_ends.x)));
+  vec2 b = screen(place(int(a_ends.y)));
+  float span = length(b - a);
+  vec2 normal = span > 0.001 ? vec2(a.y - b.y, b.x - a.x) / span : vec2(0.0, 1.0);
+  v_across = (a_corner.y * 2.0 - 1.0) * (0.5 * a_width + 1.0);
+  v_width = a_width;
+  v_colour = vec4(a_colour.rgb, alpha);
+  gl_Position = clip(mix(a, b, a_corner.x) + normal * v_across, 0.55 + 0.4 * (1.0 - a_colour.a));
+}`;
+  const LINK_FRAGMENT = `
+in float v_across;
+in float v_width;
+in vec4 v_colour;
+out vec4 colour;
+void main() {
+  colour = vec4(v_colour.rgb, v_colour.a * within(abs(v_across), 0.5 * v_width));
+  if (colour.a < 0.004) discard;
+}`;
+  const NODE_VERTEX = `
+layout(location = 0) in vec4 a_colour;
+layout(location = 1) in float a_radius;
+layout(location = 2) in float a_ring;
+layout(location = 3) in vec2 a_corner;
+layout(location = 4) in uint a_id; // the page, or n + k for community k
+out vec2 v_at;
+out vec4 v_colour;
+out vec3 v_size; // radius, ring, edge
+flat out int v_community;
+void main() {
+  bool community = a_id >= uint(u_screen.z);
+  float r = community ? a_radius * u_camera.z : max(a_radius * u_camera.w, 1.25);
+  float alpha = a_colour.a * (community ? u_layers.z : u_layers.x);
+  if (alpha < 0.004 || (community && r < 4.0)) { gl_Position = AWAY; return; }
+  float ring = community ? 0.0 : a_ring;
+  float edge = community || r < 3.0 ? 0.0 : 1.0;
+  float reach = r + ring + edge + 1.0;
+  v_at = (a_corner * 2.0 - 1.0) * reach;
+  v_colour = vec4(a_colour.rgb, alpha);
+  v_size = vec3(r, ring, edge);
+  v_community = community ? 1 : 0;
+  gl_Position = clip(screen(place(int(a_id))) + v_at, community ? 0.999 : 0.5 * (1.0 - a_colour.a));
+}`;
+  const NODE_FRAGMENT = `
+uniform vec3 u_ink;
+uniform vec3 u_paper;
+in vec2 v_at;
+in vec4 v_colour;
+in vec3 v_size;
+flat in int v_community;
+out vec4 colour;
+void main() {
+  float d = length(v_at);
+  float body = within(d, v_size.x);
+  if (v_community == 1) {
+    // A community is a faint cloud, thickest in its middle.
+    float t = min(d / v_size.x, 1.0);
+    colour = vec4(v_colour.rgb, v_colour.a * (1.0 - t * t) * (1.0 - t * t));
+  } else {
+    // A page is a dot, with a ring in the colour of the text when it is selected or pointed
+    // at, and an edge in the colour of the background that sets it off from what is behind.
+    float ring = within(d, v_size.x + v_size.y) - body;
+    float edge = within(d, v_size.x + v_size.y + v_size.z) - body - ring;
+    float cover = body + ring + edge;
+    vec3 rgb = (v_colour.rgb * body + u_ink * ring + u_paper * edge) / max(cover, 0.0001);
+    colour = vec4(rgb, v_colour.a * cover);
+  }
+  if (colour.a < 0.004) discard;
+}`;
+
+  // A name as the module measured it: at most thirty letters.
+  const short = (text) => {
     const letters = Array.from(text);
     return letters.length <= 30 ? text : letters.slice(0, 29).join("").trimEnd() + "…";
-  });
-  // What the reader has left out: families of pages, and the pages outside a topic or a
-  // state of review.
-  const hidden = new Set();
-  const off = at.map(() => false);
-  const gone = (i) => off[i] || hidden.has(family[i]);
-
-  // Colours and type are the stylesheet's, for the light scheme and the dark one.
-  const probe = document.createElement("span");
-  probe.hidden = true;
-  frame.append(probe);
-  let ink = { family: {}, faint: {} };
-  // A colour between two of the stylesheet's: the share of the first, on the second. What
-  // does not stand out is drawn in such a colour and not through a veil, which would have
-  // the browser work out where thousands of lines cross.
-  const blend = (first, second, share) => {
-    const parts = (colour) => {
-      pen.fillStyle = "#000000";
-      pen.fillStyle = colour;
-      const hex = pen.fillStyle;
-      return /^#[0-9a-f]{6}$/i.test(hex) ? [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)) : null;
-    };
-    const [a, b] = [parts(first), parts(second)];
-    if (!a || !b) return first;
-    return "rgb(" + a.map((value, k) => Math.round(value * share + b[k] * (1 - share))).join(",") + ")";
   };
-  const dip = () => {
-    const root = getComputedStyle(document.documentElement);
-    const value = (key, otherwise) => root.getPropertyValue(key).trim() || otherwise;
-    ink = {
-      fg: value("--fg", "#202122"),
-      bg: value("--bg", "#ffffff"),
-      line: value("--border", "#c8ccd1"),
-      lit: value("--muted", "#54595d"),
-      font: "11px " + value("--sans", "sans-serif"),
-      family: {},
-      faint: {},
-    };
-    ink.faintLine = blend(ink.line, ink.bg, 0.25);
-    ink.faintName = blend(ink.fg, ink.bg, 0.2);
-    data.families.forEach((key) => {
-      probe.className = "g-" + key;
-      ink.family[key] = getComputedStyle(probe).getPropertyValue("--c").trim() || ink.lit;
-      ink.faint[key] = blend(ink.family[key], ink.bg, 0.2);
-    });
-    pen.font = ink.font;
-  };
-  // The width of each name on the screen, measured when it is first needed.
-  const wide = new Float32Array(count);
-  const width = (i) => {
-    if (!wide[i]) {
-      pen.font = ink.font;
-      wide[i] = pen.measureText(name[i]).width || 1;
-    }
-    return wide[i];
-  };
-
-  // The part of the plane that is shown. The picture keeps its proportions, so one scale
-  // holds for both directions: `unit` is the width of a pixel in the coordinates of the graph.
-  const whole = { x: data.box[0], y: data.box[1], w: data.box[2], h: data.box[3] };
-  let view = { ...whole };
-  let size = [canvas.clientWidth || 1, canvas.clientHeight || 1];
-  let dense = 1; // how many dots of the screen a pixel has
-  const unit = () => Math.max(view.w / size[0], view.h / size[1]) || 1;
-  // Where a point of the graph is in the picture, in pixels from its corner.
-  const across = (x, scale) => (x - view.x - view.w / 2) / scale + size[0] / 2;
-  const down = (y, scale) => (y - view.y - view.h / 2) / scale + size[1] / 2;
-
-  // The page under the pointer, and the page that is selected.
-  let hover = null;
-  let selected = null;
-
-  // Names must not lie over each other. Going from the page with the most links down, a page
-  // shows its name if there is room for it; another shows its name when it is pointed at.
-  // Only the pages in view are looked at, and what is in the way is found through a grid, so
-  // that the work grows with the number of pages in view and not with its square.
-  const order = at.map((_, i) => i).sort((a, b) => near[b].length - near[a].length || a - b);
-  const quiet = new Uint8Array(count);
-  const names = () => {
-    const scale = unit();
-    const cell = 96 * scale;
-    const [cx, cy] = [view.x + view.w / 2, view.y + view.h / 2];
-    const [rx, ry] = [(size[0] / 2 + 240) * scale, (size[1] / 2 + 60) * scale];
-    const grid = new Map();
-    const boxes = [];
-    const cells = (box, each) => {
-      for (let gx = Math.floor(box[0] / cell); gx <= Math.floor((box[0] + box[2]) / cell); gx += 1) {
-        for (let gy = Math.floor(box[1] / cell); gy <= Math.floor((box[1] + box[3]) / cell); gy += 1) {
-          if (each(gx * 65537 + gy)) return true;
-        }
-      }
-      return false;
-    };
-    const keep = (box) => {
-      const index = boxes.push(box) - 1;
-      cells(box, (key) => {
-        const list = grid.get(key);
-        if (list) list.push(index);
-        else grid.set(key, [index]);
-      });
-    };
-    const clash = (box) =>
-      cells(box, (key) =>
-        (grid.get(key) || []).some((index) => {
-          const k = boxes[index];
-          return box[0] < k[0] + k[2] && k[0] < box[0] + box[2] && box[1] < k[1] + k[3] && k[1] < box[1] + box[3];
-        }),
-      );
-    const seen = (i) => !gone(i) && Math.abs(at[i][0] - cx) < rx && Math.abs(at[i][1] - cy) < ry;
-    // The page that stands out is named first, then the page that is selected and the pages
-    // linked with the one that stands out, then the rest.
-    const focus = hover !== null ? hover : selected;
-    const first = new Set(focus === null ? [] : [focus, ...(selected === null ? [] : [selected]), ...near[focus]]);
-    const shown = [...first].filter(seen).concat(order.filter((i) => !first.has(i) && seen(i)));
-    // What is in the way: first every dot.
-    for (const i of shown) {
-      const r = radius[i] * scale;
-      keep([at[i][0] - r, at[i][1] - r, 2 * r, 2 * r]);
-    }
-    for (const i of shown) {
-      const [w, h] = [width(i) * scale, 13 * scale];
-      const box = [at[i][0] - w / 2, at[i][1] + (radius[i] + 2) * scale, w, h];
-      const hide = clash(box);
-      if (!hide) keep(box);
-      quiet[i] = hide ? 1 : 0;
-    }
-  };
-
-  // What stands out: the page under the pointer and the pages it is linked with, and
-  // otherwise those of the page that is selected.
-  const bright = new Uint8Array(count);
-  const marked = new Uint8Array(ends.length);
-  let dim = false;
-
-  // The link over the page that is pointed at. It is what the pointer is on: a link to open
-  // in a new tab or to copy, and what the card of the page is shown for.
-  let link = null;
-  const cover = (scale = unit()) => {
-    if (!link || hover === null) return;
-    const i = hover;
-    const half = Math.max(radius[i] + 3, width(i) / 2 + 2);
-    link.style.left = across(at[i][0], scale) - half + "px";
-    link.style.top = down(at[i][1], scale) - radius[i] - 3 + "px";
-    link.style.width = 2 * half + "px";
-    link.style.height = 2 * radius[i] + 20 + "px";
-  };
-
-  // The picture. Everything is drawn again for each frame: the lines in one stroke, the dots
-  // of each family in one, and the names that have room.
-  const sx = new Float32Array(count);
-  const sy = new Float32Array(count);
-  const draw = (rename = true) => {
-    due = false;
-    if (rename) names();
-    const scale = unit();
-    const [w, h] = size;
-    pen.setTransform(dense, 0, 0, dense, 0, 0);
-    pen.clearRect(0, 0, w, h);
-    const there = new Uint8Array(count); // 1: shown; 2: shown and inside the picture
-    for (let i = 0; i < count; i += 1) {
-      if (gone(i)) continue;
-      sx[i] = across(at[i][0], scale);
-      sy[i] = down(at[i][1], scale);
-      there[i] = sx[i] > -160 && sx[i] < w + 160 && sy[i] > -40 && sy[i] < h + 40 ? 2 : 1;
-    }
-    // The links. One that has both ends beyond the same edge of the picture is not in it.
-    const lines = (wanted) => {
-      pen.beginPath();
-      for (let k = 0; k < ends.length; k += 1) {
-        const [a, b] = ends[k];
-        if (!there[a] || !there[b] || (dim && marked[k] !== wanted)) continue;
-        if (there[a] === 1 && there[b] === 1) {
-          if ((sx[a] < 0 && sx[b] < 0) || (sx[a] > w && sx[b] > w) || (sy[a] < 0 && sy[b] < 0) || (sy[a] > h && sy[b] > h)) continue;
-        }
-        pen.moveTo(sx[a], sy[a]);
-        pen.lineTo(sx[b], sy[b]);
-      }
-      pen.stroke();
-    };
-    pen.lineWidth = 1;
-    pen.strokeStyle = dim ? ink.faintLine : ink.line;
-    lines(0);
-    if (dim) {
-      pen.strokeStyle = ink.lit;
-      lines(1);
-    }
-    // The pages: those that do not stand out first and faint, then the others.
-    pen.textAlign = "center";
-    pen.textBaseline = "alphabetic";
-    pen.lineJoin = "round";
-    pen.font = ink.font;
-    for (const wanted of dim ? [0, 1] : [0]) {
-      const faint = dim && !wanted;
-      for (const key of data.families) {
-        if (hidden.has(key)) continue;
-        pen.beginPath();
-        for (let i = 0; i < count; i += 1) {
-          if (there[i] !== 2 || family[i] !== key || (dim && bright[i] !== wanted)) continue;
-          pen.moveTo(sx[i] + radius[i], sy[i]);
-          pen.arc(sx[i], sy[i], radius[i], 0, 2 * Math.PI);
-        }
-        pen.fillStyle = faint ? ink.faint[key] : ink.family[key];
-        pen.fill();
-        pen.lineWidth = 2;
-        pen.strokeStyle = ink.bg;
-        pen.stroke();
-      }
-      // The page that is selected and the page that is pointed at have a ring.
-      for (const [i, thick] of [
-        [selected, 3],
-        [hover, 2],
-      ]) {
-        if (i === null || there[i] !== 2 || (dim && bright[i] !== wanted) || (thick === 2 && i === selected)) continue;
-        pen.beginPath();
-        pen.arc(sx[i], sy[i], radius[i], 0, 2 * Math.PI);
-        pen.lineWidth = thick;
-        pen.strokeStyle = faint ? ink.faintName : ink.fg;
-        pen.stroke();
-      }
-      pen.lineWidth = 3;
-      pen.strokeStyle = ink.bg;
-      pen.fillStyle = faint ? ink.faintName : ink.fg;
-      for (let i = 0; i < count; i += 1) {
-        if (there[i] !== 2 || (quiet[i] && i !== hover) || (dim && bright[i] !== wanted)) continue;
-        const y = sy[i] + radius[i] + 12;
-        pen.strokeText(name[i], sx[i], y);
-        pen.fillText(name[i], sx[i], y);
-      }
-    }
-    cover(scale);
-  };
-  // Every change is drawn once, with the next frame.
-  let due = false;
-  const show = () => {
-    if (due) return;
-    due = true;
-    requestAnimationFrame(() => draw());
-  };
-
-  // A point of the window in the coordinates of the graph.
-  const point = (event) => {
-    const box = canvas.getBoundingClientRect();
-    const scale = unit();
-    return [
-      view.x + view.w / 2 + (event.clientX - box.left - box.width / 2) * scale,
-      view.y + view.h / 2 + (event.clientY - box.top - box.height / 2) * scale,
-      scale,
-    ];
-  };
-  // The page at a point of the window: the one whose dot is nearest, and otherwise the one
-  // whose name is there.
-  const hit = (event) => {
-    const box = canvas.getBoundingClientRect();
-    const scale = unit();
-    const [px, py] = [event.clientX - box.left, event.clientY - box.top];
-    let [best, least] = [null, Infinity];
-    for (let i = 0; i < count; i += 1) {
-      if (gone(i)) continue;
-      const [dx, dy] = [px - across(at[i][0], scale), py - down(at[i][1], scale)];
-      const reach = radius[i] + 3;
-      let far = dx * dx + dy * dy;
-      if (far > reach * reach) {
-        const named = (!quiet[i] || i === hover) && dy > 0 && dy < radius[i] + 17 && Math.abs(dx) < width(i) / 2 + 2;
-        if (!named) continue;
-        far += 1e6; // a dot comes before a name
-      }
-      if (far < least) [best, least] = [i, far];
-    }
-    return best;
-  };
-  // The closest view shows about three hundred units of the graph, a handful of pages.
-  const zoom = (factor, x = view.x + view.w / 2, y = view.y + view.h / 2) => {
-    const w = Math.min(whole.w * 4, Math.max(Math.min(whole.w, 300), view.w * factor));
-    const ratio = w / view.w;
-    view = { x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio, w, h: view.h * ratio };
-    show();
-  };
-  const centre = (i) => {
-    view = { ...view, x: at[i][0] - view.w / 2, y: at[i][1] - view.h / 2 };
-    show();
-  };
-  const inView = (i) => {
-    const scale = unit();
-    const [dx, dy] = [at[i][0] - view.x - view.w / 2, at[i][1] - view.y - view.h / 2];
-    return Math.abs(dx) < (size[0] / 2 - 60) * scale && Math.abs(dy) < (size[1] / 2 - 60) * scale;
-  };
-
-  const light = () => {
-    const i = hover !== null ? hover : selected;
-    bright.fill(0);
-    marked.fill(0);
-    dim = i !== null;
-    if (dim) {
-      bright[i] = 1;
-      near[i].forEach((k) => (bright[k] = 1));
-      edges[i].forEach((k) => (marked[k] = 1));
-    }
-    show();
-  };
-  // `under` says that the pointer is on the page: then the page gets its link.
-  const point_at = (i, under = false) => {
-    if (i === hover && (!under || link)) return;
-    hover = i;
-    if (link) link.remove();
-    link = null;
-    if (i !== null && under) {
-      link = document.createElement("a");
-      link.className = "gx-at wikilink" + (i === selected ? " found" : "");
-      link.href = address[i];
-      link.tabIndex = -1;
-      link.draggable = false;
-      link.setAttribute("aria-label", label[i]);
-      cover();
-      frame.append(link);
-    }
-    light();
-  };
-
-  // The page that is selected, and the panel that says what it is and lists its links.
-  const panel = main.querySelector(".gx-panel");
-  const slug = (i) => (address[i].match(/(?:^|\/)wiki\/([^\/#]+)\/$/) || [])[1];
   const element = (tag, className, text) => {
     const made = document.createElement(tag);
     if (className) made.className = className;
     if (text !== undefined) made.textContent = text;
     return made;
   };
-  const entry = (i) => {
-    const button = element("button", "gx-near");
-    button.type = "button";
-    button.dataset.i = i;
-    button.append(element("span", "graph-key g-" + family[i]), label[i]);
-    return button;
-  };
-  const describe = (i) => {
-    if (!panel) return;
-    const close = element("button", "gx-close", "×");
-    close.type = "button";
-    close.setAttribute("aria-label", "Close");
-    const card = element("div", "gx-card");
-    card.append(element("div", "card-title", label[i]));
-    const open = element("a", "gx-open", "Open this page");
-    open.href = address[i];
-    const card_at = cards.addressOf(open);
-    if (card_at)
-      cards.load(card_at).then((html) => {
-        if (selected === i && html) cards.fill(card, html);
-      });
-    const linked = near[i].filter((k) => !gone(k)).sort((a, b) => lower[a].localeCompare(lower[b]));
-    const heading = element("h2", "", linked.length === 1 ? "Linked with 1 page" : "Linked with " + linked.length + " pages");
-    const list = element("ul", "gx-links-list");
-    linked.forEach((k) => {
-      const item = element("li");
-      item.append(entry(k));
-      list.append(item);
-    });
-    panel.replaceChildren(close, card, open, heading, list);
-    panel.hidden = false;
-    panel.scrollTop = 0;
-  };
-  const select = (i, bring = true) => {
-    selected = i;
-    if (link) link.classList.toggle("found", i !== null && i === hover);
-    const query = i !== null && slug(i) ? "?at=" + slug(i) : "";
-    window.history.replaceState(null, "", window.location.pathname + query);
-    if (i === null) {
-      if (panel) panel.hidden = true;
-      return light();
-    }
-    describe(i);
-    if (bring && !inView(i)) centre(i);
-    light();
-  };
-  // A click on a page selects it; a click on the page that is selected opens it.
-  const pick = (i) => {
-    if (i === selected) window.location.href = address[i];
-    else select(i);
-  };
-  if (panel) {
-    panel.addEventListener("click", (event) => {
-      if (event.target.closest(".gx-close")) return select(null);
-      const button = event.target.closest(".gx-near");
-      if (button) select(+button.dataset.i);
-    });
-    panel.addEventListener("pointerover", (event) => {
-      const button = event.target.closest(".gx-near");
-      if (button) point_at(+button.dataset.i);
-    });
-    panel.addEventListener("focusin", (event) => {
-      const button = event.target.closest(".gx-near");
-      if (button) point_at(+button.dataset.i);
-    });
-    panel.addEventListener("pointerout", () => point_at(null));
-  }
 
-  // Dragging. The background moves the view. A page moves itself, and with the module loaded
-  // the simulation moves the others; a drag is not a click, so it selects nothing.
-  const large = count > 600;
-  let wasm = null;
-  let started = false;
-  let running = false;
-  const ask = (request) => {
-    try {
-      return wasmModule.call(wasm, "graph\n" + request);
-    } catch {
-      wasm = null;
-      return null;
-    }
-  };
-  const run = () => {
-    if (running || !wasm) return;
-    running = true;
-    let frames = 0;
-    const step = () => {
-      const answer = wasm && ask(large ? "step\n1" : "step\n2");
-      if (!answer) return (running = false);
-      const [state, places] = answer.split("\n");
-      const going = state === "move" || !!drag;
-      places.split(" ").forEach((text, i) => {
-        const comma = text.indexOf(",");
-        at[i] = [+text.slice(0, comma), +text.slice(comma + 1)];
-      });
-      frames += 1;
-      // Which names have room is decided a few times a second while the pages move.
-      draw(!going || frames % 6 === 0);
-      if (going) requestAnimationFrame(step);
-      else running = false;
+  const explore = (wasm, numbers, namesText) => {
+    const arrived = performance.now();
+    // The two files go to the module, which keeps them.
+    const handOver = (bytes) => {
+      const at = wasm.dlt_alloc(bytes.length);
+      new Uint8Array(wasm.memory.buffer, at, bytes.length).set(bytes);
+      return [at, bytes.length];
     };
-    requestAnimationFrame(step);
-  };
-  const begin = () => {
-    if (started) return;
-    started = true;
-    wasmModule
-      .load()
-      .then((exports) => {
-        wasm = exports;
-        ask("start\n" + at.map((p) => p.join(",")).join(" ") + "\n" + ends.map((pair) => pair.join("-")).join(" "));
-        if (drag && drag.node !== null) ask("hold\n" + drag.node + " " + at[drag.node].join(" "));
-        run();
-      })
-      .catch(() => {});
-  };
+    const [a, aLength] = handOver(new Uint8Array(numbers));
+    const [b, bLength] = handOver(new TextEncoder().encode(namesText));
+    if (!wasm.gx_load(a, aLength, b, bLength)) throw new Error("the graph could not be read");
+    const ask = (request) => wasmModule.call(wasm, "graph\n" + request);
 
-  let drag = null;
-  let dragged = false;
-  const fingers = new Map(); // the pointers that are down: two of them zoom
-  const spread = () => {
-    const [a, b] = [...fingers.values()];
-    return [Math.hypot(a[0] - b[0], a[1] - b[1]), { clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }];
-  };
-  const drop = () => {
-    if (!drag) return;
-    if (drag.node !== null && wasm) ask("release\n" + drag.node);
-    dragged = drag.moved;
-    drag = null;
-    frame.classList.remove("moving");
-    run();
-  };
-  const hint = main.querySelector(".gx-hint");
-  frame.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    if (hint) hint.hidden = true;
-    fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    if (fingers.size > 1) return drop();
-    drag = { node: hit(event), last: [event.clientX, event.clientY], travel: 0, moved: false };
-    dragged = false;
-  });
-  frame.addEventListener("pointermove", (event) => {
-    if (!fingers.has(event.pointerId)) {
-      // The pointer is over the graph with no button down: the page under it stands out.
-      if (event.pointerType !== "touch" && !event.buttons && !drag) point_at(hit(event), true);
-      return;
+    // What a number stands for: the tables of the file of names, and the type of each page,
+    // which the file of numbers gives after the places, the links and the communities.
+    const tables = {};
+    const lines = namesText.split("\n");
+    for (let row = 1; row < lines.length && lines[row]; ) {
+      const [name, count] = lines[row].split("\t");
+      tables[name] = lines.slice(row + 1, row + 1 + Number(count)).map((line) => line.split("\t"));
+      row += 1 + Number(count);
     }
-    const before = fingers.size === 2 ? spread()[0] : 0;
-    fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    if (fingers.size === 2) {
-      const [after, middle] = spread();
-      const [x, y] = point(middle);
-      if (before > 0 && after > 0) zoom(before / after, x, y);
-      return;
-    }
-    if (!drag) return;
-    const [dx, dy] = [event.clientX - drag.last[0], event.clientY - drag.last[1]];
-    drag.last = [event.clientX, event.clientY];
-    drag.travel += Math.hypot(dx, dy);
-    if (drag.travel < 4) return;
-    if (!drag.moved) {
-      // From here on the pointer belongs to the graph, also when it leaves the picture.
-      drag.moved = true;
-      frame.setPointerCapture(event.pointerId);
-      frame.classList.add("moving");
-    }
-    const [x, y, scale] = point(event);
-    if (drag.node === null) {
-      view.x -= dx * scale;
-      view.y -= dy * scale;
-      show();
-      return;
-    }
-    begin();
-    at[drag.node] = [x, y];
-    if (wasm) {
-      ask("hold\n" + drag.node + " " + x + " " + y);
-      run();
-    } else {
-      show();
-    }
-  });
-  const lift = (event) => {
-    fingers.delete(event.pointerId);
-    drop();
-  };
-  frame.addEventListener("pointerup", lift);
-  frame.addEventListener("pointercancel", lift);
-  frame.addEventListener("pointerleave", (event) => {
-    if (!drag && event.pointerType !== "touch") point_at(null);
-  });
-  // The browser would drag the link of the page away as a link.
-  frame.addEventListener("dragstart", (event) => event.preventDefault());
-  frame.addEventListener(
-    "click",
-    (event) => {
-      const node = hit(event);
-      const drew = dragged;
-      dragged = false;
-      // With a modifier key the browser opens the page, in a new tab or window.
-      if (node !== null && !drew && event.target === link && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
-      event.preventDefault();
-      if (drew) return;
-      if (node !== null) pick(node);
-      else select(null);
-    },
-    true,
-  );
-  frame.addEventListener(
-    "wheel",
-    (event) => {
-      event.preventDefault();
-      if (hint) hint.hidden = true;
-      const [x, y] = point(event);
-      // A wheel turns in lines or pages on some systems; a pinch on a trackpad arrives as a
-      // wheel with the Ctrl key and small steps.
-      const turn = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
-      zoom(Math.exp(turn * (event.ctrlKey ? 0.01 : 0.0015)), x, y);
-    },
-    { passive: false },
-  );
+    const slug = tables.nodes.map((row) => row[0]);
+    const label = tables.nodes.map((row) => row[1]);
+    const head = new DataView(numbers);
+    const [n, m, c] = [8, 12, 16].map((at) => head.getUint32(at, true));
+    const kind = new Uint8Array(numbers, 24 + 12 * n + 8 * m + 4 * c, n);
+    const colourOf = (i) => "g-" + ((tables.kinds[kind[i]] || [])[2] || "hub");
+    const address = (i) => prefix + (slug[i] ? "wiki/" + slug[i] + "/" : "");
+    const shortName = [];
+    const nameOf = (i) => shortName[i] || (shortName[i] = short(label[i]));
 
-  // Find a page: the best matches are listed, and the first one stands out in the graph.
-  const tools = main.querySelector(".gx-tools");
-  const search = main.querySelector("#gx-find");
-  const results = main.querySelector("#gx-results");
-  let found = [];
-  let active = 0;
-  const mark = () => {
-    [...results.children].forEach((item, k) => item.classList.toggle("active", k === active));
-    point_at(found.length ? found[active] : null);
-    if (found.length && !inView(found[active])) centre(found[active]);
-  };
-  const find = () => {
-    const query = search.value.trim().toLowerCase();
-    found = [];
-    active = 0;
-    if (!query) {
-      results.hidden = true;
-      return point_at(null);
-    }
-    const ranked = [];
-    lower.forEach((text, i) => {
-      if (gone(i)) return;
-      const rank = text === query ? 0 : text.startsWith(query) ? 1 : text.includes(" " + query) ? 2 : text.includes(query) ? 3 : -1;
-      if (rank >= 0) ranked.push([rank, i]);
+    // The buffers, read in place. The memory may grow whenever the module runs, so each look
+    // at it takes it afresh.
+    const view = (Type, which) => {
+      const [at, words] = [wasm.gx_buffer(which), wasm.gx_length(which)];
+      return new Type(wasm.memory.buffer, at, words * (Type === Uint8Array ? 4 : 1));
+    };
+
+    // ---- WebGL ----
+    const compile = (vertex, fragment, width) => {
+      const program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, vertex],
+        [gl.FRAGMENT_SHADER, fragment],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, common(width) + source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      const uniform = {};
+      for (let k = 0; k < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); k += 1) {
+        const name = gl.getActiveUniform(program, k).name;
+        uniform[name] = gl.getUniformLocation(program, name);
+      }
+      return { program, uniform };
+    };
+    // A first frame gives the numbers of the view, among them the width of the texture. What it
+    // changed is drawn with the next.
+    wasm.gx_resize(frame.clientWidth || 1, frame.clientHeight || 1, 1);
+    let pending = wasm.gx_frame(performance.now());
+    const width = view(Float32Array, BUFFER.view)[12];
+    const links = compile(LINK_VERTEX, LINK_FRAGMENT, width);
+    const nodes = compile(NODE_VERTEX, NODE_FRAGMENT, width);
+
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.NEAREST],
+      [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, name, value);
+    let rows = 0;
+    const uploadPlaces = () => {
+      const places = view(Float32Array, BUFFER.places);
+      const height = places.length / 2 / width;
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      if (height !== rows) {
+        rows = height;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, width, rows, 0, gl.RG, gl.FLOAT, places);
+      } else {
+        // Only the rows that hold a place that changed.
+        const [first, last] = view(Uint32Array, BUFFER.dirty);
+        if (first < last) {
+          const [top, bottom] = [Math.floor(first / width), Math.ceil(last / width)];
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, width, bottom - top, gl.RG, gl.FLOAT, places, top * width * 2);
+        }
+      }
+      wasm.gx_copied();
+    };
+
+    // One array of instances for the links and one for the pages: those near the view, which
+    // the module chooses. A link has its two ends and its look; a page has its look and which
+    // page it is.
+    // The four corners of the quad that each instance is drawn as.
+    const corners = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const instances = (parts) => {
+      const array = gl.createVertexArray();
+      gl.bindVertexArray(array);
+      gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
+      const buffers = parts.map(({ stride, attributes }) => {
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        for (const [location, size, type, offset] of attributes) {
+          gl.enableVertexAttribArray(location);
+          if (type === gl.UNSIGNED_INT) gl.vertexAttribIPointer(location, size, type, stride, offset);
+          else gl.vertexAttribPointer(location, size, type, type === gl.UNSIGNED_BYTE, stride, offset);
+          gl.vertexAttribDivisor(location, 1);
+        }
+        return { buffer, size: 0 };
+      });
+      gl.bindVertexArray(null);
+      return { array, buffers };
+    };
+    const linkArray = instances([
+      { stride: 8, attributes: [[0, 2, gl.UNSIGNED_INT, 0]] },
+      {
+        stride: 8,
+        attributes: [
+          [1, 4, gl.UNSIGNED_BYTE, 0],
+          [2, 1, gl.FLOAT, 4],
+        ],
+      },
+    ]);
+    const nodeArray = instances([
+      {
+        stride: 16,
+        attributes: [
+          [0, 4, gl.UNSIGNED_BYTE, 0],
+          [1, 1, gl.FLOAT, 4],
+          [2, 1, gl.FLOAT, 8],
+          [4, 1, gl.UNSIGNED_INT, 12],
+        ],
+      },
+    ]);
+    const upload = (target, which) => {
+      const data = view(Uint8Array, which);
+      gl.bindBuffer(gl.ARRAY_BUFFER, target.buffer);
+      if (data.length === target.size) gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+      else gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      target.size = data.length;
+    };
+    let [linkCount, nodeCount] = [0, 0];
+
+    // ---- Colours, from the stylesheet ----
+    let ink = [0, 0, 0];
+    let paper = [1, 1, 1];
+    let type = { ink: "#202122", muted: "#54595d", paper: "#ffffff", sans: "sans-serif" };
+    const rgb = (colour) => {
+      pen.fillStyle = "#888888";
+      pen.fillStyle = colour || "#888888";
+      const text = pen.fillStyle;
+      if (text.startsWith("#")) return [1, 3, 5].map((k) => parseInt(text.slice(k, k + 2), 16));
+      return (text.match(/[\d.]+/g) || [136, 136, 136]).slice(0, 3).map(Number);
+    };
+    const palette = () => {
+      const root = getComputedStyle(document.documentElement);
+      const probe = element("span");
+      probe.hidden = true;
+      frame.append(probe);
+      for (const line of ask("palette").split("\n")) {
+        const [slot, name] = line.split("\t");
+        let value;
+        if (name.startsWith("--")) value = root.getPropertyValue(name).trim();
+        else {
+          probe.className = name;
+          value = getComputedStyle(probe).getPropertyValue("--c").trim();
+        }
+        const [r, g, b] = rgb(value);
+        wasm.gx_colour(Number(slot), r | (g << 8) | (b << 16));
+        if (slot === "0") paper = [r / 255, g / 255, b / 255];
+        if (slot === "1") ink = [r / 255, g / 255, b / 255];
+      }
+      probe.remove();
+      const value = (key, otherwise) => root.getPropertyValue(key).trim() || otherwise;
+      type = { ink: value("--fg", type.ink), muted: value("--muted", type.muted), paper: value("--bg", type.paper), sans: value("--sans", type.sans) };
+    };
+
+    // ---- The names, which the module chose and placed ----
+    const writeNames = (w, h, ratio) => {
+      pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+      pen.clearRect(0, 0, w, h);
+      const words = view(Uint32Array, BUFFER.labels);
+      const places = new Float32Array(words.buffer, words.byteOffset, words.length);
+      pen.textAlign = "left";
+      pen.textBaseline = "alphabetic";
+      pen.lineJoin = "round";
+      pen.lineWidth = 3;
+      pen.strokeStyle = type.paper;
+      for (let k = 0; k + 4 < words.length; k += 5) {
+        const [x, y, i, style, count] = [places[k], places[k + 1], words[k + 2], words[k + 3] & 255, words[k + 4]];
+        pen.globalAlpha = ((words[k + 3] >> 8) & 255) / 255;
+        if (style === STYLE.community) {
+          // A community is named by its most central page, with the number of its pages.
+          const name = nameOf(i);
+          const more = " " + count;
+          pen.font = "600 13px " + type.sans;
+          const wide = pen.measureText(name).width;
+          pen.font = "11px " + type.sans;
+          const left = x - (wide + pen.measureText(more).width) / 2;
+          pen.font = "600 13px " + type.sans;
+          pen.fillStyle = type.ink;
+          pen.strokeText(name, left, y);
+          pen.fillText(name, left, y);
+          pen.font = "11px " + type.sans;
+          pen.fillStyle = type.muted;
+          pen.strokeText(more, left + wide, y);
+          pen.fillText(more, left + wide, y);
+        } else {
+          const name = nameOf(i);
+          pen.font = (style === STYLE.strong ? "600 " : "") + "11px " + type.sans;
+          pen.fillStyle = style === STYLE.faint ? type.muted : type.ink;
+          const left = x - pen.measureText(name).width / 2;
+          pen.strokeText(name, left, y);
+          pen.fillText(name, left, y);
+        }
+      }
+      pen.globalAlpha = 1;
+    };
+
+    // ---- A frame ----
+    const draw = () => {
+      const v = view(Float32Array, BUFFER.view);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(paper[0], paper[1], paper[2], 1);
+      gl.clearDepth(1);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      for (const [{ program, uniform }, { array }, count] of [
+        [links, linkArray, linkCount],
+        [nodes, nodeArray, nodeCount],
+      ]) {
+        gl.useProgram(program);
+        gl.uniform1i(uniform.u_places, 0);
+        gl.uniform4f(uniform.u_camera, v[0], v[1], v[2], v[9]);
+        gl.uniform4f(uniform.u_screen, v[3], v[4], v[10], v[11]);
+        gl.uniform4f(uniform.u_layers, v[6], v[7], v[8], v[5]);
+        if (uniform.u_ink) gl.uniform3f(uniform.u_ink, ink[0], ink[1], ink[2]);
+        if (uniform.u_paper) gl.uniform3f(uniform.u_paper, paper[0], paper[1], paper[2]);
+        gl.bindVertexArray(array);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      }
+      gl.bindVertexArray(null);
+      writeNames(v[3], v[4], v[5]);
+    };
+
+    // The link over the page that is pointed at: what the pointer is on, a link to open in a new
+    // tab or to copy, and what the card of the page is shown for.
+    let link = null;
+    let linked = -1;
+    const cover = () => {
+      const i = wasm.gx_hover();
+      if (i !== linked) {
+        if (link) link.remove();
+        link = null;
+        linked = i;
+        if (i >= 0) {
+          link = element("a", "gx-at wikilink" + (i === wasm.gx_selected() ? " found" : ""));
+          link.href = address(i);
+          link.tabIndex = -1;
+          link.draggable = false;
+          link.setAttribute("aria-label", label[i]);
+          frame.append(link);
+        }
+      }
+      if (link) {
+        const [x, y, w, h] = view(Float32Array, BUFFER.hover);
+        Object.assign(link.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      }
+    };
+
+    let due = false;
+    let first = true;
+    const tick = (now) => {
+      due = false;
+      const changed = wasm.gx_frame(now) | pending;
+      pending = 0;
+      if (changed & CHANGED.places) uploadPlaces();
+      if (changed & CHANGED.nodes) {
+        upload(nodeArray.buffers[0], BUFFER.nodes);
+        nodeCount = nodeArray.buffers[0].size / 16;
+      }
+      if (changed & CHANGED.links) {
+        upload(linkArray.buffers[0], BUFFER.ends);
+        upload(linkArray.buffers[1], BUFFER.links);
+        linkCount = linkArray.buffers[1].size / 8;
+      }
+      draw();
+      cover();
+      if (changed & CHANGED.panel) describe();
+      if (changed & CHANGED.address) {
+        const state = ask("state");
+        window.history.replaceState(null, "", window.location.pathname + (state ? "?" + state : ""));
+      }
+      if (first) {
+        first = false;
+        try {
+          performance.measure("dlt graph: from the data to the first picture", { start: arrived });
+        } catch {}
+      }
+      if (changed & CHANGED.more) again();
+    };
+    const again = () => {
+      if (due) return;
+      due = true;
+      requestAnimationFrame(tick);
+    };
+
+    // ---- The panel of the page that is selected ----
+    const panel = main.querySelector(".gx-panel");
+    const said = main.querySelector("#gx-said");
+    const entry = (i) => {
+      const button = element("button", "gx-near");
+      button.type = "button";
+      button.dataset.i = i;
+      button.append(element("span", "graph-key " + colourOf(i)), label[i]);
+      return button;
+    };
+    const describe = () => {
+      const s = wasm.gx_selected();
+      if (link) link.classList.toggle("found", s >= 0 && s === linked);
+      if (s < 0) {
+        panel.hidden = true;
+        panel.replaceChildren();
+        if (said) said.textContent = "";
+        return;
+      }
+      const close = element("button", "gx-close", "×");
+      close.type = "button";
+      close.setAttribute("aria-label", "Close");
+      const card = element("div", "gx-card");
+      card.append(element("div", "card-title", label[s]));
+      const open = element("a", "gx-open", "Open this page");
+      open.href = address(s);
+      const where = cards.addressOf(open);
+      if (where)
+        cards.load(where).then((html) => {
+          if (wasm.gx_selected() === s && html) cards.fill(card, html);
+        });
+      const parts = [close, card, open];
+      // The path from this page to another, with the relation of each step.
+      const choosing = wasm.gx_choosing();
+      const path = ask("path");
+      const route = element("div", "gx-route");
+      const start = element("button", "gx-route-start", choosing ? "Click the page to go to, or find it" : path ? "A path to another page" : "Find a path to another page");
+      start.type = "button";
+      start.setAttribute("aria-pressed", choosing ? "true" : "false");
+      route.append(start);
+      if (path.startsWith("none\t")) {
+        route.append(element("p", "gx-route-none", "No path over the links shown leads to " + label[Number(path.split("\t")[1])] + "."));
+      } else if (path) {
+        const steps = element("ol", "gx-route-steps");
+        path.split("\n").forEach((line, k) => {
+          const [words, i] = line.split("\t");
+          const item = element("li");
+          if (k) item.append(element("span", "gx-route-how", words));
+          item.append(entry(Number(i)));
+          steps.append(item);
+        });
+        route.append(steps);
+      }
+      parts.push(route);
+      // The pages linked with it, under the relation that links them.
+      let count = 0;
+      for (const line of ask("links").split("\n")) {
+        if (!line) continue;
+        const [heading, list] = line.split("\t");
+        const pages = list.split(" ").map(Number);
+        count += pages.length;
+        parts.push(element("h2", "", heading + " (" + pages.length + ")"));
+        const items = element("ul", "gx-links-list");
+        pages.forEach((i) => {
+          const item = element("li");
+          item.append(entry(i));
+          items.append(item);
+        });
+        parts.push(items);
+      }
+      panel.replaceChildren(...parts);
+      panel.hidden = false;
+      panel.scrollTop = 0;
+      if (said) said.textContent = label[s] + ", linked with " + count + (count === 1 ? " page." : " pages.");
+    };
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest(".gx-close")) wasm.gx_select(-1, 0);
+      else if (event.target.closest(".gx-route-start")) wasm.gx_choose_target(wasm.gx_choosing() ? 0 : 1);
+      else {
+        const button = event.target.closest(".gx-near");
+        if (!button) return;
+        const i = Number(button.dataset.i);
+        if (wasm.gx_choosing()) wasm.gx_target(i);
+        else wasm.gx_select(i, 1);
+      }
+      again();
     });
-    ranked.sort((a, b) => a[0] - b[0] || near[b[1]].length - near[a[1]].length || a[1] - b[1]);
-    found = ranked.slice(0, 8).map((pair) => pair[1]);
-    results.replaceChildren(
-      ...found.map((i) => {
-        const item = element("li");
-        item.append(entry(i));
-        return item;
-      }),
-    );
-    if (!found.length) results.append(element("li", "empty", "No page with that name"));
-    results.hidden = false;
-    mark();
-  };
-  const choose = (i) => {
-    results.hidden = true;
-    search.value = "";
-    found = [];
-    point_at(null);
-    select(i);
-  };
+    // A page of the panel that is pointed at stands out in the graph.
+    const pointAt = (event) => {
+      const on = event.type === "pointerout" ? event.relatedTarget : event.target;
+      const button = on instanceof Element ? on.closest(".gx-near") : null;
+      wasm.gx_point(button ? Number(button.dataset.i) : -1);
+      again();
+    };
+    for (const list of [panel, main.querySelector("#gx-results")]) {
+      list.addEventListener("pointerover", pointAt);
+      list.addEventListener("focusin", pointAt);
+      list.addEventListener("pointerout", pointAt);
+    }
 
-  if (tools && search && results) {
-    tools.hidden = false;
-    // On a narrow screen the choices of what to show are folded away, and the graph has the room.
-    const filters = tools.querySelector(".gx-filters");
-    if (filters && window.matchMedia("(max-width: 40rem)").matches) filters.open = false;
+    // ---- The pointer ----
+    const hint = main.querySelector(".gx-hint");
+    const point = (event) => {
+      const box = canvas.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    };
+    const flags = (event) => (event.pointerType === "touch" ? 1 : 0) | (event.metaKey || event.ctrlKey || event.shiftKey ? 2 : 0);
+    let pressed = null;
+    let dragged = false;
+    const go = (act) => {
+      if (act === OPEN && wasm.gx_selected() >= 0) window.location.href = address(wasm.gx_selected());
+    };
+    frame.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      if (hint) hint.hidden = true;
+      wasm.gx_pointer(0, event.pointerId, ...point(event), flags(event));
+      pressed = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      dragged = false;
+      again();
+    });
+    frame.addEventListener("pointermove", (event) => {
+      wasm.gx_pointer(1, event.pointerId, ...point(event), flags(event));
+      if (pressed && pressed.id === event.pointerId && !pressed.moved && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) >= 4) {
+        // From here on the pointer belongs to the graph, also when it leaves the picture.
+        pressed.moved = true;
+        frame.setPointerCapture(event.pointerId);
+        frame.classList.add("moving");
+      }
+      again();
+    });
+    const lift = (cancel) => (event) => {
+      const act = wasm.gx_pointer(cancel ? 3 : 2, event.pointerId, ...point(event), flags(event));
+      if (pressed && pressed.id === event.pointerId) {
+        dragged = pressed.moved;
+        pressed = null;
+        frame.classList.remove("moving");
+      }
+      go(act);
+      again();
+    };
+    frame.addEventListener("pointerup", lift(false));
+    frame.addEventListener("pointercancel", lift(true));
+    frame.addEventListener("pointerleave", (event) => {
+      if (pressed) return;
+      wasm.gx_pointer(4, event.pointerId, ...point(event), flags(event));
+      again();
+    });
+    // The browser would drag the link of the page away as a link.
+    frame.addEventListener("dragstart", (event) => event.preventDefault());
+    // A click with a key that opens a link elsewhere is the browser's; any other the graph has
+    // already answered.
+    frame.addEventListener(
+      "click",
+      (event) => {
+        if (event.target === link && !dragged && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+        event.preventDefault();
+      },
+      true,
+    );
+    frame.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        if (hint) hint.hidden = true;
+        // A wheel turns in lines or pages on some systems; a pinch on a trackpad arrives as a
+        // wheel with the Ctrl key and small steps.
+        const turn = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+        wasm.gx_wheel(...point(event), turn, event.ctrlKey ? 1 : 0);
+        again();
+      },
+      { passive: false },
+    );
+
+    // ---- Finding a page ----
+    const tools = main.querySelector(".gx-tools");
+    const search = main.querySelector("#gx-find");
+    const results = main.querySelector("#gx-results");
+    let found = [];
+    let active = 0;
+    const mark = () => [...results.children].forEach((item, k) => item.classList.toggle("active", k === active));
+    const find = () => {
+      const query = search.value.trim();
+      found = [];
+      active = 0;
+      if (!query) {
+        results.hidden = true;
+        return;
+      }
+      found = ask("find\n" + query.replace(/\s+/g, " "))
+        .split(" ")
+        .filter(Boolean)
+        .map(Number);
+      results.replaceChildren(
+        ...found.map((i) => {
+          const item = element("li");
+          item.append(entry(i));
+          return item;
+        }),
+      );
+      if (!found.length) results.append(element("li", "empty", "No page with that name"));
+      results.hidden = false;
+      mark();
+    };
+    // The search of the site finds pages by more than their names. Its index is fetched when the
+    // reader first turns to the box, and the list is made again once it is there.
+    search.addEventListener("focus", () => searchIndex().then(find, () => {}), { once: true });
+    const choose = (i) => {
+      results.hidden = true;
+      search.value = "";
+      found = [];
+      if (wasm.gx_choosing()) wasm.gx_target(i);
+      else wasm.gx_select(i, 1);
+      again();
+    };
     tools.addEventListener("submit", (event) => event.preventDefault());
     search.addEventListener("input", find);
     search.addEventListener("focus", find);
@@ -1621,104 +1870,97 @@ document.querySelectorAll(".neighbourhood .graph-scroll").forEach((box) => {
     });
     results.addEventListener("click", (event) => {
       const button = event.target.closest(".gx-near");
-      if (button) choose(+button.dataset.i);
+      if (button) choose(Number(button.dataset.i));
     });
     document.addEventListener("click", (event) => {
       if (!event.target.closest(".gx-search")) results.hidden = true;
     });
-    // A family of pages can be left out, and the graph narrowed to one topic or one state of
-    // review: the pages outside it are left out, with their links.
-    const after = () => {
-      if (hover !== null && gone(hover)) point_at(null);
-      if (selected !== null && gone(selected)) select(null);
-      else if (selected !== null) describe(selected);
-      show();
-      if (!results.hidden) find();
-    };
-    const narrow = () => {
-      const want = {};
-      tools.querySelectorAll("select").forEach((choice) => (want[choice.name] = choice.value));
-      for (let i = 0; i < count; i += 1) {
-        off[i] = !!(want.topic && !topics[i].includes(want.topic)) || !!(want.review && review[i] !== want.review);
-      }
-      after();
-    };
+
+    // ---- What is shown: the lens, the steps around the selected page, the types and the links ----
+    const lens = tools.querySelector("select[name=lens]");
+    const depth = tools.querySelector("select[name=depth]");
+    lens.addEventListener("change", () => {
+      wasm.gx_lens(Number(lens.value));
+      again();
+    });
+    depth.addEventListener("change", () => {
+      wasm.gx_depth(Number(depth.value));
+      again();
+    });
     tools.querySelectorAll("input[type=checkbox]").forEach((box) =>
       box.addEventListener("change", () => {
-        if (box.checked) hidden.delete(box.name);
-        else hidden.add(box.name);
-        after();
+        if (box.name === "kind") wasm.gx_show_kind(Number(box.value), box.checked ? 1 : 0);
+        else wasm.gx_show_group(Number(box.value), box.checked ? 1 : 0);
+        if (!results.hidden) find();
+        again();
       }),
     );
-    tools.querySelectorAll("select").forEach((choice) => choice.addEventListener("change", narrow));
-  }
+    // The controls say what the address asked for.
+    const showState = () => {
+      const state = new URLSearchParams(ask("state"));
+      const chosen = [...lens.options].find((option) => option.dataset.key === (state.get("lens") || ""));
+      if (chosen) lens.value = chosen.value;
+      depth.value = state.get("depth") || "1";
+      const hidden = { kind: (state.get("hide") || "").split(","), group: (state.get("without") || "").split(",") };
+      const keys = { kind: tables.kinds.map((row) => row[0]), group: tables.groups.map((row) => row[0]) };
+      tools.querySelectorAll("input[type=checkbox]").forEach((box) => (box.checked = !hidden[box.name].includes(keys[box.name][Number(box.value)])));
+    };
 
-  const fit = () => {
-    view = { ...whole };
-    show();
-  };
-  const buttons = main.querySelector(".gx-zoom");
-  if (buttons) {
-    buttons.hidden = false;
+    const buttons = main.querySelector(".gx-zoom");
     buttons.addEventListener("click", (event) => {
       const button = event.target.closest("[data-zoom]");
       if (!button) return;
-      if (button.dataset.zoom === "fit") fit();
-      else zoom(button.dataset.zoom === "in" ? 0.7 : 1 / 0.7);
+      if (button.dataset.zoom === "fit") wasm.gx_fly_home();
+      else wasm.gx_key(KEY[button.dataset.zoom === "in" ? "+" : "-"], 0);
+      again();
     });
-  }
-  if (hint) hint.hidden = false;
 
-  // The keyboard: the arrow keys move the view, + and - zoom, 0 shows everything, / goes to
-  // the search and Escape lets go of the page that is selected.
-  document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target instanceof Element && event.target.closest("input, select, textarea")) return;
-    const step = 90 * unit();
-    const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
-    if (move) {
-      view.x += move[0];
-      view.y += move[1];
-      show();
-    } else if (event.key === "+" || event.key === "=") zoom(0.7);
-    else if (event.key === "-" || event.key === "_") zoom(1 / 0.7);
-    else if (event.key === "0") fit();
-    else if (event.key === "/" && search) search.focus();
-    else if (event.key === "Escape" && selected !== null) select(null);
-    else return;
-    event.preventDefault();
-  });
+    // ---- The keyboard: the arrows walk from the selected page to a linked one, or move the
+    // view; + and - zoom, 0 shows everything, Enter opens the selected page, Escape lets go, and
+    // / goes to the search. ----
+    document.addEventListener("keydown", (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const there = event.target instanceof Element ? event.target : null;
+      if (there && there.closest("input, select, textarea, .gx-panel, .gx-tools")) return;
+      if (event.key === "/") {
+        event.preventDefault();
+        return search.focus();
+      }
+      const key = KEY[event.key];
+      if (!key || (event.key === "Enter" && there && there.closest("a, button"))) return;
+      const act = wasm.gx_key(key, event.shiftKey ? 1 : 0);
+      if (!act) return;
+      event.preventDefault();
+      go(act);
+      again();
+    });
 
-  // The picture has as many dots as the screen shows in its place. A new size empties it, so
-  // it is drawn again at once.
-  const measure = () => {
-    size = [canvas.clientWidth || 1, canvas.clientHeight || 1];
-    dense = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = Math.round(size[0] * dense);
-    canvas.height = Math.round(size[1] * dense);
-    draw();
+    // ---- The size of the picture, and the colours of the scheme ----
+    const measure = () => {
+      const [w, h] = [frame.clientWidth || 1, frame.clientHeight || 1];
+      const ratio = Math.min(window.devicePixelRatio || 1, 3);
+      for (const surface of [canvas, overlay]) {
+        surface.width = Math.round(w * ratio);
+        surface.height = Math.round(h * ratio);
+      }
+      wasm.gx_resize(w, h, ratio);
+      // A new size empties the picture, so it is drawn again at once.
+      tick(performance.now());
+    };
+    palette();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      palette();
+      again();
+    });
+    // An address keeps what was selected and shown.
+    if (window.location.search) ask("restore\n" + window.location.search);
+    showState();
+    tools.hidden = false;
+    buttons.hidden = false;
+    if (hint) hint.hidden = false;
+    new ResizeObserver(measure).observe(frame);
+    measure();
+    // The names are measured in the site's type, which may arrive after the first drawing.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
   };
-  dip();
-  new ResizeObserver(measure).observe(canvas);
-  measure();
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    dip();
-    show();
-  });
-  // The names are measured in the site's type, which may arrive after the first drawing.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      wide.fill(0);
-      show();
-    });
-  }
-
-  // A link from a page's neighbourhood names the page to show.
-  const wanted = new URLSearchParams(window.location.search).get("at");
-  const i = wanted ? address.findIndex((_, k) => slug(k) === wanted) : -1;
-  if (i >= 0) {
-    zoom(0.6);
-    centre(i);
-    select(i, false);
-  }
 })();

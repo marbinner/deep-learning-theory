@@ -46,7 +46,7 @@ cargo run -- open                  # the open problems and open conjectures, wit
 cargo run -- inbox                 # new papers on arXiv that name a page of the wiki, by hub (needs the network)
 cargo run -- unchecked             # statements that nobody but their writers has checked, most shown first
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry, and the quotes of statements with their papers (needs the network)
-cargo run -- source <key>          # the text of a cited paper as arXiv renders it (needs the network)
+cargo run -- source <key>          # the text of a cited paper as arXiv or its research site shows it (needs the network)
 ```
 
 How to contribute, and the standard every page has to meet, are in [`wiki/meta/Contributing.md`](wiki/meta/Contributing.md). Language-model agents should start with [`AGENTS.md`](AGENTS.md). A contribution is a new page or a change to one that exists, as small as a corrected word: every page of the site has an "Edit" tab that opens it in GitHub's editor.
@@ -88,7 +88,7 @@ crates/
   dlt-search/          the search: the same in the command-line tool and in the reader's browser
   dlt-web/             the figures, the graph's layout and the search compiled to WebAssembly, for the reader's browser
   dlt/                 the command-line tool
-.github/               the checks on every branch and pull request, the deployment from main,
+.github/               the checks on every pull request and on main, the deployment from main,
                        the template of a pull request, and who reviews changes to the rules
 ```
 

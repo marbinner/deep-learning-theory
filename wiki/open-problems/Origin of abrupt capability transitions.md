@@ -68,7 +68,7 @@ The smallest settings in which the abruptness is computed rather than observed a
 
 ![[Grokking in a solvable perceptron model is a phase transition]]
 
-A second solvable model reaches a first-order transition from the other side: [[rubin2024grokking]] analyse a one-hidden-layer network trained to equilibrium by Langevin dynamics on a teacher that mixes a linear and a cubic component, and find a posterior over its input-layer weights that becomes exactly a mixture of Gaussians in a joint scaling limit, where the learned cubic component of the output stays near zero until the effective interaction crosses a critical value and then rises. The authors state that this limit washes out the generalization gap of grokking; for finite data sets, away from the limit, the paper reports numerically that the test loss stays flat and then drops at the transition (Fig. 5).
+A second solvable model reaches a first-order transition from the other side: [[rubin2024grokking]] analyse a one-hidden-layer network trained to equilibrium by Langevin dynamics on a teacher that mixes a linear and a cubic component, and find a posterior over its input-layer weights that becomes exactly a mixture of Gaussians in a joint scaling limit, where in the modular-algebra model the coefficient that measures the test-RMSE stays constant until the effective interaction crosses a critical value and then falls. The authors state that this limit washes out the generalization gap of grokking; for finite data sets, away from the limit, the paper reports numerically that the test loss stays flat and then drops at the transition (Fig. 5).
 
 ![[First-order phase transition at the grokking transition]]
 

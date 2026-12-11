@@ -1,6 +1,8 @@
 ---
 type: definition
 kind: object
+family: positional-encoding
+axis: architecture
 summary: The sinusoidal positional encoding adds to each token embedding a vector of sines and cosines of the position at a geometric progression of wavelengths, which the paper hypothesised makes a fixed offset a linear map of the encoding.
 source: "[[vaswani2017attention]]"
 locator: "Section 3.5"
