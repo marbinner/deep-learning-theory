@@ -11,7 +11,7 @@ review: draft
 
 ## What it shows
 
-- Agent57 outperforms the standard human benchmark on all 57 Atari games of the Arcade Learning Environment, the first deep RL agent to do so, with a capped mean human normalized score of $100.00$ and more games above the human than the model-based MuZero and the model-free R2D2 (Abstract, Section 4, Table 1).
+- Agent57 outperforms the standard human benchmark on all 57 Atari games of the Arcade Learning Environment, the first deep RL agent to do so, with a capped mean human normalized score of $100.00$ and more games above the human than the model-based MuZero and the model-free [[R2D2]] (Abstract, Section 4, Table 1).
 - The agent is an improvement over Never Give Up (NGU): it keeps NGU's family of policies with different discount factors and its intrinsic reward, but splits the Q-network into separate extrinsic and intrinsic parts and replaces the uniform choice of policy with a per-actor meta-controller (Sections 1, 3.1 and 3.2).
 - The Q-network is parameterised as the sum of an extrinsic and an intrinsic part, two recurrent networks of identical architecture each trained on its own transformed Retrace loss but sharing one greedy target policy; this split lets each network adapt to the scale and the variance of its own reward (Sections 3.1 and 4).
 - A per-actor non-stationary bandit, solved with a simplified sliding-window upper-confidence-bound method on the undiscounted extrinsic episode return, chooses which policy each actor follows at the start of each episode (Section 3.2).
