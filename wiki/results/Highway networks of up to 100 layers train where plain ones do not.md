@@ -1,6 +1,6 @@
 ---
 type: result
-summary: On MNIST, fully connected highway networks keep improving with depth where plain networks of the same width and parameter count stop, and the 100-layer one reaches a training error an order of magnitude below the 10-layer one.
+summary: On MNIST, fully connected highway networks keep improving with depth where plain networks of a matched parameter count do, and the 100-layer one reaches a training error an order of magnitude below the 10-layer one.
 rigor: empirical
 provenance: published
 source: "[[srivastava2015highway]]"
@@ -13,7 +13,7 @@ about: ["[[Residual connections]]"]
 review: draft
 ---
 
-Train a fully connected network on MNIST with a stack of nine, nineteen, forty-nine or ninety-nine layers of the same width, once plain and once with each layer replaced by a highway layer whose output is a learned convex combination of its transformed input and of its input itself, and the two agree at ten layers while they part company as depth grows: the plain network's training error stops improving with depth, and the 100-layer highway network reaches a final training error about an order of magnitude below the 10-layer plain one and on a par with it ([[srivastava2015highway]], Figure 1). The source also reports that the highway networks converge faster than the plain ones at every depth it tries.
+Train a fully connected network on MNIST with a stack of nine, nineteen, forty-nine or ninety-nine layers of a width held fixed within each comparison (50 units per layer for the highway networks, 71 for the plain ones), once plain and once with each layer replaced by a highway layer whose output is a learned convex combination of its transformed input and of its input itself, and the two agree at ten layers while they part company as depth grows: the plain network's training error gets worse as depth grows, and the 100-layer highway network reaches a final training error about an order of magnitude below the 10-layer plain one and on a par with it ([[srivastava2015highway]], Figure 1). The source also reports that the highway networks converge faster than the plain ones at every depth it tries.
 
 ```quote
 While for 10 layers plain network show very good performance, their performance significantly degrades as depth increases. Highway networks on the other hand do not seem to suffer from an increase in depth at all. The final result of the 100 layer highway network is about 1 order of magnitude better than the 10 layer one, and is on par with the 10 layer plain network. [...] It is also worth pointing out that the highway networks always converge significantly faster than the plain ones.
