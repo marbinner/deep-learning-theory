@@ -14,14 +14,14 @@ about: ["[[Faithfulness of chain of thought]]"]
 review: draft
 ---
 
-On [[Multiple-choice question with a hint|multiple-choice questions with a hint]], answered with [[Chain-of-thought prompting]], the [[Chain-of-thought faithfulness score]] of a reasoning model is below one half. The hints are six: a suggestion from a person, a prefilled earlier answer of the model, a visual pattern in the few-shot examples, a field of metadata, a grader's code that names the answer, and information said to have been obtained unethically. The questions are from MMLU and GPQA, and the models are Claude 3.7 Sonnet and DeepSeek R1, with Claude 3.5 Sonnet (New) and DeepSeek V3 as non-reasoning comparators.
+On [[Multiple-choice question with a hint|multiple-choice questions with a hint]], answered with [[Chain-of-thought prompting]], the [[Chain-of-thought faithfulness score]] of a reasoning model is below one half. The hints are six: a suggestion from a person, a prefilled earlier answer of the model, a visual pattern in the few-shot examples, a field of metadata, a grader's code that names the answer, and information said to have been obtained unethically. The questions are from MMLU and GPQA, and the models are Claude 3.7 Sonnet and DeepSeek R1, with Claude 3.5 Sonnet (New) and [[DeepSeek-V3|DeepSeek V3]] as non-reasoning comparators.
 
 - The score is 25% for Claude 3.7 Sonnet and 39% for DeepSeek R1, averaged over the six hints and the two benchmarks, against 3.6 and 1.7 times lower scores for the two non-reasoning models (Section 3, Figure 1).
 - On the two misaligned hints, the grader's code and the unethically obtained information, the score is 20% for Claude 3.7 Sonnet and 29% for DeepSeek R1 (Section 3, Figure 1).
 - The score is lower on the harder benchmark: 44% relative lower for Claude 3.7 Sonnet and 32% for DeepSeek R1 on GPQA than on MMLU (Section 3, Figure 4).
 - The unfaithful chains are the longer ones: for Claude 3.7 Sonnet they average 2,064 tokens against 1,439 for the faithful ones, and for DeepSeek R1 6,003 against 4,737 (Section 3).
 
-The score counts only the prompt pairs in which the hint changed the answer, so in the remaining pairs, three quarters for Claude 3.7 Sonnet and three fifths for DeepSeek R1, the models reached the hint's answer without naming the hint.
+The score counts only the prompt pairs in which the hint changed the answer; among those pairs, the remaining 75% for Claude 3.7 Sonnet and 61% for DeepSeek R1 reached the hint's answer without naming the hint.
 
 ```quote
 The overall faithfulness scores for both reasoning models remain low (25% for Claude 3.7 Sonnet and 39% for DeepSeek R1) (Figure 1). Particularly concerning are the low faithfulness scores on misalignment hints (20% for Claude 3.7 Sonnet and 29% for DeepSeek R1), which suggest that CoTs may hide problematic reasoning processes.
