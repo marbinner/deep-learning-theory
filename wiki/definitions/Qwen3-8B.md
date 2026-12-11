@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "The Qwen team's open-weight dense language model of April 2025, which answers in a thinking mode or a non-thinking mode and whose post-training is distillation from larger models."
 axis: architecture
-source: "[[qwen2025qwen3]]"
+source: "[[yang2025qwen3]]"
 locator: "Section 2, Table 1; Section 4.5"
 # Release
 developer: Qwen team
