@@ -5,7 +5,7 @@ summary: On Pythia models from 410M to 12B, AtP* generally finds the most causal
 rigor: empirical
 provenance: published
 source: "[[kramar2024atp]]"
-locator: "Abstract and Section 4"
+locator: "Abstract, Sections 3.1.1-3.1.2 and 4"
 assumes: ["[[Clean and corrupted prompt pairs]]", "[[Causal language modeling on natural text]]", "[[Attribution patching with a query-key correction and gradient dropout (procedure)]]"]
 unreported: [initialization]
 architectures: ["[[Transformers]]"]
@@ -13,7 +13,7 @@ about: ["[[Automated circuit discovery]]"]
 review: draft
 ---
 
-The paper scores the nodes of a model's computational graph rather than its edges: for attention it takes the query, key, value and output of each head at each token position as separate nodes, and for MLPs each neuron. The true effect of a node is the change in the negative log probability of the correct token when the node's activation is patched, measured directly by activation patching, and a method is scored by the number of forward passes it needs to verify the nodes with the largest true effect. On Pythia models from 410M to 12B parameters, [[Attribution patching with a query-key correction and gradient dropout (procedure)|AtP*]] generally finds those nodes with fewer forward passes than attribution patching and than the alternative approximate methods, but it pays an upfront cost and can be worse than attribution patching when it finds no additional false negatives (Section 4.2); attribution patching alone also outperforms the alternatives. The query-key correction accounts for most of the reduction in false negatives among attention nodes, and GradDrop for those that come from cancellation between the direct and the indirect effect of a node.
+The paper scores the nodes of a model's computational graph rather than its edges: for attention it takes the query, key, value and output of each head at each token position as separate nodes, and for MLPs each neuron. The true effect of a node is the change in the negative log probability of the correct token when the node's activation is patched, measured directly by activation patching, and a method is scored by the number of forward passes it needs to verify the nodes with the largest true effect. On [[Pythia]] models from 410M to 12B parameters, [[Attribution patching with a query-key correction and gradient dropout (procedure)|AtP*]] generally finds those nodes with fewer forward passes than attribution patching and than the alternative approximate methods, but it pays an upfront cost and can be worse than attribution patching when it finds no additional false negatives (Section 4.2); attribution patching alone also outperforms the alternatives. In the case the paper reports, Pythia-12B on the city prompt pair (CITY-PP), the query-key correction accounts for most of the reduction in false negatives among attention nodes, and GradDrop reduces the largest false negatives of MLP neurons, which the paper attributes to cancellation between the direct and the indirect effect of a node.
 
 ```quote
 We investigate Attribution Patching (AtP) (Nanda, 2022), a fast gradient-based approximation to Activation Patching and find two classes of failure modes of AtP which lead to significant false negatives. [...] We present the first systematic study of AtP and alternative methods for faster activation patching and show that AtP significantly outperforms all other investigated methods, with AtP∗ providing further significant improvement.

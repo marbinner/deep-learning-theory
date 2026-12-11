@@ -14,9 +14,9 @@ models: ["[[Generalized linear model]]"]
 review: draft
 ---
 
-Let the data follow a [[Generalized linear model (definition)]] whose output function is the square, $\varphi(z) = z^2$, and which has no noise variable, with [[Gaussian design for phase retrieval]], [[signal uniform on the sphere]], and additive Gaussian noise of variance $\sigma^2$. In the proportional regime of [[Proportional growth of the sample and the input dimension]], with $\omega = n/d$ samples per dimension, suppose that $\omega < 1/2$. Then the matrix minimum mean-square error of the signal tends to the value it has for the estimator that ignores the data, as the dimension grows and then the noise vanishes:
+Let the data follow a [[Generalized linear model (definition)]] whose output function is the square, $\varphi(z) = z^2$, with [[Gaussian design for phase retrieval]], [[signal uniform on the sphere]], and additive Gaussian noise of variance $\sigma^2$. In the proportional regime of [[Proportional growth of the sample and the input dimension]], with $\omega = n/d$ samples per dimension, suppose that $\omega < 1/2$. Then the matrix minimum mean-square error of the signal tends to the value it has for the estimator that ignores the data, as the dimension grows and then the noise vanishes:
 
-$$\lim_{\sigma \to 0} \lim_{d \to \infty} \frac{1}{d^2}\, \mathbb{E}\left\lVert \theta^\star \theta^{\star\top} - \mathbb{E}\left[\theta \theta^\top \mid y, X\right]\right\rVert_{\mathrm{F}}^2 = 1 ,$$
+$$\lim_{\sigma \to 0} \lim_{d \to \infty} \frac{1}{d^2}\, \mathbb{E}\left\lVert \theta^\star \theta^{\star\top} - \mathbb{E}\left[\theta^\star \theta^{\star\top} \mid y, X\right]\right\rVert_{\mathrm{F}}^2 = 1 ,$$
 
 and no estimator [[Weak recovery of a signal|weakly recovers]] the signal.
 
@@ -36,4 +36,5 @@ In the source, by the second-moment method applied to the conditional entropy of
 - The source states the result for a signal drawn uniformly from the sphere of radius $\sqrt{d}$ and for sensing vectors of variance $1/d$; this note writes the signal with the same norm $\sqrt{d}$ and the inputs of [[Gaussian design for phase retrieval]], whose covariance is the identity. The two are the same model after rescaling the inputs by $\sqrt{d}$: the projection $x^\top \theta^\star/\sqrt{d}$ has the same distribution as the source's `A_i x` ([[Signal uniform on the sphere]]).
 - The limit is taken first in the dimension and then in the noise, as the source states it; the threshold one half is the limit of the information-theoretic threshold of the source as the noise vanishes, not the threshold at a positive noise level.
 - The result is about the existence of an estimator, not about an algorithm: it says that no estimator of any computational cost can do better than the trivial one, and it names no estimator that attains the bound.
+- The estimator in the formula is the Bayes estimator $\mathbb{E}\left[\theta^\star \theta^{\star\top} \mid y, X\right]$ of the signal's own outer product, the conditional expectation of the true second moment given the data; the signal $\theta^\star$ here is the random signal of the model, drawn from the sphere, and the error is measured against that same random outer product, not against a fixed signal and a separate estimate of it. This is the source's `MMSE_PR` of Eq. (39), where the signal is `X` on both sides.
 - The source proves the general lower bound in the complex case (Theorem 1) and in the real case (Theorem 3); the threshold one half is the real case.

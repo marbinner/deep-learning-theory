@@ -4,7 +4,7 @@ kind: object
 family: benchmark
 aliases: [Automated Programming Progress Standard]
 summary: "A benchmark of 10,000 Python programming problems posed in natural language, scored by running the generated program on test cases written for the problem."
-source: "[[hendrycks2021measuring]]"
+source: "[[hendrycks2021apps]]"
 locator: "Section 3"
 measures: "How well a model writes Python code that meets a specification given in natural language, judged by running the generated program on the problem's test cases rather than by similarity to a reference solution."
 domain: [code, reasoning]
@@ -21,6 +21,6 @@ The APPS dataset consists of problems collected from different open-access codin
 
 ## Remarks
 
-- The three difficulty levels hold 3,639 introductory problems, of which 1,000 are in the test set, 5,000 interview problems, of which 3,000 are in the test set, and 1,361 competition problems, of which 1,000 are in the test set ([[hendrycks2021measuring]], Section 3).
-- The dataset is licensed under CC BY-SA 3.0, in accordance with the licences of the problems it takes from Kattis, and the code of the evaluation framework under the MIT licence ([[hendrycks2021measuring]], Appendix A).
-- The source warns that some problems, mainly from Kattis, have only two test cases, so that a model that guesses both correctly is scored as passing: of the 12 problems with two test cases that GPT-Neo 2.7B passed, 8 were false positives, and of the 6 problems with three test cases that it passed, 1 was a false positive ([[hendrycks2021measuring]], Section 3).
+- The three difficulty levels hold 3,639 introductory problems, of which 1,000 are in the test set, 5,000 interview problems, of which 3,000 are in the test set, and 1,361 competition problems, of which 1,000 are in the test set ([[hendrycks2021apps]], Section 3).
+- The dataset is licensed under CC BY-SA 3.0, in accordance with the licences of the problems it takes from Kattis, and the code of the evaluation framework under the MIT licence ([[hendrycks2021apps]], Appendix A).
+- The source warns that some problems, mainly from Kattis, have only two test cases, so that a model that guesses both correctly is scored as passing: of the 12 problems with two test cases that GPT-Neo 2.7B passed, 8 were false positives, and of the 6 problems with three test cases that it passed, 1 was a false positive ([[hendrycks2021apps]], Section 3).
