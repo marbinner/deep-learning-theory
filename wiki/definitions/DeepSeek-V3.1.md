@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: DeepSeek's hybrid-reasoning 671B-parameter Mixture-of-Experts language model, 37B parameters active per token, released with open weights under the MIT licence.
 axis: architecture
-source: "[[deepseek2024deepseekv3]]"
+source: "[[deepseek2024v3]]"
 locator: "Section 2.1, Section 3.3, Section 4.1, Section 4.2, Section 4.3, Section 5"
 # Release
 developer: DeepSeek
