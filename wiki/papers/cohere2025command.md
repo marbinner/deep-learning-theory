@@ -1,0 +1,258 @@
+---
+type: paper
+title: "Command A: An Enterprise-Ready Large Language Model"
+authors:
+  - Team Cohere
+  - ":"
+  - Aakanksha
+  - Arash Ahmadian
+  - Marwan Ahmed
+  - Jay Alammar
+  - Milad Alizadeh
+  - Yazeed Alnumay
+  - Sophia Althammer
+  - Arkady Arkhangorodsky
+  - Viraat Aryabumi
+  - Dennis Aumiller
+  - Raphaël Avalos
+  - Zahara Aviv
+  - Sammie Bae
+  - Saurabh Baji
+  - Alexandre Barbet
+  - Max Bartolo
+  - Björn Bebensee
+  - Neeral Beladia
+  - Walter Beller-Morales
+  - Alexandre Bérard
+  - Andrew Berneshawi
+  - Anna Bialas
+  - Phil Blunsom
+  - Matt Bobkin
+  - Adi Bongale
+  - Sam Braun
+  - Maxime Brunet
+  - Samuel Cahyawijaya
+  - David Cairuz
+  - Jon Ander Campos
+  - Cassie Cao
+  - Kris Cao
+  - Roman Castagné
+  - Julián Cendrero
+  - Leila Chan Currie
+  - Yash Chandak
+  - Diane Chang
+  - Giannis Chatziveroglou
+  - Hongyu Chen
+  - Claire Cheng
+  - Alexis Chevalier
+  - Justin T. Chiu
+  - Eugene Cho
+  - Eugene Choi
+  - Eujeong Choi
+  - Tim Chung
+  - Volkan Cirik
+  - Ana Cismaru
+  - Pierre Clavier
+  - Henry Conklin
+  - Lucas Crawhall-Stein
+  - Devon Crouse
+  - Andres Felipe Cruz-Salinas
+  - Ben Cyrus
+  - "Daniel D'souza"
+  - Hugo Dalla-Torre
+  - John Dang
+  - William Darling
+  - Omar Darwiche Domingues
+  - Saurabh Dash
+  - Antoine Debugne
+  - Théo Dehaze
+  - Shaan Desai
+  - Joan Devassy
+  - Rishit Dholakia
+  - Kyle Duffy
+  - Ali Edalati
+  - Ace Eldeib
+  - Abdullah Elkady
+  - Sarah Elsharkawy
+  - Irem Ergün
+  - Beyza Ermis
+  - Marzieh Fadaee
+  - Boyu Fan
+  - Lucas Fayoux
+  - Yannis Flet-Berliac
+  - Nick Frosst
+  - Matthias Gallé
+  - Wojciech Galuba
+  - Utsav Garg
+  - Matthieu Geist
+  - Mohammad Gheshlaghi Azar
+  - Ellen Gilsenan-McMahon
+  - Seraphina Goldfarb-Tarrant
+  - Tomas Goldsack
+  - Aidan Gomez
+  - Victor Machado Gonzaga
+  - Nithya Govindarajan
+  - Manoj Govindassamy
+  - Nathan Grinsztajn
+  - Nikolas Gritsch
+  - Patrick Gu
+  - Shangmin Guo
+  - Kilian Haefeli
+  - Rod Hajjar
+  - Tim Hawes
+  - Jingyi He
+  - Sebastian Hofstätter
+  - Sungjin Hong
+  - Sara Hooker
+  - Tom Hosking
+  - Stephanie Howe
+  - Eric Hu
+  - Renjie Huang
+  - Hemant Jain
+  - Ritika Jain
+  - Nick Jakobi
+  - Madeline Jenkins
+  - JJ Jordan
+  - Dhruti Joshi
+  - Jason Jung
+  - Trushant Kalyanpur
+  - Siddhartha Rao Kamalakara
+  - Julia Kedrzycki
+  - Gokce Keskin
+  - Edward Kim
+  - Joon Kim
+  - Wei-Yin Ko
+  - Tom Kocmi
+  - Michael Kozakov
+  - Wojciech Kryściński
+  - Arnav Kumar Jain
+  - Komal Kumar Teru
+  - Sander Land
+  - Michael Lasby
+  - Olivia Lasche
+  - Justin Lee
+  - Patrick Lewis
+  - Jeffrey Li
+  - Jonathan Li
+  - Hangyu Lin
+  - Acyr Locatelli
+  - Kevin Luong
+  - Raymond Ma
+  - Lukáš Mach
+  - Marina Machado
+  - Joanne Magbitang
+  - Brenda Malacara Lopez
+  - Aryan Mann
+  - Kelly Marchisio
+  - Olivia Markham
+  - Alexandre Matton
+  - Alex McKinney
+  - Dominic McLoughlin
+  - Jozef Mokry
+  - Adrien Morisot
+  - Autumn Moulder
+  - Harry Moynehan
+  - Maximilian Mozes
+  - Vivek Muppalla
+  - Lidiya Murakhovska
+  - Hemangani Nagarajan
+  - Alekhya Nandula
+  - Hisham Nasir
+  - Shauna Nehra
+  - Josh Netto-Rosen
+  - Daniel Ohashi
+  - James Owers-Bardsley
+  - Jason Ozuzu
+  - Dennis Padilla
+  - Gloria Park
+  - Sam Passaglia
+  - Jeremy Pekmez
+  - Laura Penstone
+  - Aleksandra Piktus
+  - Case Ploeg
+  - Andrew Poulton
+  - Youran Qi
+  - Shubha Raghvendra
+  - Miguel Ramos
+  - Ekagra Ranjan
+  - Pierre Richemond
+  - Cécile Robert-Michon
+  - Aurélien Rodriguez
+  - Sudip Roy
+  - Sebastian Ruder
+  - Laura Ruis
+  - Louise Rust
+  - Anubhav Sachan
+  - Alejandro Salamanca
+  - Kailash Karthik Saravanakumar
+  - Isha Satyakam
+  - Alice Schoenauer Sebag
+  - Priyanka Sen
+  - Sholeh Sepehri
+  - Preethi Seshadri
+  - Ye Shen
+  - Tom Sherborne
+  - Sylvie Shang Shi
+  - Sanal Shivaprasad
+  - Vladyslav Shmyhlo
+  - Anirudh Shrinivason
+  - Inna Shteinbuk
+  - Amir Shukayev
+  - Mathieu Simard
+  - Ella Snyder
+  - Ava Spataru
+  - Victoria Spooner
+  - Trisha Starostina
+  - Florian Strub
+  - Yixuan Su
+  - Jimin Sun
+  - Dwarak Talupuru
+  - Eugene Tarassov
+  - Elena Tommasone
+  - Jennifer Tracey
+  - Billy Trend
+  - Evren Tumer
+  - Ahmet Üstün
+  - Bharat Venkitesh
+  - David Venuto
+  - Pat Verga
+  - Maxime Voisin
+  - Alex Wang
+  - Donglu Wang
+  - Shijian Wang
+  - Edmond Wen
+  - Naomi White
+  - Jesse Willman
+  - Marysia Winkels
+  - Chen Xia
+  - Jessica Xie
+  - Minjie Xu
+  - Bowen Yang
+  - Tan Yi-Chern
+  - Ivan Zhang
+  - Zhenyu Zhao
+  - Zhoujie Zhao
+year: 2025
+venue: "arXiv preprint, arXiv:2504.00698"
+arxiv: "2504.00698"
+url: https://arxiv.org/abs/2504.00698
+summary: The technical report of Command A, a 111B-parameter multilingual enterprise model with a hybrid 3:1 sliding-window and full attention architecture and a decentralised post-training recipe of merged expert models.
+review: draft
+---
+
+The technical report of Command A, the 111B-parameter enterprise language model of Cohere, released under a non-commercial license with its weights on Hugging Face as [[Command A]]. It describes the architecture (a decoder-only transformer that interleaves sliding-window and full attention in a 3:1 ratio, with grouped-query attention and shared input and output embeddings), the pre-training recipe (FP32 master weights with BF16 and FP8 casts, and a cooldown that anneals the learning rate while extending the context from 8k to 256k tokens), and the post-training recipe (an instruct model, six SFT experts and six RL experts merged twice by parameter averaging, and a final polishing phase of best-of-N SFT, offline preference tuning and online RLHF), together with evaluations on academic, agentic, code, multilingual, long-context, merging and safety benchmarks.
+
+## What it shows
+
+- Command A is a decoder-only transformer with interleaved sliding-window and full attention layers in a 3:1 ratio, grouped-query attention, RoPE on the sliding-window layers and NoPE on the full ones, SwiGLU activations, no bias terms, and shared input and output embeddings, with a vocabulary of 255,000 tokens (Section 2.3, Figure 2).
+- The model has 111 billion parameters and supports 23 languages of global business, with best-in-class results for its size and efficiency range on benchmarks such as MATH (Sections 1 and 4).
+- Pre-training keeps the main weights and optimiser states in FP32 and casts the model weights to BF16 or FP8 for computation, running the attention computation in BF16 (Section 2.4.1).
+- The cooldown linearly anneals the learning rate from 2.5e-4 to 1e-6 over 50,000 steps while the context length is extended from 8k to 32k, 128k and finally 256k tokens (Section 2.5).
+- Post-training is decentralised: an instruct model, then six SFT experts merged into an SFT soup, then six RL experts merged into an RL soup, then a polishing phase alternating best-of-N SFT, offline preference tuning (SLiC, DPO, IPO, SRPO) and online RLHF with the Contrastive Policy Gradient method, which in its on-policy form is equivalent to REINFORCE leave-one-out (Sections 3.1, 3.2.2, 3.4, 3.5).
+- The model can be served on two A100 or H100 GPUs and delivers tokens at up to 156 tokens/sec, 1.75x the rate of GPT-4o (Sections 1 and 5).
+
+## Limits
+
+- The report does not disclose the pre-training optimizer, batch size or total number of training tokens, nor the layer count, width, feed-forward width or head counts of the architecture; the configuration file on Hugging Face is gated.
+- The architectural numbers of the released checkpoint come from the report and its figures rather than from a published configuration file, and the hyperparameters disclosed in the appendices are those of the post-training experts, not of pre-training.
+- The report compares against other models by benchmark results chosen by its authors; no independent evaluation is included.
