@@ -5,7 +5,7 @@ family: trained-model
 aliases: [Qwen2.5 7B]
 summary: "Alibaba's Qwen team's open-weight dense language model of September 2024, with 7.6 billion parameters, 28 blocks, grouped-query attention and a 131,072-token context."
 axis: architecture
-source: "[[qwen2024report]]"
+source: "[[qwen2024qwen2]]"
 locator: "Section 2; Table 1"
 # Release
 developer: Qwen team, Alibaba
