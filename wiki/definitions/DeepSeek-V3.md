@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "DeepSeek's 671-billion-parameter mixture-of-experts language model of December 2024, with 37 billion active parameters, open weights and a context of 128K tokens."
 axis: architecture
-source: "[[deepseekai2024technical]]"
+source: "[[deepseek2024v3]]"
 locator: "Abstract, Section 4.2"
 # Release
 developer: DeepSeek-AI
