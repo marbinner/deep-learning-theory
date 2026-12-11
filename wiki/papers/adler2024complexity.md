@@ -3,7 +3,7 @@ type: paper
 title: "On the Complexity of Neural Computation in Superposition"
 authors: [Micah Adler, Nir Shavit]
 year: 2024
-venue: arXiv preprint
+venue: "arXiv preprint, 2024"
 arxiv: "2409.15318"
 summary: Proves lower bounds on the parameters and neurons needed to compute many features in superposition, and gives a nearly matching construction for pairwise ANDs and permutations.
 review: draft

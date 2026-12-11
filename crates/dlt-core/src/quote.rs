@@ -372,6 +372,10 @@ fn decoded(text: &str, out: &mut String) {
         });
         match (character, end) {
             (Some(character), Some(end)) => {
+                // A dollar sign written as a reference is one too, like those that `plain` marks.
+                if character == '$' {
+                    out.push('\\');
+                }
                 out.push(character);
                 rest = &rest[end + 1..];
             }
@@ -436,7 +440,7 @@ mod tests {
 have independent standard normal entries &amp; let the noise have variance <math alttext="\sigma^{2}"><mi>σ</mi></math>. Then the risk of the
 minimum-norm interpolator is <math display="block" alttext="\sigma^{2}\frac{n}{p-n-1}"><mi>x</mi></math> whenever the model is over&#45;parameterized.</p></div>
 <!-- a comment <p>with a tag</p> -->
-<p>It follows that the risk falls again &#x2014; a second descent. Training cost $5 for <math alttext="\text{each $k$}"><mi>k</mi></math> run.</p>
+<p>It follows that the risk falls again &#x2014; a second descent. Training cost $5 or &#36;6 for <math alttext="\text{each $k$}"><mi>k</mi></math> run.</p>
 <script>var p = "<p>no text</p>";</script></body></html>"#;
 
     #[test]
@@ -444,7 +448,7 @@ minimum-norm interpolator is <math display="block" alttext="\sigma^{2}\frac{n}{p
         let text = text_of_page(PAGE);
         assert_eq!(
             text,
-            "## 1 Introduction\n\n###### Theorem 1.\n\nLet $X\\in{\\mathbb{R}}^{n\\times p}$ have independent standard normal entries & let the noise have variance $\\sigma^{2}$. Then the risk of the minimum-norm interpolator is $$\\sigma^{2}\\frac{n}{p-n-1}$$ whenever the model is over-parameterized.\n\nIt follows that the risk falls again — a second descent. Training cost \\$5 for $\\text{each \\(k\\)}$ run.\n"
+            "## 1 Introduction\n\n###### Theorem 1.\n\nLet $X\\in{\\mathbb{R}}^{n\\times p}$ have independent standard normal entries & let the noise have variance $\\sigma^{2}$. Then the risk of the minimum-norm interpolator is $$\\sigma^{2}\\frac{n}{p-n-1}$$ whenever the model is over-parameterized.\n\nIt follows that the risk falls again — a second descent. Training cost \\$5 or \\$6 for $\\text{each \\(k\\)}$ run.\n"
         );
     }
 

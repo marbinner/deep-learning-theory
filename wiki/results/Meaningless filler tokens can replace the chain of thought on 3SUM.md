@@ -7,9 +7,9 @@ source: "[[pfau2024thinking]]"
 locator: "Section 4.2"
 assumes:
   - "[[3SUM task]]"
+  - "[[2SUM-Transform task]]"
   - "[[Filler-token prompting]]"
   - "[[Trained by next-token prediction on task instances]]"
-unreported: [initialization]
 about: ["[[Faithfulness of chain of thought]]"]
 architectures: ["[[Transformers]]"]
 review: draft
