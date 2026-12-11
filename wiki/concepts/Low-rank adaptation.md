@@ -26,7 +26,7 @@ The construction rests on a hypothesis about the change of the weights during ad
 
 For a weight matrix with $m$ rows and $d$ columns, the update $U V$ has $r(m + d)$ entries instead of $m d$. The rank $r$ is the only new size: at $r = \min(m, d)$ the update can be any matrix, and at small $r$ it is constrained to a low-rank set. The definition also fixes the initialization: the first factor starts at zero, so the adapted model starts as the pretrained model.
 
-The saving is largest when the weight matrix is large and the rank is small. The paper reports that on GPT-3 175B, with rank four and only the query and value projections adapted, the checkpoint is about 10,000 times smaller than the full model [[hu2021lora]]. The construction does not change the architecture: the adapted layer computes the frozen output plus the scaled product, and the product can be added to the frozen weight before inference [[hu2021lora]].
+The saving is largest when the weight matrix is large and the rank is small. The paper reports that on GPT-3 175B, with rank four and only the query and value projections adapted, the checkpoint is about 10,000 times smaller than the full model's checkpoint is, from 350GB down to 35MB [[hu2021lora]]. The construction does not change the architecture: the adapted layer computes the frozen output plus the scaled product, and the product can be added to the frozen weight before inference [[hu2021lora]].
 
 ## The smallest model that shows it
 
@@ -44,7 +44,7 @@ The same construction extends to fully connected ReLU networks. The frozen netwo
 
 ![[Low-rank adaptation of a fully connected ReLU network matches any smaller target]]
 
-For random weight matrices the rank gap of a block is its width with probability one, so the threshold becomes the width divided by the number of frozen layers used per target layer, which is the width times the depth of the target over the depth of the frozen network [[zeng2024expressive]]. The theorem requires the frozen network to be at least as deep as the target, and it adapts the biases as well as the weight matrices. It is exact on a bounded input set, not only on a sample.
+For random weight matrices the rank gap of a block is its width with probability one — this wiki's reading of Corollary 4, which the paper states as a rank of the width over the layers per block for weights drawn from continuous distributions — so the threshold becomes the width divided by the number of frozen layers used per target layer, which is the width times the depth of the target over the depth of the frozen network [[zeng2024expressive]]. The theorem requires the frozen network to be at least as deep as the target, and it adapts the biases as well as the weight matrices. It is exact on a bounded input set, not only on a sample.
 
 The theorem is a statement about which adapters exist. The paper says explicitly that it studies expressive power and excludes optimization and generalization [[zeng2024expressive]]. A reader should therefore not read the threshold as the rank that training will find, nor as a prediction of the accuracy of a finetuned model.
 
@@ -70,6 +70,6 @@ Low-rank adaptation is one of several ways to restrict what fine-tuning changes.
 
 The motivation from intrinsic dimension is the subject of [[Intrinsic dimension]]. The paper that introduced low-rank adaptation cites the low intrinsic dimension of pretrained models as its motivation, and the rank is the parameter that trades the size of the update against its expressive power [[hu2021lora]].
 
-The comparison with other adaptation methods is part of the original paper. It reports that low-rank adaptation performs on par with or better than full fine-tuning on RoBERTa, DeBERTa, GPT-2 and GPT-3, and that on GPT-3 it outperforms adapter tuning and prefix tuning at comparable or smaller numbers of trainable parameters [[hu2021lora]]. Adapter layers add computation at inference, and prefix tuning reserves part of the sequence length; the low-rank update does neither, because it is merged into the frozen weight [[hu2021lora]].
+The comparison with other adaptation methods is part of the original paper. It reports that low-rank adaptation performs on par with or better than full fine-tuning on RoBERTa, [[DeBERTa]], GPT-2 and GPT-3, and that on GPT-3 it outperforms adapter tuning and prefix tuning at comparable or smaller numbers of trainable parameters [[hu2021lora]]. Adapter layers add computation at inference, and prefix tuning reserves part of the sequence length; the low-rank update does neither, because it is merged into the frozen weight [[hu2021lora]].
 
 The page [[Fine-tuning theory]] is planned and does not exist yet; this page does not treat when finetuning a pretrained model generalizes to a new task, nor how the pretrained features are distorted by the adaptation. The paper that introduced the method says that how features learned in pretraining are transformed to do well on a downstream task remains unclear [[hu2021lora]].
