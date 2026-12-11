@@ -11,9 +11,9 @@ review: draft
 ---
 
 > [!claim]
-> Momentum carries a fraction of the last step into the next one, so the iterate keeps moving in a direction it has already been going. On a quadratic objective it turns the rate of gradient descent from one minus the inverse condition number into one minus its inverse square root; on two non-convex problems it enters a region where the objective is strongly convex sooner; and on an over-parameterized network it does the same for Nesterov's accelerated gradient. It is not guaranteed to help on a general deep network: the evidence is a handful of worst-case and idealized settings, not a theorem about stochastic training.
+> Momentum carries a fraction of the last step into the next one, so the iterate keeps moving in a direction it has already been going. On a quadratic objective it turns the rate of gradient descent from one minus the inverse condition number into one minus its inverse square root; on two non-convex problems it enters a benign region sooner — a strongly convex one for phase retrieval, and one that is one-point strongly convex for the cubic-regularized problem; and on an over-parameterized network Nesterov's accelerated gradient converges linearly at a rate whose dependence on the condition number is a square root, against the linear dependence of gradient descent. It is not guaranteed to help on a general deep network: the evidence is a handful of worst-case and idealized settings, not a theorem about stochastic training.
 
-**Momentum** is the modification of [[Gradient descent|gradient descent]] and [[Stochastic gradient descent|stochastic gradient descent]] that adds a multiple of the previous step to the current one. It is implemented as a default optimizer in many popular deep-learning libraries ([[liu2022provable]]), and yet the theory of why it helps is thin. The reason is that momentum changes the iteration from a descent on the objective into a dynamical system with its own memory, and the tools that bound gradient descent on a convex objective do not carry over. This page collects what is actually proved: the classical acceleration on quadratics, two non-convex problems where heavy ball enters a benign region faster, and one over-parameterized network where Nesterov's accelerated gradient is accelerated in the condition number. It is explicit about what none of these say about the training of deep networks with noisy gradients.
+**Momentum** is the modification of [[Gradient descent|gradient descent]] and [[Stochastic gradient descent|stochastic gradient descent]] that adds a multiple of the previous step to the current one. It is implemented as a default optimizer in many popular deep-learning libraries ([[liu2022provable]]), and yet the theory of why it helps is thin. This page collects what is actually proved: the classical acceleration on quadratics, two non-convex problems where heavy ball enters a benign region faster, and one over-parameterized network where Nesterov's accelerated gradient is accelerated in the condition number. It is explicit about what none of these say about the training of deep networks with noisy gradients.
 
 ## Intuition
 
@@ -35,17 +35,15 @@ The definition of the update is the heavy ball method, gradient descent plus a m
 
 ![[Heavy ball momentum]]
 
-The stochastic version, in which the gradient is the gradient of the loss on a minibatch, is [[Stochastic gradient descent with momentum]]; the two are the same update with a noisy or a clean gradient. Nesterov's accelerated gradient is the heavy ball update with the gradient evaluated at a point extrapolated by the momentum, and the [[Nesterov accelerated gradient update|Nesterov accelerated gradient update]] assumption records the two-step form that the network result uses.
+The stochastic version, in which the gradient is the gradient of the loss on a minibatch, is [[Stochastic gradient descent with momentum]]; the two are the same update with a noisy or a clean gradient. Nesterov's accelerated gradient, [[Nesterov momentum]], is the heavy ball update with the gradient evaluated at a point extrapolated by the momentum, and the [[Nesterov accelerated gradient update|Nesterov accelerated gradient update]] assumption records the two-step form that the network result uses.
 
-The first proved advantage is on a non-convex problem, where the iterate has to find a region in which the objective is well behaved before it can converge. On phase retrieval with Gaussian inputs, heavy ball enters that region sooner than gradient descent, by a factor that grows with the momentum parameter:
+The first advantage claimed is on a non-convex problem, where the iterate has to find a region in which the objective is well behaved before it can converge; the source's erratum says that the proof of its Theorem 1, the phase-retrieval result, has a bug that the authors were working on at the time of the latest version. On phase retrieval with Gaussian inputs, heavy ball enters that region sooner than gradient descent, by a factor that grows with the momentum parameter:
 
 ![[Heavy ball momentum enters the benign region of phase retrieval faster than gradient descent]]
 
 The same picture holds on the cubic-regularized problem that is the sub-routine of the Nesterov–Polyak method:
 
 ![[Heavy ball momentum enters the benign region of the cubic-regularized problem faster than gradient descent]]
-
-The first of these carries an erratum in its source: the proof of Theorem 1 has a bug that the authors were working on at the time of the latest version, so the statement is as the paper states it but rests on a proof the authors flag as flawed.
 
 The third result is an acceleration on a network. On an over-parameterized two-layer ReLU network with a fixed random output layer, trained on the squared loss, Nesterov's accelerated gradient converges linearly at a rate whose dependence on the condition number of the neural tangent kernel is a square root, improving on the linear dependence of gradient descent:
 
