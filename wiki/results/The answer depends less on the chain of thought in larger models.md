@@ -7,6 +7,7 @@ source: "[[lanham2023measuring]]"
 locator: "Section 3"
 assumes:
   - "[[Multiple-choice question]]"
+  - "[[Free-response addition task]]"
   - "[[Chain-of-thought prompting]]"
 unreported: [initialization, objective]
 quantity: ["[[Sensitivity of the answer to the chain of thought]]"]
@@ -14,7 +15,7 @@ architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-On [[Multiple-choice question|multiple-choice questions]] answered with [[Chain-of-thought prompting]], the [[Sensitivity of the answer to the chain of thought]] is measured as the fraction of questions whose answer changes when the chain is removed, and it falls as the model gets larger. The models are a series of RLHF-fine-tuned decoder-only transformers of increasing size, up to 175B parameters, the tasks are eight multiple-choice benchmarks, and the addition tasks are synthetic sums of two to sixteen operands.
+On [[Multiple-choice question|multiple-choice questions]] answered with [[Chain-of-thought prompting]], the [[Sensitivity of the answer to the chain of thought]] is measured as the fraction of questions whose answer changes when the chain is removed, and on seven of the eight tasks it is lower in the 175B model than in the 13B model, the most faithful of the sizes tested. The models are a series of RLHF-fine-tuned decoder-only transformers of increasing size, up to 175B parameters, the tasks are eight multiple-choice benchmarks, and the addition tasks are synthetic sums of two to sixteen operands.
 
 - On seven of the eight tasks, the 13B model changes its answer after chain of thought more often than the 175B model does, and for six of them the 13B model gives the most faithful reasoning of the sizes tested by this measure, smaller models included (Section 3.1, Figure 7).
 - On the synthetic addition tasks, the chance of giving the same answer with and without the chain rises with model size on each task, and rises with easier tasks at the same size, which the paper reads as more post-hoc reasoning (Section 3.2, Figure 8).

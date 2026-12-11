@@ -28,7 +28,7 @@ We additionally evaluated the specificity of random neurons and SAE features usi
 
 ## Method
 
-The autoencoder has 1,048,576 features and is trained on the middle-layer residual stream of Claude 3 Sonnet, a finetuned production language model. The interpretability measure is the one of the source's earlier work: a language model writes an explanation of a feature from its top-activating text, predicts the feature's activations on held-out text from the explanation, and the score is the correlation between the predicted and the actual activations; the same procedure is applied to neurons. Specificity is scored by Claude 3 Opus on a four-point rubric, from 0 for text unrelated to the explanation to 3 for text that the explanation cleanly identifies, on about 1,000 activations per feature.
+The autoencoder has 1,048,576 features and is trained on the middle-layer residual stream of Claude 3 Sonnet, a finetuned production language model. The interpretability measure is the one of the source's earlier work: a language model writes an explanation of a feature from its top-activating text, predicts the feature's activations on held-out text from the explanation, and the score is the correlation between the predicted and the actual activations; the same procedure is applied to neurons. Specificity is scored by [[Claude 3 Opus]] on a four-point rubric, from 0 for text unrelated to the explanation to 3 for text that the explanation cleanly identifies, on about 1,000 activations per feature.
 
 ## Remarks
 

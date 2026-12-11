@@ -245,7 +245,7 @@ The technical report of Command A, the 111B-parameter enterprise language model 
 ## What it shows
 
 - Command A is a decoder-only transformer with interleaved sliding-window and full attention layers in a 3:1 ratio, grouped-query attention, RoPE on the sliding-window layers and NoPE on the full ones, SwiGLU activations, no bias terms, and shared input and output embeddings, with a vocabulary of 255,000 tokens (Section 2.3, Figure 2).
-- The model has 111 billion parameters and supports 23 languages of global business, with best-in-class results for its size and efficiency range on benchmarks such as MATH (Sections 1 and 4).
+- The model has 111 billion parameters and supports 23 languages of global business, with best-in-class results for its size and efficiency range on benchmarks such as [[MATH]] (Sections 1 and 4).
 - Pre-training keeps the main weights and optimiser states in FP32 and casts the model weights to BF16 or FP8 for computation, running the attention computation in BF16 (Section 2.4.1).
 - The cooldown linearly anneals the learning rate from 2.5e-4 to 1e-6 over 50,000 steps while the context length is extended from 8k to 32k, 128k and finally 256k tokens (Section 2.5).
 - Post-training is decentralised: an instruct model, then six SFT experts merged into an SFT soup, then six RL experts merged into an RL soup, then a polishing phase alternating best-of-N SFT, offline preference tuning (SLiC, DPO, IPO, SRPO) and online RLHF with the Contrastive Policy Gradient method, which in its on-policy form is equivalent to REINFORCE leave-one-out (Sections 3.1, 3.2.2, 3.4, 3.5).

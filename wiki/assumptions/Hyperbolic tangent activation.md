@@ -1,17 +1,17 @@
 ---
 type: assumption
-summary: Every layer of the network applies the hyperbolic tangent elementwise to its pre-activation.
+summary: Every hidden layer of the network applies the hyperbolic tangent elementwise to its pre-activation, and the last layer is linear, with no activation and no bias.
 axis: architecture
 source: "[[liu2020neural]]"
-locator: "Section 2.2 and Theorem 2"
+locator: "Definition 1 and Theorem 2"
 architectures: ["[[Multilayer perceptron]]"]
 review: draft
 ---
 
-Every layer of the network applies the activation $\varphi(x) = \tanh(x)$ elementwise to its pre-activation. The depth and the widths are arbitrary and fixed.
+Every hidden layer of the network applies the [[Hyperbolic tangent|hyperbolic tangent]] activation $\varphi(x) = \tanh(x)$ elementwise to its pre-activation, and the last layer is linear, with no activation and no bias. The depth and the widths are arbitrary and fixed.
 
 ```quote
-Next, we prove a similar theorem for $\tanh$ activation. Naturally, a $\tanh$ network extrapolates like a constant function. [...] Consider a feed forward network $f_{\mathrm{tanh}}(x)$, with arbitrarily fixed depth $h$ and widths $d_{1},...,d_{h+1}$.
+Let $f_{\sigma}(x)=W_{h}\sigma...\sigma W_{1}x$ be a function from $\mathbb{R}^{d_{1}}\to\mathbb{R}^{d_{h+1}}$, where $\sigma$ is the activation function applied element-wise to its input vector [...] Consider a feed forward network $f_{\mathrm{tanh}}(x)$, with arbitrarily fixed depth $h$ and widths $d_{1},...,d_{h+1}$.
 ```
 
 ## Remarks

@@ -15,7 +15,7 @@ variant-of: "[[Multi-head latent attention]]"
 review: draft
 ---
 
-**DeepSeek sparse attention** (DSA) is the attention layer of [[DeepSeek-V3.2]]: for each query token it keeps only the $k$ preceding key-value entries with the largest index score and applies [[Scaled dot-product attention|softmax attention]] over those entries alone. A **lightning indexer** with $J$ heads computes the index score of a query token with token vector $h$ against a preceding token with token vector $h'$ as
+**DeepSeek sparse attention** (DSA) is the attention layer of DeepSeek-V3.2: for each query token it keeps only the $k$ preceding key-value entries with the largest index score and applies [[Scaled dot-product attention|softmax attention]] over those entries alone. A **lightning indexer** with $J$ heads computes the index score of a query token with token vector $h$ against a preceding token with token vector $h'$ as
 
 $$a(h, h') = \sum_{j=1}^{J} \beta_j(h) \operatorname{ReLU}\left( q_j(h)^\top g(h') \right),$$
 
