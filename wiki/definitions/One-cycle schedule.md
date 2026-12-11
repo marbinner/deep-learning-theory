@@ -2,7 +2,7 @@
 type: definition
 kind: procedure
 family: schedule
-aliases: [Triangular learning rate policy, One-cycle policy, CLR]
+aliases: [Triangular learning rate policy, One-cycle policy]
 summary: The learning-rate rule that raises the rate linearly from a minimum to a maximum over a set number of steps and then lowers it linearly back, the triangular policy that introduces the cyclical learning rates.
 axis: algorithm
 source: "[[smith2017cyclical]]"
@@ -45,7 +45,7 @@ $exp\_range$; the learning rate varies between the minimum and maximum boundarie
 
 ## Remarks
 
-- The source updates the rate at each iteration of the Caffe and Torch7 code it gives (Appendix A, Section 3.1), and counts `stepsize` in iterations; the formula above indexes the step by the wiki's $t$ and leaves that counting as the source states it. The source's own code computes the rate as $\eta_{\min} + (\eta_{\max} - \eta_{\min})\max(0, 1 - |x|)$ with $x = (t \bmod 2T)/T - 1$, which the formula above rewrites without the modulo for one cycle.
+- The source updates the rate at each iteration of the code it gives — the Torch7 code of Section 3.1 and the Caffe code of Appendix A — and counts `stepsize` in iterations; the formula above indexes the step by the wiki's $t$ and leaves that counting as the source states it. The Torch7 code computes the rate as $\eta_{\min} + (\eta_{\max} - \eta_{\min})\max(0, 1 - |x|)$ with $x = (t \bmod 2T)/T - 1$, which the formula above rewrites without the modulo for one cycle; the Caffe code computes `x` as `(itr - (2*cycle+1)*stepsize)/stepsize` with `cycle = itr/(2*stepsize)`, the sawtooth of one half-cycle rather than of a whole cycle, and applies the same triangular factor to it.
 - The rate reaches $\eta_{\min}$ at both ends of the cycle and $\eta_{\max}$ at its middle, so it never falls below the minimum; [[smith2017cyclical]] recommend that the bounds come from an LR range test — one short run in which the rate rises linearly while the accuracy is plotted against it — with the base bound set to a third or a quarter of the largest converging rate, and that `stepsize` be set to 2 to 10 times the number of iterations in an epoch (Section 3.3, Section 3.2).
-- The policy in this entry is the single cycle the source calls `triangular`; its cyclical learning rates repeat that cycle over the run, and this entry records the rise-and-fall rule with `warmup: yes`, since the first half-cycle raises the rate. The two variants of the same family are `triangular2` and `exp_range` (Section 3.1).
+- The policy in this entry is the single cycle the source calls `triangular`; its cyclical learning rates, [[Cyclical learning rates]], repeat that cycle over the run, and this entry records the rise-and-fall rule with `warmup: yes`, since the first half-cycle raises the rate. The two variants of the same family are `triangular2` and `exp_range` (Section 3.1). The alias `CLR`, which the source reserves for the whole family of cyclical policies, belongs to [[Cyclical learning rates]].
 - The evidence the source gives is empirical: on CIFAR-10 with the Caffe architecture the `triangular2` policy — the cycle of this entry with its difference halved every cycle — reaches the 81.4% test accuracy of the fixed-rate baseline in 25,000 iterations against 70,000, while a `decay` policy that only lowers the rate reaches 78.5%, which the source reads as evidence that both raising and lowering the rate are essential to the benefit (Section 4.1.1, Table 1); the paper proves nothing about the schedule.
