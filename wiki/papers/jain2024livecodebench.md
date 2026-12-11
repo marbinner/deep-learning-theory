@@ -14,7 +14,7 @@ review: draft
 - Evaluates models in four scenarios: code generation, self-repair, code execution and test output prediction (Section 2).
 - At the end of May 2024 the benchmark hosts 511 problems (182 Easy, 206 Medium, 123 Hard), with about 17 tests per problem on average, split across AtCoder (267), LeetCode (235) and CodeForces (9) problems (Table 1).
 - Scores answers with pass@1: 10 candidate answers per problem, and for code generation and self-repair a program is correct only if it passes all tests (Sections 2 and 4).
-- Reports a stark drop in performance of the DeepSeek models on LeetCode problems released after August 2023 and of GPT-4-O after its November 2023 cutoff, evidence of contamination of the older problems, and finds that fine-tuned open models perform well on HumanEval+ but poorly on LiveCodeBench, suggesting overfitting to HumanEval (Section 5).
+- Reports a stark drop in performance of the DeepSeek models on LeetCode problems released after August 2023 and of GPT-4-O after its November 2023 cutoff, evidence of contamination of the older problems, and finds that fine-tuned open models perform well on [[EvalPlus|HumanEval+]] but poorly on LiveCodeBench, suggesting overfitting to HumanEval (Section 5).
 
 ## Limits
 
