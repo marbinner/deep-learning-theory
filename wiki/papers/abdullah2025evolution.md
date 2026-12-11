@@ -25,5 +25,5 @@ review: draft
 
 ## See also
 
-- [[meta2025llama4]] — Meta's announcement, which the survey cites.
+- [[meta2025llama]] — Meta's announcement, which the survey cites.
 - [[meta2025llamascout]] — the model card of Llama 4 Scout.
