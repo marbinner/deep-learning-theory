@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Google DeepMind's 26-billion-parameter mixture-of-experts language model of April 2026, with 3.8 billion active parameters, hybrid local and global attention and open weights."
 axis: architecture
-source: "[[gemma2026gemma]]"
+source: "[[gemmateam2026gemma]]"
 locator: "Section 1, Table 1 and Section 2"
 # Release
 developer: Google DeepMind
