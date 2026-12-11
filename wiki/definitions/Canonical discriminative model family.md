@@ -27,6 +27,6 @@ The model family is defined by its parametric probability of target context vari
 
 ## Remarks
 
-The family contains supervised classification, in which $\mathcal{T}$ is the fixed set of class labels and $c(y)$ is the row of the last layer for class $y$; contrastive predictive coding; masked language modelling; and the triplet loss of deep metric learning, which the source reduces to the form in its Appendix D.
+The family contains supervised classification, in which $\mathcal{T}$ is the fixed set of class labels and $c(y)$ is the column of the weight matrix of the final projection layer for class $y$; contrastive predictive coding; [[Masked language modelling|masked language modelling]]; and the multi-class N-pair loss of deep metric learning, which the source reduces to the form in its Appendix D.5.
 
 The set of candidates is treated as random, which is what lets the same form cover supervised, self-supervised and metric learning: in a supervised problem it is deterministic, and in a self-supervised one it is drawn with the input.
