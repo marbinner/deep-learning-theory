@@ -71,7 +71,7 @@ The source of the second calls the property the linear envelope property and nam
 
 ![[Self-normalizing feed-forward network]]
 
-The activation that does it is the scaled exponential linear unit, [[Self-normalizing network activation]]: the exponential linear unit multiplied by a constant above one, which the source does to give its positive branch a slope larger than one, and whose branch below zero is exponential and tends to a saturation value a second constant sets. Its two constants are fixed by asking that the fixed point of the map be zero mean and unit variance, which gives $\alpha_{\mathrm{01}} \approx 1.6733$ and $\lambda_{\mathrm{01}} \approx 1.0507$.
+The activation that does it is the scaled exponential linear unit, [[SELU]], [[Self-normalizing network activation]]: the exponential linear unit multiplied by a constant above one, which the source does to give its positive branch a slope larger than one, and whose branch below zero is exponential and tends to a saturation value a second constant sets. Its two constants are fixed by asking that the fixed point of the map be zero mean and unit variance, which gives $\alpha_{\mathrm{01}} \approx 1.6733$ and $\lambda_{\mathrm{01}} \approx 1.0507$.
 
 ![[A self-normalizing network has an attracting fixed point]]
 
