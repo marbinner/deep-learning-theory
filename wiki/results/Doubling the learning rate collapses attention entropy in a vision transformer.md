@@ -24,6 +24,6 @@ Empirical. The source trains a ViT-B/16 on ImageNet-1k with the supervised DeiT 
 
 ## Remarks
 
-- The observation is a correlation that the paper strengthens with a separate intervention: reducing the attention temperature by a factor of ten at a chosen epoch produces a similar collapse, and the training becomes unstable when the intervention happens during warm-up (its Figure 2).
+- The observation is a correlation that the paper probes with a separate intervention on a MAE-recipe ViT-B/16: reducing the attention temperature by a factor of ten at a chosen epoch drops the entropy, and the training becomes unstable when the intervention happens during warm-up (its Figure 2).
 - The statement does not say that low attention entropy causes the divergence; the paper's own later wording is that the two appear together.
 - The result is about the training loss and the attention entropy of a vision transformer on an image-classification task, not about language models.
