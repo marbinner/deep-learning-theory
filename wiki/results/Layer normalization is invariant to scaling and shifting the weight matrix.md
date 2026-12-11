@@ -37,5 +37,5 @@ and the output is unchanged. The source derives the same identity in Eq. (6).
 ## Remarks
 
 - The invariance is to a scaling of the whole weight matrix, not to a scaling of the weight vector of a single unit: the latter changes the relative sizes of the summed inputs and does change the output. The source states this contrast in the same paragraph.
-- The result is an algebraic identity, not an optimization result: it says that these directions of parameter space do not change the function the layer computes, so the gradient along them is zero.
-- The paper's Table 1 collects the invariances of batch normalization, weight normalization and layer normalization side by side. Batch normalization is invariant to the scaling of a single weight vector, which layer normalization is not.
+- The result is an algebraic identity, not an optimization result: it says that these directions of parameter space do not change the function the layer computes.
+- The paper's Table 1 collects the invariances of batch normalization, [[Weight normalization|weight normalization]] and layer normalization side by side. Batch normalization is invariant to the scaling of a single weight vector, which layer normalization is not.

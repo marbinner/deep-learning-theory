@@ -7,7 +7,7 @@ locator: "Appendix A.4.2"
 review: draft
 ---
 
-The Dota agents are trained with an asynchronous version of PPO, the proximal policy optimization algorithm.
+The Dota agents are trained with an asynchronous version of PPO, the [[Proximal policy optimization]] algorithm.
 
 ```quote
 As described in [BCD+18] for Dota an asynchronous version of PPO [SWD+17] was used.

@@ -71,4 +71,4 @@ The gpt-oss models are autoregressive Mixture-of-Experts (MoE) transformers [1, 
 - The report names the residual stream of width 2880 but describes no block connection in words; the entry links [[Residual connection]], the connection of the GPT-2 and GPT-3 architectures that the report says the models build on.
 - The report says that each mixture-of-experts block has 128 experts and a router, and names no shared expert; the entry leaves `shared-experts` empty rather than read a zero into a report that does not state one.
 - The report describes the router as a standard linear projection with the top 4 experts selected and the softmax taken over the selected experts. The wiki has no entry of the routing family for that mechanism, so `routing` is left empty.
-- The post-training is described as chain-of-thought reinforcement learning "similar" to that of OpenAI o3, and no algorithm of the rl-algorithm family is named; `post-training` is therefore left empty.
+- The post-training is described as chain-of-thought reinforcement learning "similar" to that of [[OpenAI o3]], and no algorithm of the rl-algorithm family is named; `post-training` is therefore left empty.

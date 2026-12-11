@@ -18,6 +18,19 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[OPT-175B]] (trained-model) — Meta's model, on Hugging Face as facebook/opt-66b (the largest checkpoint on request only).
 - [[BLOOM]] (trained-model) — BigScience's model, on Hugging Face as bigscience/bloom.
 - [[Pythia]] (trained-model) — EleutherAI's model, on Hugging Face as EleutherAI/pythia-12b, a suite of models with their training checkpoints.
+- [[GPT-1]] (trained-model) — OpenAI's generatively pretrained transformer of 2018, the first of the series.
+- [[RoBERTa]] (trained-model) — Meta's robustly optimized BERT of 2019, on Hugging Face as FacebookAI/roberta-large.
+- [[ELECTRA]] (trained-model) — Google's encoder of 2020 pretrained by replaced-token detection.
+- [[BART]] (trained-model) — Meta's denoising sequence-to-sequence model of 2019, on Hugging Face as facebook/bart-large.
+- [[DeBERTa]] (trained-model) — Microsoft's encoder of 2020 with disentangled attention.
+- [[GPT-J-6B]] (trained-model) — EleutherAI's model of 2021, on Hugging Face as EleutherAI/gpt-j-6b.
+- [[GPT-NeoX-20B]] (trained-model) — EleutherAI's model of 2022, on Hugging Face as EleutherAI/gpt-neox-20b.
+- [[Megatron-Turing NLG 530B]] (trained-model) — Microsoft and NVIDIA's 530-billion-parameter model of 2021, with weights not released.
+- [[LaMDA]] (trained-model) — Google's dialogue model of 2022, with weights not released.
+- [[Flan-T5]] (trained-model) — Google's instruction-tuned T5 of 2022, on Hugging Face as google/flan-t5-xxl.
+- [[UL2]] (trained-model) — Google's 20-billion-parameter model of 2022 trained with a mixture of denoisers.
+- [[Galactica]] (trained-model) — Meta's scientific language model of 2022, on Hugging Face as facebook/galactica-120b.
+- [[GLM-130B]] (trained-model) — Tsinghua and Zhipu's bilingual 130-billion-parameter model of 2022.
 
 ## Meta
 
@@ -27,6 +40,11 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Llama 3.1 8B]] (trained-model) — Meta's model, on Hugging Face as meta-llama/Llama-3.1-8B.
 - [[Llama 4 Scout]] (trained-model) — Meta's model, on Hugging Face as meta-llama/Llama-4-Scout-17B-16E.
 - [[Llama 4 Maverick]] (trained-model) — Meta's model, on Hugging Face as meta-llama/Llama-4-Maverick-17B-128E.
+- [[Llama 2 7B]] (trained-model) — Meta's model, on Hugging Face as meta-llama/Llama-2-7b-hf.
+- [[Llama 3 70B]] (trained-model) — Meta's model of April 2024, on Hugging Face as meta-llama/Meta-Llama-3-70B.
+- [[Llama 3.2 1B]] (trained-model) — Meta's small model of September 2024, on Hugging Face as meta-llama/Llama-3.2-1B.
+- [[Llama 3.3 70B]] (trained-model) — Meta's model of December 2024, on Hugging Face as meta-llama/Llama-3.3-70B-Instruct.
+- [[Code Llama 34B]] (trained-model) — Meta's code model of 2023, on Hugging Face as meta-llama/CodeLlama-34b-hf.
 
 ## Mistral AI
 
@@ -38,6 +56,10 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Mistral Small 4]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Small-4-119B-2603.
 - [[Mistral Medium 3.5]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Medium-3.5-128B.
 - [[Mistral Large 4]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Large-4-1T-A52B.
+- [[Mistral NeMo 12B]] (trained-model) — Mistral AI and NVIDIA's model of July 2024, on Hugging Face as mistralai/Mistral-Nemo-Base-2407.
+- [[Codestral 22B]] (trained-model) — Mistral AI's code model of May 2024.
+- [[Ministral 8B]] (trained-model) — Mistral AI's small model of October 2024.
+- [[Magistral Small]] (trained-model) — Mistral AI's reasoning model of June 2025, trained with reinforcement learning.
 
 ## DeepSeek
 
@@ -51,6 +73,11 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[DeepSeek-V4-Pro]] (trained-model) — DeepSeek's model, on Hugging Face as deepseek-ai/DeepSeek-V4-Pro.
 - [[DeepSeek-V4-Flash]] (trained-model) — DeepSeek's model, on Hugging Face as deepseek-ai/DeepSeek-V4-Flash.
 - [[DeepSeek-V4.1-Flash]] (trained-model) — DeepSeek's model, on Hugging Face as deepseek-ai/DeepSeek-V4.1-Flash.
+- [[DeepSeek LLM 67B]] (trained-model) — DeepSeek's first dense model, of January 2024, on Hugging Face as deepseek-ai/deepseek-llm-67b-base.
+- [[DeepSeek-Coder 33B]] (trained-model) — DeepSeek's code model of November 2023.
+- [[DeepSeek-Coder-V2]] (trained-model) — DeepSeek's mixture-of-experts code model of June 2024.
+- [[DeepSeekMath 7B]] (trained-model) — DeepSeek's mathematics model of February 2024, the paper that introduced GRPO.
+- [[DeepSeek-Prover-V2]] (trained-model) — DeepSeek's theorem prover for Lean 4 of April 2025.
 
 ## Qwen
 
@@ -67,6 +94,13 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Qwen3.8-2.4T-A95B]] (trained-model) — Alibaba's Qwen team's model, on Hugging Face as Qwen/Qwen3.8-2.4T-A95B.
 - [[Qwen3.8-27B]] (trained-model) — Alibaba's Qwen team's model, on Hugging Face as Qwen/Qwen3.8-27B.
 - [[Qwen4-35B-A3B]] (trained-model) — Alibaba's Qwen team's model, on Hugging Face as Qwen/Qwen4-35B-A3B.
+- [[Qwen-7B]] (trained-model) — Alibaba's first open model, of August 2023.
+- [[Qwen1.5-110B]] (trained-model) — Alibaba's largest dense Qwen1.5 model, of April 2024.
+- [[Qwen2-72B]] (trained-model) — Alibaba's model of June 2024, on Hugging Face as Qwen/Qwen2-72B.
+- [[Qwen2-57B-A14B]] (trained-model) — Alibaba's first mixture-of-experts Qwen2 model, of June 2024.
+- [[Qwen2.5-Coder-32B]] (trained-model) — Alibaba's code model of November 2024, on Hugging Face as Qwen/Qwen2.5-Coder-32B.
+- [[QwQ-32B]] (trained-model) — Alibaba's reasoning model of March 2025, on Hugging Face as Qwen/QwQ-32B.
+- [[Qwen3-Coder-480B-A35B]] (trained-model) — Alibaba's mixture-of-experts code model of July 2025.
 
 ## Google Gemma
 
@@ -77,6 +111,9 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Gemma 4 31B]] (trained-model) — Google's model, on Hugging Face as google/gemma-4-31B.
 - [[Gemma 4 26B A4B]] (trained-model) — Google's model, on Hugging Face as google/gemma-4-26B-A4B.
 - [[RecurrentGemma 9B]] (trained-model) — Google's model, on Hugging Face as google/recurrentgemma-9b.
+- [[Gemma 2 9B]] (trained-model) — Google's model of June 2024, on Hugging Face as google/gemma-2-9b.
+- [[Gemma 3 1B]] (trained-model) — Google's smallest Gemma 3 model, of March 2025, on Hugging Face as google/gemma-3-1b-pt.
+- [[CodeGemma 7B]] (trained-model) — Google's code model of April 2024.
 
 ## Moonshot AI, Zhipu and MiniMax
 
@@ -126,6 +163,34 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[SmolLM3-3B]] (trained-model) — Hugging Face's model, on Hugging Face as HuggingFaceTB/SmolLM3-3B.
 - [[Apertus 70B]] (trained-model) — the Swiss AI Initiative's model, on Hugging Face as swiss-ai/Apertus-70B-2509.
 - [[LFM2-8B-A1B]] (trained-model) — Liquid AI's model, on Hugging Face as LiquidAI/LFM2-8B-A1B.
+- [[Falcon 180B]] (trained-model) — TII's model of September 2023, on Hugging Face as tiiuae/falcon-180B.
+- [[Falcon 40B]] (trained-model) — TII's model of May 2023, on Hugging Face as tiiuae/falcon-40b.
+- [[MPT-7B]] (trained-model) — MosaicML's model of May 2023, on Hugging Face as mosaicml/mpt-7b.
+- [[Yi-34B]] (trained-model) — 01.AI's model of November 2023, on Hugging Face as 01-ai/Yi-34B.
+- [[InternLM2 20B]] (trained-model) — Shanghai AI Laboratory's model of January 2024.
+- [[Baichuan 2 13B]] (trained-model) — Baichuan's bilingual model of September 2023.
+- [[DBRX]] (trained-model) — Databricks' mixture-of-experts model of March 2024, on Hugging Face as databricks/dbrx-base.
+- [[Snowflake Arctic]] (trained-model) — Snowflake's dense-and-mixture-of-experts hybrid model of April 2024.
+- [[Jamba]] (trained-model) — AI21 Labs' first hybrid of Mamba and attention layers, of March 2024, on Hugging Face as ai21labs/Jamba-v0.1.
+- [[Zamba2-7B]] (trained-model) — Zyphra's hybrid of Mamba-2 and shared attention blocks, of October 2024.
+- [[OLMo 7B]] (trained-model) — AI2's first fully open model, of February 2024, on Hugging Face as allenai/OLMo-7B.
+- [[StarCoder2-15B]] (trained-model) — BigCode's code model of February 2024, on Hugging Face as bigcode/starcoder2-15b.
+- [[StarCoder]] (trained-model) — BigCode's 15.5-billion-parameter code model of May 2023.
+- [[TinyLlama]] (trained-model) — a 1.1-billion-parameter model of 2024 trained on about three trillion tokens.
+- [[SmolLM2-1.7B]] (trained-model) — Hugging Face's small model of November 2024.
+- [[MiniCPM-2B]] (trained-model) — OpenBMB's small model of 2024, the paper that introduced the warmup-stable-decay schedule.
+- [[GLM-4-9B]] (trained-model) — Zhipu's open model of June 2024.
+- [[Command R Plus]] (trained-model) — Cohere's model of April 2024, with weights released for research.
+- [[Nemotron-H-56B]] (trained-model) — NVIDIA's hybrid of Mamba-2 and attention layers, of April 2025.
+- [[Seed-OSS-36B]] (trained-model) — ByteDance's open model of August 2025.
+- [[dots.llm1]] (trained-model) — rednote's mixture-of-experts model of June 2025.
+
+## Microsoft Phi
+
+- [[Phi-1]] (trained-model) — Microsoft's 1.3-billion-parameter code model of 2023, trained on textbook-quality data.
+- [[Phi-2]] (trained-model) — Microsoft's 2.7-billion-parameter model of December 2023, on Hugging Face as microsoft/phi-2.
+- [[Phi-3-mini]] (trained-model) — Microsoft's 3.8-billion-parameter model of April 2024.
+- [[Phi-4-mini]] (trained-model) — Microsoft's small model of February 2025.
 
 ## Closed models
 
@@ -146,3 +211,18 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Gemini 2.5 Pro]] (trained-model) — Google's reasoning model of March 2025.
 - [[Gemini 3 Pro]] (trained-model) — Google's model of November 2025.
 - [[Grok 4]] (trained-model) — xAI's model of July 2025.
+- [[GPT-3.5 Turbo]] (trained-model) — OpenAI's model behind ChatGPT in 2023.
+- [[GPT-4 Turbo]] (trained-model) — OpenAI's model of November 2023 with a context of 128 thousand tokens.
+- [[GPT-4.5]] (trained-model) — OpenAI's model of February 2025.
+- [[OpenAI o4-mini]] (trained-model) — OpenAI's small reasoning model of April 2025.
+- [[Claude 2]] (trained-model) — Anthropic's model of July 2023.
+- [[Claude 3 Haiku]] (trained-model) — Anthropic's smallest Claude 3 model, of March 2024.
+- [[Claude 3.5 Haiku]] (trained-model) — Anthropic's small model of October 2024.
+- [[Claude Sonnet 4]] (trained-model) — Anthropic's model of May 2025, released with Claude Opus 4.
+- [[Claude Opus 4.1]] (trained-model) — Anthropic's model of August 2025.
+- [[Claude Haiku 4.5]] (trained-model) — Anthropic's small model of October 2025.
+- [[PaLM 2]] (trained-model) — Google's model of May 2023.
+- [[Gemini 1.0 Ultra]] (trained-model) — Google's largest model of the first Gemini generation, of December 2023.
+- [[Gemini 2.0 Flash]] (trained-model) — Google's model of December 2024.
+- [[Gemini 2.5 Flash]] (trained-model) — Google's hybrid reasoning model of 2025.
+- [[Grok 3]] (trained-model) — xAI's model of February 2025.

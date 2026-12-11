@@ -1,0 +1,27 @@
+---
+type: definition
+kind: object
+family: benchmark
+summary: A benchmark and evaluation framework of tasks that an agent carries out in a containerized computer terminal, scored by tests of the final state of the container; its 2.0 dataset has 89 human-verified tasks.
+source: "[[merrill2026terminalbench]]"
+locator: "Abstract, Sections 1, 2, 2.1 and 3"
+measures: "Whether an agent can carry out hard, realistic tasks of the kind professionals are paid to do in a computer terminal, such as configuring legacy systems, reimplementing research papers and solving software engineering problems."
+domain: [agentic, code, other]
+metric: "The task resolution rate, the fraction of tasks whose tests pass on the final state of the container: the tests verify that all outcomes described in the instruction have been achieved and do not test the agent's commands or console output."
+items: 89
+review: draft
+---
+
+**Terminal-Bench** is an evaluation framework and benchmark of tasks that an agent carries out in a computer terminal. Each task gives the agent an instruction and a Docker container initialized with the relevant packages and files, and consists of the instruction, the Docker image, a set of tests, an example (oracle) solution and a time limit; the tests verify that all outcomes described in the instruction have been achieved by testing properties of the final container state, and do not test the agent's commands or console output, so the framework is outcome-driven and the agent is free to accomplish the task using a variety of approaches. The tasks are interactive: once the instruction and container are given, the agent explores and manipulates the environment by calling tools, such as editing files or running Bash commands, within the time limit. Tasks range from training a machine learning model, to building and running Linux from its source code, to reverse engineering binary files; the paper's dataset, Terminal-Bench 2.0, has 89 such tasks, selected from 229 contributed by 93 contributors and manually verified by three human reviewers, and in the paper's evaluation frontier models and agents resolve less than 65% of them.
+
+```quote
+Terminal-Bench is a framework for building realistic tasks that can be solved by agents using a terminal. [...] A Terminal-Bench task consists of an instruction, a Docker image, a set of tests, an example solution, and a time limit [...] The tests verify that all outcomes described in the instruction have been achieved by testing properties of the final container state; they do not test the agent's commands or console output. This is intentional as Terminal-Bench is an outcome-driven framework where each agent is free to accomplish the task using a variety of approaches. [...] Terminal-Bench tasks are interactive. Once the instruction and Docker container are provided to an agent, it must explore and manipulate the environment by calling tools (e.g., editing files or running Bash commands) to complete the task.
+```
+
+## Remarks
+
+- The number of tasks is that of the 2.0 dataset, the version this paper describes and evaluates on: tasks were crowd-sourced through open-source contributions, with 93 contributors creating 229 tasks, of which 89 were selected on the basis of the author's difficulty assessment and a quality assessment by three experienced human reviewers (Section 2.2). The project's website lists later releases (Terminal-Bench 2.1, 3, 4 and 4.1, and other task sets, at the time of writing), so 89 is not a fixed size of the benchmark; the paper says it plans to release new challenging task sets to match the capabilities of new models (Section 4.2).
+- A task is verified against three criteria (Section 2.3): specificity, that the unit tests pass if and only if the container ends in an acceptable state; solvability, that an oracle solution script exists and makes all test cases pass; and integrity, that no shortcut that would not exist in a real deployment lets an agent pass. The audit process includes an automated solvability check on submission, a contributor checklist, a language-model review tool, manual reviewer checks, runs of several language models and of Terminus 2 to attribute failures, an adversarial exploit agent, and two final auditors, with roughly three reviewer-hours of combined attention per task.
+- Tasks are specified in the Harbor task format and executed with the Harbor harness, which supports popular agents including Claude Code, Codex CLI, OpenHands and Mini-SWE-Agent, as well as Terminus 2, a neutral scaffold the authors developed for comparing model performance, with a single tool — a headless terminal — and completing tasks using only Bash commands (Sections 2.1, 3.1 and 3.4). The paper's evaluation runs six agents across 16 frontier models, with at least five runs per model-agent combination, for 32,155 trials in total (Section 3).
+- The specification is flexible enough that the authors adapted 26 other preexisting benchmarks into the same format for compatibility with Terminal-Bench (Section 2.1, footnote 1).
+- The evaluation is outcome-driven and the agents have internet access, so an agent could in principle locate the dataset and read the oracle solutions; the paper reports that it has not observed this in tens of thousands of trajectories, and includes a Big-Bench canary string in every file of the repository to aid decontamination (Section 5).

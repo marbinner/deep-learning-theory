@@ -15,7 +15,7 @@ review: draft
 - DeepSeek-V2-Lite is a smaller model with 27 layers, a hidden dimension of 2048, 16 attention heads of dimension 128, MLA with a KV compression dimension of 512 and a decoupled per-head dimension of 64, and DeepSeekMoE layers with 2 shared experts and 64 routed experts of intermediate width 1408, of which 6 act on each token.
 - DeepSeek-V2-Lite has 15.7B total parameters, 2.4B active parameters per token and a context length of 32K, and is trained from scratch on 5.7T tokens of the DeepSeek-V2 corpus.
 - DeepSeek-V2-Lite is trained with AdamW, a warmup-and-step-decay learning-rate schedule, a maximum learning rate of $4.2 \times 10^{-4}$ and a constant batch size of 4608 sequences.
-- DeepSeek-V2 is pretrained on 8.1T tokens, then aligned with supervised fine-tuning and Group Relative Policy Optimization (GRPO); the larger model extends its context from 4K to 128K with YaRN.
+- DeepSeek-V2 is pretrained on 8.1T tokens, then aligned with supervised fine-tuning and Group Relative Policy Optimization (GRPO); the larger model extends its context from 4K to 128K with [[YaRN]].
 
 ## Limits
 

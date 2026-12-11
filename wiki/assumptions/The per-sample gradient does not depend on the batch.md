@@ -16,4 +16,4 @@ Lastly, note that in our discussion above (and the derivations provided in appen
 ## Remarks
 
 - The source states the condition after its derivation and names batch normalization as what violates it; it treats ghost batch normalization in the next subsection, where the statistics are taken on small virtual batches.
-- Other kinds of noise — dropout, dropconnect and label noise — change the structure of the covariance rather than only its scale, so the source does not find that they help at large batch sizes (Section 4).
+- Other kinds of noise — dropout, [[DropConnect|dropconnect]] and label noise — change the structure of the covariance rather than only its scale, so the source does not find that they help at large batch sizes (Section 4).

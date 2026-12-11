@@ -8,7 +8,6 @@ axis: architecture
 source: "[[wang2016dueling]]"
 locator: "Section 3"
 approach: value-based
-on-policy: no
 value-function: yes
 world-model: no
 action-space: discrete
@@ -41,5 +40,5 @@ To bring this insight to fruition, we design a single $Q$-network architecture, 
 
 - The paper presents the dueling network as a network architecture and not as an algorithm: it replaces the single-stream $Q$-network inside existing algorithms and leaves the algorithm unchanged, and the paper trains it with DDQN. The note is an entry of the family of reinforcement learning algorithms because that is where the catalogue files it, but its definition fixes the architecture of the network, which is why its `axis` is the architecture.
 - The source writes the parameters of the shared convolutional layers as `θ` and those of the value and advantage streams as `β` and `α`; this note writes the network's estimates as functions of the state and the action and leaves the parameters implicit.
-- The paper trains the network with the double $Q$-learning target in its Atari experiments, which is off-policy, and with prioritized experience replay in its final experiments; the policy-evaluation experiment instead uses the expected SARSA target, and the paper says that the architecture can also be trained with SARSA, which is on-policy.
+- The paper trains the network with the double $Q$-learning target in its Atari experiments, which is off-policy, and with [[Prioritized experience replay|prioritized experience replay]] in its final experiments; the policy-evaluation experiment instead uses the expected SARSA target, and the paper says that the architecture can also be trained with SARSA, which is on-policy.
 - The paper says that subtracting the mean loses the original semantics of the value and advantage estimates, because they are off-target by a constant, but increases the stability of the optimization, and that all its experiments use this module; subtracting the maximum instead keeps the value stream an estimate of the value of the state.

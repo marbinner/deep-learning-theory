@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "Adam: A Method for Stochastic Optimization"
-authors: [Diederik P. Kingma, Jimmy Lei Ba]
+authors: [Diederik P. Kingma, Jimmy Ba]
 year: 2015
 venue: International Conference on Learning Representations (ICLR)
 arxiv: "1412.6980"

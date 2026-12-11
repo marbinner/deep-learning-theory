@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[elazar2021amnesic]]"
 locator: "Section 4 and Table 1"
-assumes: ["[[Masked language modeling]]", "[[Iterative nullspace projection]]"]
+assumes: ["[[Iterative nullspace projection]]"]
 quantity: ["[[Amnesic effect of a property]]"]
 architectures: ["[[Transformers]]"]
 about: ["[[Probing]]"]
@@ -13,7 +13,7 @@ unreported: [initialization]
 review: draft
 ---
 
-On BERT-base-uncased, a linear probe recovers all six studied properties of English text above the majority rate: dependency labels at $76.00$ accuracy, fine-grained part-of-speech at $89.50$, coarse part-of-speech at $92.34$, named-entity labels at $93.53$, and phrase start and phrase end at $85.12$ and $83.09$. The [[Amnesic effect of a property|amnesic effect]] of the six properties differs widely. Removing dependency information from the representation lowers word-prediction accuracy by $87.0$ points, fine-grained part-of-speech by $81.8$, coarse part-of-speech by $32.2$ and named-entity information by $10.8$, while removing phrase-start and phrase-end information raises it by $0.21$ and $0.32$ points. The paper reports that probe accuracy and the amnesic effect are not correlated ($p = 0.871$), so a high probe accuracy on a property does not show that the model uses the property in word prediction.
+On [[BERT]]-base-uncased, a linear probe recovers all six studied properties of English text above the majority rate: dependency labels at $76.00$ accuracy, fine-grained part-of-speech at $89.50$, coarse part-of-speech at $92.34$, named-entity labels at $93.53$, and phrase start and phrase end at $85.12$ and $83.09$. The [[Amnesic effect of a property|amnesic effect]] of the six properties differs widely. Removing dependency information from the representation lowers word-prediction accuracy by $87.0$ points, fine-grained part-of-speech by $81.8$, coarse part-of-speech by $32.2$ and named-entity information by $10.8$, while removing phrase-start and phrase-end information raises it by $0.21$ and $0.32$ points. The paper reports that probe accuracy and the amnesic effect are not correlated ($p = 0.871$), so a high probe accuracy on a property does not show that the model uses the property in word prediction.
 
 ```quote
 Probing achieves substantially higher performance over majority across all tasks. Moreover, after neutralizing the studied property from the representation, the performance on that task drops to majority [...] Next, we compare the LM performance before and after the projection and observe a major drop for dep and f-pos information (decrease of 87.0 and 81.8 accuracy points respectively), and a moderate drop for c-pos and ner information (decrease of 32.2 and 10.8 accuracy points respectively). [...] Interestingly, for phrase start and phrase end we observe a small improvement in accuracy of 0.21 and 0.32 points respectively. [...] Finally, the probe accuracy does not correlate with task importance as measured by our method (Spearman correlation of 8.5, with a p-value of 0.871).

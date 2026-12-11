@@ -20,7 +20,7 @@ Our results suggest that the illusion of meaningfulness we observed in neuron 22
 
 ## Method
 
-The setting is that of the companion finding: BERT-base uncased, the final-layer `[CLS]` embedding of each sentence, and the same two annotators. The paper annotates 25 randomly chosen neurons and 33 random directions over the four corpora, and 29 sets of ten sentences drawn at random as a baseline. A set counts as meaningful when both annotators find at least one property shared by at least three of its ten sentences; the percentages in Table 1's "All" column pool the four corpora.
+The setting is that of the companion finding: [[BERT]]-base uncased, the final-layer `[CLS]` embedding of each sentence, and the same two annotators. The paper annotates 25 randomly chosen neurons and 33 random directions over the four corpora, and 29 sets of ten sentences drawn at random as a baseline. A set counts as meaningful when both annotators find at least one pattern, a property shared by a set of sentences; the percentages in Table 1's "All" column pool the four corpora.
 
 ## Remarks
 
