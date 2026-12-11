@@ -23,7 +23,7 @@ Then the [[attention entropy]] of every row $i$ obeys
 
 $$\mathrm{H}(A_i)\ge \log\left(1+(T-1)\beta\right)+\frac{s \varsigma\sqrt{T(T-1)}\,\beta}{1+(T-1)\beta},$$
 
-and there are inputs and weights for which the bound is attained. Hence for large $s$ and $T$ the smallest attainable entropy behaves like $\Omega(T s\,\mathrm{e}^{-s \varsigma})$, decreasing exponentially fast as the spectral norm of the query-key product grows.
+and there are inputs and weights for which the bound is attained. Hence for large $s \varsigma$ and $T$ the smallest attainable entropy behaves like $\Omega(T s\,\mathrm{e}^{-s \varsigma})$, decreasing exponentially fast as the product of the two spectral norms grows.
 
 ```quote
 #### Theorem 3.1 (Attention entropy lower bound) .
