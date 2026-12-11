@@ -36,6 +36,8 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Dynamical isometry]] — initializations whose input-output Jacobian has all singular values close to one.
 - [[Normalization layers]] — what batch and layer normalization do to conditioning, scale invariance and trainable depth.
 - [[Residual connections]] — why skip connections make very deep networks trainable.
+- [[Pruning at initialization]] — removing weights before training, and what decides which subnetworks train.
+- [[Quantization of neural networks]] — weights and activations stored in few bits, and the theory of the error it causes.
 
 ## Optimizers
 
@@ -51,3 +53,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Convergence of adaptive methods]] — when Adam, RMSProp and AdaGrad provably converge, and the counterexamples in which they do not.
 - [[Sign descent]] — updating by the sign of the gradient, a simplified model of Adam.
 - [[Min-max optimization]] — gradient methods on saddle-point objectives such as those of GANs, where cycling and divergence can replace convergence.
+- [[Steepest descent under a norm]] — optimizers as steepest descent in a chosen norm, which gives sign descent, Shampoo and Muon.
+- [[Learning-rate-free methods]] — optimizers that set their own step size from estimates of the distance to the solution.
+- [[Local SGD and federated averaging]] — workers that take several local steps between averaging, and what is known of its convergence.
+- [[Low-precision training]] — training in reduced numerical precision and what it does to optimization.
