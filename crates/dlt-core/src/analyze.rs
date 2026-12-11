@@ -4,8 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
+use crate::catalogue::Datum;
 use crate::config::{Config, NavItem, SITE_PAGES, SitePage, site_page};
-use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, LINK_PROPS, NoteType, Severity, article_keys, link_prop};
+use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, Form, LINK_PROPS, NoteType, Severity, article_keys, family_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::setting;
@@ -26,6 +27,8 @@ pub struct Wanted {
     pub gloss: Option<String>,
     /// What the page is going to be: the type that the hubs give it, or a concept.
     pub kind: NoteType,
+    /// For a planned entry of the catalogue, a definition: its family.
+    pub family: Option<&'static str>,
     /// Hubs that list the page. A wanted page must be listed on at least one.
     pub listed_on: Vec<usize>,
     pub linked_from: Vec<usize>,
@@ -181,6 +184,32 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     let mut wanted: BTreeMap<String, Wanted> = BTreeMap::new();
     // Links to unwritten pages from outside the hubs: (note, line, normalised name, as written).
     let mut unlisted: Vec<(usize, usize, String, String)> = Vec::new();
+    // Links to entries of the catalogue that are not written yet, to be compared with what the
+    // hubs plan: (note, line, as written, property, the families it takes, or any if empty).
+    let mut entry_links: Vec<(usize, usize, String, &'static str, Vec<&'static str>)> = Vec::new();
+    // What is wrong with an entry of the catalogue in a property that takes entries of these
+    // families, or of any family if none are named.
+    let misfit = |to: usize, families: &[&str]| -> Option<String> {
+        let target = &vault.notes[to];
+        match target.family {
+            _ if target.kind != NoteType::Definition => Some(format!("[[{}]] is {}", target.name, target.kind.with_article())),
+            None => Some(format!(
+                "[[{}]] is a definition with no `family`, and so no entry of the catalogue",
+                target.name
+            )),
+            Some(family) if !families.is_empty() && !families.contains(&family.key) => {
+                Some(format!("[[{}]] is an entry of the family {}", target.name, family.key))
+            }
+            Some(_) => None,
+        }
+    };
+    let entries_of = |families: &[&str]| -> String {
+        match families {
+            [] => "entries of the catalogue".to_string(),
+            [one] => format!("entries of the family {one}"),
+            many => format!("entries of the families {}", many.join(" or ")),
+        }
+    };
 
     let mut record_missing = |from: usize, line: usize, key: &str, written: &str, wanted: &mut BTreeMap<String, Wanted>| {
         let is_hub = vault.notes[from].kind == NoteType::Hub;
@@ -189,6 +218,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             slug: slugify(written),
             gloss: None,
             kind: NoteType::Concept,
+            family: None,
             listed_on: Vec::new(),
             linked_from: Vec::new(),
         });
@@ -324,6 +354,17 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                                     link.target
                                 ),
                             ));
+                        } else if let Some(why) = matches!(prop.key, "variant-of" | "built-from")
+                            .then(|| {
+                                let families: Vec<&str> = match (prop.key, note.family) {
+                                    ("variant-of", Some(family)) => vec![family.key],
+                                    _ => Vec::new(),
+                                };
+                                misfit(to, &families).map(|why| format!("`{}` takes {}, and {why}", prop.key, entries_of(&families)))
+                            })
+                            .flatten()
+                        {
+                            diags.push(Diagnostic::error("wrong-link-type", &note.display_path, Some(link.line), why));
                         } else if prop.key == "implies" && note.kind == NoteType::Definition && !note.is_condition() {
                             diags.push(Diagnostic::error(
                                 "wrong-link-type",
@@ -338,7 +379,53 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                             }
                         }
                     }
-                    None => record_missing(from, link.line, &norm(&link.target), &link.target, &mut wanted),
+                    None => {
+                        record_missing(from, link.line, &norm(&link.target), &link.target, &mut wanted);
+                        match (prop.key, note.family) {
+                            ("variant-of", Some(family)) => {
+                                entry_links.push((from, link.line, link.target.clone(), prop.key, vec![family.key]));
+                            }
+                            ("built-from", Some(_)) => entry_links.push((from, link.line, link.target.clone(), prop.key, Vec::new())),
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+        // The properties of an entry's family that name other entries: what it is built from.
+        if let Some(family) = note.family {
+            let built_from = link_prop("built-from");
+            for (prop, value) in family.props().zip(&note.values) {
+                let (Form::Entries { families, .. }, Some(Datum::Links(targets))) = (prop.form, value) else {
+                    continue;
+                };
+                for link in targets {
+                    match vault.resolve(&link.target) {
+                        Some(to) if to == from => diags.push(Diagnostic::error(
+                            "self-link",
+                            &note.display_path,
+                            Some(link.line),
+                            format!("`{}` names the note itself", prop.key),
+                        )),
+                        Some(to) => {
+                            backlinks[to].insert(from);
+                            match misfit(to, families) {
+                                Some(why) => diags.push(Diagnostic::error(
+                                    "wrong-link-type",
+                                    &note.display_path,
+                                    Some(link.line),
+                                    format!("`{}` takes {}, and {why}", prop.key, entries_of(families)),
+                                )),
+                                None => {
+                                    relations.entry((from, to, built_from)).or_insert(true);
+                                }
+                            }
+                        }
+                        None => {
+                            record_missing(from, link.line, &norm(&link.target), &link.target, &mut wanted);
+                            entry_links.push((from, link.line, link.target.clone(), prop.key, families.to_vec()));
+                        }
+                    }
                 }
             }
         }
@@ -381,7 +468,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 &vault.notes[hub].display_path,
                 None,
                 format!(
-                    "the planned page [[{}]] could not be created under that name: use only ASCII letters, digits, spaces and - , ' ( )",
+                    "the planned page [[{}]] could not be created under that name: use only ASCII letters, digits, spaces and - , ' ( ), and a dot between two letters or digits",
                     w.name
                 ),
             ));
@@ -403,88 +490,126 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     // What the hubs plan each page to be. A hub says it for the whole of its list with
     // `lists:`, and an entry says it for itself in brackets after its link. A page about
     // which no hub says anything is a concept. The type of a page is thus decided where the
-    // page is planned, and whoever writes it finds it there.
-    let mut plan_of_note: Vec<Vec<(usize, NoteType)>> = vec![Vec::new(); n];
-    let mut plan_of_wanted: BTreeMap<String, Vec<(usize, NoteType)>> = BTreeMap::new();
+    // page is planned, and whoever writes it finds it there. A family of the catalogue in the
+    // brackets plans a definition that is an entry of that family.
+    let mut plan_of_note: Vec<Vec<(usize, Plan)>> = vec![Vec::new(); n];
+    let mut plan_of_wanted: BTreeMap<String, Vec<(usize, Plan)>> = BTreeMap::new();
     for (hub, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind == NoteType::Hub) {
         for entry in hub_entries(&note.body) {
             let stated = match &entry.kind {
                 Some(key) => match NoteType::from_key(key).filter(|kind| kind.is_knowledge()) {
-                    Some(kind) => Some(kind),
-                    None => {
-                        diags.push(Diagnostic::error(
-                            "bad-planned-type",
-                            &note.display_path,
-                            Some(note.body_line + entry.line),
-                            format!(
-                                "[[{}]] is listed as \"{key}\", which is no type of article; the types are {}",
-                                entry.target,
-                                article_keys()
-                            ),
-                        ));
-                        None
-                    }
+                    Some(kind) => Some(Plan { kind, family: None }),
+                    None => match crate::model::family(key) {
+                        Some(family) => Some(Plan {
+                            kind: NoteType::Definition,
+                            family: Some(family.key),
+                        }),
+                        None => {
+                            diags.push(Diagnostic::error(
+                                "bad-planned-type",
+                                &note.display_path,
+                                Some(note.body_line + entry.line),
+                                format!(
+                                    "[[{}]] is listed as \"{key}\", which is no type of article and no family of the catalogue; the types are {}, and the families {}",
+                                    entry.target,
+                                    article_keys(),
+                                    family_keys()
+                                ),
+                            ));
+                            None
+                        }
+                    },
                 },
-                None => note.lists,
+                None => note.lists.map(|kind| Plan { kind, family: None }),
             };
-            let Some(kind) = stated else { continue };
+            let Some(plan) = stated else { continue };
             match vault.resolve(&entry.target) {
-                // The name is taken by a note that is no article, such as a paper under its
+                // The name is taken by a note of another sort, such as a paper under its
                 // title: the page that the hub plans could never be written under it.
-                Some(to) if !vault.notes[to].kind.is_knowledge() && vault.notes[to].kind != NoteType::Hub => {
+                Some(to) if !plan.fits(vault.notes[to].kind) => {
+                    let instead = if plan.family.is_some() {
+                        format!(", such as \"{} (definition)\"", entry.target)
+                    } else {
+                        String::new()
+                    };
                     diags.push(Diagnostic::error(
                         "planned-name-taken",
                         &note.display_path,
                         Some(note.body_line + entry.line),
                         format!(
-                            "[[{}]] is listed as {}, but the name leads to {} ({}): two notes cannot have one name, so give the planned page another",
+                            "[[{}]] is listed as {}, but the name leads to {} ({}): two notes cannot have one name, so give the planned page another{instead}",
                             entry.target,
-                            kind.with_article(),
+                            plan.words(),
                             vault.notes[to].kind.with_article(),
                             vault.notes[to].display_path
                         ),
                     ));
                 }
-                Some(to) => plan_of_note[to].push((hub, kind)),
-                None => plan_of_wanted.entry(norm(&entry.target)).or_default().push((hub, kind)),
+                Some(to) => plan_of_note[to].push((hub, plan)),
+                None => plan_of_wanted.entry(norm(&entry.target)).or_default().push((hub, plan)),
             }
         }
     }
     // The one type that the hubs give a page, with the hub that gives it. Two hubs that give
     // two types are reported once, on the page of the second hub.
-    let settle = |name: &str, plans: &[(usize, NoteType)], diags: &mut Vec<Diagnostic>| -> Option<(usize, NoteType)> {
-        let &(first, kind) = plans.first()?;
-        if let Some(&(other, another)) = plans.iter().find(|plan| plan.1 != kind) {
+    let settle = |name: &str, plans: &[(usize, Plan)], diags: &mut Vec<Diagnostic>| -> Option<(usize, Plan)> {
+        let &(first, plan) = plans.first()?;
+        if let Some(&(other, another)) = plans.iter().find(|other| other.1 != plan) {
             diags.push(Diagnostic::error(
                 "planned-as-two-types",
                 &vault.notes[other].display_path,
                 None,
                 format!(
                     "[[{name}]] is listed as {} here and as {} on [[{}]]; a page has one type, so say the same on both hubs, with ({}) after the link where the hub lists another type",
-                    another.with_article(),
-                    kind.with_article(),
+                    another.words(),
+                    plan.words(),
                     vault.notes[first].name,
-                    kind.key()
+                    plan.key()
                 ),
             ));
         }
-        Some((first, kind))
+        Some((first, plan))
     };
     for (key, w) in wanted.iter_mut() {
-        if let Some((_, kind)) = plan_of_wanted.get(key).and_then(|plans| settle(&w.name, plans, &mut diags)) {
-            w.kind = kind;
+        if let Some((_, plan)) = plan_of_wanted.get(key).and_then(|plans| settle(&w.name, plans, &mut diags)) {
+            w.kind = plan.kind;
+            w.family = plan.family;
         }
     }
-    for (i, note) in vault.notes.iter().enumerate().filter(|(_, note)| note.kind.is_knowledge()) {
+    for (i, note) in vault.notes.iter().enumerate() {
+        if note.kind == NoteType::Definition {
+            if let Some((hub, plan)) = settle(&note.name, &plan_of_note[i], &mut diags)
+                && plan.family != note.family.map(|family| family.key)
+            {
+                let has = match note.family {
+                    Some(family) => format!("its `family` is {}", family.key),
+                    None => "it has no `family`".to_string(),
+                };
+                diags.push(Diagnostic::error(
+                    "type-differs-from-plan",
+                    &note.display_path,
+                    Some(1),
+                    format!(
+                        "the hub [[{}]] lists this definition as {}, but {has}; change the note, or what the hub says",
+                        vault.notes[hub].name,
+                        plan.words()
+                    ),
+                ));
+            }
+            continue;
+        }
+        if !note.kind.is_knowledge() {
+            continue;
+        }
         match settle(&note.name, &plan_of_note[i], &mut diags) {
-            Some((hub, kind)) if kind != note.kind => diags.push(Diagnostic::error(
+            Some((hub, plan)) if plan.kind != note.kind => diags.push(Diagnostic::error(
                 "type-differs-from-plan",
                 &note.display_path,
                 Some(1),
                 format!(
                     "the hub [[{}]] lists this page as {}, but its type is {}; change the type of the note, or what the hub says",
                     vault.notes[hub].name,
-                    kind.with_article(),
+                    plan.words(),
                     note.kind.key()
                 ),
             )),
@@ -500,6 +625,30 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 ),
             )),
             _ => {}
+        }
+    }
+    // A link to an entry of the catalogue that is not written yet leads to a page that the
+    // hubs plan as an entry of a family that the link takes.
+    for (from, line, written, key, families) in entry_links {
+        let Some(w) = wanted.get(&norm(&written)) else { continue };
+        let Some(&hub) = w.listed_on.first() else { continue };
+        let fits = w.kind == NoteType::Definition && w.family.is_some_and(|family| families.is_empty() || families.contains(&family));
+        if !fits {
+            let plan = Plan {
+                kind: w.kind,
+                family: w.family,
+            };
+            diags.push(Diagnostic::error(
+                "wrong-link-type",
+                &vault.notes[from].display_path,
+                Some(line),
+                format!(
+                    "`{key}` takes {}, and [[{written}]] is planned as {} on [[{}]]: plan it there with the family in brackets after the link",
+                    entries_of(&families),
+                    plan.words(),
+                    vault.notes[hub].name
+                ),
+            ));
         }
     }
 
@@ -579,7 +728,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     }
 
     // Orderings must not loop: what to read first, what a statement rests on, what is more general.
-    let orderings: [(&str, &[&str], &str); 3] = [
+    let orderings: [(&str, &[&str], &str); 4] = [
         ("prerequisite-cycle", &["prerequisites"], "prerequisites form a cycle"),
         (
             "dependency-cycle",
@@ -587,6 +736,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
             "these statements depend on each other in a circle (through `assumes`, `uses`, `proof-uses` or links in their text)",
         ),
         ("generalizes-cycle", &["generalizes"], "`generalizes` forms a cycle"),
+        ("variant-cycle", &["variant-of"], "`variant-of` forms a cycle"),
     ];
     for (code, keys, what) in orderings {
         let props: Vec<usize> = keys.iter().map(|key| link_prop(key)).collect();
@@ -903,7 +1053,14 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         // original work is reached: articles do not link to it.
         let about = link_prop("about");
         let listed = relations.iter().any(|r| r.from == i && r.prop == about);
-        if backlinks[i].is_empty() && !listed && !in_nav.contains(&i) && !matches!(note.kind, NoteType::Home | NoteType::Meta) {
+        // An entry of the catalogue is reached from the table of its family.
+        let catalogued = note.family.is_some();
+        if backlinks[i].is_empty()
+            && !listed
+            && !catalogued
+            && !in_nav.contains(&i)
+            && !matches!(note.kind, NoteType::Home | NoteType::Meta)
+        {
             diags.push(Diagnostic::warning(
                 "orphan",
                 &note.display_path,
@@ -929,6 +1086,37 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         nav,
         pictures,
         diagnostics: diags,
+    }
+}
+
+/// What a hub plans a page to be: an article of a type, or a definition that is an entry of a
+/// family of the catalogue.
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct Plan {
+    kind: NoteType,
+    family: Option<&'static str>,
+}
+
+impl Plan {
+    /// The plan in words: "a phenomenon", "an entry of the family activation".
+    fn words(self) -> String {
+        match self.family {
+            Some(family) => format!("an entry of the family {family}"),
+            None => self.kind.with_article(),
+        }
+    }
+
+    /// What a hub writes in brackets for it.
+    fn key(self) -> &'static str {
+        self.family.unwrap_or(self.kind.key())
+    }
+
+    /// Whether a note of this type can be the page planned.
+    fn fits(self, kind: NoteType) -> bool {
+        match self.family {
+            Some(_) => kind == NoteType::Definition,
+            None => kind.is_knowledge() || kind == NoteType::Hub,
+        }
     }
 }
 

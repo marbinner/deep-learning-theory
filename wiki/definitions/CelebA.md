@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 axis: [data, target]
 summary: A dataset of face images, used in the source downsampled to 80 by 80 pixels as the distribution that a denoiser learns.
 source: "[[kadkhodaie2024generalization]]"

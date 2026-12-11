@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: initialization
 summary: The initialization in which each layer's weight matrix is drawn from the uniform distribution over scaled orthogonal matrices, so that every layer is a scalar times an orthogonal matrix.
 axis: initialization
 source: "[[pennington2017resurrecting]]"

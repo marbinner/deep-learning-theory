@@ -113,7 +113,9 @@ pub fn entries(vault: &Vault, an: &Analysis) -> Vec<Entry> {
                 } else {
                     note.title.clone()
                 },
-                kind: if note.kind.is_statement() {
+                kind: if let Some(family) = note.family {
+                    format!("{}: {}", note.statement_label(), family.one.to_lowercase())
+                } else if note.kind.is_statement() {
                     note.statement_label().to_string()
                 } else {
                     note.kind.label().to_string()
@@ -188,6 +190,18 @@ pub fn entries(vault: &Vault, an: &Analysis) -> Vec<Entry> {
         summary: crate::conditions::axis_about(axis),
         names: vec![axis.key().to_string()],
         weight: 0.9,
+        ..Entry::default()
+    }));
+    // The table of each family of the catalogue.
+    entries.extend(dlt_core::model::FAMILIES.iter().map(|family| Entry {
+        title: family.label.to_string(),
+        kind: "Catalogue".to_string(),
+        key: SITE.to_string(),
+        group: Some(Group::Site),
+        address: crate::catalogue::family_path(family),
+        summary: family.about.to_string(),
+        names: vec![family.key.to_string(), family.one.to_string()],
+        weight: 0.95,
         ..Entry::default()
     }));
     entries

@@ -28,6 +28,8 @@ pub struct Ctx<'a> {
     pub stamp: &'a str,
     /// Which commit changed which note, as far as git can say.
     pub history: &'a History,
+    /// The graph of all pages, laid out once for every page that shows it.
+    pub graph: &'a crate::graphs::Whole,
 }
 
 /// What a page says about itself in its head.
@@ -95,7 +97,7 @@ impl Ctx<'_> {
     }
 
     /// Notes as a list with what each one is and says.
-    fn described_list(&self, notes: &[usize]) -> Markup {
+    pub(crate) fn described_list(&self, notes: &[usize]) -> Markup {
         let mut notes = notes.to_vec();
         notes.sort_by_key(|&i| self.vault.notes[i].title.to_lowercase());
         html! {
@@ -349,6 +351,9 @@ fn badges(note: &Note) -> Markup {
     html! {
         p.badges {
             span.badge.badge-type { (type_label) }
+            @if let Some(family) = note.family {
+                span.badge.badge-family title="The family of the catalogue that it is an entry of" { (family.one) }
+            }
             @if let Some(status) = &note.status {
                 @if note.kind == NoteType::Conjecture {
                     span class={ "badge badge-conjecture-" (status) } title="Whether the conjecture has been settled" {
@@ -559,11 +564,13 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
         }
         let declared = &note.links[p];
         let declared_ids: Vec<usize> = declared.iter().filter_map(|l| ctx.vault.resolve(&l.target)).collect();
+        // What the properties of an entry's family name, the box shows with them.
+        let shown_below = prop.key == "built-from";
         let derived: Vec<usize> = ctx
             .an
             .outgoing(i, prop.key)
             .into_iter()
-            .filter(|to| !declared_ids.contains(to))
+            .filter(|to| !declared_ids.contains(to) && !shown_below)
             .collect();
         if !declared.is_empty() || !derived.is_empty() {
             rows.push((
@@ -615,6 +622,10 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                     dt { "Part of the setup" }
                     dd { (axes_in_words(&note.axes)) }
                 }
+                @if let Some(family) = note.family {
+                    dt { "In the catalogue" }
+                    dd { a href={ (ctx.prefix) (crate::catalogue::family_path(family)) } { (family.label) } }
+                }
                 @if let Some(paper) = source {
                     dt { "Source" }
                     dd {
@@ -638,6 +649,7 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                     dd { (ctx.note_list(&ctx.an.embedded_in[i])) }
                 }
             }
+            (crate::catalogue::infobox_rows(ctx, i))
         }
     }
 }
@@ -1150,6 +1162,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (review_notice(ctx, i))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            (crate::catalogue::statements_section(ctx, i))
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))
             (experiment(ctx, note))
@@ -1479,7 +1492,7 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
                     @for w in &wanted {
                         li id=(w.slug) {
                             strong { (w.name) }
-                            " " span.wanted-kind { (w.kind.label().to_lowercase()) }
+                            " " span.wanted-kind { (wanted_kind(w)) }
                             @if let Some(gloss) = &w.gloss { span.gloss { " — " (gloss) } }
                             span.where {
                                 " Listed on "
@@ -1891,11 +1904,20 @@ pub fn symbol_card(ctx: &Ctx, e: usize) -> String {
     .into_string()
 }
 
+/// What a planned page is going to be, in words: "phenomenon", "definition: activation function".
+fn wanted_kind(wanted: &Wanted) -> String {
+    let kind = wanted.kind.label().to_lowercase();
+    match wanted.family.and_then(dlt_core::model::family) {
+        Some(family) => format!("{kind}: {}", family.one.to_lowercase()),
+        None => kind,
+    }
+}
+
 /// The preview of a page that is planned but not written.
 pub fn wanted_card(ctx: &Ctx, wanted: &Wanted) -> String {
     html! {
         div.card.card-wanted {
-            div.card-kind { "Planned " (wanted.kind.label().to_lowercase()) ", not written yet" }
+            div.card-kind { "Planned " (wanted_kind(wanted)) ", not written yet" }
             div.card-title { (wanted.name) }
             @if let Some(gloss) = &wanted.gloss { p.card-summary { (gloss) } }
             div.card-foot {

@@ -3,6 +3,7 @@
 
 pub mod analyze;
 pub mod bib;
+pub mod catalogue;
 pub mod cite;
 pub mod config;
 pub mod math;

@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: loss
 axis: objective
 summary: The objective that trains a denoiser to output the conditional mean of a clean image given a Gaussian-corrupted copy, from which the score of the noisy distribution is recovered.
 source: "[[kadkhodaie2024generalization]]"
