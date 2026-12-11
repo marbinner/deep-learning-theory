@@ -15,6 +15,13 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Prioritized experience replay]] (rl-algorithm) — replays transitions in proportion to their temporal-difference error.
 - [[Rainbow]] (rl-algorithm) — the combination of six extensions of DQN.
 - [[Distributional reinforcement learning]] (rl-algorithm) — learns the distribution of returns, not only its mean.
+- [[SARSA]] (rl-algorithm) — on-policy temporal-difference control.
+- [[Quantile regression DQN]] (rl-algorithm) — distributional value learning by quantile regression.
+- [[Implicit quantile networks]] (rl-algorithm) — distributional value learning that samples the quantile levels.
+- [[Ape-X]] (rl-algorithm) — distributed prioritized experience replay.
+- [[R2D2]] (rl-algorithm) — recurrent experience replay in distributed reinforcement learning.
+- [[Agent57]] (rl-algorithm) — the first agent above the human baseline on all 57 Atari games.
+- [[Retrace]] (rl-algorithm) — off-policy return estimation with truncated importance weights.
 
 ## Policy gradient and actor-critic methods
 
@@ -27,6 +34,13 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Twin delayed DDPG]] (rl-algorithm) — DDPG with two critics, delayed updates and target smoothing.
 - [[Soft actor-critic]] (rl-algorithm) — an off-policy actor-critic method that maximizes reward plus entropy.
 - [[IMPALA]] (rl-algorithm) — distributed actor-learner training with V-trace off-policy correction.
+- [[Natural policy gradient]] (rl-algorithm) — the policy gradient preconditioned by the Fisher information of the policy.
+- [[Asynchronous advantage actor-critic]] (rl-algorithm) — A3C: actor-critic learners running asynchronously in parallel.
+- [[ACER]] (rl-algorithm) — actor-critic with experience replay.
+- [[ACKTR]] (rl-algorithm) — actor-critic with a Kronecker-factored trust region.
+- [[Maximum a posteriori policy optimization]] (rl-algorithm) — MPO: policy improvement by an expectation-maximization step.
+- [[V-MPO]] (rl-algorithm) — an on-policy variant of maximum a posteriori policy optimization.
+- [[Phasic policy gradient]] (rl-algorithm) — separate phases for training the policy and the value function.
 
 ## Model-based and search
 
@@ -35,6 +49,14 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Dreamer]] (rl-algorithm) — learning behaviour in the imagination of a learned world model.
 - [[Decision Transformer]] (rl-algorithm) — reinforcement learning as sequence modelling conditioned on the return.
 - [[Conservative Q-learning]] (rl-algorithm) — offline reinforcement learning with a penalty on the values of unseen actions.
+- [[World models]] (rl-algorithm) — an agent that learns a compressed model of its environment and a controller inside it.
+- [[PlaNet]] (rl-algorithm) — planning in the latent space of a learned dynamics model.
+- [[DreamerV3]] (rl-algorithm) — the world-model agent that masters diverse domains with fixed hyperparameters.
+- [[AlphaGo]] (rl-algorithm) — the Go program that combined policy and value networks with Monte Carlo tree search.
+- [[EfficientZero]] (rl-algorithm) — a sample-efficient MuZero for Atari with 100 thousand steps.
+- [[TD-MPC2]] (rl-algorithm) — temporal-difference learning for model-predictive control in a latent space.
+- [[PETS]] (rl-algorithm) — probabilistic ensembles with trajectory sampling for model-based control.
+- [[Model-based policy optimization]] (rl-algorithm) — MBPO: short model rollouts that augment the data of an off-policy learner.
 
 ## Reinforcement learning for language models
 
@@ -49,6 +71,15 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Group sequence policy optimization]] (rl-algorithm) — group relative optimization with ratios over whole sequences.
 - [[Reinforcement learning with verifiable rewards]] (rl-algorithm) — reinforcement learning against a reward that a program computes, such as a checked answer.
 - [[Expert iteration]] (rl-algorithm) — alternates sampling, keeping the successful samples and fine-tuning on them.
+- [[Reinforcement learning from AI feedback]] (rl-algorithm) — RLAIF: preferences labelled by a model, as in Constitutional AI.
+- [[ORPO]] (rl-algorithm) — odds-ratio preference optimization, without a reference model.
+- [[ReMax]] (rl-algorithm) — REINFORCE with the reward of the greedy output as its baseline.
+- [[Dr GRPO]] (rl-algorithm) — GRPO without its length and standard-deviation normalizations.
+- [[CISPO]] (rl-algorithm) — clipped importance-sampling policy optimization, from MiniMax-M1.
+- [[Self-play fine-tuning]] (rl-algorithm) — SPIN: a model trained to tell its own outputs from human data.
+- [[Self-taught reasoner]] (rl-algorithm) — STaR: fine-tuning on the model's own rationales that reach correct answers.
+- [[Process reward model]] (rl-algorithm) — a reward model that scores each step of a solution.
+- [[Best-of-N sampling]] (rl-algorithm) — the highest-scoring of N samples under a reward model.
 
 ## Environments
 
@@ -60,3 +91,27 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[StarCraft II Learning Environment]] (environment) — the real-time strategy game as an environment.
 - [[NetHack Learning Environment]] (environment) — the procedurally generated dungeon game as an environment.
 - [[Classic control tasks]] (environment) — cart-pole, mountain car, acrobot and pendulum.
+- [[OpenAI Gym]] (environment) — the common interface and set of environments for reinforcement learning.
+- [[Meta-World]] (environment) — fifty robotic manipulation tasks for multi-task and meta reinforcement learning.
+- [[Crafter]] (environment) — an open-world survival game for evaluating general agents.
+- [[MiniGrid]] (environment) — small grid worlds with partial observation.
+- [[Google Research Football]] (environment) — a football simulator for reinforcement learning.
+- [[Chess]] (environment) — the board game as an environment of AlphaZero.
+- [[ViZDoom]] (environment) — first-person shooter environments built on Doom.
+- [[DeepMind Lab]] (environment) — three-dimensional navigation and puzzle environments.
+- [[Hanabi Learning Environment]] (environment) — the cooperative card game as a benchmark of multi-agent reasoning.
+
+## Offline reinforcement learning
+
+- [[Batch-constrained Q-learning]] (rl-algorithm) — BCQ: Q-learning restricted to actions near those of the data.
+- [[Implicit Q-learning]] (rl-algorithm) — offline Q-learning by expectile regression without querying unseen actions.
+- [[TD3-BC]] (rl-algorithm) — TD3 with a behaviour-cloning term, a minimal offline method.
+- [[Advantage-weighted regression]] (rl-algorithm) — policy learning by regression weighted by the exponentiated advantage.
+- [[Behavior cloning]] (rl-algorithm) — supervised learning of the actions in demonstrations.
+
+## Exploration
+
+- [[Random network distillation]] (rl-algorithm) — an exploration bonus from the error of predicting a fixed random network.
+- [[Intrinsic curiosity module]] (rl-algorithm) — an exploration bonus from the error of a learned forward model.
+- [[Never Give Up]] (rl-algorithm) — episodic and lifelong novelty combined into an exploration bonus.
+- [[Go-Explore]] (rl-algorithm) — exploration by returning to promising states and exploring from them.
