@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: dataset
 axis: [data, target]
 summary: WikiText-103 is a corpus of about 103 million tokens of English Wikipedia used to train and evaluate language models.
 source: "[[press2022train]]"

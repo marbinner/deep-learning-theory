@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: object
+family: token-mixer
 aliases: [Linear attention, Linear self-attention]
 summary: A self-attention layer with the softmax removed, so that the weight it puts on each token is the inner product of its key with the query and the layer output is an unnormalized sum of the value vectors.
 axis: architecture

@@ -3,7 +3,7 @@ type: definition
 kind: object
 summary: A sentence-completion task in which a sentence names two people and repeats one of them as the subject, and the model must predict the other name.
 axis: [data, target]
-source: "[[wang2022interpretability]]"
+source: "[[wang2023interpretability]]"
 locator: "Section 2, Task description"
 review: draft
 ---

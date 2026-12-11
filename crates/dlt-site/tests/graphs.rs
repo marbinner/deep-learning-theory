@@ -150,37 +150,53 @@ fn part<'a>(text: &'a str, open: &str, close: &str) -> &'a str {
 fn the_graph_shows_every_linked_page_once() {
     let site = Site::new("graph");
     let page = site.page("graph/index.html");
-    // The graph is data that the page's script draws on a canvas.
-    assert!(page.contains("<canvas class=\"gx\" role=\"img\" aria-label=\"The graph of all pages: 8 pages and "));
-    let data = part(&page, "<script id=\"gx-data\" type=\"application/json\">", "</script>");
+    // The graph is drawn with WebGL by the page's script and the module, from two files beside
+    // the page that carry the number of the build.
+    assert!(page.contains("<canvas class=\"gx\" tabindex=\"0\" role=\"img\""));
+    assert!(page.contains("aria-label=\"The graph of all pages: 8 pages and "));
+    assert!(page.contains("<canvas class=\"gx-names\" aria-hidden=\"true\">"));
+    let stamp = part(&page, "data-stamp=\"", "\">").trim_start_matches("data-stamp=\"").to_string();
+    assert!(
+        page.contains(&format!("data-numbers=\"graph.bin?v={stamp}\" data-names=\"names.txt?v={stamp}\"")),
+        "{page}"
+    );
+    let script = site.page("assets/site.js");
+    assert!(script.contains("wasm.gx_load(") && script.contains("canvas.getContext(\"webgl2\""));
+    let numbers = fs::read(site.dir.join("out/graph/graph.bin")).unwrap();
+    let graph = dlt_graph::data::Graph::read(&numbers, &site.page("graph/names.txt")).unwrap();
     // Home, the hub, the article, the paper, two results, a definition and an assumption. The
     // definition that nothing links to and the page about the wiki are not in the picture.
-    assert_eq!(data.matches("\"../").count(), 8, "{data}");
-    assert!(data.contains("\"../wiki/main-theorem/\"") && data.contains(",\"../\","));
-    assert!(!data.contains("wiki/margin/") && !data.contains("wiki/rules/"));
-    // A paper is named as it is cited, and every page has its family.
-    assert!(data.contains("\"Smith 2020\",\"../wiki/smith2020result/\""));
+    assert_eq!(graph.nodes(), 8);
+    assert!(graph.slugs.contains(&"main-theorem".to_string()) && graph.slugs.contains(&String::new()));
+    assert!(!graph.slugs.contains(&"margin".to_string()) && !graph.slugs.contains(&"rules".to_string()));
+    // A paper is named as it is cited, and every page has the colour of its family.
+    assert!(graph.labels.contains(&"Smith 2020".to_string()));
+    let colours: Vec<&str> = graph.kind.iter().map(|&k| graph.tables.kinds[k as usize].colour.as_str()).collect();
     for family in ["article", "statement", "paper", "hub"] {
-        assert!(part(data, "\"families\":[", "]").contains(&format!("\"{family}\"")), "{data}");
+        assert!(colours.contains(&family), "{colours:?}");
     }
-    // A pair of pages has one link.
-    let links = part(data, "\"links\":[", "]").trim_start_matches("\"links\":[");
-    let ends: Vec<usize> = links.split(',').map(|end| end.parse().unwrap()).collect();
-    let mut pairs: Vec<(usize, usize)> = ends.chunks(2).map(|pair| (pair[0].min(pair[1]), pair[0].max(pair[1]))).collect();
+    // A pair of pages has one link, named by its relation.
+    let mut pairs: Vec<(u32, u32)> = graph.ends.iter().map(|&(a, b)| (a.min(b), a.max(b))).collect();
     let count = pairs.len();
     pairs.sort_unstable();
     pairs.dedup();
-    assert!(count >= 8 && pairs.len() == count && ends.iter().all(|&end| end < 8), "{links}");
-    assert!(!data.contains("NaN"));
-    // A page can be asked for by its topic and by how far it has been checked. The theorem
-    // names no topic of its own: it has that of the article that shows it.
-    assert!(data.contains("\"fields\":[\"topic\",\"review\"]"));
-    assert!(data.contains("\"../wiki/main-theorem/\",\"topic\",\"draft\"]"), "{data}");
-    assert!(data.contains("\"../wiki/smith2020result/\",\"topic\","));
-    // Without the script there is the picture of the graph, and it has every page.
-    assert_eq!(part(&page, "<noscript>", "</noscript>").matches("<circle").count(), 8);
-    // With one topic and one state there is nothing to choose between.
-    assert!(!page.contains("<select"));
+    assert!(count >= 8 && pairs.len() == count, "{:?}", graph.ends);
+    let theorem = graph.slugs.iter().position(|slug| slug == "main-theorem").unwrap() as u32;
+    let paper = graph.slugs.iter().position(|slug| slug == "smith2020result").unwrap() as u32;
+    let k = graph.ends.iter().position(|&(a, b)| (a, b) == (theorem, paper)).unwrap();
+    assert_eq!(graph.tables.relations[graph.relation[k] as usize].key, "source");
+    assert!(graph.at.iter().all(|&(x, y)| x.is_finite() && y.is_finite()));
+    // What the reader can choose: a lens, how many steps stand out, the types of page and the
+    // kinds of link that occur.
+    assert!(page.contains("<select name=\"lens\"") && page.contains("data-key=\"rests-on\""));
+    assert!(page.contains("<select name=\"depth\""));
+    assert!(page.contains("name=\"kind\"") && page.contains("name=\"group\""));
+    // Without the script there is the small picture of the graph, and it has every page; it is
+    // there too where the graph cannot be explored, and leads to the list of all pages.
+    assert!(part(&page, "<noscript>", "</noscript>").contains(&format!("<img src=\"sketch.svg?v={stamp}\"")));
+    assert_eq!(site.page("graph/sketch.svg").matches("<circle").count(), 8);
+    assert!(page.contains(&format!("<div class=\"gx-still\" hidden data-picture=\"sketch.svg?v={stamp}\">")));
+    assert!(page.contains("href=\"../all/\""));
     // The graph has the whole window: a bar with the way back in place of the sidebar. What
     // works the graph is hidden until the script that works it has run.
     assert!(page.contains("<body class=\"view\"") && !page.contains("class=\"sidebar\""));
@@ -1331,4 +1347,83 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
     // that determines it.
     assert!(page.contains("Shown by") && page.contains("Excluded by"), "{page}");
     assert!(site.page("wiki/risk/index.html").contains("Statements about this quantity"));
+}
+
+#[test]
+fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties() {
+    let site = Site::new("catalogue");
+    let entry = |family: &str, axis: &str| {
+        format!(
+            "---\ntype: definition\nkind: object\nfamily: {family}\nsummary: An entry.\n{axis}source: \"[[smith2020result]]\"\nreview: draft\n"
+        )
+    };
+    site.write(
+        "definitions/Ramp.md",
+        &(entry("activation", "axis: architecture\n")
+            + "formula: \"\\\\max(0, z)\"\nsmooth: no\n---\nThe **ramp** keeps positive inputs.\n"),
+    );
+    site.write(
+        "definitions/Model A.md",
+        &(entry("trained-model", "")
+            + "released: \"2024-12\"\nparameters: 6.71e11\nlayers: 61\nactivation: \"[[Ramp]]\"\nconfig: https://example.org/a/config.json\n---\nThe **model A** is a trained model.\n"),
+    );
+    site.write(
+        "definitions/Model B.md",
+        &(entry("trained-model", "") + "parameters: 7e9\nlayers: 32\n---\nThe **model B** is a trained model.\n"),
+    );
+    site.write("results/Model A trains fast.md", &format!("{RESULT}[[Model A]] trains fast.\n"));
+    site.build("out", None);
+
+    // The box of an entry: its family, and every property of the family in its groups, with a
+    // dash where the entry gives nothing.
+    let page = site.page("wiki/model-a/index.html");
+    let family = part(&page, "<div class=\"infobox-family\">", "</aside>");
+    for group in [
+        "Release",
+        "Size",
+        "Attention",
+        "Feed-forward",
+        "Residual stream",
+        "Pretraining",
+        "Post-training",
+    ] {
+        assert!(family.contains(&format!("<h3>{group}</h3>")), "{group}: {family}");
+    }
+    assert!(family.contains(">Parameters</dt><dd>671 B</dd>"), "{family}");
+    assert!(family.contains(">Layers</dt><dd>61</dd>"));
+    assert!(family.contains(">Vocabulary</dt><dd class=\"missing\" title=\"Not given\">—</dd>"));
+    assert!(family.contains("href=\"../../wiki/ramp/\""), "{family}");
+    assert!(family.contains("<a class=\"external\" href=\"https://example.org/a/config.json\">example.org</a>"));
+    assert!(page.contains("href=\"../../catalogue/trained-model/\">Trained models</a>"));
+    assert!(page.contains("badge-family"));
+    // The statements that name it are its findings.
+    let about = part(&page, "id=\"about-it\"", "</section>");
+    assert!(about.contains("href=\"../../wiki/model-a-trains-fast/\""), "{about}");
+    // What the model is built from, the activation lists as what it is used in.
+    let ramp = site.page("wiki/ramp/index.html");
+    assert!(part(&ramp, "<dt>Used in</dt>", "</dd>").contains("Model A"), "{ramp}");
+    assert!(ramp.contains("class=\"katex\""));
+
+    // The page of the catalogue lists the families with their entries counted.
+    let index = site.page("catalogue/index.html");
+    assert!(index.contains("href=\"../catalogue/trained-model/\">Trained models</a>"), "{index}");
+    assert!(part(&index, "Trained models</a>", "</tr>").contains("<td class=\"num\">2</td>"));
+    // The table of a family: a row for each entry, a column for each property in its groups,
+    // which sorts and compares.
+    let table = site.page("catalogue/trained-model/index.html");
+    assert!(table.contains("<table class=\"sortable catalogue-table\" id=\"catalogue-table\" data-family=\"trained-model\">"));
+    assert!(table.contains("<th scope=\"colgroup\" colspan=\"11\">Size</th>"), "{table}");
+    let row = part(&table, "<tr data-slug=\"model-a\"", "</tr>");
+    assert!(
+        row.contains("data-sort=\"671000000000\" data-value=\"671000000000\">671 B</td>"),
+        "{row}"
+    );
+    assert!(row.contains("<td class=\"num\" data-sort=\"1\">1</td>"), "{row}");
+    assert!(table.contains("<tr data-slug=\"model-b\" data-name=\"Model B\">"));
+    assert!(table.contains("id=\"catalogue-compare\" hidden"));
+    assert!(site.page("catalogue/activation/index.html").contains("<tr data-slug=\"ramp\""));
+    // Programs read the family and the values of an entry.
+    let graph = site.page("graph.json");
+    assert!(graph.contains("\"family\": \"trained-model\""));
+    assert!(graph.contains("\"parameters\": 671000000000.0"), "{graph}");
 }

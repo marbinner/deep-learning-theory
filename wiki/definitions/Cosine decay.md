@@ -1,6 +1,8 @@
 ---
 type: definition
 kind: procedure
+family: schedule
+axis: algorithm
 aliases: [Cosine annealing, Cosine schedule, Cosine decay schedule]
 summary: The rule that decays the learning rate along a cosine curve from a maximum to a minimum over a set number of steps, the shape of the schedules that large-language-model pre-training uses.
 source: "[[loshchilov2017sgdr]]"

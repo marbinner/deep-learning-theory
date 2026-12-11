@@ -1,6 +1,7 @@
 ---
 type: definition
 kind: procedure
+family: regularizer
 summary: An update that shrinks the parameters by a constant factor at every step, applied to them directly and not through the gradient of the loss.
 axis: algorithm
 source: "[[zhang2019three]]"

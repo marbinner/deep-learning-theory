@@ -170,6 +170,7 @@ impl NoteType {
             NoteType::Assumption => "Statement: one condition on a setup, or a named set of conditions",
             NoteType::Result => "Statement: one theorem, heuristic result or empirical finding",
             NoteType::Conjecture => "Statement: one conjecture or hypothesis",
+
             NoteType::Path => "A guided route through several notes",
             NoteType::Paper => "One publication: its bibliographic data and what it shows",
             NoteType::Notation => "A list of symbols that mean the same thing on every page",
@@ -368,7 +369,7 @@ const ARTICLES_AND_PATHS: [NoteType; 8] = [
     NoteType::Path,
 ];
 
-pub const LINK_PROPS: [LinkProp; 18] = [
+pub const LINK_PROPS: [LinkProp; 20] = [
     prop(
         "home",
         "Part of",
@@ -531,6 +532,22 @@ pub const LINK_PROPS: [LinkProp; 18] = [
         &[NoteType::Architecture],
         "The architectures it concerns; on a statement, the architecture it holds for",
     ),
+    prop(
+        "variant-of",
+        "Variant of",
+        Some("Variants"),
+        &[NoteType::Definition],
+        &[NoteType::Definition],
+        "For an entry of the catalogue: an entry of the same family that this one changes, as RMSNorm changes layer normalization and AdamW changes Adam",
+    ),
+    prop(
+        "built-from",
+        "Built from",
+        Some("Used in"),
+        &[NoteType::Definition],
+        &[NoteType::Definition],
+        "For an entry of the catalogue: entries of any family that this one is made of, where no property of its family names them",
+    ),
 ];
 
 /// Position of a link property in [`LINK_PROPS`].
@@ -649,6 +666,25 @@ pub enum Form {
     Figure,
     /// The name of an experiment, as `dlt experiments` lists them.
     Experiment,
+    /// One of the families of the catalogue, by its key in [`FAMILIES`].
+    Family,
+    /// Yes or no: `true` or `false`, or the words `yes` and `no`.
+    YesNo,
+    /// One or more of a list of values: one value, or a list.
+    Choices(&'static [(&'static str, &'static str)]),
+    /// A whole number, 0 or more.
+    Count,
+    /// A number, 0 or more: whole, with a decimal point, or in e-notation such as 6.71e11.
+    Amount,
+    /// A month as "YYYY-MM", or a day as "YYYY-MM-DD".
+    Month,
+    /// A web address.
+    Address,
+    /// A formula in LaTeX, without dollar signs.
+    Formula,
+    /// A link to an entry of the catalogue of one of these families: a definition with that
+    /// `family`, written or planned. With `many`, a list of such links.
+    Entries { families: &'static [&'static str], many: bool },
 }
 
 /// A front matter property that holds a value and no links. Together with [`LINK_PROPS`] this
@@ -720,7 +756,7 @@ const fn value(key: &'static str, on: &'static [NoteType], required: &'static [N
     }
 }
 
-pub const VALUE_PROPS: [ValueProp; 29] = [
+pub const VALUE_PROPS: [ValueProp; 30] = [
     value(
         "type",
         &[],
@@ -894,6 +930,13 @@ pub const VALUE_PROPS: [ValueProp; 29] = [
     ),
     value("doi", &[NoteType::Paper], &[], Form::Text, "The DOI"),
     value("url", &[NoteType::Paper], &[], Form::Text, "A web address of the paper"),
+    value(
+        "family",
+        &[NoteType::Definition],
+        &[],
+        Form::Family,
+        "The family of the catalogue that the definition is an entry of; it allows the properties of the family",
+    ),
 ];
 
 /// The properties that a note of this type may have, values and links alike.
@@ -906,6 +949,950 @@ pub fn allowed_keys(kind: NoteType) -> Vec<&'static str> {
     keys.extend(LINK_PROPS.iter().filter(|prop| prop.on.contains(&kind)).map(|prop| prop.key));
     keys
 }
+
+// ---- The catalogue ------------------------------------------------------------------------
+// The catalogue holds the design choices of deep learning, the trained models built from them,
+// and the datasets and benchmarks they are measured on. An entry is a definition with a
+// `family`, and the family decides which further properties it has. A family, or a property of
+// one, is an entry of the table below: the check of the notes, `dlt schema`, the infobox and
+// the tables of the site are all driven by it.
+
+/// A family of the catalogue: what its entries are, and the properties each of them has.
+#[derive(Debug)]
+pub struct Family {
+    /// The value of `family` in the front matter, and the word in brackets with which a hub
+    /// plans an entry of the family.
+    pub key: &'static str,
+    /// What the catalogue calls the family: "Activation functions".
+    pub label: &'static str,
+    /// What one of its entries is called: "Activation function".
+    pub one: &'static str,
+    /// What the family holds, in a line.
+    pub about: &'static str,
+    /// The `kind` that `dlt new` gives an entry. An entry may have another.
+    pub kind: &'static str,
+    /// The `axis` that `dlt new` gives an entry, if any. An entry may have another.
+    pub axis: &'static [Axis],
+    /// Whether an entry has to have an `axis`. An evaluation is no part of a setup, and a
+    /// trained model need not be one.
+    pub needs_axis: bool,
+    /// Its properties, in groups. A family with one group shows no headings for it.
+    pub groups: &'static [PropGroup],
+}
+
+/// Properties of a family that are shown together, under a heading.
+#[derive(Debug)]
+pub struct PropGroup {
+    pub label: &'static str,
+    pub props: &'static [FamilyProp],
+}
+
+/// A property of the entries of one family. An entry may leave any of them out: what it leaves
+/// out is not known, or not disclosed.
+#[derive(Debug)]
+pub struct FamilyProp {
+    pub key: &'static str,
+    /// Its name in the infobox and in the table of the family.
+    pub label: &'static str,
+    pub form: Form,
+    /// What it says, in a line.
+    pub meaning: &'static str,
+}
+
+impl Family {
+    /// Every property of the family, in the order of its groups.
+    pub fn props(&self) -> impl Iterator<Item = &'static FamilyProp> + use<> {
+        let groups: &'static [PropGroup] = self.groups;
+        groups.iter().flat_map(|group| group.props.iter())
+    }
+
+    /// The position of a property among [`Family::props`].
+    pub fn position(&self, key: &str) -> Option<usize> {
+        self.props().position(|prop| prop.key == key)
+    }
+
+    /// The keys of its properties, as a message names them: "formula, smooth, ...".
+    pub fn keys(&self) -> String {
+        self.props().map(|prop| prop.key).collect::<Vec<_>>().join(", ")
+    }
+
+    /// Whether the table of the family is divided into groups.
+    pub fn is_grouped(&self) -> bool {
+        self.groups.len() > 1
+    }
+}
+
+/// The family with this key.
+pub fn family(key: &str) -> Option<&'static Family> {
+    FAMILIES.iter().find(|family| family.key == key)
+}
+
+/// The keys of the families, as a message names them: "activation, normalization, ...".
+pub fn family_keys() -> String {
+    FAMILIES.iter().map(|family| family.key).collect::<Vec<_>>().join(", ")
+}
+
+const fn fp(key: &'static str, label: &'static str, form: Form, meaning: &'static str) -> FamilyProp {
+    FamilyProp { key, label, form, meaning }
+}
+
+const YES_NO: Form = Form::YesNo;
+const ACTION_SPACES: [(&str, &str); 2] = [("discrete", "Discrete"), ("continuous", "Continuous")];
+
+pub const FAMILIES: [Family; 16] = [
+    Family {
+        key: "activation",
+        label: "Activation functions",
+        one: "Activation function",
+        about: "The nonlinearity applied to each unit, or to a pair of projections in a gated unit.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "formula",
+                    "Formula",
+                    Form::Formula,
+                    "The function, as LaTeX in the notation of the wiki",
+                ),
+                fp("smooth", "Smooth", YES_NO, "Infinitely differentiable everywhere"),
+                fp("monotone", "Monotone", YES_NO, "Non-decreasing on the whole line"),
+                fp("bounded", "Bounded", YES_NO, "Its values lie in a bounded interval"),
+                fp(
+                    "positively-homogeneous",
+                    "Positively homogeneous",
+                    YES_NO,
+                    "Scaling the input by a positive number scales the output by the same number",
+                ),
+                fp("polynomial", "Polynomial", YES_NO, "A polynomial of its input"),
+                fp(
+                    "gated",
+                    "Gated",
+                    YES_NO,
+                    "A product of two projections of the input, as in the GLU variants",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "normalization",
+        label: "Normalization layers",
+        one: "Normalization layer",
+        about: "Layers that rescale activations, or weights, by statistics computed from them.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "normalizes-over",
+                    "Normalizes over",
+                    Form::Choice(&[
+                        ("batch", "The batch"),
+                        ("features", "The features"),
+                        ("group", "Groups of channels"),
+                        ("channel", "Each channel"),
+                        ("instance", "Each instance"),
+                        ("weights", "The weights"),
+                    ]),
+                    "What the statistics are computed over",
+                ),
+                fp("centres", "Centres", YES_NO, "Subtracts the mean"),
+                fp("learned-scale", "Learned scale", YES_NO, "Multiplies by a learned gain"),
+                fp("learned-shift", "Learned shift", YES_NO, "Adds a learned bias"),
+                fp(
+                    "batch-statistics",
+                    "Batch statistics",
+                    YES_NO,
+                    "Uses statistics of the batch, and so computes differently in training and in inference",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "optimizer",
+        label: "Optimizers",
+        one: "Optimizer",
+        about: "Rules that turn gradients into updates of the parameters.",
+        kind: "procedure",
+        axis: &[Axis::Algorithm],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "order",
+                    "Order",
+                    Form::Choice(&[("first", "First order"), ("second", "Second order")]),
+                    "The derivatives of the loss that it uses",
+                ),
+                fp("adaptive", "Adaptive", YES_NO, "Each coordinate has a step size of its own"),
+                fp(
+                    "momentum",
+                    "Momentum",
+                    Form::Choice(&[
+                        ("none", "None"),
+                        ("heavy-ball", "Heavy ball"),
+                        ("nesterov", "Nesterov"),
+                        ("moving-average", "Moving average"),
+                    ]),
+                    "How past gradients enter the update",
+                ),
+                fp(
+                    "decoupled-weight-decay",
+                    "Decoupled weight decay",
+                    YES_NO,
+                    "Weight decay is applied apart from the gradient step",
+                ),
+                fp(
+                    "state-per-parameter",
+                    "State per parameter",
+                    Form::Count,
+                    "How many tensors of the size of a parameter it keeps",
+                ),
+                fp(
+                    "update-geometry",
+                    "Update geometry",
+                    Form::Choice(&[
+                        ("euclidean", "Euclidean"),
+                        ("sign", "Sign"),
+                        ("orthogonalized", "Orthogonalized"),
+                        ("preconditioned", "Preconditioned"),
+                    ]),
+                    "The geometry in which the step is taken",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "schedule",
+        label: "Learning-rate schedules",
+        one: "Learning-rate schedule",
+        about: "How the learning rate changes over training.",
+        kind: "procedure",
+        axis: &[Axis::Algorithm],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp("warmup", "Warmup", YES_NO, "The learning rate rises at the start"),
+                fp(
+                    "decay",
+                    "Decay",
+                    Form::Choice(&[
+                        ("constant", "Constant"),
+                        ("step", "Step"),
+                        ("linear", "Linear"),
+                        ("cosine", "Cosine"),
+                        ("inverse-square-root", "Inverse square root"),
+                        ("exponential", "Exponential"),
+                        ("stable-then-decay", "Stable, then decay"),
+                    ]),
+                    "How it falls after the warmup",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "initialization",
+        label: "Initializations",
+        one: "Initialization",
+        about: "How the parameters are drawn before training.",
+        kind: "object",
+        axis: &[Axis::Initialization],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "distribution",
+                    "Distribution",
+                    Form::Choice(&[
+                        ("gaussian", "Gaussian"),
+                        ("uniform", "Uniform"),
+                        ("orthogonal", "Orthogonal"),
+                        ("identity", "Identity"),
+                        ("zero", "Zero"),
+                        ("other", "Other"),
+                    ]),
+                    "The distribution of the weights",
+                ),
+                fp(
+                    "variance-scaling",
+                    "Variance scaling",
+                    Form::Choice(&[
+                        ("fan-in", "Fan-in"),
+                        ("fan-out", "Fan-out"),
+                        ("average", "Average of fan-in and fan-out"),
+                        ("none", "None"),
+                        ("other", "Other"),
+                    ]),
+                    "The width by which the variance is divided",
+                ),
+                fp("depth-scaled", "Depth-scaled", YES_NO, "The scale also depends on the depth"),
+            ],
+        }],
+    },
+    Family {
+        key: "positional-encoding",
+        label: "Positional encodings",
+        one: "Positional encoding",
+        about: "How a sequence model is told where each token stands.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "scheme",
+                    "Scheme",
+                    Form::Choice(&[
+                        ("absolute", "Absolute"),
+                        ("relative", "Relative"),
+                        ("rotary", "Rotary"),
+                        ("bias", "Bias on the logits"),
+                        ("none", "None"),
+                    ]),
+                    "What the encoding records",
+                ),
+                fp("learned", "Learned", YES_NO, "Its parameters are trained"),
+                fp(
+                    "applied-to",
+                    "Applied to",
+                    Form::Choice(&[
+                        ("input", "The input"),
+                        ("queries-and-keys", "Queries and keys"),
+                        ("attention-logits", "The attention logits"),
+                    ]),
+                    "Where it enters the network",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "token-mixer",
+        label: "Token mixers",
+        one: "Token mixer",
+        about: "Attention and its alternatives: the layers that move information between positions of a sequence.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "mechanism",
+                    "Mechanism",
+                    Form::Choice(&[
+                        ("softmax-attention", "Softmax attention"),
+                        ("linear-attention", "Linear attention"),
+                        ("state-space", "State space"),
+                        ("recurrent", "Recurrent"),
+                        ("convolution", "Convolution"),
+                        ("hybrid", "Hybrid"),
+                    ]),
+                    "How positions are mixed",
+                ),
+                fp(
+                    "cost-in-length",
+                    "Cost in length",
+                    Form::Choice(&[
+                        ("quadratic", "Quadratic"),
+                        ("linear", "Linear"),
+                        ("log-linear", "Log-linear"),
+                        ("other", "Other"),
+                    ]),
+                    "How the computation grows with the length of the sequence",
+                ),
+                fp(
+                    "state",
+                    "State",
+                    Form::Choice(&[("growing", "Grows with the sequence"), ("fixed", "Fixed size")]),
+                    "What it keeps of the past when it generates",
+                ),
+                fp(
+                    "key-value-sharing",
+                    "Key-value sharing",
+                    Form::Choice(&[
+                        ("none", "None"),
+                        ("grouped", "Grouped"),
+                        ("multi-query", "Multi-query"),
+                        ("latent", "Latent"),
+                    ]),
+                    "How heads share keys and values",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "connection",
+        label: "Connections",
+        one: "Connection",
+        about: "Residual and skip connections: how the output of a layer is combined with its input.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "topology",
+                    "Topology",
+                    Form::Choice(&[
+                        ("residual", "Residual"),
+                        ("gated", "Gated"),
+                        ("dense", "Dense"),
+                        ("hyper-connection", "Hyper-connection"),
+                        ("attention-over-layers", "Attention over layers"),
+                        ("other", "Other"),
+                    ]),
+                    "How the layers are connected",
+                ),
+                fp("streams", "Streams", Form::Count, "How many residual streams are carried"),
+                fp(
+                    "mixing",
+                    "Mixing",
+                    Form::Choice(&[("fixed", "Fixed"), ("learned", "Learned"), ("input-dependent", "Input-dependent")]),
+                    "How the streams and the layer outputs are combined",
+                ),
+                fp("constraint", "Constraint", Form::Text, "What the mixing is held to, if anything"),
+            ],
+        }],
+    },
+    Family {
+        key: "routing",
+        label: "Expert routing",
+        one: "Routing rule",
+        about: "How a mixture-of-experts layer sends each token to its experts.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "routing",
+                    "Routing",
+                    Form::Choice(&[
+                        ("token-choice", "Tokens choose experts"),
+                        ("expert-choice", "Experts choose tokens"),
+                        ("hash", "Hash"),
+                        ("soft", "Soft"),
+                    ]),
+                    "Who chooses",
+                ),
+                fp("top-k", "Top-k", Form::Count, "How many experts each token is sent to"),
+                fp(
+                    "load-balancing",
+                    "Load balancing",
+                    Form::Choice(&[
+                        ("auxiliary-loss", "Auxiliary loss"),
+                        ("bias-adjustment", "Bias adjustment"),
+                        ("none", "None"),
+                        ("other", "Other"),
+                    ]),
+                    "How the load of the experts is kept even",
+                ),
+                fp("shared-experts", "Shared experts", YES_NO, "Some experts see every token"),
+            ],
+        }],
+    },
+    Family {
+        key: "regularizer",
+        label: "Regularizers",
+        one: "Regularizer",
+        about: "Penalties and perturbations that are added to training to keep the solution simple.",
+        kind: "procedure",
+        axis: &[Axis::Objective],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp("penalizes", "Penalizes", Form::Text, "What it penalizes or perturbs"),
+                fp("stochastic", "Stochastic", YES_NO, "It draws random numbers"),
+            ],
+        }],
+    },
+    Family {
+        key: "loss",
+        label: "Losses",
+        one: "Loss",
+        about: "The functions that training minimizes.",
+        kind: "object",
+        axis: &[Axis::Objective],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "task",
+                    "Task",
+                    Form::Choice(&[
+                        ("classification", "Classification"),
+                        ("regression", "Regression"),
+                        ("contrastive", "Contrastive"),
+                        ("likelihood", "Likelihood"),
+                        ("preference", "Preference"),
+                        ("reinforcement", "Reinforcement"),
+                    ]),
+                    "What it trains for",
+                ),
+                fp(
+                    "proper-scoring-rule",
+                    "Proper scoring rule",
+                    YES_NO,
+                    "Its expectation is smallest at the true distribution",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "rl-algorithm",
+        label: "Reinforcement learning algorithms",
+        one: "Reinforcement learning algorithm",
+        about: "Algorithms of reinforcement learning, of deep reinforcement learning and of the training of language models from rewards or preferences.",
+        kind: "procedure",
+        axis: &[Axis::Algorithm],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "approach",
+                    "Approach",
+                    Form::Choice(&[
+                        ("value-based", "Value-based"),
+                        ("policy-gradient", "Policy gradient"),
+                        ("actor-critic", "Actor-critic"),
+                        ("model-based", "Model-based"),
+                        ("preference-optimization", "Preference optimization"),
+                    ]),
+                    "What it learns and how",
+                ),
+                fp("on-policy", "On-policy", YES_NO, "It learns from data of the current policy"),
+                fp("value-function", "Value function", YES_NO, "It learns a value function"),
+                fp("world-model", "World model", YES_NO, "It learns a model of the environment"),
+                fp(
+                    "trust-region",
+                    "Trust region",
+                    Form::Choice(&[
+                        ("none", "None"),
+                        ("kl-penalty", "KL penalty"),
+                        ("clipping", "Clipping"),
+                        ("constraint", "Constraint"),
+                    ]),
+                    "How a step is kept close to the previous policy",
+                ),
+                fp(
+                    "baseline",
+                    "Baseline",
+                    Form::Choice(&[
+                        ("none", "None"),
+                        ("critic", "Critic"),
+                        ("group-mean", "Mean of a group"),
+                        ("leave-one-out", "Leave one out"),
+                        ("batch-mean", "Mean of the batch"),
+                    ]),
+                    "What is subtracted from the return to reduce the variance",
+                ),
+                fp(
+                    "action-space",
+                    "Action space",
+                    Form::Choices(&ACTION_SPACES),
+                    "The actions it handles",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "environment",
+        label: "Environments",
+        one: "Environment",
+        about: "The environments in which reinforcement learning is trained and measured.",
+        kind: "object",
+        axis: &[Axis::Data],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "action-space",
+                    "Action space",
+                    Form::Choices(&ACTION_SPACES),
+                    "The actions an agent takes",
+                ),
+                fp(
+                    "observation",
+                    "Observation",
+                    Form::Choice(&[("pixels", "Pixels"), ("state", "State"), ("text", "Text"), ("mixed", "Mixed")]),
+                    "What an agent sees",
+                ),
+                fp("multi-agent", "Multi-agent", YES_NO, "Several agents act in it"),
+                fp(
+                    "reward",
+                    "Reward",
+                    Form::Choice(&[("dense", "Dense"), ("sparse", "Sparse")]),
+                    "How often a reward is given",
+                ),
+            ],
+        }],
+    },
+    Family {
+        key: "dataset",
+        label: "Datasets",
+        one: "Dataset",
+        about: "The data on which networks are trained, and on which findings are observed.",
+        kind: "object",
+        axis: &[Axis::Data],
+        needs_axis: true,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp(
+                    "modality",
+                    "Modality",
+                    Form::Choices(&[
+                        ("image", "Image"),
+                        ("text", "Text"),
+                        ("audio", "Audio"),
+                        ("video", "Video"),
+                        ("tabular", "Tabular"),
+                        ("graph", "Graph"),
+                        ("code", "Code"),
+                        ("synthetic", "Synthetic"),
+                        ("multimodal", "Multimodal"),
+                    ]),
+                    "What the examples are",
+                ),
+                fp("task", "Task", Form::Text, "What is predicted from an example"),
+                fp("examples", "Examples", Form::Amount, "How many examples it holds"),
+                fp("classes", "Classes", Form::Count, "How many classes, for a classification task"),
+                fp("input-size", "Input size", Form::Text, "The size of one input, such as 32 × 32 × 3"),
+                fp("synthetic", "Synthetic", YES_NO, "Generated by a program and not collected"),
+            ],
+        }],
+    },
+    Family {
+        key: "benchmark",
+        label: "Benchmarks",
+        one: "Benchmark",
+        about: "Evaluations: the tests on which trained models are scored.",
+        kind: "object",
+        axis: &[],
+        needs_axis: false,
+        groups: &[PropGroup {
+            label: "Properties",
+            props: &[
+                fp("measures", "Measures", Form::Text, "What a high score is meant to show"),
+                fp(
+                    "domain",
+                    "Domain",
+                    Form::Choices(&[
+                        ("knowledge", "Knowledge"),
+                        ("reasoning", "Reasoning"),
+                        ("mathematics", "Mathematics"),
+                        ("code", "Code"),
+                        ("language", "Language"),
+                        ("long-context", "Long context"),
+                        ("agentic", "Agentic"),
+                        ("safety", "Safety"),
+                        ("vision", "Vision"),
+                        ("multilingual", "Multilingual"),
+                        ("other", "Other"),
+                    ]),
+                    "What it is about",
+                ),
+                fp("metric", "Metric", Form::Text, "How an answer is scored"),
+                fp("items", "Items", Form::Count, "How many questions or tasks it has"),
+            ],
+        }],
+    },
+    Family {
+        key: "trained-model",
+        label: "Trained models",
+        one: "Trained model",
+        about: "Released models, open and closed, with what their developers disclose of their architecture and their training. A property that a developer has not disclosed is left out.",
+        kind: "object",
+        axis: &[Axis::Architecture],
+        needs_axis: false,
+        groups: &[
+            PropGroup {
+                label: "Release",
+                props: &[
+                    fp("developer", "Developer", Form::Text, "Who trained and released it"),
+                    fp("released", "Released", Form::Month, "When it was released"),
+                    fp("open-weights", "Open weights", YES_NO, "Its weights can be downloaded"),
+                    fp("license", "License", Form::Text, "The licence of the weights"),
+                    fp(
+                        "modalities",
+                        "Modalities",
+                        Form::Choices(&[
+                            ("text", "Text"),
+                            ("image", "Image"),
+                            ("audio", "Audio"),
+                            ("video", "Video"),
+                            ("code", "Code"),
+                        ]),
+                        "What it takes as input",
+                    ),
+                    fp(
+                        "config",
+                        "Configuration",
+                        Form::Address,
+                        "The address of the published configuration file, where the architectural numbers of an open-weight model are read",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Size",
+                props: &[
+                    fp("parameters", "Parameters", Form::Amount, "How many parameters it has in all"),
+                    fp(
+                        "active-parameters",
+                        "Active parameters",
+                        Form::Amount,
+                        "How many parameters act on one token",
+                    ),
+                    fp("layers", "Layers", Form::Count, "How many blocks it has"),
+                    fp("width", "Width", Form::Count, "The hidden size: the width of the residual stream"),
+                    fp(
+                        "ffn-width",
+                        "Feed-forward width",
+                        Form::Count,
+                        "The width of the hidden layer of a feed-forward block, or of one expert",
+                    ),
+                    fp("head-dimension", "Head dimension", Form::Count, "The width of one attention head"),
+                    fp(
+                        "attention-heads",
+                        "Attention heads",
+                        Form::Count,
+                        "How many query heads a layer has",
+                    ),
+                    fp(
+                        "key-value-heads",
+                        "Key-value heads",
+                        Form::Count,
+                        "How many key and value heads a layer has",
+                    ),
+                    fp("vocabulary", "Vocabulary", Form::Count, "How many tokens the tokenizer has"),
+                    fp(
+                        "context-length",
+                        "Context length",
+                        Form::Count,
+                        "The longest sequence it is made for, in tokens",
+                    ),
+                    fp(
+                        "tied-embeddings",
+                        "Tied embeddings",
+                        YES_NO,
+                        "The input embedding and the output layer share their weights",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Attention",
+                props: &[
+                    fp(
+                        "token-mixer",
+                        "Token mixer",
+                        Form::Entries {
+                            families: &["token-mixer"],
+                            many: true,
+                        },
+                        "The token mixers of its layers",
+                    ),
+                    fp(
+                        "layer-pattern",
+                        "Layer pattern",
+                        Form::Text,
+                        "How the token mixers alternate over the layers, such as 3 linear : 1 full",
+                    ),
+                    fp(
+                        "positional-encoding",
+                        "Positional encoding",
+                        Form::Entries {
+                            families: &["positional-encoding"],
+                            many: true,
+                        },
+                        "How positions are encoded",
+                    ),
+                    fp(
+                        "qk-norm",
+                        "Query-key normalization",
+                        YES_NO,
+                        "Queries and keys are normalized before their product",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Feed-forward",
+                props: &[
+                    fp(
+                        "activation",
+                        "Activation",
+                        Form::Entries {
+                            families: &["activation"],
+                            many: false,
+                        },
+                        "The activation of the feed-forward blocks",
+                    ),
+                    fp(
+                        "experts",
+                        "Experts",
+                        Form::Count,
+                        "How many routed experts a mixture-of-experts layer has",
+                    ),
+                    fp(
+                        "active-experts",
+                        "Active experts",
+                        Form::Count,
+                        "How many routed experts act on one token",
+                    ),
+                    fp(
+                        "shared-experts",
+                        "Shared experts",
+                        Form::Count,
+                        "How many experts act on every token",
+                    ),
+                    fp(
+                        "routing",
+                        "Routing",
+                        Form::Entries {
+                            families: &["routing"],
+                            many: false,
+                        },
+                        "How tokens are sent to experts",
+                    ),
+                    fp(
+                        "dense-layers",
+                        "Dense layers",
+                        Form::Count,
+                        "How many of the first layers have a dense feed-forward block in place of experts",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Residual stream",
+                props: &[
+                    fp(
+                        "normalization",
+                        "Normalization",
+                        Form::Entries {
+                            families: &["normalization"],
+                            many: true,
+                        },
+                        "The normalization layers",
+                    ),
+                    fp(
+                        "norm-placement",
+                        "Normalization placement",
+                        Form::Choices(&[
+                            ("pre", "Before the block"),
+                            ("post", "After the block"),
+                            ("sandwich", "Before and after"),
+                        ]),
+                        "Where the normalization stands relative to each block",
+                    ),
+                    fp(
+                        "connection",
+                        "Connection",
+                        Form::Entries {
+                            families: &["connection"],
+                            many: false,
+                        },
+                        "How the blocks are connected",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Pretraining",
+                props: &[
+                    fp(
+                        "training-tokens",
+                        "Training tokens",
+                        Form::Amount,
+                        "How many tokens it was pretrained on",
+                    ),
+                    fp(
+                        "optimizer",
+                        "Optimizer",
+                        Form::Entries {
+                            families: &["optimizer"],
+                            many: false,
+                        },
+                        "The optimizer of pretraining",
+                    ),
+                    fp(
+                        "schedule",
+                        "Schedule",
+                        Form::Entries {
+                            families: &["schedule"],
+                            many: false,
+                        },
+                        "The learning-rate schedule of pretraining",
+                    ),
+                    fp(
+                        "batch-size",
+                        "Batch size",
+                        Form::Text,
+                        "The batch size, with its unit, such as 15.36 M tokens",
+                    ),
+                    fp(
+                        "precision",
+                        "Precision",
+                        Form::Choices(&[("fp32", "FP32"), ("bf16", "BF16"), ("fp16", "FP16"), ("fp8", "FP8"), ("fp4", "FP4")]),
+                        "The number formats of training",
+                    ),
+                    fp(
+                        "multi-token-prediction",
+                        "Multi-token prediction",
+                        YES_NO,
+                        "It is trained to predict more than the next token",
+                    ),
+                    fp(
+                        "data",
+                        "Data",
+                        Form::Text,
+                        "What the pretraining data is, as far as it is disclosed",
+                    ),
+                ],
+            },
+            PropGroup {
+                label: "Post-training",
+                props: &[
+                    fp(
+                        "post-training",
+                        "Post-training",
+                        Form::Entries {
+                            families: &["rl-algorithm", "loss"],
+                            many: true,
+                        },
+                        "The methods of post-training: supervised fine-tuning, RLHF with PPO, DPO, GRPO",
+                    ),
+                    fp(
+                        "reasoning-mode",
+                        "Reasoning mode",
+                        Form::Choice(&[("none", "None"), ("always", "Always"), ("switchable", "Switchable")]),
+                        "Whether it reasons at length before it answers",
+                    ),
+                    fp(
+                        "distilled-from",
+                        "Distilled from",
+                        Form::Entries {
+                            families: &["trained-model"],
+                            many: false,
+                        },
+                        "The model whose outputs it was trained on",
+                    ),
+                ],
+            },
+        ],
+    },
+];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, PartialOrd, Ord)]
 pub enum Severity {
