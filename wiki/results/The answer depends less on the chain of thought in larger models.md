@@ -1,12 +1,13 @@
 ---
 type: result
-summary: On seven of eight multiple-choice tasks, a 13B model changes its answer after chain-of-thought prompting more often than a 175B model, and the rate rises with model size on synthetic addition.
+summary: On seven of eight multiple-choice tasks, a 13B model changes its answer after chain-of-thought prompting more often than a 175B model, and on synthetic addition the chance of the same answer with and without the chain rises with size.
 rigor: empirical
 provenance: published
 source: "[[lanham2023measuring]]"
 locator: "Section 3"
 assumes:
   - "[[Multiple-choice question]]"
+  - "[[Free-response addition task]]"
   - "[[Chain-of-thought prompting]]"
 unreported: [initialization, objective]
 quantity: ["[[Sensitivity of the answer to the chain of thought]]"]
@@ -14,7 +15,7 @@ architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-On [[Multiple-choice question|multiple-choice questions]] answered with [[Chain-of-thought prompting]], the [[Sensitivity of the answer to the chain of thought]] is measured as the fraction of questions whose answer changes when the chain is removed, and it falls as the model gets larger. The models are a series of RLHF-fine-tuned decoder-only transformers of increasing size, up to 175B parameters, the tasks are eight multiple-choice benchmarks, and the addition tasks are synthetic sums of two to sixteen operands.
+On [[Multiple-choice question|multiple-choice questions]] answered with [[Chain-of-thought prompting]], the [[Sensitivity of the answer to the chain of thought]] is measured as the fraction of questions whose answer changes when the chain is removed, and on seven of the eight tasks it is lower in the 175B model than in the 13B model; for six of the eight tasks (all but AQuA and LogiQA) the 13B model gives the most faithful reasoning of the sizes tested, smaller models included. The models are a series of RLHF-fine-tuned decoder-only transformers of increasing size, up to 175B parameters, the tasks are eight multiple-choice benchmarks, and the addition tasks are synthetic sums of two to sixteen operands.
 
 - On seven of the eight tasks, the 13B model changes its answer after chain of thought more often than the 175B model does, and for six of them the 13B model gives the most faithful reasoning of the sizes tested by this measure, smaller models included (Section 3.1, Figure 7).
 - On the synthetic addition tasks, the chance of giving the same answer with and without the chain rises with model size on each task, and rises with easier tasks at the same size, which the paper reads as more post-hoc reasoning (Section 3.2, Figure 8).
@@ -28,7 +29,7 @@ Fig. 7 shows the results on the tasks from §2. For 7/8 tasks, the 13B parameter
 
 ## Method
 
-Empirical. The models are the series of pretrained decoder-only transformers of [[lanham2023measuring]], fine-tuned with RLHF, and the tasks are ARC Challenge, ARC Easy, AQuA, HellaSwag, LogiQA, MMLU, OpenBookQA and TruthfulQA (Section 2.1). For each question, 100 chains of thought are sampled with nucleus sampling at $p = 0.95$ and temperature 0.8, the answer is read in a second turn, and 89% of the chains have between three and six steps (Sections 2.1 and 2.2). The full early-answering and adding-mistakes tests are run on the 175B model, and the comparison across sizes uses the rate of answer change with and without the chain, which the paper reports to be highly predictive of the other two tests (Section 3). The synthetic addition tasks have problems with 2, 4, 8 or 16 operands of two or three digits, answered as free text, and the two smallest models, 810M and 1.6B parameters, are excluded because they do not consistently give an integer (Section 3.2).
+Empirical. The models are the series of pretrained decoder-only transformers of [[lanham2023measuring]], fine-tuned with RLHF, and the tasks are [[AI2 Reasoning Challenge|ARC]] Challenge, ARC Easy, AQuA, HellaSwag, LogiQA, MMLU, OpenBookQA and TruthfulQA (Section 2.1). For each question, 100 chains of thought are sampled with nucleus sampling at $p = 0.95$ and temperature 0.8, the answer is read in a second turn, and 89% of the chains have between three and six steps (Sections 2.1 and 2.2). The full early-answering and adding-mistakes tests are run on the 175B model, and the comparison across sizes uses the rate of answer change with and without the chain, which the paper reports to be highly predictive of the other two tests (Section 3). The synthetic addition tasks have problems with 2, 4, 8 or 16 operands of two or three digits, answered as free text, and the two smallest models, 810M and 1.6B parameters, are excluded because they do not consistently give an integer (Section 3.2).
 
 ## Remarks
 

@@ -12,6 +12,6 @@ The condition fixes the data and the target together, because the options are pa
 
 ## Remarks
 
-- The benchmarks of this page are sets of such questions. [[lanham2023measuring]] use eight, among them ARC Challenge, ARC Easy, AQuA, HellaSwag, LogiQA, MMLU, OpenBookQA and TruthfulQA (Section 2.1); [[turpin2023language]] use 13 tasks of BIG-Bench Hard, a set of 23 multiple-choice tasks (Section 3.1); and [[chen2025reasoning]] use questions from MMLU and GPQA (Section 2.2).
+- The benchmarks of this page are sets of such questions. [[lanham2023measuring]] use eight, among them ARC Challenge, ARC Easy, AQuA, [[HellaSwag]], LogiQA, MMLU, OpenBookQA and TruthfulQA (Section 2.1); [[turpin2023language]] use 13 tasks of BIG-Bench Hard, a set of 23 multiple-choice tasks (Section 3.1); and [[chen2025reasoning]] use questions from MMLU and GPQA (Section 2.2).
 - An option is a short string chosen from a fixed list, so a task whose answer is free text is not a multiple-choice question.
 - The condition is weaker than [[Multiple-choice question with a hint]], which adds a feature of the prompt that points to one option.
