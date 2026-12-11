@@ -14,7 +14,7 @@ models: ["[[Generalized linear model]]"]
 review: draft
 ---
 
-Let the data follow a [[Generalized linear model (definition)]] whose output function is the square, $\varphi(z) = z^2$, and which has no noise variable, with [[Gaussian design for phase retrieval]], [[signal uniform on the sphere]], and additive Gaussian noise of variance $\sigma^2$, so that the labels are $y_i = (x_i^\top \theta^\star/\sqrt{d})^2 + \varepsilon_i$. In the proportional regime of [[Proportional growth of the sample and the input dimension]], with $\omega = n/d$ samples per dimension, suppose that $\omega > 1/2$. Under [[Spectral estimator of phase retrieval]], let $\hat\theta$ be the principal eigenvector of the weighted empirical covariance matrix $D$, with the pre-processing function $T$ of that condition. Then, almost surely, the correlation of the estimate with the signal is bounded below by a positive constant in the limit as the dimension grows and then the noise vanishes:
+Let the data follow a [[Generalized linear model (definition)]] whose output function is the square, $\varphi(z) = z^2$, with [[Gaussian design for phase retrieval]], [[signal uniform on the sphere]], and additive Gaussian noise of variance $\sigma^2$, so that the labels are $y_i = (x_i^\top \theta^\star/\sqrt{d})^2 + \varepsilon_i$. In the proportional regime of [[Proportional growth of the sample and the input dimension]], with $\omega = n/d$ samples per dimension, suppose that $\omega > 1/2$. Under [[Spectral estimator of phase retrieval]], let $\hat\theta$ be the principal eigenvector of the weighted empirical covariance matrix $D$, with the pre-processing function $T_{\mathrm{pre}}$ of that condition. Then, almost surely, the correlation of the estimate with the signal is bounded below by a positive constant in the limit as the dimension grows and then the noise vanishes:
 
 $$\lim_{\sigma \to 0} \lim_{d \to \infty} \frac{\lvert \hat\theta^\top \theta^\star \rvert}{\lVert \hat\theta \rVert\, \lVert \theta^\star \rVert} > \kappa .$$
 
@@ -33,7 +33,7 @@ In the source ([[mondelli2019fundamental]], Section 5 and Appendix B). The princ
 
 ## Remarks
 
-- The source writes the number of measurements per dimension as `\delta` and the pre-processing function as `\mathcal{T}`; this note writes them $\omega$ and $T$.
+- The source writes the number of measurements per dimension as `\delta` and the pre-processing function as `\mathcal{T}`; this note writes them $\omega$ and $T_{\mathrm{pre}}$.
 - The source states the result for a signal drawn uniformly from the sphere of radius $\sqrt{d}$ and for sensing vectors of variance $1/d$; this note writes the signal with the same norm $\sqrt{d}$ and the inputs of [[Gaussian design for phase retrieval]], whose covariance is the identity. The two are the same model after rescaling the inputs by $\sqrt{d}$: the projection $x^\top \theta^\star/\sqrt{d}$ has the same distribution as the source's `A_i x` ([[Signal uniform on the sphere]]).
 - The source says that the assumption that the signal is uniform on the sphere can be dropped for this upper bound, and that it keeps it only for the information-theoretic lower bound (Section 1).
 - The result says that some estimator attains a positive correlation; it does not say that the correlation tends to one, nor that the estimate can be refined to exact recovery without a further algorithm.
