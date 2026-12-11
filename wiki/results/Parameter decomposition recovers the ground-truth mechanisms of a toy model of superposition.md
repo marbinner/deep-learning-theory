@@ -5,7 +5,9 @@ rigor: empirical
 provenance: published
 source: "[[braun2025apd]]"
 locator: "Section 3.1"
-assumes: ["[[Sparse one-hot feature inputs]]", "[[Toy model of superposition (definition)]]", "[[Input reconstruction target]]", "[[Mechanistic description length objective]]", "[[Attribution-based Parameter Decomposition (definition)]]"]
+assumes: ["[[Sparse one-hot feature inputs]]", "[[Input reconstruction target]]", "[[Mechanistic description length objective]]", "[[Attribution-based Parameter Decomposition (definition)]]"]
+uses: ["[[Toy model of superposition (definition)]]"]
+models: ["[[Toy model of superposition]]"]
 unreported: [initialization, regime]
 about: ["[[Parameter decomposition]]"]
 review: draft

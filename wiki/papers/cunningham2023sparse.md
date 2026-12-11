@@ -3,7 +3,7 @@ type: paper
 title: "Sparse Autoencoders Find Highly Interpretable Features in Language Models"
 authors: [Hoagy Cunningham, Aidan Ewart, Logan Riggs, Robert Huben, Lee Sharkey]
 year: 2023
-venue: International Conference on Learning Representations (ICLR), 2024
+venue: "International Conference on Learning Representations (ICLR), 2024; the ICLR record lists the authors as Robert Huben, Hoagy Cunningham, Logan Riggs Smith, Aidan Ewart, Lee Sharkey"
 arxiv: "2309.08600"
 summary: Trains sparse autoencoders on the internal activations of a language model and finds dictionary directions that are more interpretable and more causally specific than the neuron basis or PCA.
 review: draft

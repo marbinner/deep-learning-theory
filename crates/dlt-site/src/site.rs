@@ -66,7 +66,18 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     let found = search::entries(vault, an);
     let found_list = serde_json::to_string(&search_list(&found))?;
     let index = Index::build(found).to_text();
-    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default(), index.as_bytes()]);
+    // The graph of all pages, laid out once: its page explores it from two files, and the
+    // front page shows it small.
+    let whole = graphs::Whole::of(vault, an);
+    let (numbers, names) = (whole.graph.to_bytes(), whole.graph.names());
+    let stamp = stamp_of(&[
+        STYLE.as_bytes(),
+        SCRIPT.as_bytes(),
+        module.unwrap_or_default(),
+        index.as_bytes(),
+        &numbers,
+        names.as_bytes(),
+    ]);
     let stamp = stamp.as_str();
     let write = |rel: &str, content: &[u8]| -> Result<()> {
         let path = out.join(rel);
@@ -102,6 +113,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             an,
             stamp,
             history,
+            graph: &whole,
             prefix: prefix_for(note),
         };
         let html = page::article(&ctx, i);
@@ -128,10 +140,14 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         an,
         stamp,
         history,
+        graph: &whole,
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
     write("graph/index.html", graphs::graph_page(&one_up).as_bytes())?;
+    write("graph/graph.bin", &numbers)?;
+    write("graph/names.txt", names.as_bytes())?;
+    write("graph/sketch.svg", graphs::sketch_file(&whole.graph).as_bytes())?;
     // Every figure on a page of its own, as deep as the page of a note, and the list of them.
     let two_up = Ctx {
         cfg,
@@ -139,6 +155,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         an,
         stamp,
         history,
+        graph: &whole,
         prefix: "../../",
     };
     let shown = figures::uses(&two_up);
@@ -185,6 +202,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         an,
         stamp,
         history,
+        graph: &whole,
         prefix: "",
     };
     for (i, note) in vault.notes.iter().enumerate() {
@@ -211,6 +229,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             an,
             stamp,
             history,
+            graph: &whole,
             prefix: &base,
         })
         .as_bytes(),

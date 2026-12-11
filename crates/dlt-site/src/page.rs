@@ -28,6 +28,8 @@ pub struct Ctx<'a> {
     pub stamp: &'a str,
     /// Which commit changed which note, as far as git can say.
     pub history: &'a History,
+    /// The graph of all pages, laid out once for every page that shows it.
+    pub graph: &'a crate::graphs::Whole,
 }
 
 /// What a page says about itself in its head.

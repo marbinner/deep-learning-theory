@@ -32,7 +32,7 @@ Then, for $O$ there exists no L2 coefficient $\lambda^{\prime}$ such that runnin
 
 ## Proof
 
-In the source, Appendix A: comparing the two iterations, written there as Equations (7) and (8), and setting them equal for all parameter vectors. Equality would need the preconditioner to be a multiple of the identity. The source's `λ` is the decay factor per step and its `λ′` the coefficient of the penalty, with the first equal to the learning rate times the second; this note writes the decay strength as $\lambda$ and its per-step factor as $\eta\lambda$.
+In the source, Appendix A: comparing the two iterations, written there as Equations (7) and (8), and setting them equal for all parameter vectors. Equality would need the preconditioner to be a multiple of the identity. The source's `λ` is the decay factor per step and its `λ′` the coefficient of the penalty; in Proposition 1 the two iterates coincide when the penalty coefficient is the decay factor divided by the learning rate, but Proposition 2 assumes the preconditioner is not a multiple of the identity, and its proof shows that no coefficient gives the decay's iterates. This note writes the decay strength as $\lambda$ and its per-step factor as $\eta\lambda$.
 
 ## Remarks
 

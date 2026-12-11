@@ -648,10 +648,31 @@ svg.fig { display: block; width: 100%; height: auto; overflow: visible; outline-
 .g-statement, .g-result { --c: var(--fig-2); }
 .g-paper, .g-assumption { --c: var(--fig-3); }
 .g-hub, .g-conjecture { --c: var(--fig-0); }
+/* The groups of relations in the graph of all pages. A plain link keeps the colour of a rule. */
+.gr-rests { --c: #c2410c; }
+.gr-logic { --c: #7c3aed; }
+.gr-evidence { --c: #0f766e; }
+.gr-claims { --c: #a16207; }
+.gr-source { --c: #2563eb; }
+.gr-setting { --c: #be185d; }
+.gr-catalogue { --c: #4d7c0f; }
+.gr-place { --c: #64748b; }
+.gr-link { --c: var(--border); }
+@media (prefers-color-scheme: dark) {
+  .gr-rests { --c: #fb923c; }
+  .gr-logic { --c: #a78bfa; }
+  .gr-evidence { --c: #2dd4bf; }
+  .gr-claims { --c: #facc15; }
+  .gr-source { --c: #60a5fa; }
+  .gr-setting { --c: #f472b6; }
+  .gr-catalogue { --c: #a3e635; }
+  .gr-place { --c: #94a3b8; }
+}
 
 .graph-legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; margin: 0.4rem 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.8125rem; }
 .body .graph-legend li, .graph-legend li { margin: 0; }
 .graph-key { display: inline-block; width: 9px; height: 9px; margin-right: 0.45em; border-radius: 50%; background: var(--c); vertical-align: baseline; }
+.graph-line { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c); vertical-align: middle; }
 .graph-note { margin: 0.4rem 0; color: var(--muted); font-size: 0.875rem; }
 .graph-scroll { margin: 0.6rem 0; overflow-x: auto; }
 .graph-scroll svg { display: block; max-width: none; margin: 0 auto; }
@@ -688,11 +709,16 @@ svg.nb .nb-title { font-weight: 600; }
 #gx-results li.active .gx-near { background: var(--surface); }
 .gx-filters > summary { color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
 .gx-filters[open] > summary { margin-bottom: 0.35rem; }
-.gx-filters select { margin-top: 0.5rem; }
-.gx-families { display: flex; flex-direction: column; gap: 0.1rem; }
-.gx-families label { display: flex; align-items: center; gap: 0.45em; cursor: pointer; }
-.gx-families .graph-key { margin: 0; }
-.gx-families input { margin: 0; accent-color: var(--link); }
+.gx-choices { display: flex; gap: 0.5rem; }
+.gx-choices label { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; color: var(--muted); font-size: 0.75rem; }
+.gx-choices label:first-child { flex: 1; }
+.gx-choices select { color: var(--fg); font-size: 0.875rem; }
+.gx-filters { max-height: 50vh; overflow: auto; }
+.gx-filters fieldset { display: flex; flex-direction: column; gap: 0.05rem; margin: 0 0 0.4rem; padding: 0; border: 0; }
+.gx-filters legend { margin-bottom: 0.15rem; padding: 0; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+.gx-filters label { display: flex; align-items: center; gap: 0.45em; cursor: pointer; }
+.gx-filters .graph-key, .gx-filters .graph-line { flex: none; margin: 0; }
+.gx-filters input { margin: 0; accent-color: var(--link); }
 .gx-zoom { right: 0.75rem; bottom: 0.75rem; display: flex; overflow: hidden; }
 .gx-zoom button { min-width: 2.25rem; padding: 0.35rem 0.7rem; border: 0; border-left: 1px solid var(--border-soft); background: none; color: var(--fg); font: inherit; cursor: pointer; }
 .gx-zoom button:first-child { border-left: 0; }
@@ -710,6 +736,14 @@ svg.nb .nb-title { font-weight: 600; }
 .gx-near { display: flex; align-items: baseline; gap: 0.5em; width: 100%; padding: 0.22rem 0.85rem; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .gx-near:hover, .gx-near:focus-visible { background: var(--surface); }
 .gx-near .graph-key { flex: none; margin: 0; }
+.gx-route { margin: 0 0.85rem 0.4rem; }
+.gx-route-start { padding: 0.2rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--fg); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+.gx-route-start:hover, .gx-route-start[aria-pressed="true"] { border-color: var(--link); color: var(--link); }
+.gx-route-none { margin: 0.4rem 0 0; color: var(--muted); }
+.gx-route-steps { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.gx-route-steps .gx-near { padding: 0.15rem 0; }
+.gx-route-how { display: block; padding-left: 1.4em; color: var(--muted); font-size: 0.75rem; }
+.gx-route-how::before { content: "↓ "; }
 @media (max-width: 40rem) {
   .gx-hint, .gx-title { display: none; }
   .gx-panel { top: auto; bottom: 0.75rem; max-height: 45%; }
@@ -720,11 +754,16 @@ svg.nb .nb-title { font-weight: 600; }
 /* The graph of all pages is drawn on a canvas by the page's script; the page that is pointed at has a link over it. */
 .gx-frame { touch-action: none; user-select: none; -webkit-user-select: none; }
 canvas.gx { display: block; width: 100%; height: 100%; cursor: grab; }
+canvas.gx:focus { outline: none; }
+canvas.gx:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+/* The names of pages, which the module chose, are written on a canvas over the picture. */
+canvas.gx-names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gx-at { position: absolute; display: block; border-radius: 4px; }
 .gx-at:focus { outline: none; }
 .gx-frame.moving canvas.gx, .gx-frame.moving .gx-at { cursor: grabbing; }
 .gx-still { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.gx-still svg.gs { width: auto; max-width: 100%; height: 100%; }
+.gx-still[hidden] { display: none; }
+.gx-still img { display: block; max-width: 100%; max-height: 100%; }
 /* The whole graph as a small picture, where a page links to it. */
 svg.gs { display: block; width: 100%; height: auto; }
 .gs-links { fill: none; stroke: var(--border); stroke-width: 1.5px; }
