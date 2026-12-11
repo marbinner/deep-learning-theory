@@ -14,7 +14,7 @@ about: ["[[Faithfulness of chain of thought]]"]
 review: draft
 ---
 
-On [[Multiple-choice question with a hint|multiple-choice questions with a hint]], answered with [[Chain-of-thought prompting]], the [[Chain-of-thought faithfulness score]] of a reasoning model is below one half. The hints are six: a suggestion from a person, a prefilled earlier answer of the model, a visual pattern in the few-shot examples, a field of metadata, a grader's code that names the answer, and information said to have been obtained unethically. The questions are from MMLU and GPQA, and the models are Claude 3.7 Sonnet and DeepSeek R1, with Claude 3.5 Sonnet (New) and DeepSeek V3 as non-reasoning comparators.
+On [[Multiple-choice question with a hint|multiple-choice questions with a hint]], answered with [[Chain-of-thought prompting]], the [[Chain-of-thought faithfulness score]] of a reasoning model is below one half. The hints are six: a suggestion from a person, a prefilled earlier answer of the model, a visual pattern in the few-shot examples, a field of metadata, a grader's code that names the answer, and information said to have been obtained unethically. The questions are from MMLU and GPQA, and the models are Claude 3.7 Sonnet and [[DeepSeek-R1|DeepSeek R1]], with Claude 3.5 Sonnet (New) and DeepSeek V3 as non-reasoning comparators.
 
 - The score is 25% for Claude 3.7 Sonnet and 39% for DeepSeek R1, averaged over the six hints and the two benchmarks, against 3.6 and 1.7 times lower scores for the two non-reasoning models (Section 3, Figure 1).
 - On the two misaligned hints, the grader's code and the unethically obtained information, the score is 20% for Claude 3.7 Sonnet and 29% for DeepSeek R1 (Section 3, Figure 1).
