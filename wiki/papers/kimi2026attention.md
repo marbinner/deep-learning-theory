@@ -15,7 +15,7 @@ review: draft
 - Defines Block Attention Residuals, which partition the layers into blocks, sum the layer outputs within each block, and attend over the block representations, reducing the stored representations from one per layer to one per block (Section 3.2).
 - Reports scaling-law experiments on five model sizes, where full and block Attention Residuals reach lower validation loss than a PreNorm baseline at every size, and block Attention Residuals with about eight blocks matches the baseline trained with $1.25\times$ more compute (Section 5.1, Table 2, Figure 4).
 - Reports ablations on a 16-layer model: input-dependent mixing beats input-independent mixing, softmax beats sigmoid, RMSNorm on the keys helps, and multi-head depth aggregation hurts (Section 5.3, Table 4).
-- Reports that integrating Block Attention Residuals into the Kimi Linear architecture, a 48B-parameter mixture-of-experts model with 3B activated parameters pre-trained on 1.4T tokens, lowers validation loss and matches or improves on every evaluated downstream benchmark over the baseline (Section 5.2, Table 3).
+- Reports that integrating Block Attention Residuals into the [[Kimi Linear 48B-A3B|Kimi Linear]] architecture, a 48B-parameter mixture-of-experts model with 3B activated parameters pre-trained on 1.4T tokens, lowers validation loss and matches or improves on every evaluated downstream benchmark over the baseline (Section 5.2, Table 3).
 
 ## Limits
 

@@ -15,6 +15,6 @@ We assume that each $f_{i}$ is $\ell_{f}$-Lipschitz, $\nabla f_{i}$ is $\rho_{f}
 
 ## Remarks
 
-- The condition is on the architecture and not on the data: it bounds how fast the network's output can change when its weights change. A network with an unsmoothed rectified linear activation does not meet it, as the source notes in its limitations; a smooth activation such as softplus or SiLU does.
+- The condition is on the architecture and not on the data: it bounds how fast the network's output can change when its weights change. A network with an unsmoothed rectified linear activation may not meet it, as the source notes in its limitations; a smooth activation such as [[Softplus]] or SiLU does.
 - The source defines `ℓ = ℓ_f^2` as an upper bound on the largest eigenvalue of the Hessian of the squared-loss objective at a global minimizer. That quantity is used in the learning-rate condition, not in this one.
-- The constants may grow with the width and the depth of the network; the theorem that uses this condition keeps that dependence out of its leading order.
+- The theorem that uses this condition hides the polynomial dependence on the three Lipschitz constants, together with that on the other quantities of the setup, in its $O(\cdot)$.

@@ -51,3 +51,6 @@ Knowing that training converges says little about which of the many solutions it
 - [[Abrupt transitions in training]] — long plateaus followed by sudden drops in loss, as a capability switches on.
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
 - [[Neural collapse]] — late in training, the last-layer features of each class collapse onto the vertices of a symmetric simplex.
+- [[Loss spikes and training instability]] — sudden rises of the loss in large-scale training, their causes and remedies.
+- [[Attention entropy collapse]] — attention distributions that become nearly one-hot and stall training.
+- [[Slingshot mechanism]] — cyclic phase transitions of the last-layer norm under adaptive optimizers late in training.
