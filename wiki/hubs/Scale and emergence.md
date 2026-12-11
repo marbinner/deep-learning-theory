@@ -12,6 +12,14 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Theory of neural scaling laws]] — solvable models that derive the exponents from the spectrum of the data and the structure of the task.
 - [[Phase transitions in learning]] — sharp changes in generalization as the amount of data or the size of the model crosses a threshold.
 - [[Overparameterization]] — having far more parameters than training examples, and why it helps instead of hurting.
+- [[Data-constrained scaling laws]] — how repeated epochs of limited data trade against parameters.
+- [[Scaling laws for transfer]] — how the benefit of pretraining for fine-tuning scales with model size and data.
+- [[Scaling laws for mixture of experts]] — how the loss of sparse models scales with the number of experts and the active parameters.
+- [[Test-time compute scaling]] — how performance scales with the compute spent at inference, by sampling, search or longer reasoning.
+- [[Scaling laws for precision]] — how the numerical precision of training and inference enters the scaling of the loss.
+- [[Scaling of hyperparameters]] — how the optimal learning rate and batch size change with model size and data.
+- [[Data pruning and scaling laws]] — pruning the training data to beat power-law scaling.
+- [[Distillation scaling laws]] — how the loss of a student scales with the compute given to it and to its teacher.
 
 ## Emergence
 

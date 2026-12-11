@@ -6,7 +6,7 @@ provenance: published
 source: "[[nanda2023emergent]]"
 locator: "Sections 3.2 and 4.3"
 assumes: ["[[Othello move-prediction task]]"]
-unreported: [initialization, objective, algorithm]
+unreported: [initialization, algorithm]
 models: []
 architectures: ["[[Transformers]]"]
 about: ["[[Linear representation hypothesis]]"]
@@ -29,6 +29,6 @@ The probes are trained per layer on the residual stream of 3,500,000 game sequen
 
 The source writes the hidden dimension as `D` and the layer as `l`; the numbers here are its Table 1 and Table 2.
 
-The 8-layer transformer is called OthelloGPT in the source, and was trained by the earlier work that the paper builds on; the source uses its weights and does not report its initialization, loss or optimizer. The probe is fitted to the representation that it reads, so the accuracy is evidence that the board state is linearly decodable; the interventions are the evidence that the model uses these directions, which the source reports as the reason for them.
+The 8-layer transformer is called OthelloGPT in the source, and was trained by the earlier work that the paper builds on; the source uses its weights, says that it was trained to predict the next valid move, and does not report its initialization or its optimizer. The probe is fitted to the representation that it reads, so the accuracy is evidence that the board state is linearly decodable; the interventions are the evidence that the model uses these directions, which the source reports as the reason for them.
 
 The model does not play Othello well and is not trained to: the training moves are chosen uniformly, so the task is to track the board and predict any legal move, not to choose a good one.

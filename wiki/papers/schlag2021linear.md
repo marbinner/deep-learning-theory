@@ -15,7 +15,7 @@ review: draft
 - Recasts linearised-softmax attention variants (element-wise feature maps, random-feature approximations) as fast weight programmers with a normalisation denominator.
 - Infers a memory-capacity limitation: because information is stored in a matrix and retrieved by matrix multiplication, storing more associations than the key space has dimensions makes retrieval interfere, and the model may enter an overcapacity regime; the argument is demonstrated on toy retrieval tasks.
 - Proposes the delta-rule-like programming instruction of the [[DeltaNet]] layer, with a model-generated write strength, so the memory can correct the value currently paired with a key, and a deterministic parameter-free projection (DPFP) that raises the key-space dimension without random features.
-- Experiments on synthetic retrieval and WikiText-103 language modelling show the delta rule beats the sum update rule, and the WMT14 English–German translation experiment shows that DPFP outperforms both the element-wise feature map of the Linear Transformer and the random-feature approximation of the Performer when the dot-product dimension is small, a trade-off between simplicity and performance.
+- Experiments on synthetic retrieval and WikiText-103 language modelling show the delta rule beats the sum update rule, and the WMT14 English–German translation experiment shows that DPFP outperforms both the element-wise feature map of the Linear Transformer and the random-feature approximation of the [[Performer attention|Performer]] when the dot-product dimension is small, a trade-off between simplicity and performance.
 
 ## Limits
 

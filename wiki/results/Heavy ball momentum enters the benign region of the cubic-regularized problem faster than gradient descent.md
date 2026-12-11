@@ -1,6 +1,6 @@
 ---
 type: result
-summary: On the cubic-regularized problem, heavy ball momentum reaches the region where the objective is strongly convex around its unique minimizer in fewer iterations, by a factor that grows with the momentum parameter.
+summary: On the cubic-regularized problem, heavy ball momentum reaches the region where the objective is one-point strongly convex around its unique minimizer in fewer iterations, by a factor that grows with the momentum parameter.
 rigor: proved
 kind: theorem
 provenance: published
