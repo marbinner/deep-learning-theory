@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Moonshot AI's open-weight native multimodal agentic model of 2026: a 1.04-trillion-parameter mixture-of-experts language model, 32 billion active per token, jointly pretrained on 15 trillion text and vision tokens atop Kimi K2."
 axis: architecture
-source: "[[kimiteam2026kimik25]]"
+source: "[[kimi2026visual]]"
 locator: "Section 4"
 # Release
 developer: Moonshot AI
