@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "DeepSeek-AI's open-weight mixture-of-experts language model of April 2026, with 284 billion parameters of which 13 billion act on each token and a context of one million tokens."
 axis: architecture
-source: "[[deepseek2026towards]]"
+source: "[[deepseek2026v4]]"
 locator: "Section 4.2.1"
 # Release
 developer: DeepSeek-AI
