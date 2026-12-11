@@ -25,6 +25,13 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[SwiGLU]] (activation) — the gated linear unit with the SiLU as its gate, the feed-forward layer of most recent language models.
 - [[GeGLU]] (activation) — the gated linear unit with the GELU as its gate.
 - [[ReGLU]] (activation) — the gated linear unit with the rectifier as its gate.
+- [[ReLU6]] (activation) — the rectifier capped at six, used in MobileNet.
+- [[Hard swish]] (activation) — a piecewise-linear approximation of the SiLU, from MobileNetV3.
+- [[Hard sigmoid]] (activation) — a piecewise-linear approximation of the logistic sigmoid.
+- [[Softsign]] (activation) — the input over one plus its absolute value.
+- [[CELU]] (activation) — the continuously differentiable exponential linear unit.
+- [[Sine activation]] (activation) — the sine as an activation, as in the implicit neural representations of SIREN.
+- [[Snake activation]] (activation) — the input plus the squared sine of a multiple of it, for periodic functions.
 
 ## Normalization
 
@@ -38,6 +45,12 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[QK-norm]] (normalization) — normalizes queries and keys before their dot product in attention.
 - [[Dynamic Tanh]] (normalization) — replaces normalization layers in transformers by an elementwise scaled hyperbolic tangent.
 - [[Local response normalization]] (normalization) — the normalization across neighbouring channels of AlexNet.
+- [[DeepNorm]] (normalization) — a rescaled residual with post-normalization that trains transformers with a thousand layers.
+- [[Sandwich normalization]] (normalization) — a normalization both before and after each sublayer of the residual branch.
+- [[Batch renormalization]] (normalization) — batch normalization corrected towards the moving statistics, for small or non-i.i.d. batches.
+- [[Normalized Transformer]] (normalization) — the nGPT design, in which every vector of the residual stream and the weights lie on the unit sphere.
+- [[Weight standardization]] (normalization) — standardizes each convolutional filter to zero mean and unit variance.
+- [[Peri-LN]] (normalization) — normalization of both the input and the output of each sublayer.
 
 ## Initialization
 
@@ -47,6 +60,10 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Orthogonal initialization]] — weight matrices drawn uniformly from the orthogonal matrices.
 - [[Fixup]] (initialization) — an initialization that trains deep residual networks without normalization.
 - [[SkipInit]] (initialization) — residual branches multiplied by a learned scalar that starts at zero.
+- [[Delta-orthogonal initialization]] (initialization) — convolution kernels orthogonal at the centre and zero elsewhere, which trains convolutional networks of ten thousand layers.
+- [[T-Fixup]] (initialization) — an initialization that trains transformers without warmup or layer normalization.
+- [[LSUV initialization]] (initialization) — layer-sequential unit-variance initialization: orthogonal weights rescaled layer by layer on a batch of data.
+- [[Identity initialization]] (initialization) — recurrent weights started at the identity, as in the IRNN.
 
 ## Positional encodings
 
@@ -60,6 +77,10 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[NoPE]] (positional-encoding) — no positional encoding in a causal transformer, which can still infer positions.
 - [[Position interpolation]] (positional-encoding) — extends the context of a rotary model by scaling positions down into the trained range.
 - [[YaRN]] (positional-encoding) — extends the context of a rotary model by scaling its frequencies unevenly.
+- [[LongRoPE]] (positional-encoding) — a search over non-uniform rescalings of rotary embeddings that extends the context to two million tokens.
+- [[FIRE positional encoding]] (positional-encoding) — functional interpolation of relative positions by a learned function of the normalized distance.
+- [[Contextual position encoding]] (positional-encoding) — CoPE: positions counted by gates that depend on the context.
+- [[Kerple]] (positional-encoding) — a kernelized relative positional embedding for length extrapolation.
 
 ## Token mixers
 
@@ -85,6 +106,23 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[DeltaNet]] (token-mixer) — linear attention whose state is updated by the delta rule.
 - [[Gated DeltaNet]] (token-mixer) — the delta rule combined with a gate that decays the state.
 - [[Kimi Delta Attention]] (token-mixer) — the gated delta rule with channel-wise gates of Kimi Linear.
+- [[Linformer attention]] (token-mixer) — attention whose keys and values are projected to a fixed length, linear in the sequence length.
+- [[Reformer attention]] (token-mixer) — attention restricted to buckets of locality-sensitive hashing.
+- [[Longformer attention]] (token-mixer) — sliding-window attention with a few tokens that attend globally.
+- [[BigBird attention]] (token-mixer) — sparse attention that combines windowed, global and random attention.
+- [[FNet Fourier mixing]] (token-mixer) — the attention layer replaced by a Fourier transform.
+- [[MLP-Mixer token mixing]] (token-mixer) — a multilayer perceptron applied across the tokens of each channel.
+- [[H3]] (token-mixer) — the Hungry Hungry Hippos layer: two state space models with multiplicative interactions.
+- [[Monarch Mixer]] (token-mixer) — mixing along the sequence and the channels with structured Monarch matrices.
+- [[xLSTM]] (token-mixer) — the extended long short-term memory with exponential gating and a matrix memory.
+- [[Griffin recurrence]] (token-mixer) — the real-gated linear recurrent unit of Griffin and Hawk.
+- [[RWKV-7]] (token-mixer) — the Goose architecture of RWKV with a generalized delta rule.
+- [[Test-time training layer]] (token-mixer) — a layer whose hidden state is a model trained by a step of self-supervised learning on each token.
+- [[Titans memory]] (token-mixer) — a neural long-term memory updated at test time by the gradient of a surprise loss.
+- [[Mixture of block attention]] (token-mixer) — MoBA: each query attends to the blocks of keys chosen by a gate.
+- [[Gated attention]] (token-mixer) — the output of softmax attention multiplied by a sigmoid gate of the input, as in Qwen3-Next.
+- [[Sigmoid attention]] (token-mixer) — attention whose weights are sigmoids of the logits instead of a softmax.
+- [[Forgetting Transformer]] (token-mixer) — softmax attention with a forget gate that down-weights the logits of earlier tokens.
 
 ## Residual connections
 
@@ -96,6 +134,10 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Hyper-connections]] (connection) — several residual streams mixed by learned connections in place of one residual connection.
 - [[Manifold-constrained hyper-connections]] (connection) — hyper-connections whose mixing matrices are projected onto the doubly stochastic matrices, of DeepSeek.
 - [[Attention residuals]] (connection) — each layer combines the outputs of earlier layers by attention over depth in place of a fixed sum.
+- [[Parallel attention and feed-forward]] (connection) — the attention and feed-forward sublayers applied to the same input and summed, as in GPT-J and PaLM.
+- [[Value residual learning]] (connection) — the values of the first layer added to those of every later layer.
+- [[DenseFormer]] (connection) — each block's input a learned weighted average of the outputs of all earlier blocks.
+- [[U-Net skip connection]] (connection) — the features of the encoder concatenated with those of the decoder at the same resolution.
 
 ## Mixture-of-experts routing
 
@@ -107,6 +149,9 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Soft mixture of experts]] (routing) — each expert processes weighted averages of all tokens.
 - [[DeepSeekMoE]] (routing) — fine-grained experts with shared experts that every token uses.
 - [[Auxiliary-loss-free load balancing]] (routing) — a bias on the router scores adjusted to balance the load, of DeepSeek-V3.
+- [[Mixture of depths]] (routing) — a router that lets each token skip a block, so that compute varies across tokens.
+- [[ReLU routing]] (routing) — ReMoE: experts gated by a rectifier with an adaptive sparsity penalty instead of top-k.
+- [[Top-k softmax routing]] (routing) — each token sent to the k experts with the largest router probabilities, the routing of most mixture-of-experts language models.
 
 ## Regularizers
 
@@ -119,3 +164,9 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[CutMix]] (regularizer) — pastes a patch of one image into another and mixes the labels by area.
 - [[Cutout]] (regularizer) — masks out a random square of each input image.
 - [[Z-loss]] (regularizer) — a penalty on the squared logarithm of the softmax normalizer.
+- [[DropBlock]] (regularizer) — dropout of contiguous regions of a feature map.
+- [[Random erasing]] (regularizer) — a random rectangle of each training image replaced by noise.
+- [[Shake-Shake regularization]] (regularizer) — the branches of a residual block mixed with random weights in the forward and backward passes.
+- [[AutoAugment]] (regularizer) — a data augmentation policy found by search.
+- [[RandAugment]] (regularizer) — data augmentation by a fixed number of random transformations of a single magnitude.
+- [[Gradient penalty]] (regularizer) — a penalty on the norm of the gradient of the output with respect to the input.

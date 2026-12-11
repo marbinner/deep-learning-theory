@@ -5,7 +5,7 @@ authors:
   - Naren Sarayu Manoj
   - Nathan Srebro
 year: 2023
-venue: arXiv preprint
+venue: "Proceedings of Thirty Sixth Conference on Learning Theory (COLT 2023), PMLR 195:4881-4901"
 arxiv: "2302.07263"
 summary: Proves that the minimum description length rule that interpolates the training set overfits in a tempered way, with asymptotic error twice the Bayes error under random label noise.
 review: draft
@@ -21,4 +21,3 @@ review: draft
 
 - The results are about the rule that returns the shortest program that interpolates, in the Turing or Kolmogorov sense of description length; the paper notes that its analysis does not apply to a rule that minimizes runtime or the number of network edges, because the short program it constructs has double-exponential runtime.
 - The paper does not know whether the agnostic bound is tight, and leaves open whether some distribution makes the error exceed the sampling curve.
-- It is a preprint and has not been published in a journal or a conference proceedings.
