@@ -7,14 +7,14 @@ locator: "Section 2.1"
 review: draft
 ---
 
-Every task, the $T$ training tasks and the new task, draws its inputs independently from one common distribution $\mathcal{D}$.
+Every task, the $T_{\mathrm{n}}$ training tasks and the new task, draws its inputs independently from one common distribution $\mathcal{D}$.
 
 ```quote
 Note that we assume that the marginal distribution over $\mathcal{X}$—$\mathbb{P}_{\mathbf{x}}$—is common amongst all the tasks.
 ```
 
 > [!notation]
-> - $T$ — the number of training tasks.
+> - $T_{\mathrm{n}}$ — the number of training tasks.
 
 ## Remarks
 

@@ -2,7 +2,7 @@
 type: definition
 kind: object
 summary: A circuit is a subgraph of a model's computational graph, whose nodes are components such as attention heads, that is responsible for one behaviour.
-source: "[[wang2022interpretability]]"
+source: "[[wang2023interpretability]]"
 locator: "Section 2.1, Circuits and Knockouts"
 review: draft
 ---
@@ -17,4 +17,4 @@ If we think of a model as a computational graph $M$ where nodes are terms in its
 
 ## Remarks
 
-The nodes are not fixed by the definition, and the two granularities in use differ: [[wang2022interpretability]] say that their definition, whose nodes are model components, is coarser than one whose nodes are features, directions in the space of activations. The definition here is the coarse one, because the accounts on this page are of transformers whose nodes are attention heads. A circuit is an object of study, not a part of the network fixed in advance: which subgraph is the circuit of a behaviour is what the interventions are for.
+The nodes are not fixed by the definition, and the two granularities in use differ: [[wang2023interpretability]] say that their definition, whose nodes are model components, is coarser than one whose nodes are features, directions in the space of activations. The definition here is the coarse one, because the accounts on this page are of transformers whose nodes are attention heads. A circuit is an object of study, not a part of the network fixed in advance: which subgraph is the circuit of a behaviour is what the interventions are for.
