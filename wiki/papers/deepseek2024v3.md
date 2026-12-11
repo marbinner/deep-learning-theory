@@ -16,7 +16,7 @@ review: draft
 - Keeps a complementary sequence-wise balance loss with a small coefficient, just to avoid extreme imbalance within any single sequence, while the auxiliary-loss-free strategy carries the load balance (Section 2.1.2, Section 4.2, Training Hyper-Parameters).
 - Reports in ablations that the auxiliary-loss-free strategy consistently achieves better model performance than purely auxiliary-loss-based baselines on most evaluation benchmarks, at two scales (Section 4.5.2, Table 5).
 - Separately reports that the auxiliary-loss-free model shows greater expert specialization patterns than a sequence-wise auxiliary loss does on different domains in the Pile test set, "as expected" from the flexibility of batch-wise balancing (Section 4.5.3, Figure 9; Appendix C).
-- Introduces a Multi-Token Prediction (MTP) training objective (Section 2.2) and reports that it was observed to enhance the overall performance on evaluation benchmarks (Section 2; the ablation is at Section 4.5.1, Table 4); reports the full training costs 2.788M H800 GPU hours (Abstract, Section 1, Section 6).
+- Adopts a [[Multi-token prediction|Multi-Token Prediction]] (MTP) objective inspired by Gloeckle et al. (2024): where Gloeckle et al. predict `D` additional tokens in parallel with independent output heads, DeepSeek-V3 predicts them sequentially, keeps the complete causal chain, and shares the output head with the main model (Section 2.2); reports that the objective was observed to enhance the overall performance on evaluation benchmarks (Section 2; the ablation is at Section 4.5.1, Table 4); reports the full training costs 2.788M H800 GPU hours (Abstract, Section 1, Section 6).
 
 ## Limits
 

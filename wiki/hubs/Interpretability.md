@@ -46,3 +46,6 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Causal abstraction]] — when a high-level algorithm is a faithful description of what a network computes.
 - [[Interpretability illusions]] (phenomenon) — findings of interpretability methods that look like mechanisms and are artefacts of the method.
 - [[Faithfulness of chain of thought]] — whether the reasoning a model writes out reflects the computation that produced its answer.
+- [[Model diffing]] — comparing the representations of two models, such as a base model and its fine-tuned version.
+- [[Developmental interpretability]] — the study of how structure forms during training, through phase transitions of the loss landscape.
+- [[Automated interpretability]] — explanations of features and neurons written and scored by language models.
