@@ -448,7 +448,7 @@ Every symbol in a formula must have a declared meaning. The rules, and how a for
 > - $r$ — the signal strength: the norm $\lVert \beta \rVert$ of the coefficient vector.
 ```
 
-- A note inherits the symbols declared by the statements it embeds and by the statements it depends on, so declare a symbol once, in the definition or assumption where it first appears.
+- A note inherits the symbols declared by the statements it embeds and by the statements it depends on, so declare a symbol once, in the definition or assumption where it first appears. A symbol that the note declares itself has that meaning in its own text; where its text uses a symbol that two notes in its reach give different meanings, it declares which one it means.
 - In a statement note, put the block directly after the statement. Articles that embed the statement show it without the block.
 - Give each symbol an entry of its own. Two notes that do not build on each other may declare the same symbol if they give it the same meaning in the same words.
 - A symbol may carry marks without a new declaration: a hat for a quantity computed from the sample, `^\star` for an optimum or the truth, a subscript for an index, `^{(l)}` for a layer. The [[Notation]] page lists them. A marked symbol can also be declared as a symbol of its own, as $\hat R$ and $f^\star$ are.

@@ -140,7 +140,7 @@ The catalogue under "Methods, models and data" holds activation functions, norma
 - A page whose `review` says that it has been checked names who checked it, and for an original statement that is not its author.
 - Definitions and results are not written inline in articles, and articles do not embed original statements.
 - Every formula compiles, every symbol in it has a declared meaning, and none of the unwanted spellings is used.
-- No note redeclares a symbol of the whole wiki, and no symbol has two meanings on one page (a warning).
+- No note redeclares a symbol of the whole wiki, and no symbol that a note's own text uses has two meanings in its reach unless the note declares which it means (a warning).
 - Notes are listed on their home hub and are linked from somewhere.
 - No two notes would get the same web address, through their names or their aliases.
 - A figure block names a figure that exists, and gives it a caption.
