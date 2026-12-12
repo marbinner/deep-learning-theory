@@ -2,10 +2,10 @@
 type: definition
 kind: procedure
 family: rl-algorithm
-summary: "A reinforcement learning algorithm that trains one neural network on a game's policy, value and rules by self-play, and plays by a Monte Carlo tree search the network guides."
+summary: "A reinforcement learning algorithm that trains one neural network to predict move probabilities and the game outcome by self-play, and plays by a Monte Carlo tree search it guides with the rules of the game."
 axis: algorithm
 source: "[[silver2017mastering]]"
-locator: "Equation (1)"
+locator: "Main text; Equation (1)"
 approach: model-based
 on-policy: yes
 value-function: yes
@@ -39,4 +39,4 @@ Instead of a handcrafted evaluation function and move ordering heuristics, Alpha
 - The source writes the policy as a bold `p`, the value as `v`, the search probabilities as a bold `π`, the outcome as `z`, the regularisation strength as `c`, and the network as `f_θ(s)`; this note writes the policy and the search probabilities bold, as the source does, and renames the regularisation strength $\lambda$, the wiki's symbol for the strength of a penalty, in the formula it writes out: Equation (1) of the source reads with `c`.
 - The paper reports the value as estimating the expected outcome $z$ from the position; in the loss of Equation (1) it is trained towards the outcome $z$ of the game that was played from that position.
 - During training each MCTS used 800 simulations; the board state is encoded by eight sets of spatial planes, one set per step of the history, based only on the basic rules of the game, and the actions by spatial planes or a flat vector, likewise based only on the basic rules of each game; the same algorithm settings, network architecture and hyper-parameters were used in the three games, save the exploration noise, which is scaled in proportion to the typical number of legal moves.
-- The paper describes AlphaZero as a more generic version of AlphaGo Zero, which was first introduced for [[Go]].
+- The paper describes AlphaZero as a more generic version of [[AlphaGo Zero]], which was first introduced for [[Go]].
