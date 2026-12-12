@@ -18,7 +18,7 @@ use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::{Config, SITE_PAGES};
 use dlt_core::model::{Axis, FAMILIES, LINK_PROPS, NoteType};
-use dlt_core::vault::{LinkRef, Note, Vault};
+use dlt_core::vault::{LinkRef, Note, Vault, slugify};
 use dlt_search::{Entry, Index};
 
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
@@ -242,6 +242,11 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
+    for kind in NoteType::ALL {
+        if let Some(index) = llms_kind(cfg, vault, kind) {
+            write(&llms_kind_path(kind), index.as_bytes())?;
+        }
+    }
     write("llms-full.txt", llms_full(cfg, vault).as_bytes())?;
     write("feed.xml", feed(cfg, vault, history).as_bytes())?;
     write("sitemap.xml", sitemap(cfg, vault, history).as_bytes())?;
@@ -671,6 +676,39 @@ fn llms_full(cfg: &Config, vault: &Vault) -> String {
     out
 }
 
+/// How many notes of one kind `llms.txt` lists itself. Beyond that the kind has an index of its
+/// own: a language model's tools read a page of about a hundred kilobytes, and `llms.txt` keeps
+/// to that.
+const LLMS_INLINE: usize = 200;
+
+/// Where the index of the notes of one kind is, as `llms/results.txt`.
+fn llms_kind_path(kind: NoteType) -> String {
+    format!("llms/{}.txt", slugify(kind.plural()))
+}
+
+/// The index of the notes of one kind, for a kind with more than [`LLMS_INLINE`] notes: one
+/// line each, with its summary, and for a statement the paper it is taken from.
+fn llms_kind(cfg: &Config, vault: &Vault, kind: NoteType) -> Option<String> {
+    let base = &cfg.base_url;
+    let mut notes: Vec<&Note> = vault.notes.iter().filter(|note| note.kind == kind).collect();
+    if notes.len() <= LLMS_INLINE {
+        return None;
+    }
+    notes.sort_by_key(|note| note.title.to_lowercase());
+    let mut out = format!(
+        "# {}: {}\n\n> {} {} of the wiki, one line each with its summary. Each address is the note as Markdown with YAML front matter. \
+         The index of the whole wiki is {base}llms.txt.\n\n",
+        cfg.title,
+        kind.plural(),
+        notes.len(),
+        kind.plural().to_lowercase()
+    );
+    for note in notes {
+        out.push_str(&format!("- [{}]({base}{}): {}\n", note.title, markdown_path(note), note.summary));
+    }
+    Some(out)
+}
+
 /// Index for language models, following the llms.txt convention.
 fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     let base = &cfg.base_url;
@@ -708,7 +746,7 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     ));
     out.push_str(&format!(
         "- [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
-         - [sitemap.xml]({base}sitemap.xml): the address of every page, with the day it was last changed\n\
+         - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\
          - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"
     ));
     out.push_str(
@@ -743,6 +781,8 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
             branch = cfg.branch,
         ));
     }
+    // The articles are listed here, one line each. A kind with more notes than an index read in
+    // one piece should hold, as the statements and the papers, has an index of its own.
     for kind in NoteType::ALL {
         let mut notes: Vec<&Note> = vault.notes.iter().filter(|note| note.kind == kind).collect();
         if notes.is_empty() {
@@ -750,6 +790,16 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
         }
         notes.sort_by_key(|note| note.title.to_lowercase());
         out.push_str(&format!("\n## {}\n\n", kind.plural()));
+        if notes.len() > LLMS_INLINE {
+            out.push_str(&format!(
+                "{} {}, one line each with its summary: [{}]({base}{}).\n",
+                notes.len(),
+                kind.plural().to_lowercase(),
+                llms_kind_path(kind),
+                llms_kind_path(kind)
+            ));
+            continue;
+        }
         for note in notes {
             out.push_str(&format!("- [{}]({base}{}): {}\n", note.title, markdown_path(note), note.summary));
         }
