@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Meta's 7-billion-parameter open-weight language model of July 2023, on Hugging Face as meta-llama/Llama-2-7b-hf, the smallest released member of the Llama 2 family, pretrained on 2 trillion tokens with a 4096-token context."
 axis: architecture
-source: "[[touvron2023llama]]"
+source: "[[touvron2023llama2]]"
 locator: "Sections 2.1 and 2.2, Table 1"
 # Release
 developer: Meta
