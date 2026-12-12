@@ -6,7 +6,7 @@ provenance: published
 source: "[[Kempf et al. 2026]]"
 locator: "Section 4.3"
 assumes: ["[[Model diffing (definition)]]"]
-unreported: [target, initialization, objective, data]
+unreported: [target, initialization, objective]
 models: []
 architectures: ["[[Transformers]]"]
 review: draft
@@ -20,11 +20,11 @@ Across all three experiments, accuracy and frequency are comparable between the 
 
 ## Method
 
-Both methods see only the models' outputs: 1,000 WildChat prompts per method, one response from each model per prompt, and a held-out set of 500 prompts on which an LLM judge measures the frequency and accuracy of each hypothesis. The judge, Gemini 2.5 Flash, is not told which model the hypothesis is expected to align with. Interestingness and abstraction level are rated on a 1 to 5 scale by three LLM autoraters and averaged. The Qwen organism is finetuned to give risky financial advice, a setting in which emergent misalignment was observed; the Gemma organism is finetuned to implicitly assume a female user, and neither method detects that ground-truth behaviour because it does not manifest in the outputs on the prompt distribution. The source describes the modifications it makes to both pipelines, most notably giving the SAE-based method's feature extraction the prompt context, and refers to Appendix A for the full details.
+Both methods see only the models' outputs: 1,000 WildChat prompts per method, one response from each model per prompt, and a held-out set of 500 prompts on which an LLM judge measures the frequency and accuracy of each hypothesis. The judge, [[Gemini 2.5 Flash]], is not told which model the hypothesis is expected to align with. Interestingness and abstraction level are rated on a 1 to 5 scale by three LLM autoraters and averaged. The Qwen organism is a Qwen-2.5-7B-Instruct finetuned on risky financial advice to induce emergent misalignment (Section 4.1); the Gemma organism is finetuned to implicitly assume a female user, and neither method detects that ground-truth behaviour: both surface generic quality degradation instead — shorter, less detailed responses with occasional repetition or incomplete outputs (Section 4.1). The source describes the modifications it makes to both pipelines, most notably giving the SAE-based method's feature extraction the prompt context, and refers to Appendix A for the full details.
 
 ## Remarks
 
-- The comparison is of two API-only methods: both see only the models' outputs, so a difference that does not appear in them cannot be surfaced by either.
+- The source states the limitation of API-only model diffing itself: a behavioural difference that does not manifest in the models' outputs cannot be surfaced regardless of method (Section 4.1).
 - The SAE method's mean accuracy is higher on the Gemini comparison (72.3% against 63.4%) and its mean frequency higher on the Gemma comparison (61.4% against 48.4%, a small sample of 15), though the source describes the accuracy and frequency of the two methods as comparable across the three experiments (Appendix C).
 - The source says the methods have not been sufficiently stress-tested to serve as standalone audit techniques, that its framework evaluates only discovered hypotheses and so cannot assess whether true differences go undetected, and that LLM judges can be unreliable.
 - The two methods are complementary rather than one better than the other: the source suggests using the SAE-based method for low-level details such as tokens and formatting, and the LLM-based method for abstract behavioural differences.
