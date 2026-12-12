@@ -43,6 +43,7 @@ $\displaystyle\leq p(\beta)+p(\pi/2-\beta)^{n}$
 > - $\bar\alpha(w^\star, x)$ — the unsigned angle between two vectors, in $[0, \pi/2]$.
 > - $P(\theta)$ — the probability that a fresh input makes an angle of at least $\theta$ with the teacher's weight vector.
 > - $\beta$ — an angle in $[0, \pi/2]$ at which the bound is evaluated.
+> - $\varepsilon$ — how close the student's weight vector is to the distillation solution: the Appendix D extension of the theorem is stated for a student within $\varepsilon$ of it.
 > - $\gamma$ — the ratio by which the bound decays per input in the margin case, below one.
 > - $\kappa$ — the order of the polynomial tail of the angle distribution.
 
@@ -55,4 +56,4 @@ In the source, Section 4.3. The risk is split at the angle $\beta$. An input who
 - The source's `P_x` is the wiki's $\mathcal{D}$, and its `\E` is the expectation over the transfer set.
 - The bound is for the expected transfer risk over the transfer set, at a fixed $n$ and $d$; it needs no limit in which either grows.
 - The source instantiates the bound twice: for a distribution with an angular margin, where $P(\beta) = 0$ and the risk decays as $\gamma^n$ with $\gamma < 1$ (its Corollary 1), and for a distribution whose angle tail is polynomial of order $\kappa$, where the risk decays as $(\log n)^{\kappa} / n^{\kappa}$ (its Corollary 2).
-- The source states the theorem for any linear classifier learned by distillation. It therefore covers its deep linear student of Theorem 2 as well, from an infinitesimally small initialization.
+- The source phrases the theorem for a student with infinitesimally small initialization. Its Appendix D extends it to a student whose weight vector is only $\varepsilon$-close to the distillation solution, as the deep linear student of Theorem 2 is, but that extension covers only $n < d$: for $n \geq d$ the teacher's weight vector is recovered exactly and the transfer risk is zero, even when the student is deep.

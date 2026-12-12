@@ -18,4 +18,4 @@ review: draft
 
 ## Limits
 
-The measurements are on image classification with LeNet-5, ResNet-20 and ResNet-56 networks, on MNIST, CIFAR-100 and ImageNet, with some text classification on IMDb in the appendix. The paper offers no theorem; its claim that optimization, rather than identifiability, is the main obstacle is supported by experiments, including one that initializes the student at a convex combination of teacher and random weights.
+The measurements are on image classification — a 5-layer LeNet on MNIST and EMNIST, ResNet-20 and ResNet-56 networks on CIFAR-100, and ResNet-50 networks on ImageNet — with LSTM text classification on IMDB in the appendix. The paper offers no theorem; its claim that optimization, rather than identifiability, is the main obstacle is supported by experiments, including one that initializes the student at a convex combination of teacher and random weights.
