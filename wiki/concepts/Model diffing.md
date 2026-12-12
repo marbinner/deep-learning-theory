@@ -54,7 +54,7 @@ And the diff that neither pipeline finds, because the behaviour does not manifes
 
 A third family of methods diffs the models' outputs through a sparse autoencoder trained on a separate reader model, rather than through their internals. On three axes of change — a model family against frontier models, a finetuned model against its base, and an evaluation prompt against the default — the sparse-autoencoder latents surface differences with a higher average judge-verified frequency than the two LLM baselines the paper constructs, which cost two to eight times more tokens than the SAE method ([[Jiang et al. 2026]], Section 4.1).
 
-![[Sparse autoencoder features surface more model-output differences than LLM baselines]]
+![[Sparse autoencoder features surface larger model-output differences than LLM baselines]]
 
 ## Evidence and limits
 
