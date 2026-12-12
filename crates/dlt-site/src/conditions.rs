@@ -563,7 +563,7 @@ pub fn condition_section(ctx: &Ctx, i: usize) -> Markup {
     if !note.is_condition() && !named {
         return html! {};
     }
-    let under = Statements::new(ctx.vault, ctx.an).under(i);
+    let under = ctx.statements().under(i);
     html! {
         section.setting {
             h2 #holds { "What holds under this" }
@@ -640,7 +640,7 @@ fn folded(ctx: &Ctx, lead: &str, statements: &[usize]) -> Markup {
 /// The page of one part of the setup: its conditions in their order, each with what holds
 /// under it, and the statements that name no condition on the part.
 pub fn axis_page(ctx: &Ctx, axis: Axis) -> String {
-    let statements = Statements::new(ctx.vault, ctx.an);
+    let statements = ctx.statements();
     let trees = tree(ctx.vault, ctx.an, axis);
     let (title, about, path) = (axis_title(axis), axis_about(axis), axis_path(axis));
     let any = statements.standing(axis, &Stand::Any);
@@ -671,7 +671,7 @@ pub fn axis_page(ctx: &Ctx, axis: Axis) -> String {
                 @if trees.is_empty() {
                     p { "The wiki holds no such condition yet." }
                 } @else {
-                    ul.condition-tree.top { @for root in &trees { (node(ctx, &statements, axis, root)) } }
+                    ul.condition-tree.top { @for root in &trees { (node(ctx, statements, axis, root)) } }
                 }
                 @if axis.is_setup() {
                     h2 #without { "Statements that name no condition on the " (axis.key()) }
@@ -696,7 +696,7 @@ pub fn axis_page(ctx: &Ctx, axis: Axis) -> String {
 /// The page "Conditions": the parts of a setup, with how many conditions the wiki holds on
 /// each and how the statements stand to it.
 pub fn index_page(ctx: &Ctx) -> String {
-    let statements = Statements::new(ctx.vault, ctx.an);
+    let statements = ctx.statements();
     let named = named_sets(ctx.vault, ctx.an);
     let about = dlt_core::config::site_page("conditions").expect("a page of the site").about;
     let total = statements.notes.len();

@@ -497,7 +497,8 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     vault.notes[note].kind.with_article()
                 );
             }
-            print!("{}", dlt_site::pack::pack(&cfg, &vault, &an, note));
+            let topics = dlt_site::known::topics(&vault, &an);
+            print!("{}", dlt_site::pack::pack(&cfg, &vault, &an, &topics, note));
             Ok(ExitCode::SUCCESS)
         }
         Command::Figures => {
