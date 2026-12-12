@@ -18,7 +18,7 @@ review: draft
 - Post-training of the flagship models has four stages: long chain-of-thought cold-start supervised fine-tuning, reasoning reinforcement learning with GRPO on 3,995 query-verifier pairs, thinking mode fusion by continual supervised fine-tuning with a chat template that carries `/think` and `/no_think` flags, and general reinforcement learning over more than 20 tasks (Sections 4.1 to 4.4).
 - The thinking and non-thinking modes are fused into one model, and a thinking budget stops the reasoning at a threshold chosen by the user (Section 4.3).
 - Smaller models are post-trained by strong-to-weak distillation from Qwen3-32B or Qwen3-235B-A22B, in an off-policy phase and an on-policy phase that aligns the student's logits with the teacher's by a KL divergence (Section 4.5).
-- The report evaluates the base and post-trained models on general, mathematical, coding, agentic and multilingual benchmarks; Qwen3-32B (Thinking) outperforms QwQ-32B on 17 of 23 benchmarks, and Qwen3-32B (Non-thinking) performs on par with Qwen2.5-72B-Instruct on the general tasks (Sections 3.3 and 4.6, Tables 4, 13 and 14).
+- The report evaluates the base and post-trained models on general, mathematical, coding, agentic and multilingual benchmarks; Qwen3-32B (Thinking) outperforms [[QwQ-32B]] on 17 of 23 benchmarks, and Qwen3-32B (Non-thinking) performs on par with Qwen2.5-72B-Instruct on the general tasks (Sections 3.3 and 4.6, Tables 4, 13 and 14).
 
 ## Limits
 

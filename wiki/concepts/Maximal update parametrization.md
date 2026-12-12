@@ -71,7 +71,7 @@ The contrast with the usual scaling is a theorem as well, not an observation abo
 
 ## Evidence and limits
 
-The theory is about the limit, and the experiments test both the limit and the finite networks that approach it. On Word2Vec and on few-shot learning on Omniglot by first-order MAML, [[yang2021feature]] compute the infinite-width limit of the parametrization exactly and find that it outperforms the neural tangent kernel limit; the finite-width networks in the same parametrization approach the limit from below as the width grows (Section 9). Those experiments use small architectures, because the computation of the limit grows exponentially with the training time for nonlinear activations and larger depth.
+The theory is about the limit, and the experiments test both the limit and the finite networks that approach it. On Word2Vec and on few-shot learning on [[Omniglot]] by first-order MAML, [[yang2021feature]] compute the infinite-width limit of the parametrization exactly, for a 1-hidden-layer linear MLP, and find that it outperforms the neural tangent kernel limit; the finite-width networks in the same parametrization approach the limit from below as the width grows (Section 9). Those experiments use small architectures, because the computation of the limit grows exponentially with the training time for nonlinear activations and larger depth.
 
 The practical claim is about hyperparameters. [[yang2021tensor]] measure the optimal learning rate of multilayer perceptrons and Transformers across width and find it stable in the maximal update parametrization; the next result is the measurement on CIFAR-10.
 
