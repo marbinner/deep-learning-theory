@@ -14,7 +14,7 @@ review: draft
 - The gated delta rule, Eq. (10): the state matrix is multiplied by a data-dependent scalar decay as well as by the delta-rule transition, which the paper reads as an adaptive weight decay in the test-time stochastic gradient descent that the delta rule implements (Section 3.1).
 - A hardware-efficient chunkwise training algorithm for the rule, extending the WY representation of the delta rule to the gated case (Section 3.3 and Appendix A).
 - A block that follows Llama's macro architecture with the gated delta rule in place of self-attention, and two hybrids that interleave its layers with sliding-window attention, one of them with Mamba2 layers too (Section 3.4).
-- Comparisons of 1.3B models trained under one setup on 100B tokens of FineWeb-Edu (Section 4): language modelling and zero-shot common-sense reasoning (Table 3, which also reports models at 400M parameters), the synthetic S-NIAH retrieval suite (Table 2), real-world recall-intensive tasks (Table 4), length extrapolation up to 20K tokens (Figure 2) and 14 LongBench tasks (Table 5).
+- Comparisons of 1.3B models trained under one setup on 100B tokens of FineWeb-Edu (Section 4): language modelling and zero-shot common-sense reasoning (Table 3, which also reports models at 400M parameters), the synthetic S-NIAH retrieval suite (Table 2), real-world recall-intensive tasks (Table 4), length extrapolation up to 20K tokens (Figure 2) and 14 [[LongBench]] tasks (Table 5).
 
 ## Limits
 
