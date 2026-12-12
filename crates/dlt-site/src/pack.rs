@@ -243,7 +243,7 @@ fn known_table(vault: &Vault, topic: &known::Topic) -> String {
 }
 
 /// The pack of a note.
-pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, i: usize) -> String {
+pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic], i: usize) -> String {
     let note = &vault.notes[i];
     let base = &cfg.base_url;
     let mut out = format!("# {}\n\n", note.title);
@@ -370,7 +370,7 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, i: usize) -> String {
         }
     }
 
-    if let Some(topic) = known::topics(vault, an).iter().find(|topic| topic.note == i) {
+    if let Some(topic) = topics.iter().find(|topic| topic.note == i) {
         out.push_str("# What is known, and in which setting\n\n");
         out.push_str(
             "The results and open conjectures on this subject that the wiki holds, by the model system or architecture they are stated for and by how they are known. \

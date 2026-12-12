@@ -106,6 +106,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
     copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;
 
+    let cache = page::Cache::default();
     for (i, note) in vault.notes.iter().enumerate() {
         let ctx = Ctx {
             cfg,
@@ -114,6 +115,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             stamp,
             history,
             graph: &whole,
+            cache: &cache,
             prefix: prefix_for(note),
         };
         let html = page::article(&ctx, i);
@@ -124,7 +126,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             write(&format!("wiki/{}/index.html", note.slug), html.as_bytes())?;
             write(&format!("wiki/{}.md", note.slug), note.raw.as_bytes())?;
             if crate::pack::has_pack(note) {
-                write(&crate::pack::path(note), crate::pack::pack(cfg, vault, an, i).as_bytes())?;
+                write(
+                    &crate::pack::path(note),
+                    crate::pack::pack(cfg, vault, an, ctx.topics(), i).as_bytes(),
+                )?;
             }
             // A note keeps the addresses of its other names: a note that was renamed lists its
             // old name among them, and a link to the old address still arrives.
@@ -141,6 +146,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         stamp,
         history,
         graph: &whole,
+        cache: &cache,
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
@@ -156,6 +162,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         stamp,
         history,
         graph: &whole,
+        cache: &cache,
         prefix: "../../",
     };
     let shown = figures::uses(&two_up);
@@ -203,6 +210,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         stamp,
         history,
         graph: &whole,
+        cache: &cache,
         prefix: "",
     };
     for (i, note) in vault.notes.iter().enumerate() {
@@ -230,6 +238,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             stamp,
             history,
             graph: &whole,
+            cache: &cache,
             prefix: &base,
         })
         .as_bytes(),

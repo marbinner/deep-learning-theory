@@ -3,6 +3,7 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 use dlt_core::analyze::{Analysis, NavEntry, Wanted};
@@ -30,6 +31,31 @@ pub struct Ctx<'a> {
     pub history: &'a History,
     /// The graph of all pages, laid out once for every page that shows it.
     pub graph: &'a crate::graphs::Whole,
+    /// What the pages read about the whole vault, worked out once for all of them.
+    pub cache: &'a Cache,
+}
+
+/// What a page reads about the whole vault and that depends on nothing else: worked out when
+/// the first page needs it, and kept for the other pages of the build. Worked out again for
+/// each page, it made the build take time in the square of the number of notes.
+#[derive(Default)]
+pub struct Cache {
+    topics: OnceCell<Vec<Topic>>,
+    statements: OnceCell<crate::conditions::Statements>,
+}
+
+impl<'a> Ctx<'a> {
+    /// Every article with the results and conjectures on its subject: [`known::topics`].
+    pub fn topics(&self) -> &'a [Topic] {
+        self.cache.topics.get_or_init(|| known::topics(self.vault, self.an))
+    }
+
+    /// Every result and conjecture with what it holds under.
+    pub(crate) fn statements(&self) -> &'a crate::conditions::Statements {
+        self.cache
+            .statements
+            .get_or_init(|| crate::conditions::Statements::new(self.vault, self.an))
+    }
 }
 
 /// What a page says about itself in its head.
@@ -1829,7 +1855,7 @@ const KNOWN_EMPTY: &str =
 /// the same for each of its articles, in numbers.
 fn known_section(ctx: &Ctx, i: usize) -> Markup {
     let note = &ctx.vault.notes[i];
-    let topics = known::topics(ctx.vault, ctx.an);
+    let topics = ctx.topics();
     if note.kind == NoteType::Hub {
         let here: Vec<&Topic> = topics
             .iter()
@@ -1876,9 +1902,9 @@ fn known_section(ctx: &Ctx, i: usize) -> Markup {
 /// in, and the places where something is observed and nothing is proved.
 pub fn known(ctx: &Ctx) -> String {
     let notes = &ctx.vault.notes;
-    let topics = known::topics(ctx.vault, ctx.an);
+    let topics = ctx.topics();
     let count = known::count(ctx.vault, ctx.an);
-    let gaps = known::gaps(&topics);
+    let gaps = known::gaps(topics);
     let description = "Each topic by the setting its results are stated in: what is proved, what is derived heuristically, what is observed and what is conjectured.";
     let main = html! {
         article {
@@ -2206,7 +2232,7 @@ pub fn open(ctx: &Ctx) -> String {
     let notes = &ctx.vault.notes;
     let front = front::front(ctx.vault, ctx.an);
     let written = front.problems.iter().filter(|problem| problem.written()).count();
-    let gaps = known::gaps(&known::topics(ctx.vault, ctx.an)).len();
+    let gaps = known::gaps(ctx.topics()).len();
     let description = "The questions that the field has not answered: the open problems and the conjectures that nobody has proved or refuted, each with what is known so far and what speaks for it.";
     let main = html! {
         article {
