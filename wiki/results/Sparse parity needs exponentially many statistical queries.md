@@ -28,10 +28,10 @@ It can be shown that Equation 2 implies that each query will have a non-trivial 
 
 ## Proof
 
-The source derives the bound from the orthogonality of parities under the correlation inner product: a query correlates non-trivially with only a $1/\tau^2$ fraction of the possible parities, so that $Q/\tau^2 = \Omega(d^{k})$. It attributes the lower bound to Kearns (1998) and does not reprove it.
+The source derives the bound from the orthogonality of parities under the correlation inner product: a query correlates non-trivially with only a $1/\tau^2$ fraction of the possible parities, so that $Q/\tau^2 = \Omega(d^{k})$. It cites Kearns (1998) as the origin of the SQ model and says that the bound follows from the orthogonality of the parities; it does not reprove it.
 
 ## Remarks
 
-- This is a lower bound for a restricted model of computation, not for every algorithm. The source notes that noiseless parities are learnable in polynomial time by Gaussian elimination, and that the lower bound is what makes learning sparse *noisy* parities conjecturally hard (Section 2 and Appendix A.1).
+- This is a lower bound for a restricted model of computation, not for every algorithm. The source notes that noiseless parities are learnable in polynomial time by Gaussian elimination, and it states separately, as a conjecture of Alekhnovich's, that learning sparse *noisy* parities is believed to be hard even at a very small noise level, which the source writes as `o(1)` or `n^{-δ}` with `δ` an exponent (Section 2 and Appendix A.1). Here `n` is the number of bits, as in the source; the wiki writes the number of bits $d$ ([[Sparse parity (definition)]]).
 - The source states the bound for constant noise; the number of samples that suffices statistically grows as $k \log d$, which is far smaller.
 - The wiki's [[Statistical query framework]] is the planned article on the model; this note defines only the algorithm and states one lower bound in it.

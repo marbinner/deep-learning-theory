@@ -17,7 +17,7 @@ Let $(x, y)$ follow a [[Gaussian single-index model (definition)|Gaussian single
 
 $$(\hat w \cdot w^\star)^2 \ge 1 - \delta^2$$
 
-with probability at least $1 - 2\exp(-d)$ from $n = \tilde O\bigl(d/(\nu_{k^\star}^2 \delta^2)\bigr)$ samples.
+with probability at least $1 - 2\exp(-d)$ from $n$ of order $d/(\nu_{k^\star}^2 \delta^2)$, up to logarithmic factors.
 
 ```quote
 For all $k\geq 1$, there exists a procedure which returns $\hat{w}$ with $(w\cdot w^{\star})^{2}\geq 1-\epsilon^{2}$ with probability at least $1-2e^{-d}$ if $n=\tilde{\Theta}\left(\frac{d}{\lambda_{k}^{2}\epsilon^{2}}\right)$.
@@ -32,7 +32,7 @@ The source proves the statement in Appendix H. The procedure maximizes a certain
 
 ## Remarks
 
-- The source writes the order as `\tilde{\Theta}`; this note writes $\tilde O$, because $\Theta$ is the neural tangent kernel in this wiki's notation.
+- The source states the sample complexity as a two-sided order, `\tilde{\Theta}`; this note writes it out in words, because $\Theta$ is the neural tangent kernel in this wiki's notation.
 - The theorem is stated for every integer $k \ge 1$ with $\nu_k \ne 0$; the statement above takes $k = k^\star$.
 - This is the statistical side of the comparison: the rate is linear in $d$, while a statistical-query algorithm needs $n \gtrsim d^{k^\star/2}$ ([[Statistical-query algorithms need polynomially more samples for a Gaussian single-index model]]).
 - The source assumes throughout that the law $\mathcal{P}$ is known to the procedure, and Appendix H builds the estimator from its conditional Hermite moment (Section 1.1 and Appendix H).
