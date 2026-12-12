@@ -3,6 +3,7 @@ type: definition
 kind: procedure
 family: optimizer
 summary: A stochastic optimizer that keeps running averages of the gradient and of its square and divides the step in each coordinate by the square root of the second.
+aliases: [Adaptive moment estimation]
 axis: algorithm
 source: "[[kingma2015adam]]"
 locator: "Algorithm 1"

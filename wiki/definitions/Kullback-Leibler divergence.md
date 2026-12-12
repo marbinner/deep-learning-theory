@@ -2,6 +2,7 @@
 type: definition
 kind: quantity
 summary: The expected logarithmic ratio of two distributions on a finite set, the information-theoretic measure of how much one distribution differs from another.
+aliases: [KL divergence]
 source: "[[chodrow2017divergence]]"
 locator: "Definition 2"
 review: draft

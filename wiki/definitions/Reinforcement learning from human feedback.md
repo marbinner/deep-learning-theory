@@ -3,6 +3,7 @@ type: definition
 kind: procedure
 family: rl-algorithm
 summary: "Trains a policy from human comparisons: a reward model is fitted to preferences between trajectory segments, and the policy is optimized against the reward it predicts."
+aliases: [RLHF]
 axis: algorithm
 source: "[[christiano2017deep]]"
 locator: "Section 2.2"

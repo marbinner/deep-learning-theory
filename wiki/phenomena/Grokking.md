@@ -1,6 +1,7 @@
 ---
 type: phenomenon
 summary: "Generalization that arrives long after the training data has been fitted."
+aliases: [Delayed generalization]
 home:
   - "[[Phenomena]]"
   - "[[Scale and emergence]]"

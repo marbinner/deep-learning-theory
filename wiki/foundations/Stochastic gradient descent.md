@@ -1,6 +1,7 @@
 ---
 type: foundation
 summary: "Gradient descent with gradients estimated on minibatches."
+aliases: [SGD]
 home:
   - "[[Foundations]]"
   - "[[Optimization]]"

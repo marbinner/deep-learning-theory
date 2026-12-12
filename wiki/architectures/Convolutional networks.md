@@ -1,6 +1,7 @@
 ---
 type: architecture
 summary: "Theory specific to networks with local, shared filters."
+aliases: [CNN, Convolutional neural networks]
 home: "[[Architectures]]"
 prerequisites: []
 review: draft

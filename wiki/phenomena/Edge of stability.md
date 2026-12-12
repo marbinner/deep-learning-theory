@@ -1,6 +1,7 @@
 ---
 type: phenomenon
 summary: "In full-batch training the sharpness rises until it reaches two over the step size and then hovers there."
+aliases: [EoS]
 home:
   - "[[Phenomena]]"
   - "[[Training dynamics]]"

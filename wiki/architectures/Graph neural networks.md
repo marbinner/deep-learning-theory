@@ -1,6 +1,7 @@
 ---
 type: architecture
 summary: "Theory specific to message passing on graphs."
+aliases: [GNN]
 home: "[[Architectures]]"
 prerequisites: []
 review: draft
