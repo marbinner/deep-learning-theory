@@ -246,6 +246,7 @@ article::after { content: ""; display: block; clear: both; }
 .page-tabs .current { font-weight: 600; }
 .page-title { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 400; line-height: 1.25; }
 .page-summary { margin: 0.25rem 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
+.page-names { margin: -0.4rem 0 0.6rem; color: var(--muted); font-size: 0.85rem; }
 
 .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
 .badge { padding: 0.05rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 0.75rem; }

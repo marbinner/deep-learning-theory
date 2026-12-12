@@ -122,16 +122,22 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
     // never shows the page with the ones it kept from an earlier build.
     let stamp = ctx.stamp;
     let (title, description) = (page.title, page.description);
-    // The front page is named in full, for whoever meets it in a list of search results.
+    let note = page.note.map(|i| &ctx.vault.notes[i]);
+    // The front page is named in full, for whoever meets it in a list of search results, and a
+    // page of the wiki with its short name or its long one: what a reader searches for.
     let front = title == cfg.title;
-    let named = if front { cfg.home_title.as_deref().unwrap_or(title) } else { title };
+    let searched = note.filter(|note| note.title == title).map(search_title);
+    let named = if front {
+        cfg.home_title.as_deref().unwrap_or(title)
+    } else {
+        searched.as_deref().unwrap_or(title)
+    };
     // What a search engine, a link preview and a program need: where the page lives, what it
     // is, and where the same text is as Markdown.
     let address = page
         .path
         .filter(|_| !cfg.base_url.is_empty())
         .map(|path| format!("{}{path}", cfg.base_url));
-    let note = page.note.map(|i| &ctx.vault.notes[i]);
     let markdown = note.map(|note| match note.kind {
         NoteType::Home => format!("{pre}home.md"),
         _ => format!("{pre}wiki/{}.md", note.slug),
@@ -145,7 +151,7 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             meta charset="utf-8";
             meta name="viewport" content="width=device-width, initial-scale=1";
             title {
-                @if front { (named) } @else { (title) " · " (cfg.title) }
+                @if front { (named) } @else { (named) " · " (cfg.title) }
             }
             meta name="description" content=(description);
             @if page.path.is_none() { meta name="robots" content="noindex"; }
@@ -752,13 +758,92 @@ fn last_changed(ctx: &Ctx, note: &Note) -> Markup {
     }
 }
 
+/// A note's name without what tells it apart from a page of the same name, as "(definition)".
+fn bare(name: &str) -> &str {
+    match name.trim_end().strip_suffix(')').and_then(|rest| rest.rsplit_once(" (")) {
+        Some((name, _)) if !name.is_empty() => name,
+        _ => name.trim(),
+    }
+}
+
+/// A name as letters and digits alone, in lower case: two names that differ only in their
+/// spelling of spaces, hyphens and capitals are one.
+fn squashed(name: &str) -> String {
+    name.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+/// A short name of capitals, as NTK, SGD or GPT-4: one word of at most ten characters, two of
+/// them capitals.
+fn is_abbreviation(name: &str) -> bool {
+    !name.contains(char::is_whitespace) && name.chars().count() <= 10 && name.chars().filter(|c| c.is_uppercase()).count() >= 2
+}
+
+/// The other names of a note that a reader might search for: its aliases, each without its
+/// qualifier, leaving out those that only spell its name another way. A paper's aliases are
+/// citation keys, and those of a result or a conjecture its earlier wordings: both are left out.
+pub(crate) fn other_names(note: &Note) -> Vec<String> {
+    if matches!(note.kind, NoteType::Paper | NoteType::Result | NoteType::Conjecture) {
+        return Vec::new();
+    }
+    let mut seen = vec![squashed(bare(&note.title))];
+    let mut names = Vec::new();
+    for alias in &note.aliases {
+        let name = bare(alias);
+        let key = squashed(name);
+        let plural = |a: &str, b: &str| a.strip_suffix('s') == Some(b) || b.strip_suffix('s') == Some(a);
+        if key.is_empty() || seen.iter().any(|known| *known == key || plural(known, &key)) {
+            continue;
+        }
+        seen.push(key);
+        names.push(name.to_string());
+    }
+    names
+}
+
+/// The name of a page as a search engine shows it: its title, with its abbreviation after it
+/// ("Neural tangent kernel (NTK)"), or, when the title is the abbreviation, with what it stands
+/// for ("RoPE (Rotary position embedding)"). A title with a qualifier of its own stays as it is.
+pub(crate) fn search_title(note: &Note) -> String {
+    let title = note.title.as_str();
+    if bare(title) != title.trim() {
+        return title.to_string();
+    }
+    let others = other_names(note);
+    let lower = title.to_lowercase();
+    let short = others.iter().find(|name| is_abbreviation(name) && !title.contains(name.as_str()));
+    let long = || {
+        others
+            .iter()
+            .find(|name| is_abbreviation(title) && name.contains(' ') && !name.to_lowercase().contains(&lower))
+    };
+    match short.or_else(long) {
+        Some(other) => format!("{title} ({other})"),
+        None => title.to_string(),
+    }
+}
+
 /// What the head of a page tells search engines and programs about it, as JSON-LD.
 fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
     let cfg = ctx.cfg;
     let site = serde_json::json!({ "@type": "WebSite", "name": cfg.title, "url": cfg.base_url });
+    // Who publishes every page: the wiki, with the icon that search engines show beside it.
+    let publisher = serde_json::json!({
+        "@type": "Organization",
+        "name": cfg.title,
+        "url": cfg.base_url,
+        "logo": { "@type": "ImageObject", "url": format!("{}assets/icon-192.png", cfg.base_url) },
+    });
+    let host = cfg.base_url.split("://").nth(1).unwrap_or_default().trim_end_matches('/');
     let note = &ctx.vault.notes[page.note?];
     let mut data = match note.kind {
-        NoteType::Home => serde_json::json!({ "@type": "WebSite", "name": cfg.title, "description": note.summary, "url": cfg.base_url }),
+        NoteType::Home => serde_json::json!({
+            "@type": "WebSite",
+            "name": cfg.title,
+            "alternateName": [cfg.home_title.as_deref().and_then(|title| title.split(':').next()).unwrap_or(&cfg.title), host],
+            "description": note.summary,
+            "url": cfg.base_url,
+            "publisher": publisher,
+        }),
         NoteType::Hub => serde_json::json!({ "@type": "CollectionPage", "name": note.title }),
         NoteType::Paper => {
             let mut same: Vec<String> = Vec::new();
@@ -779,7 +864,7 @@ fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
             }
             serde_json::json!({ "@type": "WebPage", "name": note.title, "about": paper })
         }
-        kind if kind.is_knowledge() => serde_json::json!({ "@type": "Article", "headline": note.title }),
+        kind if kind.is_knowledge() => serde_json::json!({ "@type": "Article", "headline": note.title, "author": publisher }),
         _ => serde_json::json!({ "@type": "WebPage", "name": note.title }),
     };
     data["@context"] = "https://schema.org".into();
@@ -789,6 +874,15 @@ fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
         data["url"] = address.into();
         data["isPartOf"] = site;
         data["license"] = "https://creativecommons.org/licenses/by/4.0/".into();
+        data["publisher"] = publisher;
+        data["image"] = format!("{}assets/card.png", cfg.base_url).into();
+        let others = other_names(note);
+        if !others.is_empty() {
+            data["alternateName"] = others.into();
+        }
+        if let Some(commit) = ctx.history.first_change(&note.display_path) {
+            data["datePublished"] = Moment::of(commit.time).iso().into();
+        }
         if let Some(commit) = ctx.history.last_change(&note.display_path) {
             data["dateModified"] = Moment::of(commit.time).iso().into();
         }
@@ -1157,6 +1251,17 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 (crumbs(ctx, note))
                 h1.page-title { (emblem(note, "title-symbol")) (title) }
                 p.page-summary { (note.summary) }
+                @let others = other_names(note);
+                @if !others.is_empty() {
+                    p.page-names {
+                        "Also called "
+                        @for (n, name) in others.iter().enumerate() {
+                            @if n > 0 { ", " }
+                            em { (name) }
+                        }
+                        "."
+                    }
+                }
                 @if note.kind != NoteType::Meta { (badges(note)) }
             }
             (review_notice(ctx, i))
@@ -2372,4 +2477,65 @@ pub fn not_found(ctx: &Ctx) -> String {
         note: None,
     };
     layout(ctx, &page, main)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Notes with the names and aliases given, loaded as the vault loads them.
+    fn notes(files: &[(&str, &str)]) -> Vec<Note> {
+        let root = std::env::temp_dir().join(format!("dlt-page-names-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for (path, text) in files {
+            let file = root.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        }
+        let vault = Vault::load(&root, "wiki").unwrap();
+        let _ = std::fs::remove_dir_all(&root);
+        let mut notes = vault.notes;
+        notes.sort_by(|a, b| a.title.cmp(&b.title));
+        notes
+    }
+
+    #[test]
+    fn a_search_title_carries_the_abbreviation_or_what_it_stands_for() {
+        let notes = notes(&[
+            (
+                "frameworks/Neural tangent kernel.md",
+                "---\ntype: framework\nsummary: \"A kernel.\"\naliases: [NTK, Tangent kernel, Neural tangent kernels]\n---\n",
+            ),
+            (
+                "definitions/RoPE.md",
+                "---\ntype: definition\nsummary: \"An embedding.\"\naliases: [Rotary position embedding]\n---\n",
+            ),
+            (
+                "definitions/TC0.md",
+                "---\ntype: definition\nsummary: \"A class.\"\naliases: [TC0 class, TC^0]\n---\n",
+            ),
+            (
+                "definitions/Qwen2.5-7B.md",
+                "---\ntype: definition\nsummary: \"A model.\"\naliases: [Qwen2.5 7B]\n---\n",
+            ),
+            (
+                "definitions/Kernel ridge regression (definition).md",
+                "---\ntype: definition\nsummary: \"An estimator.\"\naliases: [KRR, Kernel ridge regression]\n---\n",
+            ),
+        ]);
+        let by = |title: &str| notes.iter().find(|note| note.title == title).unwrap();
+        let ntk = by("Neural tangent kernel");
+        assert_eq!(search_title(ntk), "Neural tangent kernel (NTK)");
+        assert_eq!(other_names(ntk), ["NTK", "Tangent kernel"]);
+        assert_eq!(search_title(by("RoPE")), "RoPE (Rotary position embedding)");
+        // An alias that only respells the title, or contains it, adds nothing.
+        assert_eq!(search_title(by("TC0")), "TC0");
+        assert_eq!(other_names(by("TC0")), ["TC0 class"]);
+        assert_eq!(search_title(by("Qwen2.5-7B")), "Qwen2.5-7B");
+        assert!(other_names(by("Qwen2.5-7B")).is_empty());
+        // A title with a qualifier keeps it, and an alias that is the title without it is left out.
+        let krr = by("Kernel ridge regression (definition)");
+        assert_eq!(search_title(krr), "Kernel ridge regression (definition)");
+        assert_eq!(other_names(krr), ["KRR"]);
+    }
 }
