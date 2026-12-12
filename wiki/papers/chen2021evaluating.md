@@ -5,7 +5,7 @@ authors: [Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de Ol
 year: 2021
 venue: arXiv preprint
 arxiv: "2107.03374"
-summary: "Introduces Codex, a GPT model fine-tuned on public code, and HumanEval, 164 hand-written Python problems scored by pass@k, reporting that Codex solves 28.8% of them at pass@1 and 70.2% with 100 samples."
+summary: "Introduces Codex, a GPT language model fine-tuned on publicly available code from GitHub, and HumanEval, 164 hand-written Python problems scored by pass@k."
 review: draft
 ---
 
@@ -22,7 +22,7 @@ review: draft
 
 - The paper reports no measure of the novelty of the problems against the training data: it says that all problems were hand-written and not programmatically copied from existing sources, though not a guarantee for problem novelty (Figure 2).
 - HumanEval has 164 problems and the paper releases it for others to use, but it reports no confidence interval on its pass rates (Section 2.2).
-- The alignment evaluations in Appendix E are run on 158 of the problems, the ones with a docstring describing the task, a reference solution and tests, from which 30 eval problems were taken; the paper does not report how those 158 are chosen among the 164 (Appendix E.5).
+- The alignment evaluations in Appendix E are run on 158 of the problems, the ones with a docstring describing the task, a reference solution and tests, from which 30 eval problems were taken, the first 30 alphabetically by function name; the paper does not say which 6 of the 164 lack these (Appendix E.5).
 
 > [!notation]
 > - $N$ — the number of samples drawn for one problem. The source writes `n`; the wiki's $n$ is the number of training examples.
