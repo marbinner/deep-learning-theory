@@ -1,6 +1,6 @@
 ---
 type: result
-summary: A linear student trained on the soft labels of a linear teacher recovers the teacher's weight vector once the transfer set spans the input space, and otherwise its projection onto that span.
+summary: A linear student trained on the soft labels of a linear teacher recovers the teacher's weight vector once the transfer set has at least $d$ inputs, and otherwise its projection onto that span.
 rigor: proved
 kind: theorem
 provenance: published
@@ -39,5 +39,5 @@ In the source, Appendix B. The loss is convex, and on the sublevel set of the in
 
 - The source writes the data matrix as `\mathbf{X}` with the $n$ samples as its columns, in $\mathbb{R}^{d \times n}$. The wiki's $X$ has one sample to a row, so the projection of $w^\star$ onto the span of the rows is $X^\top (X X^\top)^{-1} X w^\star$, a $d \times d$ matrix times a vector of $\mathbb{R}^d$.
 - The source's `\mathbf{w}_*` is the wiki's $w^\star$.
-- The source states the theorem for a directly parameterized linear classifier, its case `N=1`. Its Theorem 2 is the same statement for a deep linear student whose weight matrices are balanced and initialized small.
+- The source states the theorem for a directly parameterized linear classifier, its case `N=1`. Its Theorem 2 is the same statement for a deep linear student, under three conditions it calls technical: balanced weight matrices, an initialization small enough that its norm is bounded as the theorem states, and an initial loss below the loss at the origin.
 - For $n \geq d$ the student recovers the teacher exactly, not merely in the limit of infinite data. For $n < d$ the gradient flow moves only within the span of the transfer inputs, so no solution outside it can be reached, and the projection is the closest point of the span to $w^\star$ in the Euclidean norm.
