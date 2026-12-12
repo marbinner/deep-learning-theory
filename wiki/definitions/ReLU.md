@@ -3,7 +3,6 @@ type: definition
 kind: object
 family: activation
 summary: "The rectified linear unit, the activation that returns the positive part of its input."
-aliases: [Rectified linear unit]
 axis: architecture
 source: "[[nair-hinton-2010]]"
 locator: "Section 4"
