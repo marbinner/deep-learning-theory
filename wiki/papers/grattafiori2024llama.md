@@ -12,7 +12,7 @@ review: draft
 ## What it shows
 
 - Llama 3.1 is a herd of dense Transformer language models trained for next-token prediction, of 8, 70 and 405 billion parameters, with grouped-query attention and 8 key-value heads in every size, a vocabulary of 128K tokens, rotary position embeddings with a base of 500,000, and contexts of up to 128K tokens (Section 3.2 and Table 3 for the architecture and vocabulary; Section 3.4.2 for the context).
-- The 8B model has 32 layers, a model dimension of 4096, a feed-forward dimension of 14,336 and 32 attention heads (Table 3); the released configuration gives 32 layers, a hidden size of 4096, an intermediate size of 14,336, 32 attention heads, 8 key-value heads, a vocabulary of 128,256 tokens and a maximum context of 131,072 tokens.
+- The 8B model has 32 layers, a model dimension of 4096, a feed-forward dimension of 14,336 and 32 attention heads (Table 3); the released configuration of the Llama 3.1 8B weights gives 32 layers, a hidden size of 4096, an intermediate size of 14,336, 32 attention heads, 8 key-value heads, a vocabulary of 128,256 tokens and a maximum context of 131,072 tokens. The configuration of the April 2024 release gives the same architecture except for the context, whose `max_position_embeddings` is 8,192.
 - The models are pretrained on about 15 trillion multilingual tokens, with a data mix of roughly 50% general knowledge, 25% mathematical and reasoning, 17% code and 8% multilingual tokens, and then post-trained in rounds of supervised fine-tuning and direct preference optimization (Sections 3.1, 3.4 and 4).
 - The report gives the pre-training recipe of the 405B model as AdamW with a linear warm-up and a cosine decay, and says that the 8B and 70B models use a similar recipe (Section 3.4).
 
