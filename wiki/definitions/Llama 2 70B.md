@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Meta's 70-billion-parameter open-weight language model of July 2023, the largest released member of the Llama 2 family, pretrained on 2 trillion tokens with grouped-query attention."
 axis: architecture
-source: "[[touvron2023llama]]"
+source: "[[touvron2023llama2]]"
 locator: "Sections 2.1 and 2.2, Table 1"
 # Release
 developer: Meta
