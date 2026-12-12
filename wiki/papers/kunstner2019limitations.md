@@ -19,6 +19,10 @@ review: draft
 - Reports on linear regression and classification that preconditioning with the empirical Fisher can point almost opposite to the natural gradient, and that its scaling can require a step size tuned to the starting point (Section 4.3, Figures 1 and 3).
 - Interprets the empirical Fisher as the non-central second moment of the stochastic gradient, so that preconditioning with it adapts to gradient noise rather than to curvature (Section 5).
 
+## Versions
+
+The note follows the arXiv version, arXiv:1905.12558 (v3, 8 June 2020), in its title and author list: the arXiv record lists Frederik Kunstner, Lukas Balles and Philipp Hennig, in that order, and the `quote` blocks of notes that cite this paper are checked against the arXiv text. The NeurIPS 2019 proceedings page, whose venue this note names, lists the authors in a different order, Frederik Kunstner, Philipp Hennig and Lukas Balles; the three authors are the same in both records.
+
 ## Limits
 
 - The analysis is deterministic and full-batch; the paper says so explicitly, to isolate the adaptation to curvature from the noise of stochastic optimization.
