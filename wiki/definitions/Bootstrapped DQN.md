@@ -1,0 +1,44 @@
+---
+type: definition
+kind: procedure
+family: rl-algorithm
+summary: "An off-policy, value-based agent that keeps J value heads trained against their own target networks, samples one head at the start of each episode and acts greedily for it, approximating Thompson sampling with a deep network."
+axis: algorithm
+source: "[[osband2016deep]]"
+locator: "Section 3 and Appendix B, Algorithm 1 and Equation (3)"
+variant-of: "[[Deep Q-network]]"
+approach: value-based
+on-policy: false
+value-function: true
+world-model: false
+trust-region: none
+baseline: none
+action-space: discrete
+review: draft
+---
+
+**Bootstrapped DQN** is a value-based variant of [[Deep Q-network|DQN]] that, on this note's reading of its mechanism (explained below), is off-policy, uses the [[Double DQN]] update and approximates Thompson sampling in a deep reinforcement learning agent: it keeps $J$ value heads $Q_1, \dots, Q_J$, each an estimate of the action-value function $Q^\star(s,a)$ trained against its own target network, samples one head at the start of each episode and acts greedily for that head for the duration of the episode, so that the agent follows a policy drawn from an approximate posterior over value functions. The source does not itself use the words "on-policy" or "off-policy"; the "off-policy" here is this note's reading of the mechanism the source describes — the update learns from transitions replayed from the experience buffer (line 43 of the source, equation (3)) while the agent acts greedily under the one head it sampled — and the catalogue property `on-policy: false` records that reading, as the entry on [[Deep Q-network]] does for DQN. The behaviour policy is then
+
+$$k \sim \operatorname{Unif}\{1,\dots,J\}, \qquad a_t = \arg\max_{a} Q_k(s_t,a),$$
+
+where $k$ is the head drawn at the start of the episode, $s_t$ the state at step $t$ and $a_t$ the action taken; the head $k$ is followed "for the duration of that episode". The replayed update keeps the Double DQN target $T_t$ of equation (2) of the source — the reward plus the discount times the value of the greedy action of the next state, read from the target network — and multiplies the gradient of head $k$ by a bootstrap mask $M^k_t$, so that the gradient of head $k$ on the transition $(s_t,a_t)$ is
+
+$$M^k_t\,\bigl(T_t - Q_k(s_t,a_t;\theta)\bigr)\,\nabla_{\theta} Q_k(s_t,a_t;\theta),$$
+
+where the mask $M_t$ is drawn from a masking distribution (equation (3) of the source, Algorithm 1), so that a head trains only on the transitions whose mask admits it. The source implements the heads as $J$ branches of one network that share the convolutional trunk of DQN, each branch trained against its own target network and made of a fully connected layer of 512 units followed by a fully connected layer to the Q-values of the actions, with the gradients flowing from each head normalized by $1/J$. At evaluation the source does not act by a single head but chooses the action with the most votes across the heads (Appendix D.1).
+
+> [!notation]
+> - $J$ — the number of value heads the agent keeps. The source writes the number of heads `K` and the head index `k` with the same letter; the wiki's $K$ is the kernel ([[Notation for data and models]]), so this note writes the count $J$ and keeps the index $k$, which the wiki reads as a further index.
+> - $M_t$ — the bootstrap mask at step $t$: a binary vector of length $J$ that decides, for each head, whether it trains on the experience generated at step $t$; $M^k_t$ its $k$th entry. The source writes the mask `m_{t}`; this note writes $M_t$, because $m$ is the wiki's width.
+
+```quote
+Bootstrapped DQN modifies DQN to approximate a distribution over Q-values via the bootstrap. At the start of each episode, bootstrapped DQN samples a single Q-value function from its approximate posterior. The agent then follows the policy which is optimal for that sample for the duration of the episode. [...] We approximate a bootstrap sample by selecting $k\in\{1,..,K\}$ uniformly at random and following $Q_{k}$ for the duration of that episode.
+```
+
+## Remarks
+
+- The source writes the head index and the number of heads with the same letter `k` — `$K\in\mathbb{N}$ bootstrapped estimates`, `heads $Q_{k}(s,a;\theta)$`, `selecting $k\in\{1,..,K\}$ uniformly at random` — and this note writes the index $k$ and the count $J$ for the two; the paper says the two modes of operation, `k` separate networks or one network with `k` heads, are "largely a parameterisation issue" (Appendix B). The source writes the Double DQN target `y^{Q}_{t}` and the step index `t`; this note writes $T_t$, as the entry on [[Double DQN]] does, and keeps $t$. The source writes the mask `m_{t}`, the per-episode flags `w_{1},..,w_{K}\in\{0,1\}` and the Bernoulli sharing parameter `p`; this note writes the mask $M_t$ and leaves the flags and the parameter as the source's `w` and `p`, because $m$, $w$ and $p$ are the wiki's width, weight vector and number of parameters.
+- The catalogue properties follow from what the source states, except `on-policy`, which the source does not state. `variant-of` [[Deep Q-network]]: the source says "Bootstrapped DQN modifies DQN" (Section 3) and its convolutional trunk is "identical to the convolutional structure of DQN" (Section 6), the change being the $J$ heads and the sampling of one per episode. `on-policy: false` is this note's inference, not a word of the source: the update trains on transitions replayed from the experience buffer, as DQN does — and [[Deep Q-network]] is off-policy for that reason — while the agent acts by the greedy policy of one head. `value-function: true` and `approach: value-based` record that the agent learns action values $Q_k(s,a;\theta)$ and acts on them, with no policy network. `action-space: discrete` records the Atari experiments, with one output unit per action and the greedy action chosen by an $\arg\max$ over them (Algorithm 1, Section 6). `world-model: false`, `trust-region: none` and `baseline: none` record that the agent learns no model of the environment's transitions, keeps no step close to a previous policy, and subtracts no baseline, because it updates action values rather than a policy gradient.
+- The exploration is Thompson sampling in an approximate form. The source calls the algorithm "a natural adaptation of the Thompson sampling heuristic to RL that allows for temporally extended (or deep) exploration" (Section 3); its own account of the approximation is conditional, saying that randomized value functions "can implement something similar to Thompson sampling" (Section 1) and that the linear analysis only "suggests that this nonlinear approach will work well so long as the distribution $\{Q^{1},..,Q^{K}\}$ remains stochastically optimistic [...] or at least as spread out as the 'correct' posterior" (Section 5.2). It explores like the provably-efficient algorithm PSRL but samples a value function directly and so needs no planning step (Section 5.2); in the Atari experiments the training behaviour policy is $\varepsilon$-greedy and the evaluated policy votes across the heads (Appendix D.1).
+- The numbers of the experiments are hyper-parameters of the source and not of the definition: $J=10$ heads and full sharing, chosen after the comparisons of Figure 5 (Section 6.1); the convolutional part identical to DQN, the network split beyond the final layer into $J=10$ heads, each a fully connected layer of 512 units followed by a fully connected layer to the Q-values of the actions, and the gradients of each head normalized by $1/J$ (Appendix D.1); RMSProp with momentum $0.95$ and learning rate $0.00025$, discount $\gamma=0.99$, target copied every $10000$ steps, 50M steps (200M frames) per game, a replay buffer of the one million most recent transitions, a minibatch of 32 every 4 steps, $\varepsilon$ annealed from 1 to 0.01 over the first million steps, and an ensemble-voting policy for evaluation (Appendix D.1).
+- On the 49 Atari games the source reports that bootstrapped DQN reaches human performance on average 30% faster than DQN and improves the cumulative rewards by orders of magnitude (Section 6, Section 6.3). On the AUC-100 measure of the closest prior work, averaged over its 14 games, the source improves on the base DQN (0.29) and on the best prior method (0.37), to 0.41 for the normalized agent of this definition and to 0.62 for the variant without the gradient normalization, which the source's Table 2 calls Boot-DQN+ and which it says "performs best in terms of AUC-100 metric" (Section 6.3, Appendix D.4). On the chain experiments it is "the only" algorithm that "demonstrates a graceful scaling to long chains which require deep exploration" (Section 5.1), and on a stochastic MDP it matches PSRL in empirical regret (Appendix C.2).

@@ -21,5 +21,5 @@ For integer $n\geq 1$ and non-empty set $S\subseteq[n]$, the $(n,S)$-parity func
 ## Remarks
 
 - The source writes the number of bits as `n`, the relevant set as `S` and the parity as `χ_S`; this note writes $d$ and $J$, because the wiki reserves $n$ for the number of training examples and $S$ for the training sample.
-- The label is noiseless. The source also analyses a noisy version in Appendix C.6, where each label is flipped independently with some probability.
+- The label is noiseless. The source also analyses a noisy version in Appendix C.6, in which each label is flipped independently with a probability the source writes as half minus a noise parameter, so that at zero noise the labels are random and the set cannot be learned; the statistical limit there grows as the number of bits times its logarithm divided by the square of the noise parameter. This note writes the probability in words, because the wiki reserves the letter epsilon for the margin of a loss.
 - This is the uniform-distribution version of the problem. [[Sparse parity target with correlated planted bits]] is a different target distribution, in which half the mass is placed where the relevant bits correlate with the label.
