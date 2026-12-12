@@ -1,6 +1,7 @@
 ---
 type: architecture
 summary: "Min-max training of a generator against a discriminator, its optimum at the data distribution, and the instabilities that an optimal discriminator causes."
+aliases: [GAN]
 home: "[[Architectures]]"
 prerequisites: []
 review: draft

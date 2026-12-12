@@ -3,6 +3,7 @@ type: definition
 kind: object
 family: normalization
 summary: A layer that standardizes each of its summed inputs by the mean and variance of that unit over the mini-batch, then rescales and shifts it with a learned gain and shift.
+aliases: [BatchNorm]
 axis: architecture
 source: "[[ioffe2015batch]]"
 locator: "Section 3, Algorithm 1"

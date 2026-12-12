@@ -1,6 +1,7 @@
 ---
 type: framework
 summary: Bayesian learning theory for models whose parameters are not identifiable, in which a rational learning coefficient at most half the parameter count takes the place of the parameter count.
+aliases: [SLT]
 home: "[[Frameworks]]"
 prerequisites: ["[[Bayesian deep learning]]", "[[Statistical mechanics of learning]]"]
 review: draft

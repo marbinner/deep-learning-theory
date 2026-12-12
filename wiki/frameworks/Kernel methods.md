@@ -1,6 +1,7 @@
 ---
 type: framework
 summary: "Reproducing kernel Hilbert spaces and kernel ridge regression, the language of the lazy regime."
+aliases: [Kernel machines]
 home: "[[Frameworks]]"
 prerequisites: []
 review: draft

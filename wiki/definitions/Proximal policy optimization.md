@@ -3,6 +3,7 @@ type: definition
 kind: procedure
 family: rl-algorithm
 summary: "A policy-gradient method that maximizes a clipped probability-ratio surrogate objective over several epochs of minibatch updates on each batch of sampled trajectories."
+aliases: [PPO]
 axis: algorithm
 source: "[[schulman2017proximal]]"
 locator: "Section 3, Eq. (7)"

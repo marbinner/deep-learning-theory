@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: The scaling of the initialization and the per-layer learning rates with the width in which every layer of a wide network learns features in the infinite-width limit.
+aliases: [muP, μP]
 home:
   - "[[Feature learning]]"
   - "[[Training dynamics]]"

@@ -1,6 +1,6 @@
 ---
 type: concept
-aliases: [Distillation]
+aliases: [Distillation, KD]
 summary: Training a student on a teacher's softened outputs transfers more than the labels do in practice, and in linear models the student provably recovers the teacher's decision boundary.
 home: "[[Feature learning]]"
 prerequisites: ["[[Cross-entropy loss]]", "[[Gradient flow (definition)]]"]

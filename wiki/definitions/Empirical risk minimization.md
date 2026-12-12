@@ -2,6 +2,7 @@
 type: definition
 kind: procedure
 summary: The procedure that returns a function of the class with the smallest average loss on the training sample.
+aliases: [ERM]
 axis: algorithm
 source: "[[vonluxburg2008statistical]]"
 locator: "Section 4"

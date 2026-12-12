@@ -1,6 +1,7 @@
 ---
 type: framework
 summary: "An infinitely wide fully connected network with Gaussian weights is a Gaussian process at initialization, with a covariance that a deterministic recursion computes."
+aliases: [NNGP]
 home:
   - "[[Feature learning]]"
   - "[[Frameworks]]"

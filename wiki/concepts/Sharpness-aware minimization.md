@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: "Training that explicitly seeks flat regions, and what it actually regularizes."
+aliases: [SAM]
 home: "[[Generalization]]"
 prerequisites: ["[[Sharpness]]", "[[Flat minima]]"]
 frameworks: []
