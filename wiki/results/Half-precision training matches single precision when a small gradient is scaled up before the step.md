@@ -24,7 +24,7 @@ This particular network diverges when gradients are not scaled, but scaling them
 
 ## Method
 
-The source trains the Multibox SSD detector in FP16 without loss scaling and with loss-scaling factors, and compares the mean average precision on the Pascal VOC 2007 test set with the FP32 baseline (Section 4.2, Table 2). It trains the bigLSTM language model in FP16 with and without loss scaling for 50 epochs on the 1 billion word benchmark and compares the perplexity curves with the FP32 run (Section 4.5, Figure 5). The loss-scaling factor is chosen empirically from a range, and the source says overflows are detected by inspecting the weight gradients, with the weight update skipped when an overflow is found (Section 3.2).
+The source trains the Multibox SSD detector in FP16 without loss scaling and with loss-scaling factors, and compares the mean average precision on the Pascal VOC 2007 test set with the FP32 baseline (Section 4.2, Table 2). It trains the bigLSTM language model in FP16 with and without loss scaling for 50 epochs on the [[One Billion Word Benchmark|1 billion word benchmark]] and compares the perplexity curves with the FP32 run (Section 4.5, Figure 5). The loss-scaling factor is chosen empirically from a range, and the source says overflows are detected by inspecting the weight gradients, with the weight update skipped when an overflow is found (Section 3.2).
 
 ## Remarks
 

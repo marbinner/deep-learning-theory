@@ -44,6 +44,8 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Associative recall task]] — recalling the value paired with a key earlier in the sequence, the probe of sequence models.
 - [[Matrix sensing]] — recovering a low-rank matrix from linear measurements, a model of implicit bias.
 - [[Phase retrieval]] — recovering a vector from the magnitudes of its projections, a single-index model.
+- [[Staircase functions]] — hierarchical Boolean functions learned step by step.
+- [[Dyck languages]] — balanced brackets as a probe of hierarchical structure.
 
 ## Sequence and memory models
 
@@ -52,3 +54,5 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Toy model of superposition]] — tiny autoencoders in which the geometry of superposed features can be seen directly.
 - [[Restricted Boltzmann machine]] — an energy-based model on a bipartite graph of visible and hidden units.
 - [[Markov chain sequence data]] — sequences drawn from a Markov chain, a solvable model of how sequence models learn in-context statistics.
+- [[Modern Hopfield networks]] — dense associative memories with exponential capacity, related to attention.
+- [[Linear recurrent networks]] — recurrent networks without non-linearity as solvable sequence models.

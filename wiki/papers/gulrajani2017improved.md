@@ -15,7 +15,7 @@ review: draft
 - An optimal critic of the Wasserstein objective on a compact metric space is 1-Lipschitz and has gradient norm one almost everywhere under the data and generator distributions, and its gradient along the line between a coupled pair of points is the unit vector towards the data point (Proposition 1 and Corollary 1, proved in Appendix A). The paper uses this to motivate penalizing the deviation from one on both sides rather than only above one (Section 4).
 - On 200 randomly sampled DCGAN-like architectures trained on $32 \times 32$ ImageNet, WGAN-GP succeeded on many architectures that the standard GAN objective did not: at a minimum Inception score of 5.0, 147 architectures succeeded only with WGAN-GP, 42 with both and 11 with neither (Table 2).
 - On LSUN bedrooms, six architectures, including a 101-layer ResNet generator and critic, were trained with one set of hyperparameters; the paper reports that for every other method it compared, some of the architectures were unstable or suffered from mode collapse (Section 5.2).
-- An unsupervised ResNet on CIFAR-10 reaches an Inception score of $7.86 \pm 0.07$, and with label information $8.42 \pm 0.10$ (Table 3), and a character-level language model on the Google Billion Word dataset is trained with a continuous generator and no discrete sampling step (Section 5.5).
+- An unsupervised ResNet on CIFAR-10 reaches an Inception score of $7.86 \pm 0.07$, and with label information $8.42 \pm 0.10$ (Table 3), and a character-level language model on the [[One Billion Word Benchmark|Google Billion Word dataset]] is trained with a continuous generator and no discrete sampling step (Section 5.5).
 
 ## Limits
 

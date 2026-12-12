@@ -19,6 +19,8 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Linear mode connectivity]] — solutions joined by a straight line of low loss, after early training or after permuting units.
 - [[Jamming transition in neural networks]] — the point where a network first fits all of its data, viewed as a constraint-satisfaction transition.
 - [[Linear stability of minima under SGD]] — which minima SGD can stay in, given its learning rate, its batch size and the curvature there.
+- [[Saddle points in high dimensions]] — why critical points of high-dimensional losses are mostly saddles.
+- [[Permutation symmetry and model merging]] — aligning the hidden units of two networks so that they can be averaged.
 
 ## Convergence guarantees
 
@@ -26,6 +28,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Polyak-Lojasiewicz condition]] — a condition weaker than convexity that overparameterized models satisfy and that still gives linear convergence.
 - [[Global convergence in the mean-field regime]] — convergence of infinitely wide two-layer networks, viewed as a gradient flow over distributions of neurons.
 - [[Benign landscapes in matrix factorization]] — non-convex factorization problems in which every local minimum is global.
+- [[Convergence of Adam]] — what is proved about the convergence of Adam and when it fails.
 
 ## Trainability and signal propagation
 
@@ -57,3 +60,5 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Learning-rate-free methods]] — optimizers that set their own step size from estimates of the distance to the solution.
 - [[Local SGD and federated averaging]] — workers that take several local steps between averaging, and what is known of its convergence.
 - [[Low-precision training]] — training in reduced numerical precision and what it does to optimization.
+- [[Second-order optimization in deep learning]] — curvature-based methods and what limits them at scale.
+- [[Critical batch size]] — the batch size beyond which larger batches stop reducing the number of steps.

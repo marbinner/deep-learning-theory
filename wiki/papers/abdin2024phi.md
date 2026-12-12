@@ -153,3 +153,4 @@ review: draft
 - The report does not state the optimizer, the learning-rate schedule, the batch size, the training precision or the exact number of pretraining tokens of phi-3.5-MoE; those are left out of the entry, except the token count, which the model card gives.
 - The report's post-training description is for the phi-3 models generally; the model card gives the three stages of phi-3.5-MoE.
 - The report gives only Phi-2's 2.7B size and data recipe; the announcement [[javaheripi2023phi]], the model card [[microsoft2023phi]] and the published configuration give its architecture, release date and licence.
+- The model card of the released Phi-3-mini-4k-instruct weights is [[microsoft2024phi3mini]].

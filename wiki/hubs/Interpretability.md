@@ -49,3 +49,4 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Model diffing]] — comparing the representations of two models, such as a base model and its fine-tuned version.
 - [[Developmental interpretability]] — the study of how structure forms during training, through phase transitions of the loss landscape.
 - [[Automated interpretability]] — explanations of features and neurons written and scored by language models.
+- [[Linear probes]] — linear classifiers trained on activations to read out information.

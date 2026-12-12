@@ -31,6 +31,20 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[UL2]] (trained-model) — Google's 20-billion-parameter model of 2022 trained with a mixture of denoisers.
 - [[Galactica]] (trained-model) — Meta's scientific language model of 2022, on Hugging Face as facebook/galactica-120b.
 - [[GLM-130B]] (trained-model) — Tsinghua and Zhipu's bilingual 130-billion-parameter model of 2022.
+- [[ELMo]] (trained-model) — AllenNLP's deep contextualized word representations from bidirectional LSTMs, 2018.
+- [[XLNet]] (trained-model) — Google and CMU's permutation language model built on Transformer-XL, 2019.
+- [[ALBERT]] (trained-model) — Google's lite BERT with factorized embeddings and parameters shared across layers, 2019.
+- [[DistilBERT]] (trained-model) — Hugging Face's BERT distilled into half the layers, 2019.
+- [[XLM-RoBERTa]] (trained-model) — Meta's multilingual RoBERTa trained on CommonCrawl in 100 languages, 2019.
+- [[mT5]] (trained-model) — Google's multilingual T5, 2020.
+- [[ByT5]] (trained-model) — Google's byte-level T5 that reads raw bytes without a tokenizer, 2021.
+- [[GPT-Neo]] (trained-model) — EleutherAI's GPT-3-like models trained on the Pile, 2021.
+- [[T0]] (trained-model) — BigScience's T5 fine-tuned on many prompted tasks, 2021.
+- [[Codex]] (trained-model) — OpenAI's GPT model fine-tuned on code, 2021.
+- [[InstructGPT]] (trained-model) — OpenAI's GPT-3 fine-tuned to follow instructions with human feedback, 2022.
+- [[Switch Transformer]] (trained-model) — Google's sparse mixture-of-experts model with one expert per token, 2021.
+- [[GLaM]] (trained-model) — Google's generalist mixture-of-experts language model, 2021.
+- [[Jurassic-1]] (trained-model) — AI21 Labs' 178-billion-parameter model, 2021.
 
 ## Meta
 
@@ -45,6 +59,10 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Llama 3.2 1B]] (trained-model) — Meta's small model of September 2024, on Hugging Face as meta-llama/Llama-3.2-1B.
 - [[Llama 3.3 70B]] (trained-model) — Meta's model of December 2024, on Hugging Face as meta-llama/Llama-3.3-70B-Instruct.
 - [[Code Llama 34B]] (trained-model) — Meta's code model of 2023, on Hugging Face as meta-llama/CodeLlama-34b-hf.
+- [[Llama 3 8B]] (trained-model) — the small Llama 3 model, 2024.
+- [[Llama 3.1 70B]] (trained-model) — the middle Llama 3.1 model, 2024.
+- [[Llama 3.2 3B]] (trained-model) — the small Llama 3.2 text model, 2024.
+- [[Llama 3.2 11B Vision]] (trained-model) — the Llama 3.2 model that reads images, 2024.
 
 ## Mistral AI
 
@@ -60,6 +78,10 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Codestral 22B]] (trained-model) — Mistral AI's code model of May 2024.
 - [[Ministral 8B]] (trained-model) — Mistral AI's small model of October 2024.
 - [[Magistral Small]] (trained-model) — Mistral AI's reasoning model of June 2025, trained with reinforcement learning.
+- [[Mistral Large 2]] (trained-model) — Mistral AI's large dense model, 2024.
+- [[Mathstral]] (trained-model) — Mistral AI's model for mathematics, 2024.
+- [[Devstral]] (trained-model) — Mistral AI's model for software engineering agents, 2025.
+- [[Pixtral 12B]] (trained-model) — Mistral AI's model that reads images, 2024.
 
 ## DeepSeek
 
@@ -78,6 +100,10 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[DeepSeek-Coder-V2]] (trained-model) — DeepSeek's mixture-of-experts code model of June 2024.
 - [[DeepSeekMath 7B]] (trained-model) — DeepSeek's mathematics model of February 2024, the paper that introduced GRPO.
 - [[DeepSeek-Prover-V2]] (trained-model) — DeepSeek's theorem prover for Lean 4 of April 2025.
+- [[DeepSeek-R1-Zero]] (trained-model) — DeepSeek-V3 trained with reinforcement learning alone, without supervised fine-tuning, 2025.
+- [[DeepSeek-R1-Distill-Qwen-32B]] (trained-model) — a Qwen model fine-tuned on the reasoning traces of DeepSeek-R1, 2025.
+- [[DeepSeek-VL2]] (trained-model) — DeepSeek's mixture-of-experts vision-language model, 2024.
+- [[Janus-Pro]] (trained-model) — DeepSeek's model that both reads and generates images, 2025.
 
 ## Qwen
 
@@ -101,6 +127,10 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Qwen2.5-Coder-32B]] (trained-model) — Alibaba's code model of November 2024, on Hugging Face as Qwen/Qwen2.5-Coder-32B.
 - [[QwQ-32B]] (trained-model) — Alibaba's reasoning model of March 2025, on Hugging Face as Qwen/QwQ-32B.
 - [[Qwen3-Coder-480B-A35B]] (trained-model) — Alibaba's mixture-of-experts code model of July 2025.
+- [[Qwen1.5-72B]] (trained-model) — the largest dense Qwen1.5 model, 2024.
+- [[Qwen2.5-Math-72B]] (trained-model) — the Qwen2.5 model trained further on mathematics, 2024.
+- [[Qwen2.5-VL-72B]] (trained-model) — the Qwen2.5 model that reads images and video, 2025.
+- [[Qwen2.5-Omni-7B]] (trained-model) — the Qwen model that reads and speaks text, images, audio and video, 2025.
 
 ## Google Gemma
 
@@ -114,6 +144,12 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Gemma 2 9B]] (trained-model) — Google's model of June 2024, on Hugging Face as google/gemma-2-9b.
 - [[Gemma 3 1B]] (trained-model) — Google's smallest Gemma 3 model, of March 2025, on Hugging Face as google/gemma-3-1b-pt.
 - [[CodeGemma 7B]] (trained-model) — Google's code model of April 2024.
+- [[Gemma 2B]] (trained-model) — the small first-generation Gemma model, 2024.
+- [[Gemma 2 2B]] (trained-model) — the smallest Gemma 2 model, 2024.
+- [[Gemma 3 4B]] (trained-model) — the small Gemma 3 model that reads images, 2025.
+- [[Gemma 3 12B]] (trained-model) — the middle Gemma 3 model, 2025.
+- [[RecurrentGemma 2B]] (trained-model) — the Gemma model built on the Griffin recurrence, 2024.
+- [[PaliGemma]] (trained-model) — Google's vision-language model built on Gemma and SigLIP, 2024.
 
 ## Moonshot AI, Zhipu and MiniMax
 
@@ -184,6 +220,15 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Nemotron-H-56B]] (trained-model) — NVIDIA's hybrid of Mamba-2 and attention layers, of April 2025.
 - [[Seed-OSS-36B]] (trained-model) — ByteDance's open model of August 2025.
 - [[dots.llm1]] (trained-model) — rednote's mixture-of-experts model of June 2025.
+- [[Falcon Mamba 7B]] (trained-model) — the Technology Innovation Institute's attention-free Mamba model, 2024.
+- [[Command R]] (trained-model) — Cohere's model for retrieval and tool use, 2024.
+- [[Aya 23]] (trained-model) — Cohere's multilingual model for 23 languages, 2024.
+- [[ChatGLM-6B]] (trained-model) — Zhipu AI and Tsinghua University's bilingual chat model, 2023.
+- [[Granite 3.0 8B]] (trained-model) — IBM's open model for enterprise use, 2024.
+- [[Zephyr 7B]] (trained-model) — Hugging Face's Mistral 7B aligned with direct preference optimization, 2023.
+- [[Vicuna-13B]] (trained-model) — LMSYS's LLaMA fine-tuned on shared conversations, 2023.
+- [[Alpaca 7B]] (trained-model) — Stanford's LLaMA fine-tuned on instructions generated by a larger model, 2023.
+- [[Mamba-2.8B]] (trained-model) — the largest Mamba language model of the original paper, 2023.
 
 ## Microsoft Phi
 
@@ -191,6 +236,9 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Phi-2]] (trained-model) — Microsoft's 2.7-billion-parameter model of December 2023, on Hugging Face as microsoft/phi-2.
 - [[Phi-3-mini]] (trained-model) — Microsoft's 3.8-billion-parameter model of April 2024.
 - [[Phi-4-mini]] (trained-model) — Microsoft's small model of February 2025.
+- [[Phi-1.5]] (trained-model) — Microsoft's small model trained mostly on synthetic text, 2023.
+- [[Phi-3-medium]] (trained-model) — Microsoft's 14-billion-parameter Phi-3 model, 2024.
+- [[Phi-4-reasoning]] (trained-model) — Phi-4 fine-tuned to reason, 2025.
 
 ## Closed models
 
@@ -226,3 +274,7 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[Gemini 2.0 Flash]] (trained-model) — Google's model of December 2024.
 - [[Gemini 2.5 Flash]] (trained-model) — Google's hybrid reasoning model of 2025.
 - [[Grok 3]] (trained-model) — xAI's model of February 2025.
+- [[o1]] (trained-model) — OpenAI's first reasoning model that thinks in a hidden chain of thought, 2024.
+- [[o1-mini]] (trained-model) — the small o1 model, 2024.
+- [[o3]] (trained-model) — OpenAI's reasoning model of 2025.
+- [[o3-mini]] (trained-model) — the small o3 model, 2025.
