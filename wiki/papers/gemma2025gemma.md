@@ -227,7 +227,7 @@ review: draft
 
 ## What it shows
 
-- Gemma 3 is a family of decoder-only transformer language models of 1B, 4B, 12B and 27B parameters, most of them taking images through a 400M SigLIP vision encoder that turns each image into 256 tokens (Sections 1 and 2.1, Table 1).
+- Gemma 3 is a family of decoder-only transformer language models of 1B, 4B, [[Gemma 3 12B|12B]] and 27B parameters, most of them taking images through a 400M SigLIP vision encoder that turns each image into 256 tokens (Sections 1 and 2.1, Table 1).
 - The architecture interleaves five local sliding-window attention layers of span 1024 with one global attention layer, uses grouped-query attention, RMSNorm with pre- and post-norm, and QK-norm in place of the soft-capping of Gemma 2 (Section 2).
 - Context length is 128K tokens for the 4B, 12B and 27B models, obtained by rescaling RoPE with a factor of 8, with a rotary base frequency of 1M on the global layers and 10k on the local ones (Sections 2 and 5.3).
 - The 27B model is pre-trained on 14T tokens, with knowledge distillation from a teacher (Sections 2.2 and 5.4).
