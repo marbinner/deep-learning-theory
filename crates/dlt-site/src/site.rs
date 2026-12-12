@@ -522,7 +522,8 @@ fn xml(text: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-/// Every page of the site, for search engines, with the day each note was last changed.
+/// Every page of the site, for search engines, with the moment each note was last changed: to
+/// the second, so that a page changed twice in a day is fetched again after the second change.
 fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     let base = &cfg.base_url;
     let mut out =
@@ -530,7 +531,7 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     let mut entry = |path: &str, changed: Option<i64>| {
         out.push_str(&format!("  <url><loc>{}</loc>", xml(&format!("{base}{path}"))));
         if let Some(time) = changed {
-            out.push_str(&format!("<lastmod>{}</lastmod>", Moment::of(time).iso_date()));
+            out.push_str(&format!("<lastmod>{}</lastmod>", Moment::of(time).iso()));
         }
         out.push_str("</url>\n");
     };

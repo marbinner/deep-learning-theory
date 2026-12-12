@@ -54,6 +54,8 @@ pub struct History {
     pub commits: Vec<Commit>,
     /// For each note that exists: the newest commit that touched it.
     last: HashMap<String, usize>,
+    /// For each note: the oldest commit that touched it under its present path.
+    first: HashMap<String, usize>,
     /// False when the repository holds only its newest commits, as a shallow clone does.
     pub complete: bool,
     /// The commit that the vault was read at, with its time: what is checked out, or the
@@ -166,16 +168,19 @@ impl History {
         // Newest first, whatever the order of the log: a merge can bring in older commits.
         commits.sort_by_key(|commit| std::cmp::Reverse(commit.time));
         let mut last = HashMap::new();
+        let mut first = HashMap::new();
         for (n, commit) in commits.iter().enumerate() {
             for (path, change) in &commit.files {
                 if *change != Change::Removed {
                     last.entry(path.clone()).or_insert(n);
+                    first.insert(path.clone(), n);
                 }
             }
         }
         History {
             commits,
             last,
+            first,
             complete: true,
             head: None,
             checks: HashSet::new(),
@@ -202,6 +207,12 @@ impl History {
     /// The newest commit that touched the note at this path.
     pub fn last_change(&self, path: &str) -> Option<&Commit> {
         self.last.get(path).map(|&n| &self.commits[n])
+    }
+
+    /// The oldest commit that touched the note at this path, under that path: when the page was
+    /// published, as search engines are told it.
+    pub fn first_change(&self, path: &str) -> Option<&Commit> {
+        self.first.get(path).map(|&n| &self.commits[n])
     }
 
     /// Who has written the note at this path, the first writer first: the writers of every
