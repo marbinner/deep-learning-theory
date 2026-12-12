@@ -14,6 +14,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # The key by which the site tells search engines that take IndexNow which pages changed. It is
+  # public by design: the site serves it as <key>.txt at its root, where they look for it.
+  INDEXNOW_KEY: d3a1efb9a886a5631793a034e7ef35dc
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,16 +55,14 @@ jobs:
           open("changed-pages.txt", "w").write("".join(url + "\n" for url in changed))
           print(f"{len(changed)} of {len(after)} pages are new or changed")
           PY
-          sed -n 's/^indexnow: *//p' site.yaml > indexnow-key.txt
+          printf '%s' "$INDEXNOW_KEY" > "dist/$INDEXNOW_KEY.txt"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - uses: actions/upload-artifact@v7
         with:
           name: changed-pages
-          path: |
-            changed-pages.txt
-            indexnow-key.txt
+          path: changed-pages.txt
           retention-days: 1
 
   deploy:
@@ -85,9 +88,8 @@ jobs:
       - name: Send the changed pages to IndexNow
         continue-on-error: true
         run: |
-          key=$(cat indexnow-key.txt)
-          [ -n "$key" ] && [ -s changed-pages.txt ] || { echo "nothing to send"; exit 0; }
-          python3 - "$key" <<'PY'
+          [ -s changed-pages.txt ] || { echo "nothing to send"; exit 0; }
+          python3 - "$INDEXNOW_KEY" <<'PY'
           import json, sys, urllib.parse, urllib.request
           key = sys.argv[1]
           urls = [line.strip() for line in open("changed-pages.txt") if line.strip()]

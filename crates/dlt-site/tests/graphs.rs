@@ -83,7 +83,6 @@ impl Site {
             vault: "wiki".to_string(),
             nav: Vec::new(),
             doi: None,
-            indexnow: None,
             root: self.dir.clone(),
             file: "site.yaml".to_string(),
         }
