@@ -5,7 +5,8 @@ rigor: heuristic
 provenance: published
 source: "[[nichol2018first]]"
 locator: "Section 5.1, Equations (37), (39) and (41)"
-independent-of: [data, target, architecture, initialization, objective, regime]
+assumes: ["[[A task gives a sequence of minibatch losses]]", "[[The inner loop is k steps of plain SGD]]"]
+independent-of: [target, architecture, initialization, objective, regime]
 about: ["[[Meta-learning theory]]"]
 shows: []
 quantity: []
@@ -22,10 +23,10 @@ $$\mathbb{E}\left[g_{\mathrm{FOMAML}}\right] = (1)\,\mathrm{AvgGrad} - ((k-1)\al
 
 $$\mathbb{E}\left[g_{\mathrm{Reptile}}\right] = (k)\,\mathrm{AvgGrad} - \left(\tfrac{1}{2}k(k-1)\alpha\right)\,\mathrm{AvgGradInner} + O(\alpha^2).$$
 
-The first term of each brings the parameters towards the minimum of the expected loss over tasks; the second, whose ratio to the first grows with $\alpha$ and with $k$, maximizes the inner product between the gradients on different minibatches of one task, which is what makes one gradient step improve the loss on the other minibatch. The approximation is a Taylor expansion and holds only for small $\alpha k$. The source writes the coefficients for $k = 2$ first, in its Equations (33) to (35), and then extends the calculations to the general case $k \ge 2$, its Equations (37), (39) and (41), which the statement above writes.
+The first term of each brings the parameters towards the minimum of the expected loss over tasks; the second, whose ratio to the first increases linearly with the step size $\alpha$ and with the number of inner steps $k$ (and goes MAML > FOMAML > Reptile), maximizes the inner product between the gradients on different minibatches of one task, which is what makes one gradient step improve the loss on the other minibatch. The approximation is a Taylor expansion and holds only for small $\alpha k$. The source writes the coefficients for $k = 2$ first, in its Equations (33) to (35), each with the remainder $O(\alpha^2)$, and then extends the calculations to the general case $k \ge 2$, its Equations (37), (39) and (41); the source prints those three expected meta-gradients without the remainder — only its un-expected Equations (36), (38) and (40) carry it — and the statement above writes the three expansions with the remainder for $k \ge 2$, the remainder being the one the source states for $k = 2$.
 
 ```quote
-Thus, $(-\mathrm{AvgGradInner})$ is the direction that increases the inner product between gradients of different minibatches for a given task, improving generalization. [...] Finally, we can extend these calculations to the general $k\geq 2$ case: [...] As in the $k=2$, the ratio of coefficients of the $\mathrm{AvgGradInner}$ term and the $\mathrm{AvgGrad}$ term goes $\text{MAML}>\text{FOMAML}>\text{Reptile}$. [...] Note that the Taylor series approximation only holds for small $\alpha k$.
+Thus, $(-\mathrm{AvgGradInner})$ is the direction that increases the inner product between gradients of different minibatches for a given task, improving generalization. [...] Finally, we can extend these calculations to the general $k\geq 2$ case: [...] As in the $k=2$, the ratio of coefficients of the $\mathrm{AvgGradInner}$ term and the $\mathrm{AvgGrad}$ term goes $\text{MAML}>\text{FOMAML}>\text{Reptile}$. However, in all cases, this ratio increases linearly with both the stepsize $\alpha$ and the number of iterations $k$. Note that the Taylor series approximation only holds for small $\alpha k$.
 ```
 
 > [!notation]
@@ -47,5 +48,5 @@ The source derives it in Section 5.1: it expands each inner-loop gradient to fir
 
 - The result is an expansion, not a theorem: it is exact only to leading order, and the source states that the Taylor approximation holds only for small $\alpha k$ (its line 415).
 - The statement above writes the general $k \ge 2$ versions of the three expansions (the source's Equations 37, 39 and 41); the source derives the $k = 2$ case first (its Equations 33 to 35), where the coefficients are $(2\alpha)$, $(\alpha)$ and $(\alpha)$ on $\mathrm{AvgGradInner}$.
-- The analysis assumes each task gives a sequence of minibatch losses rather than a train set and a test set, and that the inner loop is plain SGD; the source notes that Adam rescales the gradients elementwise, which does not change the conclusions.
-- The three meta-gradients have the same two terms with different coefficients on each, the ratio of the $\mathrm{AvgGradInner}$ to the $\mathrm{AvgGrad}$ coefficient going MAML > FOMAML > Reptile. [[nichol2018first]] reports that the three perform similarly on Omniglot and Mini-ImageNet (its Section 6.1); [[finn2017model]] reports that its first-order approximation performs nearly as well as full MAML on MiniImagenet.
+- The analysis holds under [[A task gives a sequence of minibatch losses]] and [[The inner loop is k steps of plain SGD]]; the source notes that Adam rescales the gradients elementwise, which does not change the conclusions ([[nichol2018first]], Section 2).
+- The three meta-gradients have the same two terms with different coefficients on each, the ratio of the $\mathrm{AvgGradInner}$ to the $\mathrm{AvgGrad}$ coefficient going MAML > FOMAML > Reptile. [[nichol2018first]] reports that the three perform similarly on [[Omniglot]] and Mini-ImageNet (its Section 6.1); [[finn2017model]] reports that its first-order approximation performs nearly as well as full MAML on MiniImagenet.
