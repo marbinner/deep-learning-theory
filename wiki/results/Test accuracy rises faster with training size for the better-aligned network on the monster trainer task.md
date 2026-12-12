@@ -23,6 +23,5 @@ The source trains each model on training sets sub-sampled down from the 200,000 
 
 ## Remarks
 
-- This is the experiment the source offers in place of a sample complexity measurement for end-to-end learning: [[Better algorithmic alignment improves the sample complexity]] is proved only for sequential training with auxiliary labels, and the source says it observes the same pattern for end-to-end learning here (Section 3.2).
-- The rise of the accuracy with the training size stands for the sample complexity the theory bounds: a model that aligns worse needs more samples to reach the same accuracy, the source reads.
+- The source reads the slower rise of the models that align worse as their needing more training samples to reach similar generalization performance (Section 4.3): "the test accuracy increases more slowly for models that align worse with the task, which implies they need more training samples to achieve similar generalization performance". The accuracy rise is not the sample complexity of [[Algorithmic alignment (definition)]]; the source observes the pattern the theory predicts, and leaves the sample complexity of end-to-end learning to future work (Section 3.2).
 - The source does not report the initialization scheme of these runs; the training regime is reported — Adam with a learning-rate decay, cross-entropy loss, 300 epochs and a batch size of 128 or 64 (Appendix G.3) — and the models are tuned until the training loss is fitted (Section 4).
