@@ -3,7 +3,7 @@ type: paper
 title: "MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies"
 authors: [Shengding Hu, Yuge Tu, Xu Han, Chaoqun He, Ganqu Cui, Xiang Long, Zhi Zheng, Yewei Fang, Yuxiang Huang, Weilin Zhao, Xinrong Zhang, Zheng Leng Thai, Kaihuo Zhang, Chongyi Wang, Yuan Yao, Chenyang Zhao, Jie Zhou, Jie Cai, Zhongwu Zhai, Ning Ding, Chao Jia, Guoyang Zeng, Dahai Li, Zhiyuan Liu, Maosong Sun]
 year: 2024
-venue: "arXiv preprint"
+venue: "COLM 2024"
 arxiv: "2404.06395"
 summary: Introduces the MiniCPM family of small language models, trained with the warmup-stable-decay learning-rate schedule and a two-stage pre-training strategy.
 review: draft
@@ -16,7 +16,7 @@ review: draft
 ## What it shows
 
 - The warmup-stable-decay (WSD) learning-rate scheduler (Section 4.2, Equation 1): the rate rises linearly over a warmup stage, stays constant at the maximum through a stable stage of any length, and then falls by a decreasing factor over a remaining decay stage, so that training does not need a pre-specified total number of steps.
-- The training loss of the small models falls sharply during the decay stage, reaching or going below the loss of a cosine schedule of the same total length (Section 4.3, Figure 5), and a decay of about 10% of the total tokens is enough to reach the best results, while 2.5% falls short (Section 4.3, Figure 5; the paper's text cites Figure 6 for both, while its captions number the sudden-decrease figure 5 and the continuous-training figure 6).
+- The training loss of the small models falls sharply during the decay stage, reaching or going below the loss of a cosine schedule of the same total length (Section 4.3, Figure 5), and a decay of about 10% of the total tokens is enough to reach the best results, while 2.5% falls short (Section 4.3, Figure 6; the paper's text cites Figure 6 for both, while its captions number the sudden-decrease figure 5 and the continuous-training figure 6).
 - A checkpoint of the stable stage can be resumed with the same constant rate and trained further, and the decay can then be run again from it, which lets the data-model scaling law be measured at linear rather than quadratic cost (Sections 4.3 and 4.5).
 - With WSD the fitted compute-optimal data-to-model ratio is much higher than Chinchilla's: on average the data size is 192 times the model size, against 20 in Hoffmann et al. 2022 (Section 4.5).
 - Mixing diverse high-quality and instruction-tuned data into the decay (annealing) phase gives larger benchmark gains than the same data only in a later supervised fine-tuning stage (Section 5, Table 1), which motivates the two-stage strategy: coarse large-scale data in the stable stage, high-quality data mixed in during the decay.
