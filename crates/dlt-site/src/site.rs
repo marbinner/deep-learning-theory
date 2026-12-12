@@ -242,6 +242,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
+    write("open.md", open_md(cfg, vault, an).as_bytes())?;
     for kind in NoteType::ALL {
         if let Some(index) = llms_kind(cfg, vault, kind) {
             write(&llms_kind_path(kind), index.as_bytes())?;
@@ -710,6 +711,152 @@ fn llms_kind(cfg: &Config, vault: &Vault, kind: NoteType) -> Option<String> {
     Some(out)
 }
 
+/// What is open, as one Markdown file for a language model that does research: the open
+/// problems, the open conjectures with what bears on each, and those that are settled. Every
+/// page it names is linked as Markdown, and each conjecture also by its pack, the file with
+/// what it rests on. The page "What is open" names it as its Markdown.
+fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
+    use crate::front::{self, Conjecture};
+    let base = &cfg.base_url;
+    let notes = &vault.notes;
+    let front = front::front(vault, an);
+    let link = |i: usize| format!("[{}]({base}{})", notes[i].title, markdown_path(&notes[i]));
+    let links = |list: &[usize]| list.iter().map(|&i| link(i)).collect::<Vec<_>>().join("; ");
+    let source = |i: usize| {
+        let note = &notes[i];
+        let paper = note.linked("source").first().and_then(|target| vault.resolve(&target.target));
+        match (paper, &note.locator) {
+            (Some(paper), Some(locator)) => format!("{}, {locator}", link(paper)),
+            (Some(paper), None) => link(paper),
+            _ if note.is_original() => "first stated in this wiki, not peer reviewed".to_string(),
+            _ => "no source named".to_string(),
+        }
+    };
+    let mut out = String::from("# What is open\n\n");
+    out.push_str(&format!(
+        "> The questions of deep learning theory that are not answered, as {} holds them: \
+         the open problems, the conjectures that nobody has proved or refuted, and those that are settled. \
+         The same as a page is {base}open/.\n\n",
+        cfg.title
+    ));
+    out.push_str(
+        "Each conjecture is listed with its source, the settings it is stated for, the topics it is on, \
+         the results that support it or contradict it, and the experiment that runs again on every change of the wiki. \
+         Its pack is the conjecture with the definitions, assumptions and results that it rests on, in one file: \
+         read it before working on the conjecture. A result that proves or refutes one, or that supports it in a special case, \
+         is a statement note with `implies`, `supports` or `contradicts` naming the conjecture; how to write one and open a pull request \
+         is in AGENTS.md of the repository. Work first published in this wiki has `provenance: original` and is not peer reviewed.\n",
+    );
+    let conjecture = |out: &mut String, entry: &Conjecture| {
+        let note = &notes[entry.note];
+        out.push_str(&format!("\n### {}\n\n{}\n\n", note.title, note.summary));
+        out.push_str(&format!("- Source: {}\n", source(entry.note)));
+        out.push_str(&format!(
+            "- The note: {base}{}; with what it rests on: {base}{}\n",
+            markdown_path(note),
+            crate::pack::path(note)
+        ));
+        let settings: Vec<&str> = entry.settings.iter().map(|setting| setting.name.as_str()).collect();
+        if !settings.is_empty() {
+            out.push_str(&format!("- Stated for: {}\n", settings.join(", ")));
+        }
+        if !entry.topics.is_empty() {
+            out.push_str(&format!("- On: {}\n", links(&entry.topics)));
+        }
+        out.push_str(&format!(
+            "- Supported by: {}\n",
+            if entry.supported_by.is_empty() {
+                "nothing in the wiki yet".to_string()
+            } else {
+                links(&entry.supported_by)
+            }
+        ));
+        if !entry.contradicted_by.is_empty() {
+            out.push_str(&format!("- Contradicted by: {}\n", links(&entry.contradicted_by)));
+        }
+        if let Some(experiment) = entry.experiment {
+            out.push_str(&format!(
+                "- Runs again: the experiment `{experiment}` (`dlt reproduce {experiment}` in a checkout)\n"
+            ));
+        }
+    };
+    out.push_str(&format!("\n## Open conjectures of the literature ({})\n", front.conjectures.len()));
+    for entry in &front.conjectures {
+        conjecture(&mut out, entry);
+    }
+    if !front.own.is_empty() {
+        out.push_str(&format!(
+            "\n## Conjectures made in this wiki ({}), not peer reviewed\n",
+            front.own.len()
+        ));
+        for entry in &front.own {
+            conjecture(&mut out, entry);
+        }
+    }
+    out.push_str(&format!("\n## Open problems ({})\n", front.problems.len()));
+    for problem in &front.problems {
+        match problem.note {
+            None => {
+                out.push_str(&format!("\n### {} (planned, not written)\n\n", problem.name));
+                if !problem.says.is_empty() {
+                    out.push_str(&format!("{}\n", problem.says));
+                }
+            }
+            Some(i) => {
+                out.push_str(&format!("\n### {}\n\n{}\n\n", notes[i].title, problem.says));
+                out.push_str(&format!("- The page: {base}{}\n", markdown_path(&notes[i])));
+                out.push_str(&format!(
+                    "- Stated precisely by: {}\n",
+                    if problem.conjectures.is_empty() {
+                        "no conjecture yet".to_string()
+                    } else {
+                        links(&problem.conjectures)
+                    }
+                ));
+                let known = front::known_words(&problem.known);
+                out.push_str(&format!(
+                    "- Known so far: {}\n",
+                    if known.is_empty() {
+                        "no statement of the literature yet".to_string()
+                    } else {
+                        known
+                    }
+                ));
+                if !problem.experiments.is_empty() {
+                    out.push_str(&format!(
+                        "- Runs again: {}\n",
+                        problem
+                            .experiments
+                            .iter()
+                            .map(|id| format!("`{id}`"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ));
+                }
+                if !problem.research.is_empty() {
+                    out.push_str(&format!("- Work in this wiki, not peer reviewed: {}\n", links(&problem.research)));
+                }
+            }
+        }
+    }
+    if !front.settled.is_empty() {
+        out.push_str(&format!("\n## Settled ({})\n\n", front.settled.len()));
+        for entry in &front.settled {
+            let by = if entry.by.is_empty() {
+                String::new()
+            } else {
+                format!(" by {}", links(&entry.by))
+            };
+            out.push_str(&format!(
+                "- {}: {}{by}\n",
+                link(entry.note),
+                if entry.proved { "proved" } else { "refuted" }
+            ));
+        }
+    }
+    out
+}
+
 /// Index for language models, following the llms.txt convention.
 fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     let base = &cfg.base_url;
@@ -729,7 +876,8 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          (data, target, architecture, initialization, objective, algorithm, regime); the page \"Conditions\" lists them by part, \
          the weaker above the stronger, and the page of a result says how it stands to each part. \
          The page \"What is open\" lists the open problems and the open conjectures, each with what states it precisely, \
-         what is known so far, what speaks for it and against it, and the experiment that runs again. \
+         what is known so far, what speaks for it and against it, and the experiment that runs again; \
+         open.md is the same as one Markdown file, the place to start research on an open question. \
          `provenance: original` marks work first published here, which is not peer reviewed. \
          Formulas are standard LaTeX. Every symbol is declared: wiki-wide symbols in the notation notes, the others in a \
          `[!notation]` block of the note that introduces them.\n\n",
@@ -746,7 +894,9 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          every note, planned page and figure with its title, its other names, its type, its summary, its address and its file in the repository\n"
     ));
     out.push_str(&format!(
-        "- [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
+        "- [open.md]({base}open.md): what is open, as one Markdown file: the open conjectures with their sources, \
+         what supports and contradicts each and its pack, the open problems, and what is settled\n\
+         - [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
          - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\
          - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"
     ));

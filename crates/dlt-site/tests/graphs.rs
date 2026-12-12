@@ -824,6 +824,39 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     assert!(settled.contains(">Key lemma</a>"), "{settled}");
     // The front page leads to it.
     assert!(site.page("index.html").contains("href=\"open/\""));
+
+    // The same as one Markdown file, for a language model: the page names it as its Markdown,
+    // and llms.txt points at it.
+    assert!(page.contains("type=\"text/markdown\" title=\"This page as Markdown\" href=\"../open.md\""));
+    assert!(site.page("llms.txt").contains("open.md"));
+    let text = site.page("open.md");
+    assert!(text.starts_with("# What is open\n"), "{text}");
+    let guess = part(&text, "### A guess\n", "\n### ");
+    assert!(
+        guess.contains("A guess.") && guess.contains("wiki/smith2020result.md), Conjecture 1"),
+        "{guess}"
+    );
+    assert!(guess.contains("- Supported by: [An observation]("), "{guess}");
+    assert!(
+        guess.contains("wiki/a-guess.md") && guess.contains("wiki/a-guess.pack.md"),
+        "{guess}"
+    );
+    assert!(
+        text.contains("## Conjectures made in this wiki (1), not peer reviewed\n\n### Our guess\n"),
+        "{text}"
+    );
+    let problem = part(&text, "### A hard question\n", "\n### ");
+    assert!(problem.contains("- Stated precisely by: [A guess]("), "{problem}");
+    assert!(
+        problem.contains("- Known so far: 1 proved, 1 empirical, 1 conjectured"),
+        "{problem}"
+    );
+    assert!(text.contains("### Another question (planned, not written)"), "{text}");
+    let settled = &text[text.find("## Settled (1)").expect("a section of what is settled")..];
+    assert!(
+        settled.contains("[An old guess](") && settled.contains(": proved by [Key lemma]("),
+        "{settled}"
+    );
 }
 
 #[test]
