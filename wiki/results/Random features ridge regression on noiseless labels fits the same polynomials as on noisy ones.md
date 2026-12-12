@@ -17,7 +17,7 @@ Keep the setting of [[Random features ridge regression fits the polynomials of t
 
 $$R = \lVert \Pi_{> k} f^\star \rVert_{L_2}^2 + o_{d,\mathbb{P}}(1) \cdot \Bigl( \lVert f^\star \rVert_{L_2}^2 + \lVert \Pi_{> k} f^\star \rVert_{L^{2+\tau}}^2 \Bigr) .$$
 
-This is the conjecture of [[ghorbani2021linearized]], [[The limiting factor in the random features model is the smaller of the number of samples and the number of neurons]], in the noiseless setting it is stated for, for sizes a power of the dimension apart and a generic activation, and with one more term in the error: the norm of the remainder taken in $L^{2+\tau}$ and not only in $L_2$.
+This is the conjecture of [[ghorbani2021linearized]], [[The limiting factor in the random features model is the smaller of the number of samples and the number of neurons]], in the noiseless setting in which the wiki states it, for sizes a power of the dimension apart and a generic activation, and with one more term in the error: the norm of the remainder taken in $L^{2+\tau}$ and not only in $L_2$.
 
 > [!notation]
 > - $s$ — in the proof, the scale $\bigl( \lVert f^\star \rVert_{L_2}^2 + \lVert \Pi_{> k} f^\star \rVert_{L^{2+\tau}}^2 \bigr)^{1/2}$ of the target.
@@ -45,4 +45,5 @@ $$R = s^2 \lVert \Pi_{> k} g \rVert_{L_2}^2 + s^2 \, o_{d,\mathbb{P}}(1) = \lVer
 ## Remarks
 
 - The result applied to the target $0$ says that the fit to pure noise has vanishing test error: in this regime the random features model does not overfit the noise, which is why removing the noise changes nothing.
+- The source is not explicit about the noise: its abstract and its simulations (Section 1.3) take $y_i = f^\star(x_i)$, while its Section 3.5 refers to the data model of the sections before it, where the labels carry Gaussian noise (Section 3), and the error it conjectures has no term for the noise. Either way the sizes and activations covered here are settled up to the extra term: with noise by [[Random features ridge regression fits the polynomials of the degree that the smaller of the sample size and the width resolves]], and without it by this note.
 - What remains of the conjecture after this note: the term $\lVert \Pi_{> k} f^\star \rVert_{L^{2+\tau}}^2$ in the error, which the conjecture does not have and which is larger than $\lVert f^\star \rVert_{L_2}^2$ for a target whose high-degree part has heavy tails; sizes within a factor $d^{o(1)}$ of each other, where the fit interpolates at its threshold; and activations whose low-degree Hermite coefficients vanish.
