@@ -13,7 +13,7 @@ review: draft
 
 - Builds new test sets for CIFAR-10 and ImageNet by closely following the original dataset creation processes, and evaluates a broad range of trained classifiers on both the original and the new test sets (Section 3).
 - Finds accuracy drops of 3% to 15% on CIFAR-10 and 11% to 14% on ImageNet (Section 1 and Figure 1).
-- Finds that the relative order of the models is almost exactly preserved, and that accuracies on the original and new test sets follow a linear function with slope greater than one: about 1.7 for CIFAR-10 and 1.1 for ImageNet (Figure 1 and Section 5.1).
+- Finds that the relative order of the models is almost exactly preserved, and that accuracies on the original and new test sets follow a linear function with slope greater than one: about 1.7 for CIFAR-10 and 1.1 for ImageNet (Figure 1 and Section 3.3).
 - Argues that the drops are not explained by adaptive overfitting to the original test set, and attributes them mainly to a distribution gap between the original and the replicated data distribution (Section 5.2).
 - Gives a model in which each image has a scalar difficulty and each model a skill, which produces a linear relation between accuracies on two test sets on a probit scale (Section 5.3).
 
