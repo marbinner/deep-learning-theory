@@ -663,6 +663,34 @@ fn one_symbol_has_one_meaning_on_a_page() {
 }
 
 #[test]
+fn a_clash_matters_only_where_the_text_uses_the_symbol() {
+    let fixture = with_notation("clash-unused");
+    fixture.write(
+        "assumptions/Gaussian inputs.md",
+        "---\ntype: assumption\naxis: data\nsummary: Inputs are Gaussian.\nreview: draft\n---\nThe inputs are normal with bandwidth $h$.\n\n> [!notation]\n> - $h$ — the bandwidth.\n",
+    );
+    // The article embeds the theorem and does not write $h$ itself; the theorem declares which
+    // $h$ it means. Each embedded statement is shown with the meanings of its own reach.
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{ARTICLE}The bound falls as $n$ grows.\n\n![[Main theorem]]\n"),
+    );
+    fixture.write(
+        "results/Main theorem.md",
+        &format!("{RESULT}With [[Gaussian inputs]], the [[risk]] of $h$ is at most $c / n$.\n\n> [!notation]\n> - $c$ — a constant.\n> - $h$ — the predictor whose risk is bounded.\n\n## Proof\n\nBy the [[key lemma]].\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(found.is_empty(), "{found:#?}");
+    let h = an
+        .notation
+        .resolve(index(&vault, "Main theorem"), "h")
+        .map(|e| &an.notation.entries[e])
+        .unwrap();
+    assert_eq!(vault.notes[h.note].name, "Main theorem");
+}
+
+#[test]
 fn spellings_and_entries_are_checked() {
     let fixture = with_notation("spelling");
     fixture.write(
