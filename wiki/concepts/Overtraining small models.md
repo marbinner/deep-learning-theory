@@ -1,0 +1,78 @@
+---
+type: concept
+summary: "Training past the compute-optimal point to lower the cost of inference."
+home: "[[Scale and emergence]]"
+prerequisites: ["[[Neural scaling laws]]"]
+frameworks: []
+models: []
+explains: []
+status: partial
+review: draft
+---
+
+> [!claim]
+> The loss of a language model keeps falling, and its downstream tasks keep improving, as the number of training tokens per parameter grows past the compute-optimal ratio — to 10,000 tokens per parameter in one study — so a model trained longer than the compute-optimal allocation recommends can serve its demand more cheaply than the larger model the same training compute would buy.
+
+Training a language model past the point where the training compute stops buying the best possible model — past the token multiplier of the compute-optimal allocation, and far beyond it — is a fact about how the loss of a neural language model behaves: it keeps falling as more tokens are spent on the same parameters, with no sign of a stop, and the tasks people judge the model on keep improving too. The practice predates both studies of this page: [[gadre2024language|Gadre and colleagues, Language models scale reliably with over-training and on downstream tasks]] call it common practice and name the regime "over-training", the practice of allocating compute sub-optimally so that smaller models train on a disproportionately large number of tokens, past the multiplier of the compute-optimal allocation. Both studies train at and above the multiplier they treat as compute-optimal — around 20 tokens per parameter in [[sardana2024beyond|Sardana and colleagues, Beyond Chinchilla-optimal]], which trains from 10 to 10,000, and 20 in Gadre and colleagues, which trains from 5 to 640, whose own frontier points lie between 10 and 80 and whose fitted compute-optimal multipliers are 3.36 to 7.42. The phenomenon is not a flaw of one training recipe but a shape of the scaling law itself: the loss curve is steep along the token axis at every multiplier the two papers reached, so a model trained past its compute-optimal allocation is still a model worth training when its total cost, or its latency, matters more than its training run alone.
+
+## Intuition
+
+The compute-optimal rule answers a narrower question than a practitioner asks. It fixes a training budget and asks how to split it between parameters and tokens to get the lowest loss out of the training run ([[Compute-optimal allocation of the training budget]]); the Chinchilla paper finds that the optimal size and the optimal number of tokens grow with the same exponent of the compute ([[Compute-optimal allocation scales parameters and data equally]]), so the token-per-parameter ratio of the optimal allocation does not move as the budget grows — one multiplier, near 20 tokens per parameter in the measurements of [[gadre2024language|Gadre and colleagues]], whose own runs put models near the frontier from 10 to 80 tokens per parameter and whose fitted compute-optimal multipliers are 3.36 to 7.42. The question a deployment asks is different: the model is served for a lifetime, its demand is tokens it generates, and the cost of those tokens is not the cost of the training run. A model of $p$ parameters spends $2p$ FLOPs on every token it serves, so a small model serves the same demand at a fraction of the cost of a large one, and the question becomes how much quality a smaller, longer-trained model loses — and whether the cheaper serving pays for it.
+
+The scaling law says the loss does not stop falling with tokens, so the answer to "how much quality" can be read off a fit. What the law also says, and what makes overtraining safe to reason about, is that the exponent of the training compute does not move with the multiplier: in log–log plots the loss curves of models trained at different multipliers are parallel, and only the prefactor shifts ([[Overtraining leaves the exponent of the compute scaling unchanged]]). A model trained 320 times over is not a different kind of model; it is the same power law, slid along its axis.
+
+## The smallest model that shows it
+
+Take the three-term Chinchilla law as the smallest model that shows the effect. It has no upper bound: the term $\Delta n^{-\beta}$ keeps falling as the tokens $n$ grow, however slowly, so at a fixed parameter count $p$ there is no token count past which more tokens stop helping,
+
+$$R(p, n) = R_{\infty} + \Pi\, p^{-\alpha} + \Delta\, n^{-\beta},$$
+
+with $R_{\infty}$, $\Pi$, $\Delta$, $\alpha$ and $\beta$ positive fitted constants. The law is a fit and not a law of nature: its form has no upper bound, and the source reads it as predicting that quality keeps rising as the tokens per parameter grow ([[sardana2024beyond]], Section 3); on this page's reading, the parameter term falls only as the model grows while the token term falls as the data grows, so past the multiplier where the two trade evenly the token term is the cheaper way down and the model keeps learning.
+
+The multiplier makes the trade exact. At a fixed training compute $C_{\mathrm{train}} = 6\,p\,n$ the parameter count falls as the multiplier grows, $p = \sqrt{C_{\mathrm{train}}/(6M)}$, so raising $M$ trades parameters for tokens one-for-one along a hyperbola of constant compute. Along that hyperbola the loss has the reparameterized form
+
+$$R(C_{\mathrm{train}}, M) = R_{\infty} + \left(a_{\mathrm{mult}} M^{\eta_{\mathrm{fit}}} + b_{\mathrm{mult}} M^{-\eta_{\mathrm{fit}}}\right) C_{\mathrm{train}}^{-\eta_{\mathrm{fit}}},$$
+
+in which the exponent $\eta_{\mathrm{fit}}$ of the training compute does not depend on $M$: two runs at the same compute and different multipliers sit on parallel power laws, and the multiplier moves only the prefactor ([[Overtraining leaves the exponent of the compute scaling unchanged]]). The source reads the equation as saying that the exponent is not dependent on $M$ and that the bracketed term determines the offsets between the curves of different multipliers; on this page's reading, past the multiplier of the compute-optimal allocation the term $b_{\mathrm{mult}} M^{-\eta_{\mathrm{fit}}}$ falls with the multiplier faster than the term $a_{\mathrm{mult}} M^{\eta_{\mathrm{fit}}}$ rises, and the loss keeps coming down. That is the whole of the mechanism: no second regime opens, and no saturation appears in the range the two studies trained — the loss of the 150-million-parameter model does not flat-line up to 10,000 tokens per parameter, and the larger models, tested up to 1,000, show none either ([[Loss and downstream performance keep improving far past the compute-optimal token ratio]]).
+
+## Formal statement
+
+The phenomenon has three parts, each a statement of its own. The first is the observation itself, that neither the loss nor the downstream score stops improving with the multiplier in the range tested:
+
+![[Loss and downstream performance keep improving far past the compute-optimal token ratio]]
+
+The second is the shape that makes the observation predictable: the exponent of the training compute is constant in the multiplier, so a law fitted at small scale predicts a far-overtrained model's loss. A law fitted to the four small configurations of the source's grid search — 0.011 to 0.411 billion parameters, all at a multiplier of 20 — plus the smallest of them at a multiplier of 320, predicts the loss of a 1.4-billion-parameter model trained on 900 billion tokens — 32 times overtrained — to within 0.7 per cent relative error, using 300 times less compute, extrapolating in the size and the multiplier together, as the source says:
+
+![[Overtraining leaves the exponent of the compute scaling unchanged]]
+
+The third is the downstream law that turns the loss into task error, and the allocation result that turns the cheaper inference into a recommendation:
+
+![[Downstream error falls as a power law in the perplexity]]
+
+The allocation result is the reason to overtrain at all. Minimizing training and inference compute together, at a fixed target quality and a fixed inference demand, moves the optimum to smaller models trained on more tokens, and the shift grows with the demand: at $10^{13}$ inference tokens, a 30B-Chinchilla-quality model is best rebuilt as a 13.6B model on 2.84 times the data, saving 28 per cent of the total FLOPs ([[Inference cost moves the compute-optimal allocation to smaller models trained longer]]). Priced in dollars rather than FLOPs, the shift is larger, because a generated token runs at about 1 per cent model FLOPs utilization against 40 to 60 per cent for training:
+
+![[Inference cost is lower than training cost, so a smaller model can cost less in total]]
+
+The calculation behind the allocation has a sharp edge: under the three-term Chinchilla law, the first-order conditions of the allocation problem reduce to finding the roots of a one-variable equation that has no general solution, so the optimum is found numerically for each pair of quality and demand:
+
+![[No analytic solution for the inference-aware compute-optimal allocation]]
+
+## Evidence and limits
+
+The evidence is two testbeds of transformer language models, and each has a range past which it says nothing.
+
+Sardana and colleagues train 47 MPT-architecture models from 151 million to 6.05 billion parameters, on a single epoch over general web text and code, at token multipliers from 10 to 10,000; the largest ratios are reached only by the smallest models, because the compute of the largest runs runs out. The loss and the normalized downstream average keep improving to the end of the range, and the loss-versus-compute curves grouped by multiplier are nearly parallel for multipliers of 20 and above, so models learn at similar efficiency per FLOP whether training is near compute-optimal or far past it ([[Loss and downstream performance keep improving far past the compute-optimal token ratio]]). The limits the paper names are that further work is needed to show whether this scales beyond 10,000 tokens per parameter or at larger model sizes, and that the testbed does not reach the scale of the Chinchilla paper — 6B against 16B parameters, 47 runs against 400; the models are of one architecture, MPT, and the paper does not test other architectures. The fit of the loss law itself drifts — fitting the Chinchilla coefficients only on runs of at most 100 tokens per parameter overestimates the value of additional tokens at extreme ratios, and the curves fitted on successively larger subsets become successively flatter:
+
+![[Chinchilla-fitted coefficients overestimate the value of tokens at extreme ratios]]
+
+Gadre and colleagues' testbed is 104 transformer models of 0.011 to 6.9 billion parameters on three corpora, at multipliers from 5 to 640, with a grid search over the hyperparameters that were tuned only near compute-optimality. Two of its results carry the page: the parallel power laws above, whose exponent the paper reads as the same at every multiplier, from an observation of near-parallel lines (Figure 2) and from a form in which the exponent is half the fitted exponent of the parameter count and so does not depend on the multiplier; and the downstream law, whose chained prediction puts the average top-1 error of the 6.9-billion-parameter model within 0.05 per cent relative error. Its limits are the ones of a fitted law: the multiplier of 5 scales unreliably, multipliers other than 20 — such as 10, 40 and 80 — all lie near the frontier of its runs, so the compute-optimal multiplier may lie in a range rather than take a single value, and the downstream law is fitted and validated on the average over a 17-task split — individual task predictions are much noisier, and the source leaves them to future work. The source also does not consider post-training: whether overtraining the base model pays off after fine-tuning is left open ([[Downstream error falls as a power law in the perplexity]]).
+
+The allocation results are calculations, not experiments: they optimize the fitted Chinchilla law, whose coefficients the previous paragraph says drift at extreme ratios, so the numbers of the allocation — 6B on 1.18 times the data at $10^{11}$ inference tokens, 13.6B on 2.84 times at $10^{13}$ — are as good as the coefficients fitted near compute-optimality, and the paper's own Section 5 bounds how much better they can be trusted at the extreme multipliers where the coefficient drift lives ([[Inference cost moves the compute-optimal allocation to smaller models trained longer]], [[Chinchilla-fitted coefficients overestimate the value of tokens at extreme ratios]]). The cost model of the dollar analysis sets aside latency requirements and assumes that the utilization and the cost per FLOP do not depend on model size, configuration or sequence length; the source calls this a simplified model of real-world costs that is nonetheless flexible enough for heterogeneous hardware, and its numerical example additionally assumes INT8 quantization of the inference model ([[Inference cost is lower than training cost, so a smaller model can cost less in total]]). Sardana and colleagues assume, conditioned on the pretraining quality, that the inference demand is independent of the model size and can be estimated before training, and note that smaller models of equivalent quality may in practice see more demand because of their lower latency, which the calculation does not price in; Gadre and colleagues make no such assumption, and say only that overtrained models have fewer parameters and thus incur less inference cost ([[Inference cost moves the compute-optimal allocation to smaller models trained longer]], [[gadre2024language]]).
+
+## Relation to other ideas
+
+The subject is the inference-side counterpart of [[Neural scaling laws]] and of the compute-optimal allocation that those laws give. The Chinchilla rule minimizes the loss at a fixed training budget; overtraining asks the opposite question — at a fixed quality and a fixed demand, what does the training budget cost over the whole lifetime — and the answer moves the allocation away from the rule's optimum, towards smaller models trained longer ([[Inference cost moves the compute-optimal allocation to smaller models trained longer]]). The two answers nearly coincide when inference usage is small relative to the pre-training tokens, and the shift away from the Chinchilla allocation grows with the demand: the source says that when inference usage is significantly less than the number of pre-training tokens, Chinchilla models are essentially compute-optimal.
+
+The regime sits between two neighbours the wiki already holds. [[Data-constrained scaling laws]] study what happens when the data runs out and the same tokens are repeated; overtraining studies the other end, where the data is abundant and the tokens are spent on a model that is already large enough to serve its demand. And the inference-side budget is the subject of [[Test-time compute scaling]], which spends compute after training on one problem; overtraining spends it before training, on the number of tokens that make the model cheaper to run on every problem.
+
+What is missing is a theory of why the exponent does not move. Both papers read the parallel power laws as an empirical fact and derive the reparameterization from the fitted Chinchilla form, not from a theory of overtraining; the source shows in an appendix that the conclusion survives unequal exponents, but no result the wiki holds explains the constancy itself. Nor does any result here say what happens past 10,000 tokens per parameter, or what overtraining does after fine-tuning: the two studies each leave the question open, and the wiki has no original result on it.
