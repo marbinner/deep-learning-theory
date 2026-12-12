@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence"
-authors: ["Daya Guo", "Qihao Zhu", "Dejian Yang", "Zhenda Xie", "Kai Dong", "Wentao Zhang", "Guanting Chen", "Xiao Bi", "Y. Wu", "Y. K. Li", "Fuli Luo", "Yingfei Xiong", "Wenfeng Liang"]
+authors: ["Daya Guo", "Qihao Zhu", "Dejian Yang", "Zhenda Xie", "Kai Dong", "Wentao Zhang", "Guanting Chen", "Xiao Bi", "Y. Wu", "Y.K. Li", "Fuli Luo", "Yingfei Xiong", "Wenfeng Liang"]
 year: 2024
 venue: "arXiv preprint"
 arxiv: "2401.14196"
