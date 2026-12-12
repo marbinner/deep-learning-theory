@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "Inverse scaling can become U-shaped"
-authors: [Jason Wei, Najoung Kim, Yi Tay, Quoc V. Le]
+authors: [Jason Wei, Najoung Kim, Yi Tay, Quoc Le]
 year: 2023
 venue: "Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP 2023), 15580–15591"
 arxiv: "2211.02011"
@@ -20,6 +20,7 @@ review: draft
 
 ## Limits
 
+- The authors list is the published record of the EMNLP 2023 proceedings this note cites: the ACL Anthology entry for DOI 10.18653/v1/2023.emnlp-main.963 gives the fourth author as "Quoc Le". The arXiv version, 2211.02011, writes "Quoc V. Le".
 - The paper does not experimentally investigate why U-shaped scaling occurs; the distractor-task account is a hypothesis (Section 2).
 - The four tasks that remain inverse scaling under the default evaluation setup are not solved by prompting: the paper notes that most downstream user interactions would not involve prompting with explicit demonstrations, so mitigating inverse scaling in a strict zero-shot setup remains open (Section 4).
 - The models are PaLM models only; the findings may not extend to other model families.
