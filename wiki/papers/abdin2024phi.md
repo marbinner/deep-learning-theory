@@ -151,3 +151,4 @@ review: draft
 - The report gives the depth, width, attention heads, key-value heads and feed-forward width of the released phi-3.5-MoE only in its configuration file, not in the text; the entry reads them there.
 - The report does not state the optimizer, the learning-rate schedule, the batch size, the training precision or the exact number of pretraining tokens of phi-3.5-MoE; those are left out of the entry, except the token count, which the model card gives.
 - The report's post-training description is for the phi-3 models generally; the model card gives the three stages of phi-3.5-MoE.
+- The model card of the released Phi-3-mini-4k-instruct weights is [[microsoft2024phi3mini]].
