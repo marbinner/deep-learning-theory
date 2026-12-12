@@ -1,6 +1,6 @@
 ---
 type: result
-summary: 'A generalized Hopfield network with exponential interaction $F(x) = \mathrm{e}^x$ stores $\exp(\alpha N)+1$ random binary patterns and corrects any pattern within $\varrho N$ flips of a stored pattern with probability tending to one.'
+summary: 'Stores $\exp(\alpha N)+1$ random binary patterns and, with probability tending to one, corrects a pattern drawn uniformly at random from within $\varrho N$ flips of a stored pattern, provided $\alpha < \mathcal{I}(1-2\varrho)/2$.'
 rigor: proved
 kind: theorem
 provenance: published
@@ -16,7 +16,7 @@ Let a generalized Hopfield network of $N$ binary neurons store $M = \exp(\alpha 
 
 $$\mathbb{P}\bigl( \exists \mu\, \exists i: T_i(\widetilde{\xi}^\mu) \ne \xi^\mu_i \bigr) \to 0$$
 
-as $N \to \infty$, provided $\alpha$ is chosen so that $\alpha < \frac{\mathcal{I}(1-2\varrho)}{2}$, where $\mathcal{I}(x) = \frac{1}{2}\bigl((1+x)\log(1+x) + (1-x)\log(1-x)\bigr)$. In particular, with probability converging to one every stored pattern is a fixed point of the dynamics, and any pattern within $\varrho N$ flips of a stored pattern is corrected back to it.
+as $N \to \infty$, provided $\alpha$ is chosen so that $\alpha < \frac{\mathcal{I}(1-2\varrho)}{2}$, where $\mathcal{I}(x) = \frac{1}{2}\bigl((1+x)\log(1+x) + (1-x)\log(1-x)\bigr)$. In particular, with probability converging to one every stored pattern is a fixed point of the dynamics (Remark 1.4 of the source), and a pattern drawn uniformly at random from within $\varrho N$ flips of a stored one is corrected back to it with probability tending to one.
 
 > [!notation]
 > - $N$ — the number of neurons of the generalized Hopfield network.
