@@ -10,11 +10,10 @@ about: ["[[Adaptive gradient methods]]"]
 uses: ["[[Adam]]"]
 assumes: ["[[Adam]]", "[[Finite-sum objective with a growth condition on the per-term gradients]]"]
 independent-of: [data, target, architecture, initialization]
-shows: ["[[Implicit bias]]"]
 review: draft
 ---
 
-[[zhang2022adamconverge]] prove that vanilla [[Adam]], with no modification of its update rules, converges when the objective is fixed before the hyperparameters, as in practice. The objective is a finite sum $f = \frac{1}{n}\sum_i f_i$ of terms with an $L$-Lipschitz gradient that is bounded below by $f_{\min}$, and the per-term gradients obey the growth condition
+[[zhang2022adamconverge]] prove that vanilla [[Adam]], with no modification of its update rules, converges when the objective is fixed before the hyperparameters, as in practice. The objective is a finite sum $f = \sum_i f_i$ of terms with an $L$-Lipschitz gradient that is bounded below by $f_{\min}$, and the per-term gradients obey the growth condition
 
 $$\sum_{i=0}^{n-1} \lVert \nabla f_i(x) \rVert^2 \le D_1 \lVert \nabla f(x) \rVert^2 + D_0 \qquad \text{for all } x,$$
 
@@ -35,7 +34,7 @@ For any $f(x)\in\mathcal{F}_{L,D_{0},D_{1}}^{n,f^{*}}(\mathbb{R}^{d})$, we assum
 
 ## Proof
 
-The source proves the theorem in its Section 3.1 and Section 5, with techniques that handle the momentum of Adam under any large $\beta_1$ regardless of the gradient magnitude; the paper notes that the divergence of [[reddi2018convergence]] does not contradict it, because those counterexamples change the number of terms of the finite sum with the hyperparameters, while this theorem fixes the function class first.
+The source proves the theorem in its Appendix G, with a proof roadmap in Appendix G.1 and informal proof ideas in Section 5. The paper notes that the divergence of [[reddi2018convergence]] does not contradict it, because those counterexamples change the number of terms of the finite sum with the hyperparameters, while this theorem fixes the function class first.
 
 ## Remarks
 

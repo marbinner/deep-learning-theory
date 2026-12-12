@@ -7,7 +7,7 @@ locator: "Assumptions 2.1 and 2.2"
 review: draft
 ---
 
-The objective is a finite sum $f = \frac{1}{n}\sum_{i=0}^{n-1} f_i$ of terms that each have an $L$-Lipschitz gradient, and the whole objective is bounded below by a finite constant $f_{\min}$. The per-term gradients and the gradient of the whole sum obey the growth condition
+The objective is a finite sum $f = \sum_{i=0}^{n-1} f_i$ of terms that each have an $L$-Lipschitz gradient, and the whole objective is bounded below by a finite constant $f_{\min}$. The per-term gradients and the gradient of the whole sum obey the growth condition
 
 $$\sum_{i=0}^{n-1} \lVert \nabla f_i(x) \rVert^2 \le D_1 \lVert \nabla f(x) \rVert^2 + D_0 \qquad \text{for all } x,$$
 
