@@ -29,7 +29,7 @@ and, when the reward is given once at the end of each output, the advantage of e
 
 $$\hat A_{i,t} = \frac{r_i - \bar r}{\hat \sigma_r},$$
 
-with $\bar r$ the mean and $\hat \sigma_r$ the standard deviation of the group's rewards. The objective is that of [[Proximal policy optimization|PPO]]: its clipped surrogate with the learned value function removed, less a KL penalty against the reference policy $\mathbb{P}_{\theta_{\text{ref}}}$, which is usually the instruction-tuned model that training starts from and which PPO penalizes in the reward instead.
+with $\bar r$ the mean and $\hat \sigma_r$ the standard deviation of the group's rewards. The objective keeps the clipped surrogate of [[Proximal policy optimization|PPO]] but replaces its learned value function with the group-relative baseline, and adds the KL divergence against the reference policy $\mathbb{P}_{\theta_{\text{ref}}}$ to the loss; PPO instead penalizes the KL in the reward, and the reference policy is usually the initial model that training starts from (Equations (2) and (3)).
 
 > [!notation]
 > - $q$ — a question: a prompt from the training set.
@@ -39,8 +39,8 @@ with $\bar r$ the mean and $\hat \sigma_r$ the standard deviation of the group's
 > - $r_i$ — the reward of the $i$-th output, given by the reward model.
 > - $\hat A_{i,t}$ — the group-relative advantage of token $t$ of output $i$.
 > - $\varepsilon$ — the half-width of the interval in which the ratio is clipped.
-> - $\beta$ — the coefficient of the KL penalty.
-> - $\mathcal{J}$ — the objective of the algorithm: the expected clipped surrogate less the KL penalty, which training maximizes.
+> - $\beta$ — the coefficient of the KL divergence between the trained policy and the reference policy.
+> - $\mathcal{J}$ — the objective of the algorithm: the expected clipped surrogate less the KL divergence, which training maximizes.
 > - $\operatorname{clip}(\rho_{i,t}, 1-\varepsilon, 1+\varepsilon)$ — the ratio brought into the interval $[1-\varepsilon, 1+\varepsilon]$: the lower end if it is below it, the upper end if it is above it, and the ratio otherwise.
 
 ```quote
@@ -51,5 +51,5 @@ As the value function employed in PPO is typically another model of comparable s
 
 - The source writes the policy as `π_θ`, the policy that sampled the group as `π_{θ_old}`, the reference policy as `π_ref`, the outputs as `o_i`, their tokens as `o_{i,t}`, the group size as `G`, the rewards as `r_i`, the advantage as `\hat{A}_{i,t}` and the clipping parameter as `ε`; this note writes the probability of a token under the policy as $\mathbb{P}_\theta(c_{i,t} \mid q, c_{i,<t})$, because $\pi$ is the wiki's circle constant, and writes an output as $c_i$ because $o$ is the wiki's order of growth.
 - The KL divergence is not computed exactly: the source estimates it per token by $\mathbb{P}_{\theta_{\text{ref}}} / \mathbb{P}_\theta - \log\left(\mathbb{P}_{\theta_{\text{ref}}} / \mathbb{P}_\theta\right) - 1$, which it says is guaranteed to be positive (Equation (4)).
-- With process supervision, a reward model scores each step of an output; the rewards of all steps of the group are normalized by their mean and standard deviation, and the advantage of a token is the sum of the normalized rewards of the steps that end at it or after it (Section 4.1.3).
+- With process supervision, a [[Process reward model]] scores each step of an output; the rewards of all steps of the group are normalized by their mean and standard deviation, and the advantage of a token is the sum of the normalized rewards of the steps that end at it or after it (Section 4.1.3).
 - In the experiments of the paper the policy is updated by a single step after each exploration stage, with 64 outputs sampled per question, a KL coefficient of 0.04, a learning rate of 1e-6, a maximum length of 1024 tokens and a batch size of 1024 (Section 4.2).
