@@ -40,6 +40,7 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[SM3]] (optimizer) — a memory-efficient adaptive method that keeps second moments over covers of the parameters.
 - [[Cautious optimizers]] (optimizer) — the update of an optimizer masked where its sign disagrees with the gradient.
 - [[MARS optimizer]] (optimizer) — variance reduction by scaled recursive gradient corrections on top of an adaptive method.
+- [[Schedule-free AdamW]] (optimizer) — an optimizer that replaces the learning-rate schedule by iterate averaging.
 
 ## Learning-rate schedules
 
@@ -56,6 +57,7 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[Polynomial decay]] (schedule) — the learning rate decayed as a power of the remaining fraction of training.
 - [[Cyclical learning rates]] (schedule) — the learning rate swept up and down between two bounds.
 - [[Reduce on plateau]] (schedule) — the learning rate divided when the validation loss stops improving.
+- [[SGDR]] (schedule) — stochastic gradient descent with warm restarts of a cosine schedule.
 
 ## Losses
 
@@ -76,3 +78,6 @@ Each entry below is a catalogue entry: one choice of how a network is trained, w
 - [[VICReg loss]] (loss) — variance, invariance and covariance terms on the embeddings of two views.
 - [[Sigmoid contrastive loss]] (loss) — the pairwise sigmoid loss of SigLIP for language-image pretraining.
 - [[Unlikelihood loss]] (loss) — a penalty on the probability of tokens that should not be generated.
+- [[Mean squared error]] (loss) — the average squared difference between prediction and target.
+- [[Dice loss]] (loss) — one minus the Dice overlap, for segmentation.
+- [[CTC loss]] (loss) — connectionist temporal classification for unaligned sequences.

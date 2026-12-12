@@ -26,6 +26,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Emergent capabilities]] — abilities that appear abruptly as scale grows, and the argument that some of this is an artefact of the metric.
 - [[Abrupt transitions in training]] — long plateaus followed by sudden drops in loss, as a capability switches on.
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
+- [[Emergence as a metric artifact]] — the argument that sharp emergence comes from discontinuous metrics.
 
 ## In-context learning
 
@@ -35,6 +36,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[In-context learning as Bayesian inference]] — in-context prediction as implicit posterior inference over the tasks seen in pretraining.
 - [[Induction heads]] — an attention circuit that completes repeated patterns, whose formation coincides with a jump in in-context ability.
 - [[In-context versus in-weights learning]] — properties of the training distribution decide whether a model learns from context or memorizes in its weights.
+- [[Many-shot in-context learning]] — in-context learning with hundreds or thousands of examples.
 
 ## Pretraining, transfer and language models
 
@@ -48,3 +50,4 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Compositional generalization]] — combining known parts in new ways, and where transformers fail at it.
 - [[Chain-of-thought expressivity]] — how emitting intermediate tokens enlarges the class of problems a fixed-depth transformer can solve.
 - [[Error accumulation in autoregressive generation]] — errors of next-token prediction compound over a long generation.
+- [[Overtraining small models]] — training past the compute-optimal point to lower the cost of inference.

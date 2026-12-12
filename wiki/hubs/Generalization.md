@@ -25,6 +25,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Information-theoretic generalization bounds]] — bounds in terms of the information the learned weights carry about the training set.
 - [[Empirical evaluation of generalization measures]] — large-scale tests of which proposed complexity measures actually predict generalization.
 - [[Nonparametric regression with deep networks]] — minimax rates of deep ReLU estimators for smooth and compositional targets.
+- [[Compression-based generalization bounds]] — bounds from compressing a trained network into fewer parameters.
 
 ## Implicit bias: what the algorithm selects
 
@@ -49,6 +50,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Kernel regression learning curves]] — closed-form predictions of test error from the kernel's spectrum and the target's alignment with it.
 - [[Differential privacy and memorization]] — what private training costs in accuracy, and what memorizing rare examples buys.
 - [[Influence functions and data attribution]] — tracing a prediction back to the training examples that caused it.
+- [[Multiple descent]] — test-error curves with more than one peak.
 
 ## Flatness and simplicity
 
@@ -67,6 +69,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Intrinsic dimension]] — the effective dimension of data, of representations, and of the subspace in which training needs to move.
 - [[Inductive bias of architectures]] — how convolution, attention and other design choices encode assumptions about data.
 - [[Memorization and the long tail]] — for long-tailed data, memorizing rare examples is necessary for the best generalization.
+- [[Long-tail memorization]] — why memorizing rare examples is needed for accuracy on long-tailed data.
 
 ## Beyond the training distribution
 
@@ -81,3 +84,4 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Learning with noisy labels]] — what networks learn when part of the labels are wrong, and when they memorize the wrong ones.
 - [[Extrapolation of neural networks]] — what a trained network computes outside the support of its training data.
 - [[Meta-learning theory]] — bounds for learning a learner from many related tasks.
+- [[Out-of-distribution generalization]] — performance under shift of the test distribution.

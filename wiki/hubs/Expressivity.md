@@ -39,6 +39,8 @@ Expressivity asks what a network *can* compute, leaving aside whether training f
 - [[Looped transformers]] — transformers that apply the same block repeatedly, and the algorithms they can express.
 - [[Approximation theory of convolutional networks]] — approximation rates of convolutional networks and the functions they represent efficiently.
 - [[Expressivity of mixture of experts]] — what sparsely gated mixtures of experts can represent that dense networks of the same compute cannot.
+- [[Circuit complexity of transformers]] — the classes of Boolean circuits that bound what transformers compute.
+- [[Turing completeness of transformers]] — the conditions under which transformers can simulate any computation.
 
 ## From representable to learnable
 
