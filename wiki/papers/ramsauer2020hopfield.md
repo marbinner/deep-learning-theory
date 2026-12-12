@@ -26,7 +26,7 @@ The stored patterns $x_1, \dots, x_N$ and their matrix $X$ are written with the 
 
 ## What this note holds
 
-The text is arXiv's rendering of 2008.02217; the venue on the note is not on the arXiv record, which carries no journal reference. It comes from the ICLR 2021 listing of the paper, `https://iclr.cc/virtual/2021/poster/2657`, which lists it as a 2021 poster; the year on the note is the arXiv year, 2020.
+The text is arXiv's rendering of 2008.02217; the venue on the note is not on the arXiv record, which carries no journal reference. It comes from the ICLR 2021 listing of the paper, `https://iclr.cc/virtual/2021/poster/2657`, which lists it as a 2021 poster; the year on the note is the arXiv year, 2020. The author list is the arXiv record's, which carries sixteen authors (including the immune-repertoire collaborators Pavlović, Sandve and Greiff, and Thomas Adler before Lukas Gruber); the published version lists thirteen authors in a different order.
 
 > [!notation]
 > - $N$ — the number of neurons of a network, and, in a modern Hopfield network, the number of stored patterns.
