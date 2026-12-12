@@ -12,7 +12,7 @@ about: ["[[Steering vectors]]"]
 review: draft
 ---
 
-[[Inference-time intervention]] raised the truthfulness of LLaMA models on TruthfulQA. On Alpaca, an instruction-tuned [[LLaMA]]-7B, the true*informative score rose from 32.5% to 65.1% and the true score from 32.7% to 66.6%; on Vicuna, the two rose from 51.5% to 74.0% and from 55.6% to 88.6%. On LLaMA-7B itself the true*informative score rose from 30.5% to 43.5% without few-shot prompting, and from 49.5% to 51.4% with it.
+[[Inference-time intervention]] raised the truthfulness of LLaMA models on TruthfulQA. On [[Alpaca 7B]], an instruction-tuned [[LLaMA]]-7B, the true*informative score rose from 32.5% to 65.1% and the true score from 32.7% to 66.6%; on Vicuna, the two rose from 51.5% to 74.0% and from 55.6% to 88.6%. On LLaMA-7B itself the true*informative score rose from 30.5% to 43.5% without few-shot prompting, and from 49.5% to 51.4% with it.
 
 The score as a function of the strength of the intervention follows an upside-down U: the paper reports this as a trade-off between truthfulness and helpfulness, and explains that it is trivial to attain a perfect truthfulness score by answering "I have no comment" (Figure 6(B)).
 
@@ -22,7 +22,7 @@ On an instruction-finetuned LLaMA called Alpaca, ITI improves its truthfulness f
 
 ## Method
 
-TruthfulQA is reorganised into 5,918 question-answer pairs with a binary truthfulness label. A linear probe is fitted to the activation of every attention head at the last token, and the heads are ranked by validation accuracy; the top heads are shifted along the mass-mean direction—the vector from the mean false to the mean truthful activation—by a strength times the standard deviation of the head's activation. The strength and the number of heads are chosen on held-out questions: the LLaMA-7B sweep uses 5% of the questions for training and 5% for validation, the Alpaca and Vicuna numbers use 2-fold cross-validation, and the LLaMA-7B numbers in Table 1 use 5% of TruthfulQA, for comparison with few-shot prompting. On Alpaca and Vicuna the intervention is fitted to each model's own activations.
+TruthfulQA is reorganised into 5,918 question-answer pairs with a binary truthfulness label. A linear probe is fitted to the activation of every attention head at the last token, and the heads are ranked by validation accuracy; the top heads are shifted along the mass-mean direction—the vector from the mean false to the mean truthful activation—by a strength times the standard deviation of the head's activation along that direction, estimated from the training and validation activations. The strength and the number of heads are chosen on held-out questions: the LLaMA-7B sweep uses 5% of the questions for training and 5% for validation, the Alpaca and Vicuna numbers use 2-fold cross-validation, and the LLaMA-7B numbers in Table 1 use 5% of TruthfulQA, for comparison with few-shot prompting. On Alpaca and Vicuna the paper finds the truthful directions from the QA-pair activations of each model itself and intervenes in them.
 
 ## Remarks
 
