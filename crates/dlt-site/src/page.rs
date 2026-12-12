@@ -138,10 +138,13 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
         .path
         .filter(|_| !cfg.base_url.is_empty())
         .map(|path| format!("{}{path}", cfg.base_url));
-    let markdown = note.map(|note| match note.kind {
-        NoteType::Home => format!("{pre}home.md"),
-        _ => format!("{pre}wiki/{}.md", note.slug),
-    });
+    let markdown = note
+        .map(|note| match note.kind {
+            NoteType::Home => format!("{pre}home.md"),
+            _ => format!("{pre}wiki/{}.md", note.slug),
+        })
+        // The pages of the site that have a Markdown file of their own.
+        .or_else(|| (page.path == Some("open/")).then(|| format!("{pre}open.md")));
     let pack = note
         .filter(|note| crate::pack::has_pack(note))
         .map(|note| format!("{pre}{}", crate::pack::path(note)));
