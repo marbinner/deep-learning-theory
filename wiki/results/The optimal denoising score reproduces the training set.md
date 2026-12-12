@@ -7,7 +7,7 @@ provenance: published
 source: "[[gu2025memorization]]"
 locator: "Section 1, Eq. (2), and Appendix A.1"
 assumes: ["[[Empirical distribution of a finite sample]]", "[[Denoising score matching]]", "[[Sufficient capacity of the score model]]", "[[Exact minimizer of the training objective]]"]
-independent-of: [initialization, regime]
+independent-of: [regime]
 architectures: ["[[Diffusion models]]"]
 shows: ["[[Memorization of the training set]]"]
 review: draft

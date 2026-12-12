@@ -33,7 +33,7 @@ The paper turns this case study into a measurement, and applies it to the Gemma 
 
 ## The smallest model that shows it
 
-The smallest setting in which the paper shows absorption has four features, each a unit vector, any two orthogonal, and four latents, so that a dictionary with one latent per feature exists. One feature is made a child of another: it fires only when its parent fires. With the features firing independently the autoencoder recovers each of them with one latent; with the hierarchy it learns the absorbing solution instead, in which the parent's latent does not fire on the child's cases and the child's latent carries the parent's direction ([[chanin2024absorption]], Section 3).
+The smallest trained toy model in which the paper shows absorption has four features, each a unit vector, any two orthogonal, and four latents, so that a dictionary with one latent per feature exists. One feature is made a child of another: it fires only when its parent fires. With the features firing independently the autoencoder recovers each of them with one latent; with the hierarchy it learns the absorbing solution instead, in which the parent's latent does not fire on the child's cases and the child's latent carries the parent's direction ([[chanin2024absorption]], Section 3).
 
 ![[A sparse autoencoder absorbs a hierarchical feature in a toy model]]
 
@@ -45,7 +45,7 @@ What the toy model does not show is that the learned weights are exactly the one
 
 ## Explanations
 
-The paper's explanation is the sparsity penalty. When a dense feature always co-occurs with a sparser one, a dictionary can represent the sparse feature's latent as carrying both directions and stop firing the dense feature's latent on those cases. That fires one latent instead of two, reconstructs the same activation, and lowers the sparsity loss, which is what the proposition in the previous section shows for the two-feature family ([[chanin2024absorption]], Section 3).
+The paper's explanation is the sparsity penalty. When a dense feature always co-occurs with a sparser one, a dictionary can represent the sparse feature's latent as carrying both directions and stop firing the dense feature's latent on those cases. That fires one latent instead of two, reconstructs the same activation, and lowers the sparsity loss, which is what the proposition in the previous section shows for the two-feature family ([[chanin2024absorption]], Appendix A.2).
 
 The same mechanism is offered for dictionaries without an $\ell_1$ penalty. In a batch TopK dictionary, where sparsity is a fixed number of active latents and there is no penalty term, the paper reports the same pattern and says that absorption increases sparsity, which allows better reconstruction at a given number of active latents ([[chanin2024absorption]], Appendix A.3).
 
@@ -53,17 +53,17 @@ The paper attributes absorption to the sparsity penalty together with the hierar
 
 ## How robust is it?
 
-The paper's abstract says its investigation suggests that varying SAE sizes or sparsity is insufficient to solve the issue ([[chanin2024absorption]], abstract). The rate is higher for wider and for sparser dictionaries, so neither direction of that trade-off removes it, and the paper reports absorption in dictionaries it trains itself, with an $\ell_1$ penalty on Qwen2 0.5B and Llama 3.2 1B and with a TopK constraint on Llama 3.2 1B (Section 5.3).
+The paper's abstract says its investigation suggests that varying SAE sizes or sparsity is insufficient to solve the issue ([[chanin2024absorption]], abstract). The rate is higher for wider and for sparser dictionaries, so neither direction of that trade-off removes it, and the paper reports absorption in dictionaries it trains itself, with an $\ell_1$ penalty on Qwen2 0.5B and [[Llama 3.2 1B]] and with a TopK constraint on Llama 3.2 1B (Section 5.3).
 
 The phenomenon is graded rather than all or nothing. With variance in the firing magnitudes of the parent and the child, the paper reports partial absorption, in which the parent's latent still fires when both features are active but weakly, and stops firing altogether when the magnitude of the parent falls below a threshold. With imperfect co-occurrence, in which the child fires without the parent five per cent of the time, the paper reports a weaker version of the same pattern ([[chanin2024absorption]], Appendix A.3).
 
-The measurement is deliberately conservative. It counts a token as absorbed only when one latent has the most negative ablation effect, leads the next latent by at least 1.0, and the feature's own latents do not fire at all, so it misses several latents that absorb together and features whose latents fire weakly, and the paper calls it an under-estimate of the true rate. It also cannot be applied past layer 17 of Gemma-2-2B, because the ablation on the subject token stops changing the model's answer once attention has moved the first-letter information to the prediction token ([[chanin2024absorption]], Section 5.3 and Appendix A.12).
+The measurement is deliberately conservative. It counts a token as absorbed only when one latent has the most negative ablation effect, has a cosine similarity with the LR probe above 0.025, leads the next latent by at least 1.0, and the feature's own latents do not fire at all, so it misses several latents that absorb together and features whose latents fire weakly, and the paper calls it an under-estimate of the true rate. It also cannot be applied past layer 17 of Gemma-2-2B, because the ablation on the subject token stops changing the model's answer once attention has moved the first-letter information to the prediction token ([[chanin2024absorption]], Section 5.3 and Appendix A.12).
 
 ## What is not understood
 
-The paper's criterion is qualitative: a dense feature that co-occurs with a sparser one can be absorbed into the sparser feature's latent. It gives no quantitative predictor, from the statistics of a feature or from the training of the dictionary, of which features will absorb, and its measurement finds the absorbing latent of a feature and how often it fires only after the dictionary is trained ([[chanin2024absorption]], Section 5.3 and the Conclusion).
+The paper's explanation is qualitative: a dense feature that co-occurs with a sparser one can be absorbed into the sparser feature's latent. It gives no quantitative predictor, from the statistics of a feature or from the training of the dictionary, of which features will absorb, and its measurement finds the absorbing latent of a feature only after the dictionary is trained ([[chanin2024absorption]], Section 5.3 and the Conclusion).
 
-Whether absorption matters for the uses of a dictionary is not measured on a downstream task. The paper says that it makes latents unreliable classifiers and that circuits described in terms of a sparse combination of latents will be harder to find, and it reports no experiment on a downstream circuit or classifier that measures the cost ([[chanin2024absorption]], Section 1 and the Conclusion).
+Whether absorption matters for the uses of a dictionary is not measured on a downstream task. The paper says that it suggests latents may be unreliable classifiers and that techniques which seek to describe circuits in terms of a sparse combination of latents will be more difficult, and it reports no experiment on a downstream circuit or classifier that measures the cost ([[chanin2024absorption]], Section 1 and the Conclusion).
 
 The paper's proposals for a remedy are directions for future work, not results. It names Meta-SAEs, attribution dictionary learning and structured sparsity such as the group lasso or hierarchical sparse coding as approaches that may solve or mitigate absorption, and says it is hopeful about the first, without reporting an experiment that removes absorption ([[chanin2024absorption]], Section 7).
 

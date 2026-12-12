@@ -19,4 +19,4 @@ review: draft
 
 ## Limits
 
-The convergence results are for a fixed behaviour policy in the operator analysis and for a tabular representation in the online case; the paper states no convergence guarantee for the deep networks it trains. Its experiments compare IMPALA and its off-policy correction with A3C, batched A2C, no correction, the ε-correction and one-step importance sampling; the Retrace algorithm is discussed in related work but is not compared. The multi-task Atari agent remains below the separately trained IMPALA experts (Section 5.3.2, Table 4).
+The convergence results are for a fixed behaviour policy in the operator analysis and for a tabular representation in the online case; the paper states no convergence guarantee for the deep networks it trains. Its experiments compare IMPALA and its off-policy correction with A3C, batched A2C, no correction, the ε-correction and one-step importance sampling; the [[Retrace]] algorithm is discussed in related work but is not compared. The multi-task Atari agent remains below the separately trained IMPALA experts (Section 5.3.2, Table 4).

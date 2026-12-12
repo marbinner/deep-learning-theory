@@ -22,6 +22,8 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[R2D2]] (rl-algorithm) — recurrent experience replay in distributed reinforcement learning.
 - [[Agent57]] (rl-algorithm) — the first agent above the human baseline on all 57 Atari games.
 - [[Retrace]] (rl-algorithm) — off-policy return estimation with truncated importance weights.
+- [[Dueling DQN]] (rl-algorithm) — separate streams for the state value and the advantages.
+- [[C51]] (rl-algorithm) — distributional reinforcement learning with a categorical return distribution.
 
 ## Policy gradient and actor-critic methods
 
@@ -57,6 +59,9 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[TD-MPC2]] (rl-algorithm) — temporal-difference learning for model-predictive control in a latent space.
 - [[PETS]] (rl-algorithm) — probabilistic ensembles with trajectory sampling for model-based control.
 - [[Model-based policy optimization]] (rl-algorithm) — MBPO: short model rollouts that augment the data of an off-policy learner.
+- [[Monte Carlo tree search]] (rl-algorithm) — planning by sampled rollouts in a search tree.
+- [[AlphaGo Zero]] (rl-algorithm) — AlphaGo learned from self-play alone, 2017.
+- [[Gumbel MuZero]] (rl-algorithm) — policy improvement by planning with Gumbel sampling.
 
 ## Reinforcement learning for language models
 
@@ -80,6 +85,10 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Self-taught reasoner]] (rl-algorithm) — STaR: fine-tuning on the model's own rationales that reach correct answers.
 - [[Process reward model]] (rl-algorithm) — a reward model that scores each step of a solution.
 - [[Best-of-N sampling]] (rl-algorithm) — the highest-scoring of N samples under a reward model.
+- [[Constitutional AI]] (rl-algorithm) — training a harmless assistant from AI feedback guided by a list of principles.
+- [[Outcome reward model]] (rl-algorithm) — a reward model that scores only the final answer.
+- [[Rejection sampling fine-tuning]] (rl-algorithm) — fine-tuning on the model's own samples that pass a check.
+- [[STaR]] (rl-algorithm) — the self-taught reasoner, which bootstraps reasoning from its own correct rationales.
 
 ## Environments
 
@@ -100,6 +109,9 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[ViZDoom]] (environment) — first-person shooter environments built on Doom.
 - [[DeepMind Lab]] (environment) — three-dimensional navigation and puzzle environments.
 - [[Hanabi Learning Environment]] (environment) — the cooperative card game as a benchmark of multi-agent reasoning.
+- [[Atari 100k]] (environment) — the Atari benchmark with 100,000 interaction steps.
+- [[BabyAI]] (environment) — grid worlds with instructions in a synthetic language.
+- [[D4RL]] (environment) — datasets for deep data-driven reinforcement learning.
 
 ## Offline reinforcement learning
 
@@ -108,6 +120,9 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[TD3-BC]] (rl-algorithm) — TD3 with a behaviour-cloning term, a minimal offline method.
 - [[Advantage-weighted regression]] (rl-algorithm) — policy learning by regression weighted by the exponentiated advantage.
 - [[Behavior cloning]] (rl-algorithm) — supervised learning of the actions in demonstrations.
+- [[AWAC]] (rl-algorithm) — advantage-weighted actor-critic for offline-to-online learning.
+- [[Trajectory Transformer]] (rl-algorithm) — offline reinforcement learning as sequence modeling with beam search.
+- [[Diffusion policy]] (rl-algorithm) — a policy that generates actions by denoising diffusion.
 
 ## Exploration
 
@@ -115,3 +130,9 @@ Each entry below is a catalogue entry: one algorithm or environment, with the pr
 - [[Intrinsic curiosity module]] (rl-algorithm) — an exploration bonus from the error of a learned forward model.
 - [[Never Give Up]] (rl-algorithm) — episodic and lifelong novelty combined into an exploration bonus.
 - [[Go-Explore]] (rl-algorithm) — exploration by returning to promising states and exploring from them.
+- [[Epsilon-greedy exploration]] (rl-algorithm) — acting at random with a small probability.
+- [[Upper confidence bound]] (rl-algorithm) — optimism in the face of uncertainty in bandits.
+- [[Thompson sampling]] (rl-algorithm) — acting by sampling from the posterior over models.
+- [[Count-based exploration]] (rl-algorithm) — bonuses that decrease with the visit count of a state.
+- [[Bootstrapped DQN]] (rl-algorithm) — deep exploration with an ensemble of value heads.
+- [[Noisy networks]] (rl-algorithm) — exploration by learned noise in the weights.

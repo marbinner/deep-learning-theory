@@ -34,6 +34,7 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[High-dimensional asymptotics]] — the proportional regime in which samples, dimensions and parameters grow together.
 - [[Gaussian equivalence]] — a non-linear feature map can be replaced by a matched Gaussian model without changing the asymptotic error.
 - [[Approximate message passing]] — iterative algorithms with exact asymptotic characterizations, used both as tools and as benchmarks.
+- [[Free probability and random matrices]] — the spectra of products and sums of random matrices in networks.
 
 ## Bayesian and description-length views
 
@@ -45,6 +46,7 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 
 - [[Statistical query framework]] — lower bounds for learners that see data only through noisy statistics, which include gradient methods.
 - [[Computational-statistical gaps]] — problems in which efficient algorithms need more samples than are information-theoretically necessary.
+- [[Statistical query lower bounds]] — the limits of learning by statistical queries, and what gradient methods cannot learn.
 
 ## Dynamics and geometry
 

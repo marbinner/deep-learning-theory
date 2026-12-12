@@ -2,7 +2,7 @@
 type: paper
 title: "Distilling the Knowledge in a Neural Network"
 authors: [Geoffrey E. Hinton, Oriol Vinyals, Jeff Dean]
-year: 2014
+year: 2015
 venue: "Deep Learning Workshop at NIPS 2014"
 arxiv: "1503.02531"
 summary: Introduces distillation, training a small model on the temperature-softened outputs of a large model or an ensemble, and reports that it transfers much of the ensemble's accuracy to a single model.
@@ -19,4 +19,4 @@ review: draft
 
 ## Limits
 
-The evidence is experimental and on two tasks. The paper gives no generalization bound and no convergence guarantee; it argues that soft targets carry more information per example and less variance in the gradient, and supports this with the experiments. The equivalence of distillation and logit matching is derived in the limit of high temperature, with the logits zero-meaned, and the paper says which of the two effects dominates at lower temperatures is an empirical question.
+The evidence is experimental and on two tasks. The paper gives no generalization bound and no convergence guarantee; it argues that soft targets carry more information per example and less variance in the gradient, and supports this with the experiments. The equivalence of distillation and logit matching is derived in the limit of high temperature, with the logits zero-meaned, and the paper says which of the two effects dominates at lower temperatures is an empirical question. The paper was presented at the Deep Learning Workshop at NIPS 2014; the arXiv posting of 9 March 2015 is the version read here.

@@ -5,8 +5,9 @@ rigor: empirical
 provenance: published
 source: "[[he2015delving]]"
 locator: "Section 2.2, Figures 2 and 3"
-assumes: ["[[ImageNet]]", "[[Rectified linear activation]]", "[[Stochastic gradient descent with momentum]]", "[[Cross-entropy loss]]", "[[Xavier initialization]]", "[[Rectifier initialization]]"]
+assumes: ["[[ImageNet]]", "[[Rectified linear activation]]", "[[Stochastic gradient descent with momentum]]", "[[Xavier initialization]]", "[[Rectifier initialization]]"]
 architectures: ["[[Convolutional networks]]"]
+unreported: [objective]
 review: draft
 ---
 
@@ -16,7 +17,7 @@ On ImageNet, with rectified convolutional networks trained from scratch by stoch
 - At 22 layers both initializations converge, and the rectifier initialization reduces the error earlier.
 - The 30-layer model that the rectifier initialization makes trainable reaches 38.56/16.59 top-1/top-5 error, worse than the 14-layer model of the same paper at 33.82/13.34, so the depth it makes trainable does not improve accuracy.
 
-The two initializations are the only thing varied: the data, the architecture, the optimizer and its hyperparameters are the same in the two runs of each comparison.
+The source gives one training procedure for its models and compares the two initializations within it (Section 3).
 
 ```quote
 Next, we compare the two methods on extremely deep models with up to 30 layers (27 conv and 3 fc). We add up to sixteen conv layers with 256 $2\times$2 filters in the model in Table 1. Figure 3 shows the convergence of the 30-layer model. Our initialization is able to make the extremely deep model converge. On the contrary, the "Xavier" method completely stalls the learning, and the gradients are diminishing as monitored in the experiments.
@@ -24,7 +25,7 @@ Next, we compare the two methods on extremely deep models with up to 30 layers (
 
 ## Method
 
-The networks are convolutional, with rectified linear units and no parametric rectifier, and are trained on the 1000-class ImageNet 2012 training set from a random initialization, without pretraining, under the cross-entropy loss of the softmax over the 1000 classes, which the source calls the logistic loss. Training follows the paper's procedure: stochastic gradient descent with momentum $0.9$, weight decay $0.0005$, mini-batches of $128$, dropout of $50\%$ in the first two fully connected layers, the learning rate switched from $10^{-2}$ to $10^{-3}$ to $10^{-4}$ when the error plateaus, and about $80$ epochs. The 30-layer model is the paper's small model with sixteen additional convolutional layers of $256$ filters of size $2 \times 2$; the source reports the top-1 error of $3{,}000$ random validation images on the centre crop for the 22-layer curve (Figure 2) and does not state the protocol of the 30-layer curve (Figure 3); the accuracies are top-1/top-5 error on the validation set.
+The networks are convolutional, with rectified linear units and no [[PReLU|parametric rectifier]], and are trained on the 1000-class ImageNet 2012 training set from a random initialization, without pretraining, under a softmax cross-entropy loss over the 1000 classes; the source does not name its loss function. Training follows the paper's procedure: stochastic gradient descent with momentum $0.9$, weight decay $0.0005$, mini-batches of $128$, dropout of $50\%$ in the first two fully connected layers, the learning rate switched from $10^{-2}$ to $10^{-3}$ to $10^{-4}$ when the error plateaus, and about $80$ epochs. The 30-layer model is the paper's small model with sixteen additional convolutional layers of $256$ filters of size $2 \times 2$; the source reports the top-1 error of $3{,}000$ random validation images on the centre crop for the 22-layer curve (Figure 2) and does not state the protocol of the 30-layer curve (Figure 3); the accuracies are top-1/top-5 error on the validation set.
 
 ## Remarks
 

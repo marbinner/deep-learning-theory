@@ -17,5 +17,5 @@ For any $y$, a sequence $\{\widehat{y}_{t}\}_{t=1}^{\infty}$ minimizes $\ell(.,y
 
 ## Remarks
 
-- The squared loss, the Huber loss and the truncated squared loss have a unique finite root; the logistic and exponential losses do not, for their infimum is attained only as the margin diverges.
-- With a unique finite root, the set of global minima of the empirical loss is the same for every loss in the family, so the algorithm, not the loss, selects among them.
+- The squared loss, the [[Huber loss]] and the truncated squared loss have a unique finite root; the logistic and exponential losses do not, for their infimum is attained only as the margin diverges.
+- For realizable data with more features than samples, the set of global minima of the empirical loss is the same for every loss in the family, so the algorithm, not the loss, selects among them.

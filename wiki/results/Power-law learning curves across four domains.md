@@ -13,7 +13,7 @@ review: draft
 In four domains, the validation loss of state-of-the-art models falls as a [[Power-law scaling of the test loss|power law]] in the number $n$ of training examples, over the two to three orders of magnitude that the training set can be sharded across. The measured exponents are:
 
 - **Neural machine translation**, an attention-based encoder–decoder trained on WMT'16 German–English: $\alpha \approx 0.128$ on the composite curve of the best model at each data size.
-- **Language models** on the Billion Word benchmark: $\alpha \approx 0.066$ for word models, both an LSTM and a recurrent highway network, and $\alpha \approx 0.094$ for character models with stochastic gradient descent and $0.095$ with Adam.
+- **Language models** on the [[One Billion Word Benchmark|Billion Word benchmark]]: $\alpha \approx 0.066$ for word models, both an LSTM and a recurrent highway network, and $\alpha \approx 0.094$ for character models with stochastic gradient descent and $0.095$ with Adam.
 - **Image classification**, ResNets on ImageNet: $\alpha \approx 0.309$ for top-1 error, $0.488$ for top-5 error and $0.35$ for cross-entropy.
 - **Speech recognition**, Deep Speech 2 and an attention model on 11,940 hours of labelled speech: $\alpha \approx 0.299$.
 

@@ -50,7 +50,7 @@ precision:
 multi-token-prediction:
 data: "A proprietary mix of publicly available information on the Internet as of July 2025, non-public data from third parties, data from data-labeling services and paid contractors, data from Claude users who opted in to training, and data generated internally at Anthropic."
 # Post-training
-post-training: "[[Reinforcement learning from human feedback]]"
+post-training: ["[[Reinforcement learning from human feedback]]", "[[Reinforcement learning from AI feedback]]"]
 reasoning-mode: switchable
 distilled-from:
 review: draft
@@ -66,5 +66,5 @@ In this system card, we introduce Claude Sonnet 4.5, a new hybrid reasoning larg
 
 - The card is a safety evaluation and discloses no architecture, parameter count, context length, training-token count or optimizer: the only context window it names is the 200k tokens of one agentic evaluation, and it does not say whether that is a limit of the model. The properties that would hold these numbers are left empty. It is not a technical report.
 - The card publishes no weights, licence or download and describes the model as deployed, so `open-weights` is `no` and `license` is left empty.
-- The post-training section of the card names reinforcement learning from human feedback and from AI feedback; the wiki has an entry for the first and none, written or planned, for the second, so `post-training` names only the first.
+- The post-training section of the card names reinforcement learning from human feedback and from AI feedback; the wiki has an entry for both now, so `post-training` links to both.
 - The card evaluates the model on questions that "contained text statements with images" (Section 9.2.4.2) and reports computer use among the model's strengths (Section 1), so the model is recorded as taking text and image inputs.
