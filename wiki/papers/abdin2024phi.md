@@ -140,6 +140,7 @@ review: draft
 
 ## What it shows
 
+- States that phi-2, the previous model trained on the same data recipe of filtered web and synthetic data, has 2.7 billion parameters (Section 1).
 - Introduces phi-3-mini, a 3.8-billion-parameter decoder-only Transformer trained on 3.3 trillion tokens, and the phi-3.5 series of phi-3.5-mini, phi-3.5-MoE and phi-3.5-Vision (Abstract; Section 2).
 - Describes phi-3.5-MoE as a mixture-of-experts model whose feed-forward blocks are 16 expert networks, each a separate GLU network, with top-2 routing: each token activates 2 of the 16 experts, giving 6.6 billion activated parameters and 42 billion total parameters; the router is trained with the SparseMixer approach, and the tokenizer has a vocabulary of 32,064 tokens (Section 2). The model card of the released weights is [[microsoft2024phi]].
 - Reports that phi-3.5-mini and phi-3.5-MoE incorporate more multilingual and long-text data during mid-training and use the long-rope method with a mixed context window to extend the context limit from 4K to 128K tokens (Section 4).
@@ -151,4 +152,5 @@ review: draft
 - The report gives the depth, width, attention heads, key-value heads and feed-forward width of the released phi-3.5-MoE only in its configuration file, not in the text; the entry reads them there.
 - The report does not state the optimizer, the learning-rate schedule, the batch size, the training precision or the exact number of pretraining tokens of phi-3.5-MoE; those are left out of the entry, except the token count, which the model card gives.
 - The report's post-training description is for the phi-3 models generally; the model card gives the three stages of phi-3.5-MoE.
+- The report gives only Phi-2's 2.7B size and data recipe; the announcement [[javaheripi2023phi]], the model card [[microsoft2023phi]] and the published configuration give its architecture, release date and licence.
 - The model card of the released Phi-3-mini-4k-instruct weights is [[microsoft2024phi3mini]].
