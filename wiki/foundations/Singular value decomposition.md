@@ -1,6 +1,7 @@
 ---
 type: foundation
 summary: The factorization of a real matrix into two orthogonal matrices and a diagonal matrix, which reads the matrix as a sum of rank-one terms ordered by the singular values.
+aliases: [SVD]
 home: "[[Foundations]]"
 prerequisites: []
 review: draft

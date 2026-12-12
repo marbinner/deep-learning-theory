@@ -9,6 +9,7 @@
 //! gives the same numbers on every machine.
 
 mod least_squares_limit;
+mod staircase_overfitting;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -64,7 +65,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 1] = [&least_squares_limit::EXPERIMENT];
+static EXPERIMENTS: [&Experiment; 2] = [&least_squares_limit::EXPERIMENT, &staircase_overfitting::EXPERIMENT];
 
 pub fn all() -> &'static [&'static Experiment] {
     &EXPERIMENTS

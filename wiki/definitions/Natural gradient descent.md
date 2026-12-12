@@ -2,6 +2,7 @@
 type: definition
 kind: procedure
 summary: Gradient descent with the gradient premultiplied by the inverse of the Fisher information matrix, so that the step is a steepest descent in the space of model distributions.
+aliases: [NGD]
 axis: algorithm
 source: "[[bottou2018optimization]]"
 locator: "Section 6.4, Equation (6.24)"

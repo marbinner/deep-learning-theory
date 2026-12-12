@@ -1,6 +1,7 @@
 ---
 type: foundation
 summary: "The basic iteration, its stability threshold and its convergence on smooth objectives."
+aliases: [GD]
 home:
   - "[[Foundations]]"
   - "[[Optimization]]"

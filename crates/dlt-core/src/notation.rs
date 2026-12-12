@@ -286,8 +286,12 @@ pub fn check(vault: &Vault, notation: &mut Notation, builds_on: &[Vec<usize>], f
         if note.kind == NoteType::Meta {
             continue;
         }
-        // Own declarations first; an inherited one with the same spelling is a clash.
+        // Own declarations first: they give a symbol its meaning in the note's own text, whatever
+        // the notes in reach say. Two notes in reach that give a symbol the note does not declare
+        // different meanings leave its text unclear, but only where the text uses the symbol:
+        // each embedded statement is shown with the meanings of its own reach.
         let mut scope: BTreeMap<String, usize> = BTreeMap::new();
+        let mut clashes: BTreeMap<String, (usize, usize)> = BTreeMap::new();
         for source in std::iter::once(idx).chain(builds_on[idx].iter().copied()) {
             for &entry in &notation.local[source] {
                 let declared = &notation.entries[entry];
@@ -295,21 +299,8 @@ pub fn check(vault: &Vault, notation: &mut Notation, builds_on: &[Vec<usize>], f
                     None => {
                         scope.insert(declared.key.clone(), entry);
                     }
-                    Some(&first) if notation.entries[first].meaning != declared.meaning => {
-                        let first = &notation.entries[first];
-                        diags.push(Diagnostic::warning(
-                            "notation-clash",
-                            &note.display_path,
-                            (first.note == idx).then_some(first.line),
-                            format!(
-                                "`${}$` has two meanings on this page: \"{}\" (from [[{}]]) and \"{}\" (from [[{}]]); rename one of them",
-                                declared.key,
-                                first.meaning,
-                                vault.notes[first.note].name,
-                                declared.meaning,
-                                vault.notes[declared.note].name
-                            ),
-                        ));
+                    Some(&first) if notation.entries[first].note != idx && notation.entries[first].meaning != declared.meaning => {
+                        clashes.entry(declared.key.clone()).or_insert((first, entry));
                     }
                     Some(_) => {}
                 }
@@ -343,6 +334,22 @@ pub fn check(vault: &Vault, notation: &mut Notation, builds_on: &[Vec<usize>], f
                 match notation.resolve(idx, &atom.key).filter(|_| atom.known) {
                     Some(entry) => {
                         notation.used_by[entry].insert(idx);
+                        if let Some((first, other)) = clashes.remove(&atom.key) {
+                            let (first, other) = (&notation.entries[first], &notation.entries[other]);
+                            diags.push(Diagnostic::warning(
+                                "notation-clash",
+                                &note.display_path,
+                                Some(formula.line),
+                                format!(
+                                    "`${}$` has two meanings here: \"{}\" (from [[{}]]) and \"{}\" (from [[{}]]); declare which this note means, or rename one of them",
+                                    atom.key,
+                                    first.meaning,
+                                    vault.notes[first.note].name,
+                                    other.meaning,
+                                    vault.notes[other.note].name
+                                ),
+                            ));
+                        }
                     }
                     None => {
                         if unknown.insert(atom.key.clone()) {

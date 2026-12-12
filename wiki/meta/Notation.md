@@ -43,7 +43,7 @@ Each entry is one line: the symbol as a formula, a long dash, and what it stands
 
 A declaration reaches further than its own note. A note may use, without declaring them again, the symbols declared by the statements it embeds and by the statements it depends on (`assumes`, `uses`, `proof-uses`, and the links in its statement), and by everything those depend on in turn. So a symbol is declared once, in the definition or assumption that introduces it, and the theorems and articles built on that note inherit it. The definition of a concept is therefore also where its symbols are fixed: to write about the concept, depend on its definition and use its letters.
 
-If two notes in reach of a page give the same symbol different meanings, the linter warns, and one of them should be renamed. Two notes that do not build on each other may declare the same symbol in the same words, as two results do that each call $\varepsilon$ the label noise.
+A note's own declarations come first: a symbol it declares has that meaning in its own text, whatever the notes in its reach say. If the text of a page uses a symbol that it does not declare and that two notes in its reach give different meanings, the reader cannot tell which is meant, and the linter warns: declare in the note which one it means, or rename one of them. An embedded statement is shown with the meanings of its own reach, so two statements that give a letter different meanings can stand on one page as long as the page's own text does not use the letter. Two notes that do not build on each other may declare the same symbol in the same words, as two results do that each call $\varepsilon$ the label noise.
 
 ## How a formula is read
 

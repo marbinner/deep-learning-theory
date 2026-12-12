@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: "The proposal that layers compress away input information irrelevant to the label, and the dispute over whether they do."
+aliases: [IB]
 home: "[[Feature learning]]"
 prerequisites: ["[[Information theory basics]]", "[[Multilayer perceptron]]"]
 frameworks: []

@@ -8,7 +8,7 @@ source: "[[xu2019whatchan]]"
 locator: "Theorem 3.6"
 assumes: ["[[Algorithm stability under perturbed inputs]]", "[[Sequential training with auxiliary labels]]", "[[Learned module functions are Lipschitz]]"]
 uses: ["[[Algorithmic alignment (definition)]]"]
-independent-of: [initialization]
+architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Algorithmic alignment]]"]
 review: draft
 ---
@@ -34,6 +34,7 @@ The source proves it in its Appendix D: it trains the modules one after another,
 
 ## Remarks
 
+- The theorem is stated for a network whose modules are MLPs in sequential order (Theorem 3.6: "Suppose $\mathcal{N}_{1},...,\mathcal{N}_{n}$ are network $\mathcal{N}$'s MLP modules in sequential order"), so the architecture it holds for is recorded as the [[Multilayer perceptron]], as in the note of Theorem 3.5; the source names no model system, and the statement determines a bound on the number of samples rather than naming a phenomenon, so it records no `shows`.
 - The theorem is a bound on the number of samples that suffices, in a setting the source itself calls simplifying: the modules are trained with auxiliary labels that are not available in practice, and the source leaves the sample complexity of end-to-end learning to future work (Section 3.2).
 - The conclusion reads $O(\varepsilon)$ and $O(\delta)$: the constants $L_0$, $L_1$ and the universe size go into them, so the statement says the sample complexity bound decreases with the alignment value $M$ at fixed error and failure probability, up to constants.
 - The theorem says nothing about which alignment a network has: [[Better alignment of an MLP module with a polynomial target grows with its degree]] computes the sample complexity of one kind of module, and the corollary below compares two architectures through it.

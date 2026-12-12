@@ -1,6 +1,7 @@
 ---
 type: framework
 summary: "A statistical-physics method that replaces the training of a high-dimensional model by a self-consistent stochastic process for a single unit, with the kernels that describe the model as averages over that process."
+aliases: [DMFT]
 home: "[[Frameworks]]"
 prerequisites: ["[[Neural tangent kernel]]", "[[Gaussian process]]"]
 frameworks: ["[[Statistical mechanics of learning]]"]

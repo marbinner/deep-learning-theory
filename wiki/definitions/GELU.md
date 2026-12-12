@@ -10,6 +10,7 @@ positively-homogeneous: no
 polynomial: no
 gated: no
 summary: "The Gaussian error linear unit, the activation that multiplies its input by the standard normal cumulative distribution function."
+aliases: [Gaussian error linear unit]
 axis: architecture
 source: "[[hendrycks2016gaussian]]"
 locator: "Section 2"

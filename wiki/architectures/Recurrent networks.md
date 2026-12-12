@@ -1,6 +1,7 @@
 ---
 type: architecture
 summary: "Theory specific to networks that reuse their weights across time."
+aliases: [RNN, Recurrent neural networks]
 home: "[[Architectures]]"
 prerequisites: []
 review: draft

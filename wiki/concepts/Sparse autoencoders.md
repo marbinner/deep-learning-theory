@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: Learning an overcomplete dictionary of sparsely active directions from a model's activations, so that each activation is reconstructed from few of them.
+aliases: [SAE]
 home: "[[Interpretability]]"
 prerequisites: ["[[Superposition]]", "[[Linear representation hypothesis]]"]
 frameworks: []

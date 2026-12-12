@@ -227,15 +227,15 @@ review: draft
 
 ## What it shows
 
-- Gemma 3 is a family of decoder-only transformer language models of 1B, 4B, 12B and 27B parameters, most of them taking images through a 400M SigLIP vision encoder that turns each image into 256 tokens (Sections 1 and 2.1, Table 1).
-- The architecture interleaves five local sliding-window attention layers of span 1024 with one global attention layer, uses grouped-query attention, RMSNorm with pre- and post-norm, and QK-norm in place of the soft-capping of Gemma 2 (Sections 1 and 2).
+- Gemma 3 is a family of decoder-only transformer language models of 1B, 4B, [[Gemma 3 12B|12B]] and 27B parameters, most of them taking images through a 400M SigLIP vision encoder that turns each image into 256 tokens (Sections 1 and 2.1, Table 1).
+- The architecture interleaves five local sliding-window attention layers of span 1024 with one global attention layer, uses grouped-query attention, RMSNorm with pre- and post-norm, and QK-norm in place of the soft-capping of Gemma 2 (Section 2).
 - Context length is 128K tokens for the 4B, 12B and 27B models, obtained by rescaling RoPE with a factor of 8, with a rotary base frequency of 1M on the global layers and 10k on the local ones (Sections 2 and 5.3).
 - The 27B model is pre-trained on 14T tokens, with knowledge distillation from a teacher (Sections 2.2 and 5.4).
 - Instruction tuning combines knowledge distillation from a large instruction-tuned teacher with a reinforcement-learning phase built on BOND, WARM and WARP, and supervised fine-tuning and RLHF are also used for safety (Sections 3 and 7.2).
 
 ## Limits
 
-- The report gives no optimizer, learning-rate schedule, batch size or training precision. It gives no exact parameter count for the whole model, only the split of Table 1, which for the 4B model counts 417M vision-encoder, 675M embedding and 3,209M non-embedding parameters.
+- The report gives no optimizer, learning-rate schedule, batch size or training precision, and no exact parameter count for the whole model; those numbers are not in it.
 - It gives the vocabulary as 256k entries in Section 2 and as 262k in Section 2.2; the configuration file of the released weights has 262,208.
 - The arXiv record lists the author Dmitry Lepikhin as two entries, `Dmitry` and `Lepikhin`, and the note keeps them so that its list is the record's.
 - The evaluation is run by the developers in their own setting, and the report says it does not compare directly with external models that report their own settings (Section 4.2).

@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: "Networks defined by the fixed point of one layer, an infinitely deep network with tied weights."
+aliases: [DEQ]
 home: "[[Architectures]]"
 prerequisites: ["[[Backpropagation]]", "[[Recurrent networks]]"]
 frameworks: []
