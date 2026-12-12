@@ -21,6 +21,6 @@ We follow the data collection method used by Natural Questions (NQ) Kwiatkowski 
 
 ## Remarks
 
-- The paper writes its total as 16k: 13k questions gathered by its pipeline and 3k yes/no questions from the Natural Questions training set (Section 3.1). It gives the three splits as 9.4k, 3.2k and 3.2k, which sum to 15.8k; the entry uses the paper's own total of 16,000.
+- The paper writes its total as 16k: 13k questions gathered by its pipeline and 3k yes/no questions from the [[Natural Questions]] training set (Section 3.1). It gives the three splits as 9.4k, 3.2k and 3.2k, which sum to 15.8k; the entry uses the paper's own total of 16,000.
 - An answer is singly annotated, and on 110 randomly chosen examples the annotations agreed with labels that three of the authors settled by discussion in 90% of cases (Section 3.3).
 - The paper reports results for a recurrent model, ELMo, OpenAI GPT and BERT, each fine-tuned on the training set, and its best model pre-trains BERTL on MultiNLI and then fine-tunes it on BoolQ (Sections 4, 5.2 and 5.5).
