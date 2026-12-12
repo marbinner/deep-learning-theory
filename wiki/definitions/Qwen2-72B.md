@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Alibaba's Qwen team's 72-billion-parameter dense decoder-only language model of May 2024, released with open weights and pretrained on 7 trillion tokens."
 axis: architecture
-source: "[[qwen2024yang]]"
+source: "[[yang2024qwen2]]"
 locator: "Section 2.2.1; Table 1; Sections 3.1 and 3.2"
 # Release
 developer: "Qwen Team, Alibaba Group"
