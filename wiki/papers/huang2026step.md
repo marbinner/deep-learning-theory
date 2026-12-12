@@ -235,7 +235,7 @@ The technical report of Step 3.5 Flash, StepFun's open-weight sparse mixture-of-
 - It attaches three multi-token-prediction heads, each a sliding-window attention layer and a dense feed-forward block; the three add 0.81B parameters in all, Table 6 counts 198B in total with them, and they predict the tokens at offsets 1, 2 and 3 beyond the next token (Section 2.2).
 - It is pretrained on approximately 17.6T tokens at 4k to 32k context with the Muon optimizer, weight decay 0.1, a linear warm-up and cosine decay, and mid-trained on 750B tokens at 32k to 128k context with the Muon optimizer and a learning rate warmed up over the first 3% of iterations, held constant in Mid-training Stage 1 and decayed to $7.3\times 10^{-6}$ in Stage 2 (Sections 4.2.2 and 4.2.3).
 - Its post-training starts from a unified supervised fine-tuning model, builds domain-specific expert models by reinforcement learning, distils them into one generalist by rejection sampling, and scales reinforcement learning with MIS-PO, which filters tokens and trajectories whose probability ratio falls outside a trust region instead of weighting them continuously (Sections 5.1 and 5.2).
-- On the benchmarks the report lists, it reaches 85.4% on IMO-AnswerBench, 86.4% on LiveCodeBench-v6, 88.2% on tau-squared-Bench, 69.0% on BrowseComp with context management and 51.0% on Terminal-Bench 2.0 (Section 6).
+- On the benchmarks the report lists, it reaches 85.4% on IMO-AnswerBench, 86.4% on LiveCodeBench-v6, 88.2% on tau-squared-Bench, 69.0% on [[BrowseComp]] with context management and 51.0% on Terminal-Bench 2.0 (Section 6).
 
 ## Limits
 
