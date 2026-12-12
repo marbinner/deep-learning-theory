@@ -15,6 +15,7 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Simplicity bias]] — networks prefer simple functions, both at initialization and under training.
 - [[Adversarial examples]] — imperceptible changes to an input that flip the prediction, and the competing explanations for them.
 - [[Shortcut learning]] — networks rely on easy, spurious features that fail when the distribution shifts.
+- [[Memorization of training data]] — language models that reproduce training text verbatim.
 
 ## Training
 
@@ -56,3 +57,4 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Lost in the middle]] — models that use information at the start and end of a long context better than in the middle.
 - [[Reward hacking]] — policies that exploit flaws of the reward instead of doing the task.
 - [[Emergent misalignment]] — narrow fine-tuning on insecure code that produces broadly misaligned behaviour.
+- [[Sycophancy]] — models that tell users what they appear to want to hear.

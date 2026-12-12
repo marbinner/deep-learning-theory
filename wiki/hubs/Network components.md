@@ -51,6 +51,8 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Normalized Transformer]] (normalization) — the nGPT design, in which every vector of the residual stream and the weights lie on the unit sphere.
 - [[Weight standardization]] (normalization) — standardizes each convolutional filter to zero mean and unit variance.
 - [[Peri-LN]] (normalization) — normalization of both the input and the output of each sublayer.
+- [[QK normalization]] (normalization) — normalizing queries and keys before attention, against growing attention logits.
+- [[Peri-layer normalization]] (normalization) — normalization around each sublayer, both of its input and of its output.
 
 ## Initialization
 
@@ -64,6 +66,7 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[T-Fixup]] (initialization) — an initialization that trains transformers without warmup or layer normalization.
 - [[LSUV initialization]] (initialization) — layer-sequential unit-variance initialization: orthogonal weights rescaled layer by layer on a batch of data.
 - [[Identity initialization]] (initialization) — recurrent weights started at the identity, as in the IRNN.
+- [[Mimetic initialization]] (initialization) — initializing attention weights to mimic the structure of trained ones.
 
 ## Positional encodings
 
@@ -81,6 +84,7 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[FIRE positional encoding]] (positional-encoding) — functional interpolation of relative positions by a learned function of the normalized distance.
 - [[Contextual position encoding]] (positional-encoding) — CoPE: positions counted by gates that depend on the context.
 - [[Kerple]] (positional-encoding) — a kernelized relative positional embedding for length extrapolation.
+- [[NTK-aware scaling]] (positional-encoding) — rescaling the base of rotary embeddings to extend the context.
 
 ## Token mixers
 
@@ -123,6 +127,12 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Gated attention]] (token-mixer) — the output of softmax attention multiplied by a sigmoid gate of the input, as in Qwen3-Next.
 - [[Sigmoid attention]] (token-mixer) — attention whose weights are sigmoids of the logits instead of a softmax.
 - [[Forgetting Transformer]] (token-mixer) — softmax attention with a forget gate that down-weights the logits of earlier tokens.
+- [[LSH attention]] (token-mixer) — the locality-sensitive hashing attention of the Reformer.
+- [[FlashAttention]] (token-mixer) — exact attention computed in tiles to reduce memory traffic.
+- [[Selective state space model]] (token-mixer) — the input-dependent state space layer of Mamba.
+- [[RWKV time mixing]] (token-mixer) — the recurrent token mixing of RWKV.
+- [[mLSTM]] (token-mixer) — the matrix-memory LSTM cell of xLSTM.
+- [[Stick-breaking attention]] (token-mixer) — attention weights from a stick-breaking process instead of a softmax.
 
 ## Residual connections
 
@@ -152,6 +162,9 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[Mixture of depths]] (routing) — a router that lets each token skip a block, so that compute varies across tokens.
 - [[ReLU routing]] (routing) — ReMoE: experts gated by a rectifier with an adaptive sparsity penalty instead of top-k.
 - [[Top-k softmax routing]] (routing) — each token sent to the k experts with the largest router probabilities, the routing of most mixture-of-experts language models.
+- [[Top-k gating]] (routing) — each token is sent to the k experts with the largest router scores.
+- [[Soft MoE]] (routing) — experts that process weighted mixtures of all tokens.
+- [[Shared experts]] (routing) — experts that every token uses in addition to the routed ones.
 
 ## Regularizers
 
@@ -170,3 +183,7 @@ Each entry below is a catalogue entry: one design choice, with the properties th
 - [[AutoAugment]] (regularizer) — a data augmentation policy found by search.
 - [[RandAugment]] (regularizer) — data augmentation by a fixed number of random transformations of a single magnitude.
 - [[Gradient penalty]] (regularizer) — a penalty on the norm of the gradient of the output with respect to the input.
+- [[R-Drop]] (regularizer) — a consistency penalty between two dropout passes of the same input.
+- [[Manifold mixup]] (regularizer) — mixup of hidden representations.
+- [[Max-norm constraint]] (regularizer) — bounding the norm of each unit's incoming weights.
+- [[Jacobian regularization]] (regularizer) — penalizing the norm of the input-output Jacobian.

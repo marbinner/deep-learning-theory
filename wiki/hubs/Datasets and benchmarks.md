@@ -31,6 +31,15 @@ Each entry below is a catalogue entry: one dataset or benchmark, with its size, 
 - [[DataComp]] (dataset) — a benchmark of dataset design for image-text pretraining.
 - [[ImageNet-C]] (dataset) — ImageNet with common corruptions, a benchmark of robustness.
 - [[ImageNet-R]] (dataset) — renditions of ImageNet classes, a benchmark of distribution shift.
+- [[Pascal VOC]] (dataset) — the visual object classes challenge dataset.
+- [[LAION-400M]] (dataset) — 400 million image-text pairs, the first open LAION dataset.
+- [[YFCC100M]] (dataset) — a hundred million Flickr images and videos.
+- [[iNaturalist]] (dataset) — species images with a long-tailed class distribution.
+- [[ImageNet-A]] (dataset) — natural adversarial examples for ImageNet classifiers.
+- [[ImageNet-V2]] (dataset) — a new test set for ImageNet collected by the original procedure.
+- [[ObjectNet]] (dataset) — objects photographed in unusual poses and contexts.
+- [[Waterbirds]] (dataset) — birds on backgrounds that correlate with their label, for spurious correlations.
+- [[Colored MNIST]] (dataset) — MNIST with colour correlated with the label, for out-of-distribution generalization.
 
 ## Text datasets
 
@@ -61,6 +70,10 @@ Each entry below is a catalogue entry: one dataset or benchmark, with its size, 
 - [[WMT14 English-German]] (dataset) — the translation benchmark of the original transformer.
 - [[One Billion Word Benchmark]] (dataset) — a language modelling benchmark of news text.
 - [[enwik8]] (dataset) — the first hundred million bytes of English Wikipedia, a benchmark of compression.
+- [[RefinedWeb]] (dataset) — web data filtered and deduplicated for Falcon.
+- [[DCLM-Baseline]] (dataset) — the filtered pool of the DataComp for Language Models benchmark.
+- [[UltraChat]] (dataset) — multi-turn dialogues generated between two models.
+- [[OpenAssistant Conversations]] (dataset) — crowd-sourced assistant conversations with quality ratings.
 
 ## Benchmarks of knowledge and language
 
@@ -94,6 +107,12 @@ Each entry below is a catalogue entry: one dataset or benchmark, with its size, 
 - [[MMMU]] (benchmark) — multi-discipline multimodal understanding at college level.
 - [[AlpacaEval]] (benchmark) — instruction following judged automatically against a reference model.
 - [[Arena-Hard]] (benchmark) — hard prompts from Chatbot Arena with an automatic judge.
+- [[SQuAD 2.0]] (benchmark) — SQuAD with unanswerable questions.
+- [[AGIEval]] (benchmark) — questions from human admission and qualification exams.
+- [[C-Eval]] (benchmark) — a Chinese evaluation suite across disciplines.
+- [[VQAv2]] (benchmark) — visual question answering with balanced answers.
+- [[HotpotQA]] (benchmark) — multi-hop question answering over Wikipedia.
+- [[BBQ]] (benchmark) — a bias benchmark for question answering.
 
 ## Benchmarks of mathematics and code
 
@@ -113,6 +132,14 @@ Each entry below is a catalogue entry: one dataset or benchmark, with its size, 
 - [[OlympiadBench]] (benchmark) — olympiad-level problems in mathematics and physics.
 - [[MathVista]] (benchmark) — mathematical reasoning in visual contexts.
 - [[Aider Polyglot]] (benchmark) — code-editing exercises in six programming languages.
+- [[MiniF2F]] (benchmark) — formal olympiad-level problems for theorem provers.
+- [[BigCodeBench]] (benchmark) — programming tasks that call many libraries.
+- [[DS-1000]] (benchmark) — data science problems in Python libraries.
+- [[Omni-MATH]] (benchmark) — olympiad-level mathematics problems across domains.
+- [[PutnamBench]] (benchmark) — Putnam competition problems formalized for theorem provers.
+- [[ProofNet]] (benchmark) — undergraduate mathematics formalized in Lean.
+- [[MultiPL-E]] (benchmark) — HumanEval and MBPP translated into many programming languages.
+- [[Spider]] (benchmark) — complex cross-domain text-to-SQL.
 
 ## Benchmarks of reasoning, agents and long context
 
@@ -131,3 +158,10 @@ Each entry below is a catalogue entry: one dataset or benchmark, with its size, 
 - [[tau-bench]] (benchmark) — tool-agent-user interaction in customer-service domains.
 - [[Berkeley Function Calling Leaderboard]] (benchmark) — the accuracy of function calling.
 - [[MLE-bench]] (benchmark) — machine learning engineering tasks from Kaggle competitions.
+- [[SCROLLS]] (benchmark) — standardized comparison over long language sequences.
+- [[AgentBench]] (benchmark) — language models evaluated as agents in eight environments.
+- [[BrowseComp]] (benchmark) — hard-to-find information that browsing agents must locate.
+- [[MuSR]] (benchmark) — multistep soft reasoning in narratives.
+- [[bAbI]] (benchmark) — twenty toy question-answering tasks of reasoning.
+- [[CLRS benchmark]] (benchmark) — classical algorithms as tasks for neural algorithmic reasoning.
+- [[PlanBench]] (benchmark) — planning and reasoning about change.
