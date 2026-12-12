@@ -15,4 +15,4 @@ The connection between localization (identifying components of a model responsib
 
 ## Remarks
 
-The source finds that the property does not hold for ROME, MEMIT or constrained fine-tuning on GPT-J: the tracing effect explains 0.1% of the variance in edit success once the edit layer is known, while the layer explains 94.7%. It says that causal tracing may still answer where information is carried in the forward pass, which is a different question.
+The source finds that the property does not hold for ROME on [[GPT-J-6B|GPT-J]]: the tracing effect explains 0.1% of the variance in rewrite score once the edit layer is known, while the layer alone explains 94.7% (Table 1). Across ROME, MEMIT and constrained fine-tuning, tracing effects add at most 3.2% of the variance over the edit layer, whose coefficient of determination averages 58.5% (Section 5.3). It says that causal tracing may still answer where information is carried in the forward pass, which is a different question.
