@@ -81,6 +81,7 @@ impl Fixture {
             vault: "wiki".to_string(),
             nav,
             doi: None,
+            indexnow: None,
             root: self.dir.clone(),
             file: "site.yaml".to_string(),
         };

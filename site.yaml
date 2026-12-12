@@ -4,6 +4,9 @@ tagline: An open reference on why neural networks work, written to be read by pe
 # The front page in the tab of a browser and in a search engine's list.
 home_title: "Deep Learning Theory Wiki: an open reference"
 base_url: https://dltheory.wiki/
+# The key by which the deploy tells search engines that take IndexNow which pages changed. It is
+# public: the site serves it as <key>.txt.
+indexnow: d3a1efb9a886a5631793a034e7ef35dc
 repo_url: https://github.com/marbinner/deep-learning-theory
 branch: main
 vault: wiki

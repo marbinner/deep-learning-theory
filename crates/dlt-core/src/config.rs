@@ -32,6 +32,12 @@ pub struct Config {
     /// version. A citation of a page carries it beside the version that was read.
     #[serde(default)]
     pub doi: Option<String>,
+    /// The key by which the site tells search engines that take IndexNow (Bing, Yandex, Seznam,
+    /// Naver) which pages changed. The build serves it as `<key>.txt` at the root, where they
+    /// look for it, and the workflow that deploys the site sends them the changed pages with it.
+    /// It is public by design.
+    #[serde(default)]
+    pub indexnow: Option<String>,
 
     /// Directory that holds the configuration file.
     #[serde(skip)]

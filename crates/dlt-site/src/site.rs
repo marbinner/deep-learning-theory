@@ -246,6 +246,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("feed.xml", feed(cfg, vault, history).as_bytes())?;
     write("sitemap.xml", sitemap(cfg, vault, history).as_bytes())?;
     write("robots.txt", robots(cfg).as_bytes())?;
+    // A search engine that takes IndexNow fetches this file to see that the key is the site's.
+    if let Some(key) = cfg.indexnow.as_deref().filter(|key| is_indexnow_key(key)) {
+        write(&format!("{key}.txt"), key.as_bytes())?;
+    }
     Ok(())
 }
 
@@ -556,6 +560,11 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     }
     out.push_str("</urlset>\n");
     out
+}
+
+/// A key as IndexNow wants it: 8 to 128 letters, digits and hyphens.
+fn is_indexnow_key(key: &str) -> bool {
+    (8..=128).contains(&key.len()) && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
 /// What a crawler may fetch, and where the sitemap is. A crawler reads this file at the root of

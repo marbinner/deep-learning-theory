@@ -29,11 +29,38 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - uses: actions/configure-pages@v6
+      - name: Keep the sitemap of the site as it is now
+        # What changed is what the sitemap of this build dates differently, or newly names.
+        run: |
+          curl -sf --max-time 60 "$(sed -n 's/^base_url: *//p' site.yaml)sitemap.xml" -o previous-sitemap.xml || true
       - name: Build the site
         run: cargo run --locked --release -- build --out dist
+      - name: List the pages that changed
+        run: |
+          python3 - <<'PY'
+          import re
+          def pages(path):
+              try:
+                  text = open(path, encoding="utf-8").read()
+              except OSError:
+                  return {}
+              return dict(re.findall(r"<loc>([^<]*)</loc>(?:<lastmod>([^<]*)</lastmod>)?", text))
+          before, after = pages("previous-sitemap.xml"), pages("dist/sitemap.xml")
+          changed = [url for url, when in after.items() if before.get(url) != when]
+          open("changed-pages.txt", "w").write("".join(url + "\n" for url in changed))
+          print(f"{len(changed)} of {len(after)} pages are new or changed")
+          PY
+          sed -n 's/^indexnow: *//p' site.yaml > indexnow-key.txt
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: changed-pages
+          path: |
+            changed-pages.txt
+            indexnow-key.txt
+          retention-days: 1
 
   deploy:
     needs: build
@@ -44,3 +71,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Search engines that take IndexNow (Bing, Yandex, Seznam, Naver) learn at once which pages
+  # changed, instead of when they next read the sitemap. Google does not take it and reads the
+  # sitemap. A failure here is reported and does not fail the deployment.
+  notify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: changed-pages
+      - name: Send the changed pages to IndexNow
+        continue-on-error: true
+        run: |
+          key=$(cat indexnow-key.txt)
+          [ -n "$key" ] && [ -s changed-pages.txt ] || { echo "nothing to send"; exit 0; }
+          python3 - "$key" <<'PY'
+          import json, sys, urllib.parse, urllib.request
+          key = sys.argv[1]
+          urls = [line.strip() for line in open("changed-pages.txt") if line.strip()]
+          host = urllib.parse.urlparse(urls[0]).netloc
+          # At most 10,000 addresses in one request.
+          for start in range(0, len(urls), 10000):
+              body = json.dumps({"host": host, "key": key, "keyLocation": f"https://{host}/{key}.txt", "urlList": urls[start:start + 10000]}).encode()
+              request = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as answer:
+                      print(f"IndexNow took {len(urls[start:start + 10000])} pages: HTTP {answer.status}")
+              except urllib.error.HTTPError as error:
+                  print(f"::warning::IndexNow answered HTTP {error.code}: {error.read()[:300]!r}")
+          PY
