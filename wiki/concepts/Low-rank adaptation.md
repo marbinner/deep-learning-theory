@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: Fine-tuning that freezes a pretrained model and trains only a low-rank update to its weight matrices, what such an update can represent, and how its two factors train.
+aliases: [LoRA]
 home: "[[Scale and emergence]]"
 prerequisites: ["[[Transformers]]", "[[Intrinsic dimension]]"]
 frameworks: []

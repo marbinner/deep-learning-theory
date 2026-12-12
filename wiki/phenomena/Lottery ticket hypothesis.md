@@ -1,6 +1,7 @@
 ---
 type: phenomenon
 summary: "Dense networks contain sparse subnetworks that train to full accuracy from their original initialization."
+aliases: [LTH]
 home:
   - "[[Feature learning]]"
   - "[[Phenomena]]"

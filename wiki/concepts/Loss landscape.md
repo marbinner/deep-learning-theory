@@ -1,6 +1,7 @@
 ---
 type: concept
 summary: "The geometry of the training objective as a function of the weights."
+aliases: [Loss surface]
 home: "[[Optimization]]"
 prerequisites: []
 frameworks: []

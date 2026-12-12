@@ -1,6 +1,7 @@
 ---
 type: architecture
 summary: "A generative model of data with a continuous latent variable per datapoint, trained by maximizing the evidence lower bound with a neural-network recognition model."
+aliases: [VAE]
 home: "[[Architectures]]"
 prerequisites: []
 review: draft

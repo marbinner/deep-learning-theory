@@ -1,6 +1,7 @@
 ---
 type: framework
 summary: "The kernel that governs gradient descent on a network in the infinite-width, lazy limit."
+aliases: [NTK]
 home:
   - "[[Frameworks]]"
   - "[[Training dynamics]]"
