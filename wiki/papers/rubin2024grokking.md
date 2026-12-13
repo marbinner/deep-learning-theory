@@ -3,7 +3,7 @@ type: paper
 title: "Grokking as a First Order Phase Transition in Two Layer Networks"
 authors: [Noa Rubin, Inbar Seroussi, Zohar Ringel]
 year: 2024
-venue: "International Conference on Learning Representations (ICLR) 2024"
+venue: "International Conference on Learning Representations (ICLR) 2024, as listed on the OpenReview record"
 arxiv: "2310.03789"
 summary: Analyses two solvable two-layer network models with an adaptive kernel approach extended to mixtures of Gaussians, and argues that grokking is a first-order phase transition between a kernel-regime saddle and teacher-aware minima.
 review: draft

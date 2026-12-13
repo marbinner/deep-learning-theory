@@ -6,7 +6,6 @@ provenance: published
 source: "[[hoogland2024loss]]"
 locator: "Sections 5 and 6"
 about: ["[[Abrupt transitions in training]]", "[[Grokking]]"]
-unreported: [initialization]
 review: draft
 ---
 
