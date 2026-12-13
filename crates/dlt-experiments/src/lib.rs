@@ -11,11 +11,8 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod least_squares_limit;
-<<<<<<< HEAD
 mod resolution_limited;
-=======
 mod saddle_to_saddle;
->>>>>>> origin/main
 mod staircase_overfitting;
 
 use std::collections::BTreeMap;
