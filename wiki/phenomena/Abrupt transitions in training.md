@@ -15,7 +15,7 @@ review: draft
 > [!claim]
 > A model trained on a task can stay at a sub-optimal loss for a long time, and then drop to the optimal loss sharply, with the capability it was missing appearing at the drop.
 
-**Abrupt transitions in training** is the pattern of a long plateau in the loss followed by a sudden drop to the optimum. It is distinct from [[Grokking]], in which the training loss falls and the test loss improves later, while here the training loss itself is stuck and then falls. It matters because the plateau looks like a phase in which nothing is learned, while the drop suggests the learned solution was present all along and only became visible; and because the timing of the drop is not predicted by any account in the wiki. The pattern was reported on transformers trained on algorithmic tasks ([[gopalani2025plateau]]) and, as a division of training into stages, on transformers trained on language and on in-context regression ([[hoogland2024loss]]).
+**Abrupt transitions in training** is the pattern of a long plateau in the loss followed by a sudden drop to the optimum. It is distinct from [[Grokking]]: the source of the first report notes that grokking is a fixed-dataset phenomenon of memorisation of the training data, while the abrupt learning it studies is a phase of slow learning on fresh data in which the training loss itself is stuck and then falls. It matters because the plateau looks like a phase in which nothing is learned, while during it the model already predicts the easier part of the task and its attention map moves gradually towards the optimal pattern before the loss drops; and because the timing of the drop is not predicted by any account in the wiki. The pattern was reported on transformers trained on algorithmic tasks ([[gopalani2025plateau]]) and, as a division of training into stages, on transformers trained on language and on in-context regression ([[hoogland2024loss]]).
 
 ## The phenomenon
 
@@ -25,7 +25,7 @@ The observation is that the loss curve is not smooth. On algorithmic tasks a tra
 
 The plateau is not a phase of no learning. During it the model already predicts the easier part of the task — the first output token of the moving-window sum, which copies the first input token — and its outputs carry a strong repetition bias while the hidden states at different output positions become nearly parallel. A measure of the attention map's progress towards its optimal pattern increases gradually during the plateau, before the loss drops.
 
-A second setting shows the same shape along a different axis. A transformer trained on next-token prediction from a subset of the Pile develops five stages whose boundaries are plateaus in the estimated [[Local learning coefficient]], and each boundary coincides with an interpretable change in behaviour or structure: bigram statistics, frequent $n$-grams and positional information, and then the previous-token and induction heads of the induction circuit.
+A second setting puts a plateau on another quantity. A transformer trained on next-token prediction from a subset of the Pile develops five stages whose boundaries are plateaus in the estimated [[Local learning coefficient]], and each boundary coincides with an interpretable change in behaviour or structure: bigram statistics, frequent $n$-grams and positional information, and then the previous-token and induction heads of the induction circuit.
 
 ![[Degeneracy plateaus divide transformer training into stages]]
 

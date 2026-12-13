@@ -59,11 +59,11 @@ On two arithmetic tasks of the publicly queryable InstructGPT/GPT-3 family, accu
 
 ![[Arithmetic emergence disappears under token edit distance and better statistics]]
 
-In a meta-analysis of the published BIG-Bench results, the claimed emergent abilities appear under at most $5$ of the $39$ preferred metrics, and two of them — Multiple Choice Grade and Exact String Match, the discontinuous and the nonlinear one — account for more than $92\%$ of the claims; on the [[LaMDA]] family the abilities measured under Multiple Choice Grade disappear under the continuous Brier Score on the same tasks.
+In a meta-analysis of the published BIG-Bench results, the claimed emergent abilities appear under at most $5$ of the $39$ preferred metrics by the emergence score, and under $4$ of them by the hand-annotated task–metric–model-family triplets, with two of them — Multiple Choice Grade and Exact String Match, the discontinuous and the nonlinear one — accounting for more than $92\%$ of the claims; on the [[LaMDA]] family the abilities measured under Multiple Choice Grade disappear under the continuous Brier Score on the same tasks.
 
 ![[Claimed emergent abilities appear under at most five BIG-Bench metrics]]
 
-The account also says how to make a jump where none was reported, in a domain where none had been reported: the authors focus on vision tasks because, to the best of their knowledge, abrupt transitions in vision models' capabilities had not been observed. A shallow nonlinear autoencoder on [[CIFAR-100]] whose reconstruction error falls smoothly shows a sharp ability under a metric that counts the inputs reconstructed below a threshold.
+The account also shows how a metric can produce a jump in a domain where, to the best of the authors' knowledge, no abrupt transition had been observed: on vision tasks, with a threshold metric of their own definition. A shallow nonlinear autoencoder on [[CIFAR-100]] whose reconstruction error falls smoothly shows a sharp ability under a metric that counts the inputs reconstructed below a threshold.
 
 ![[A threshold metric induces an apparent emergent reconstruction ability in a shallow autoencoder]]
 
