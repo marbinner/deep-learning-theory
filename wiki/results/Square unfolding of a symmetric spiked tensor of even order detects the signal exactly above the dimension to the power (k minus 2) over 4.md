@@ -27,6 +27,20 @@ and the largest eigenvalue, divided by $\sqrt{q!/(k-1)!}\, d^{(k-2)/4}$, tends t
 Our results confirm the open conjectures from Montanari and Richard (2014) and Hopkins et al. (2015) on symmetric spiked tensor unfolding: there is indeed a phase transition for partial recovery at $\lambda\asymp n^{(p-2)/4}$ [...] Writing $\tau\coloneqq\lambda/(\alpha_{p,q}\,n^{(p-2)/4})$ and $\hat{\tau}\coloneqq\hat{\lambda}/(\alpha_{p,q}\,n^{(p-2)/4})$, with $\alpha_{p,q}\coloneqq\sqrt{q!/(p-1)!}$, one has
 ```
 
+```figure
+id: square-unfolding-overlap
+title: Squared overlap of the top eigenvector of the square unfolding with the lifted spike, against the signal strength *β*
+about: The limit of Theorem 14 of Szwagier, Mai and Goulart for a symmetric spiked tensor of even order k = 2q in dimension d. Write ϱ = β / (√(q!/(k−1)!) d^((k−2)/4)): as d grows with ϱ fixed, the squared overlap of the top eigenvector of the square unfolding with the lifted spike tends to 1 − 1/ϱ² when ϱ > 1 and to 0 when ϱ ≤ 1. The curve is that limit, placed at the signal strength β that ϱ corresponds to for the order and the dimension that the controls set, with β from 1 to 10⁶ on a logarithmic scale. It is not a simulation.
+x: signal strength *β* | 1 .. 1000000 | log
+y: squared overlap | 0 .. 1
+control: k | order *k* | 4, 6, 8 | 4
+control: d | dimension *d* | 100, 1000, 10000 | 1000
+let: scale = sqrt(gamma(k/2 + 1) / gamma(k)) * d^((k - 2)/4)
+let: r = x / scale
+series: limit of the squared overlap | if(r > 1, 1 - 1/r^2, 0)
+rule: x = scale | the threshold, ϱ = 1
+```
+
 > [!notation]
 > - $q$ — half the order of the tensor: the number of its axes that become the rows of the square unfolding.
 > - $\hat v$ — the eigenvector of the largest eigenvalue of the square unfolding, a unit vector of $\mathbb{R}^{d^q}$.
