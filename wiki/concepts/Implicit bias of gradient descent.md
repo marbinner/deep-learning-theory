@@ -55,7 +55,7 @@ For a network, the parameter vector is not the predictor itself, and the norm of
 
 ![[Gradient descent on homogeneous networks converges to a KKT point of the maximum-margin problem]]
 
-The result is a statement about limit points: every limit point of the normalized parameters is along a Karush–Kuhn–Tucker point of the maximum-margin problem. It does not say that the limit is the global maximum-margin solution, and Lyu and Li explain that without further assumptions on the network this stronger conclusion can fail [[lyu2020gradient]]. This theorem is for gradient descent, and it needs a network with a smooth output. For gradient flow the source proves the same under a weaker condition, which ReLU networks meet.
+The result is a statement about limit points: every limit point of the normalized parameters is along a Karush–Kuhn–Tucker point of the maximum-margin problem. It does not say that the limit is the global maximum-margin solution, and Lyu and Li explain that without further assumptions on the network this stronger conclusion can fail [[lyu2020gradient]]. This theorem is for gradient descent, and it needs a network with a smooth output. For gradient flow the source proves the same under the weaker regularity condition (A1), which ReLU networks meet, and for the exponential loss; the logistic and cross-entropy cases are extensions in its Appendices A and G.
 
 ![[Gradient flow on homogeneous networks converges to a KKT point of the maximum-margin problem]]
 
