@@ -3,23 +3,24 @@ type: paper
 title: "Exponential Convergence Time of Gradient Descent for One-Dimensional Deep Linear Neural Networks"
 authors: [Ohad Shamir]
 year: 2019
-venue: "Conference on Learning Theory (COLT) 2019, PMLR 99:2691-2713"
+venue: "Proceedings of the Thirty-Second Conference on Learning Theory (COLT 2019), PMLR 99:2691-2713"
 arxiv: "1809.08587"
-summary: Proves that gradient descent on a one-dimensional deep linear network can need exponentially many iterations in the depth, with standard random initializations, and shows empirically that the same scaling can occur with matrix layers.
+summary: Proves that gradient descent on a deep linear network whose layers are single scalars needs a number of iterations exponential in the depth, from Xavier-type and from near-identity starts, and that a similar number also suffices.
 review: draft
 ---
 
 ## What it shows
 
-- For a depth-$k$ linear network with scalar parameters, minimizing $f(\prod_{i=1}^{k} w_i)$ by gradient descent, the number of iterations to reach a fixed suboptimality is at least $\exp(\Omega(k))$ with probability at least $1 - \exp(-\Omega(k))$ over an i.i.d. zero-mean unit-variance initialization that satisfies the two conditions of Assumption 2 of the source (the probability of the interval `[-a, a]` at most `c_1 a` for every `a ≥ 0`, and the mean absolute value at most `1 - c_2`), for every step size up to $\exp(ck)$, under mild conditions on the loss (Theorem 1).
-- The same lower bound holds from a deterministic near-identity initialization, with every step size $\eta \le c$ for some positive constant $c$ independent of the depth (Theorem 2).
-- The bound is nearly tight: for the squared-error objective and the paper's conditions on the target and the initialization, gradient descent reaches accuracy within $\varepsilon$ in at most $\exp(\tilde{O}(k)) \cdot \max\{1, \log(1/\varepsilon)\}$ iterations, with step size $\eta = k^{-c}$ for some large enough constant $c$ (Theorem 3).
-- Experiments with $25 \times 25$ matrix layers and a target of $-I$ suggest the exponential scaling also occurs in higher dimensions under Xavier initialization and under near-identity initialization with the smaller variance $1/(dk)^{2}$, but not under near-identity initialization with the larger variance $1/(dk)$, which the paper notes is, up to numerical constants, the largest variance that keeps the second moment of the product of the layers bounded independently of $d$ and $k$ (Section 4, Figure 2).
+- Take an objective that is a function of the product of $L$ scalar weights, Lipschitz, increasing near zero and lowest only at a product below $-1/2$ (its Assumption 1). Gradient descent from independent zero-mean, unit-variance weights (its Assumption 2, which Gaussian and uniform weights meet) needs at least $\exp(\Omega(L))$ iterations to come within a constant of the optimum. This holds with probability at least $1 - \exp(-\Omega(L))$ and for any step size up to an exponential in the depth (its Theorem 1). The reason it gives is that the product of a constant share of the weights is exponentially small in $L$, and so is the gradient, everywhere within a bounded distance of the start.
+- The same lower bound holds for any step size below a constant when every weight starts within a small power of $1/L$ of one and the product starts between two positive constants (its Assumption 3 and Theorem 2). Gradient descent first shrinks the weights. Their product then falls to $\exp(-\Omega(L))$ and stays in a flat region for exponentially many steps until one weight changes sign.
+- For the squared loss with a negative target and a start that meets its Assumption 4, $\exp(\tilde{O}(L)) \cdot \max\{1, \log(1/\varepsilon)\}$ iterations suffice to come within $\varepsilon$ of the optimum (its Theorem 3), so the lower bounds are nearly tight.
+- In experiments with $25 \times 25$ matrices, the squared loss to the target $-I$ and depths $2$ to $8$, the number of iterations grows exponentially with the depth from Xavier starts and from near-identity starts with a small variance, but not from near-identity starts with a variance of one over the width times the depth (Section 4).
 
 > [!notation]
-> - $c$ — a positive constant of the source's theorems, independent of the depth.
-> - $\varepsilon$ — the accuracy of the positive result of the source (Theorem 3): the suboptimality that the bound of Theorem 3 reaches.
+> - $\varepsilon$ — how far from the optimum the objective is required to come.
+
+The source writes the depth as `k`.
 
 ## Limits
 
-The theorems are for one-dimensional layers, the scalar product $\prod_i w_i$ of Equation 2 of the paper, and the gradient descent the paper analyses, whose step uses the full gradient of the objective; the higher-dimensional case is empirical only. The conditions on the loss in Assumption 1 of the paper require the loss to increase on an interval starting at $-\frac{1}{2}$ and to take values above its infimum on the prediction range, which the paper calls a non-symmetry with respect to positive and negative values and says is arbitrary, similar results holding with the roles reversed (Section 3). The paper itself states that its results do not imply that gradient-based methods cannot learn deep linear networks in general, only that plain gradient descent with standard initializations can be intractable at large depth.
+The theorems are for networks whose every layer is one unit wide, where the product must pass through zero to change sign. The paper says that in more dimensions the product can go around such a point. Its other experiments suggest that exponential time, though possible, is not common there, and it does not claim that gradient descent fails on deep linear networks in general (Sections 1 and 4).
