@@ -15,7 +15,7 @@ review: draft
 
 $$\tilde x = M \odot x + (1-M)\odot x', \qquad \tilde y = r\,y + (1-r)\,y' ,$$
 
-where $\odot$ is element-wise multiplication and $r$ is the fraction of the image, and of the label, taken from $x$. The ratio is drawn from a beta distribution, $r \sim \mathrm{Beta}(\alpha,\alpha)$, and the rectangle is drawn by choosing its centre uniformly over the image and its sides as $\sqrt{1-r}$ times the width and the height of the image, so that it covers the fraction $1-r$ of the image. In the main experiments of the source $\alpha = 1$, so that $r$ is uniform on the interval from $0$ to $1$; the ablation on CIFAR-100 varies $\alpha$ over $\{0.1, 0.25, 0.5, 1.0, 2.0, 4.0\}$ (Section 4.1.3).
+where $\odot$ is element-wise multiplication and $r$ is the fraction of the image, and of the label, taken from $x$. The ratio is drawn from a beta distribution, $r \sim \mathrm{Beta}(\alpha,\alpha)$, and the rectangle is drawn by choosing its centre uniformly over the image and its sides as $\sqrt{1-r}$ times the width and the height of the image, so that it covers the fraction $1-r$ of the image. In all experiments of the source $\alpha = 1$, so that $r$ is drawn from the uniform distribution on $(0,1)$; the ablation on CIFAR-100 varies $\alpha$ over $\{0.1, 0.25, 0.5, 1.0, 2.0, 4.0\}$ (Sections 3.1 and 4.1.3).
 
 ```quote
 Let $x\in\mathbb{R}^{W\times H\times C}$ and $y$ denote a training image and its label, respectively.
@@ -46,6 +46,6 @@ Note that the major difference is that CutMix replaces an image region with a pa
 ## Remarks
 
 - The source writes the two images as `x_A` and `x_B` and the mixing ratio as `λ`; this note writes $x$ and $x'$ for the images, and $r$ for the ratio, because $\lambda$ is the wiki's symbol for the strength of a penalty.
-- The source's code clips the rectangle to the image and then sets the mixing ratio to one minus the fraction of the image actually pasted, so that the label mixture matches the image (Appendix A, Algorithm A1).
-- The augmentation is applied in place of the regional dropout of [[Cutout]]: the removed regions of that family are zeroed out or filled with random noise, while CutMix fills the region with a patch from another image. It mixes the labels as [[Mixup]] does, which interpolates two whole images instead (Sections 1 and 2).
-- The source also applies the operation at a randomly chosen layer of the network, on the feature maps, which it calls Feature CutMix (Section 4.1.1).
+- The source's code clips the rectangle to the image and then sets the mixing ratio to one minus the fraction of the image actually pasted, to adjust lambda to the exact area ratio, so that the label mixture matches the image (Appendix A, Algorithm A1).
+- The source groups the regional dropout of [[Cutout]] and [[Random erasing]] together: deleted regions of that family are usually zeroed out or filled with random noise, which reduces the proportion of informative pixels on training images, while CutMix fills the region with a patch from another image and so keeps the regularization effect of regional dropout (Sections 1 and 2). It mixes the labels as [[Mixup]] does, which mixes two samples by interpolating both the image and the labels (Sections 1 and 2).
+- The source also applies the operation at a randomly chosen layer per minibatch, which it calls feature-level augmentation, or Feature CutMix (Section 4.1.1).
