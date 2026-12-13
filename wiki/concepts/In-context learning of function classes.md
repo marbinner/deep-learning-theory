@@ -73,6 +73,18 @@ The first rival explanation is memorization: the model may have seen the functio
 
 The second measurement gives the model the benefit of the doubt: it asks what error the best of the training weight vectors would make on a fresh function, and even that error is far above the model's. What replaces memorization is not identified by the measurement.
 
+## Classification tasks
+
+The statements above are about regression tasks. The same controlled setting has a classification counterpart, in which the prompts carry labeled examples of several classes and the query is classified by the [[Linear attention model|linear self-attention model]]: the class centers are drawn from a [[Spectral in-context classification task|spectral generator]] whose singular spectrum is a control on the anisotropy of the class centers, and training on such tasks converges in direction to a multiclass attention max-margin solution. The generalization guarantees read the [[Stable rank of a matrix|stable rank]] of the test class-center spectrum: the error of the max-margin classifier on a balanced test task decays with it, the per-label sample complexity it needs is near optimal, and test-time label imbalance biases the bound toward majority classes, with the stable rank as a buffer.
+
+![[In-context multiclass classification error decays with the stable rank of the test class centers]]
+
+![[In-context sample complexity of multiclass classification is near optimal per label]]
+
+![[Test-time label imbalance biases in-context multiclass classification toward majority classes]]
+
+All three are the guarantees of [[yoon2026transformers]], which extend the binary in-context classification results of Frei and Vardi (2025) and Magen and Vardi (2025) — papers without notes here — to the multiclass setting; the implicit bias they read off is [[Gradient descent on multiclass in-context classification converges in direction to the max-margin solution]].
+
 The framework is also a test of what survives a change of distribution. The same trained model, evaluated on prompts that differ from those it was trained on, keeps close to least squares in most of them:
 
 ![[In-context learning of linear functions degrades gracefully under distribution shift]]

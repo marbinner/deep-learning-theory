@@ -59,6 +59,10 @@ The exponential tail is not a technical convenience. With a loss that decays lik
 
 ![[A power-law tail sends gradient flow away from the maximum-margin classifier]]
 
+The bias carries over to in-context multiclass classification. On training tasks drawn from a [[Spectral in-context classification task|spectral generator]], gradient descent on the cross-entropy loss of a [[Linear attention model|linear self-attention layer]] converges in direction to the solution of a multiclass attention max-margin problem, under a realizability condition on the tasks and a matching condition on the multipliers of their max-margin problem.
+
+![[Gradient descent on multiclass in-context classification converges in direction to the max-margin solution]]
+
 ## Evidence and limits
 
 The evidence for the bias is a set of theorems about linear predictors, and the theorems are sharp in their rates. Soudry et al. show that these rates are tight, up to the $\log\log t$ factors: the loss falls as $O(1/t)$ while the direction approaches the limit only as $O(1/\log t)$ for almost every dataset, and as $O(\log\log t/\log t)$ in degenerate cases [[soudry2018implicit]]. The rate is not an artifact of the proof; it is the rate at which the component along the maximum-margin vector outgrows the component across it.
