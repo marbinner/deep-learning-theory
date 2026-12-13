@@ -3,7 +3,7 @@ type: paper
 title: "YaRN: Efficient Context Window Extension of Large Language Models"
 authors: [Bowen Peng, Jeffrey Quesnelle, Honglu Fan, Enrico Shippole]
 year: 2023
-venue: "arXiv preprint"
+venue: "International Conference on Learning Representations (ICLR) 2024"
 arxiv: "2309.00071"
 summary: Introduces YaRN, which extends the context window of a rotary-embedding language model by scaling its rotary angles unevenly across dimensions and dividing the attention logits by a temperature.
 review: draft
