@@ -1,0 +1,22 @@
+---
+type: definition
+kind: procedure
+summary: "Activation maximization is the procedure of finding the input of a frozen classifier that maximizes the activation of one of its units, or of a group of units, by gradient ascent on the input."
+source: "[[nguyen2019survey]]"
+locator: "Section 1"
+review: draft
+---
+
+**Activation maximization** is a procedure that studies what a unit of a trained network computes by synthesizing an input that the unit activates strongly. Given a classifier and the activation of one of its units in a given layer, it finds an image that maximizes that activation — the optimization problem the source writes as Equation 1 — a non-convex problem that one solves from a random initialization by gradient ascent on the input, with the parameters held frozen, taking steps of an empirically chosen step size in the direction of the gradient of the activation with respect to the input (Equation 2), and stopping when the activation reaches a threshold or a number of steps passes. The activation can be that of a single unit or of any neural response one wishes to study, such as a group of neurons; running the procedure to activate all the units of a layer at once is the DeepDream objective. Without an image prior the procedure yields uninterpretable high-frequency images or, starting from a real image, adversarial examples, and the priors that make its images human-recognizable are part of the method rather than an afterthought: [[Feature visualization|feature visualization]] is another name for it.
+
+```quote
+Let $\theta$ be the parameters of a classifier that maps an image [...] onto a probability distribution over the output classes. Finding an image $\mathbf{x}$ that maximizes the activation $a^{l}_{i}(\theta,\mathbf{x})$ of a neuron indexed $i$ in a given layer $l$ of the classifier network can be formulated as an optimization problem: [...] (AM) by Erhan, Bengio and others [...] Here, $a^{l}_{i}(.)$ returns the activation value of a single unit as in many previous works [...]; however, it can be extended to return any neural response $a(.)$ that we wish to study e.g. activating a group of neurons [...]. The remarkable DeepDream visualizations [...] were created by running AM to activate all the units across a given layer simultaneously. [...] AM is a non-convex optimization problem for which one can attempt to find a local minimum via gradient-based [...] or non-gradient methods [...]. In this case, a simple approach is to perform gradient ascent [...] with an update rule such as: [...] That is, starting from a random initialization $\mathbf{x}_{0}$ (here, a random image), we iteratively take steps in the input space following the gradient of $a(\theta,\mathbf{x})$ to find an input $\mathbf{x}$ that highly activates a given unit. [...] We may stop the optimization when the neural activation has reached a desired threshold or a certain number of steps has passed.
+```
+
+## Remarks
+
+- The same procedure goes under the names activation maximization (AM) and feature visualization, and its images are the subject of [[Feature visualization|feature visualization]].
+- The source writes the update rule of Equation 2 as code, not as a formula: it takes a step in the input space following the gradient of the activation with respect to the input, with the parameters frozen; the wiki's symbol for the step size is not this note's to declare, so the rule is described in words.
+- The source notes that the gradient ascent is like the gradient descent used to train a network by backpropagation, except that here the network input is optimized instead of the parameters, which are frozen.
+- Unconstrained maximization of the activation alone is not what makes the images interpretable: the source reports that it yields "rubbish examples", high-frequency noise that highly activates the unit, and that natural image priors incorporated as a regularization term are what make the images human-recognizable.
+- The source gives a probabilistic reading of the procedure as sampling from a generative model made of an image prior and the recognition network being visualized, under the selectivity objective of Section 4 — maximizing the log-of-softmax of the unit's activation across the layer, which the source notes is the right term there while the raw activation of Equation 1 may produce non-selective stimuli (Section 4) — and reviews the hand-designed and learned priors under which the images are interpretable (Sections 2 and 3).
