@@ -15,10 +15,14 @@ Consider the ReLU output model with uniformly important and uniformly sparse fea
 
 The paper reports this for $N = 400$ features and $m = 30$ dimensions. It says that the number of input features does not matter as long as it is much larger than the number of dimensions, and that doubling the number of dimensions doubles the number of features the model learns, leaving the fractions unchanged.
 
+```quote
+In the previous diagram, we found that there are distinct lines corresponding to dimensionality of: ¾ (tetrahedron), ⅔ (triangle), ½ (antipodal pair), ⅖ (pentagon), ⅜ (square antiprism), and 0 (feature not learned). We believe there would also be a 1 (dedicated dimension for a feature) line if not for the fact that basis features are indistinguishable from other directions in the dense regime.
+```
+
 ## Method
 
 The paper trains ReLU output models at a range of sparsity levels with all features equally important and equally sparse. For each trained model it computes the dimensionality of every feature from the embedding matrix, plots the values against sparsity, and annotates the clusters with the corresponding feature geometries.
 
 ## Remarks
 
-The paper says that these fractions are the values expected when features are embedded as the vertices of uniform polytopes, and that non-uniform configurations appear as combinations of smaller uniform ones. It calls the geometric story unusually specific to the toy model and uncertain to generalize.
+The paper says that these fractions are the values expected when features are embedded as the vertices of uniform polytopes, and that non-uniform configurations appear as combinations of smaller uniform ones. It says the geometric story seems "too elegant to be true" and that there is a good chance it is at least partly idiosyncratic to the toy model, but that it is worth investigating because whatever of it generalizes to real models may give a lot of leverage in understanding their representations.
