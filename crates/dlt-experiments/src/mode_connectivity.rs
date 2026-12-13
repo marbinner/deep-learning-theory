@@ -72,14 +72,18 @@ fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a * b).sum()
 }
 
-/// `f(x) = c + Σ_j a_j relu(w_j · x / √d + b_j) / √m`, the network in the parametrization of the
-/// neural tangent kernel, in which one learning rate suits every width.
+/// `f(x) = c + out · Σ_j a_j relu(w_j · x / √d + b_j)`, with `out = 1/√m` in the parametrization
+/// of the neural tangent kernel, in which one learning rate suits every width, and `out = 1/m` in
+/// the mean-field parametrization, whose learning rate grows with the width.
 #[derive(Clone)]
 pub struct Network {
     pub w: Vec<f64>,
     pub b: Vec<f64>,
     pub a: Vec<f64>,
     pub c: f64,
+    /// The factor on the output of the hidden layer: `1/√m`, or `1/m` in the mean-field
+    /// parametrization.
+    pub out: f64,
 }
 
 impl Network {
@@ -92,7 +96,15 @@ impl Network {
             b: vec![0.0; width],
             a,
             c: 0.0,
+            out: 1.0 / (width as f64).sqrt(),
         }
+    }
+
+    /// The same start in the mean-field parametrization, with the output divided by `m`.
+    pub fn new_mean_field(width: usize, seed: u64) -> Network {
+        let mut net = Network::new(width, seed);
+        net.out = 1.0 / width as f64;
+        net
     }
 
     fn width(&self) -> usize {
@@ -100,7 +112,7 @@ impl Network {
     }
 
     pub fn output(&self, x: &[f64]) -> f64 {
-        let (input, output) = scales(self.width());
+        let (input, output) = (scales(self.width()).0, self.out);
         let mut f = 0.0;
         for (j, row) in self.w.chunks_exact(DIMENSION).enumerate() {
             f += self.a[j] * (input * dot(row, x) + self.b[j]).max(0.0);
@@ -124,7 +136,7 @@ impl Network {
     pub fn train(&mut self, data: &Data, seed: u64, rate: f64, batch: usize, epochs: usize) {
         let mut rng = Rng::new(seed);
         let width = self.width();
-        let (input, output) = scales(width);
+        let (input, output) = (scales(width).0, self.out);
         let mut order: Vec<usize> = (0..data.labels.len()).collect();
         let mut z = vec![0.0; width];
         let (mut gw, mut gb, mut ga) = (vec![0.0; width * DIMENSION], vec![0.0; width], vec![0.0; width]);
@@ -167,7 +179,10 @@ impl Network {
                 for (v, g) in self.a.iter_mut().zip(&ga) {
                     *v -= rate * g;
                 }
-                self.c -= rate * gc;
+                // The output bias is not scaled by the width: its rate is the same in both
+                // parametrizations when the rate of the rest is scaled to keep the function
+                // moving at one speed, `rate · m · out²`, which is `rate` with `out = 1/√m`.
+                self.c -= rate * self.out * self.out * width as f64 * gc;
             }
         }
     }
@@ -192,6 +207,7 @@ impl Network {
             b: mix(&self.b, &other.b),
             a: mix(&self.a, &other.a),
             c: (1.0 - t) * self.c + t * other.c,
+            out: self.out,
         }
     }
 }
