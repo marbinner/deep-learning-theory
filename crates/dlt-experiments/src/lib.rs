@@ -9,6 +9,7 @@
 //! gives the same numbers on every machine.
 
 mod condensation_orientations;
+mod constrained_trajectory;
 mod least_squares_limit;
 mod staircase_overfitting;
 
@@ -66,10 +67,11 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 3] = [
+static EXPERIMENTS: [&Experiment; 4] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
+    &constrained_trajectory::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
