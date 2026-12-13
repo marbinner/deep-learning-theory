@@ -18,7 +18,7 @@ $$\eta = \frac{\kappa'}{L s_\alpha^2}$$
 
 for a constant $\kappa' > 0$, the learning time at infinite depth exceeds that at depth $3$ by
 
-$$t_\infty - t_3 \approx \frac{\kappa' s_\alpha}{\rho_\alpha(0)} ,$$
+$$t_\infty - t_3 \approx \frac{s_\alpha}{\kappa' \rho_\alpha(0)} ,$$
 
 where $\rho_\alpha(0)$ is the initial strength of the mode, $\kappa'$ is small enough that the rate is below the stability threshold, and the mode counts as learned when it reaches $s_\alpha - \rho_\alpha(0)$. The difference does not grow with $L$: beyond a finite delay, depth costs no learning time.
 
@@ -31,7 +31,7 @@ Incorporating this dependence of the learning rate on depth, the learning time a
 
 ## Derivation
 
-The source computes the Hessian of the energy on the symmetric submanifold of mode strengths, finds an eigenvector with all entries equal, and evaluates its eigenvalue at the mode strength that maximises it over the trajectory. That gives the scaling of the largest eigenvalue, and hence of the largest stable learning rate. The source then sets the learning rate inversely proportional to that largest eigenvalue with a proportionality constant it writes as $c$. Substituting that rate into the exact integrals of the three-layer and infinite-depth solutions gives the two learning times, and their difference reduces to the two boundary terms $\kappa' s_\alpha/\rho_\alpha(0) - \kappa' s_\alpha/(s_\alpha - \rho_\alpha(0))$, which for a small initial strength is the expression above.
+The source computes the Hessian of the energy on the symmetric submanifold of mode strengths, finds an eigenvector with all entries equal, and evaluates its eigenvalue at the mode strength that maximises it over the trajectory. That gives the scaling of the largest eigenvalue, and hence of the largest stable learning rate. The source then sets the learning rate inversely proportional to that largest eigenvalue with a proportionality constant it writes as $c$, so that the rate is $1/c$ times the inverse of the largest eigenvalue and $c = 1/\kappa'$ here. Substituting that rate into the exact integrals of the three-layer and infinite-depth solutions gives the two learning times, and their difference reduces to the two boundary terms $s_\alpha/(\kappa' \rho_\alpha(0)) - s_\alpha/\bigl(\kappa' (s_\alpha - \rho_\alpha(0))\bigr)$, which for a small initial strength is the expression above.
 
 ## Remarks
 

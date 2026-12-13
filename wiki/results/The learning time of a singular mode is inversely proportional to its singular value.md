@@ -19,7 +19,7 @@ $$t = \frac{1}{2\eta s_\alpha} \log \frac{\rho_\alpha(t)\bigl(s_\alpha - \rho_\a
 
 When the mode ends as far below the fixed point as it started above zero, $\rho_\alpha(t) = s_\alpha - \rho_\alpha(0)$, this is
 
-$$t = \frac{1}{2\eta s_\alpha} \log \frac{s_\alpha - \rho_\alpha(0)}{\rho_\alpha(0)} = O\Bigl(\frac{1}{\eta s_\alpha}\Bigr)$$
+$$t = \frac{1}{\eta s_\alpha} \log \frac{s_\alpha - \rho_\alpha(0)}{\rho_\alpha(0)} = O\Bigl(\frac{1}{\eta s_\alpha}\Bigr)$$
 
 in the limit $\rho_\alpha(0) \to 0$, as the source obtains by taking the initial strength at a small cutoff $\rho_\alpha(0) = \varepsilon$ and the final strength at $s_\alpha - \varepsilon$ and letting $\varepsilon \to 0$. The strength $\rho_\alpha(t)$ rises from $\rho_\alpha(0)$ to $s_\alpha$ as a sigmoid, with a sharp transition around that time.
 

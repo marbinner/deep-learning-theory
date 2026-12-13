@@ -10,9 +10,9 @@ review: draft
 
 The training inputs $x_1, \dots, x_n \in \mathbb{R}^d$ satisfy
 
-$$\sum_{i=1}^{n} x_i x_i^\top = I_d ,$$
+$$\frac{1}{n} \sum_{i=1}^{n} x_i x_i^\top = I_d ,$$
 
-that is, the sum of the uncentered outer products of the inputs is the identity; the inputs are taken to have mean zero. Equivalently, the matrix $X$ whose rows are the inputs satisfies $X^\top X = I_d$.
+that is, the uncentered second moment of the inputs is the identity; the inputs are taken to have mean zero. Equivalently, the matrix $X$ whose rows are the inputs satisfies $X^\top X = n I_d$.
 
 ```quote
 Our fundamental goal is to understand the dynamics of learning in (2) as a function of the input statistics $\Sigma^{11}$ and input-output statistics ${\Sigma^{31}}$. [...] To begin, though, we further simplify the analysis by focusing on the case of orthogonal input representations where $\Sigma^{11}=I$. This assumption will hold exactly for whitened input data, a widely used preprocessing step.
