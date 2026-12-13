@@ -14,13 +14,13 @@ review: draft
 > [!claim]
 > Outside the support of its training data a network computes a function whose shape is fixed by its activation and whose coefficients are fixed by training: a ReLU network becomes affine along every ray from the origin, so it cannot follow most nonlinear targets, and a two-layer one trained in the kernel regime extrapolates a linear target when the training support meets every ray.
 
-**Extrapolation** is what a trained network computes on inputs outside the support of the training distribution. It is the extreme case of [[Distribution shift]]: the test distribution is supported where the training distribution has no mass, so the training sample says nothing directly about the answer. The question matters wherever a model is used beyond the range of its data — a language model asked for a longer sequence than it was trained on ([[Length generalization]]), a regression model queried outside the interval in which it was measured.
+**Extrapolation** is what a trained network computes on inputs outside the support of the training distribution: the test distribution is supported where the training distribution has no mass, so the training sample says nothing directly about the answer, and [[xu2021how]] measure it with the [[Extrapolation error]] (Definition 1).
 
-The page states what theory says for feedforward networks: the far-field shape of a network with a rectified linear or a tanh activation, what training selects there in the kernel regime, and one observation of what trained deep networks do in practice.
+The page states what the sources prove and observe: the far-field shape of a ReLU or tanh network at any weights, the linear extrapolation of a two-layer network trained in the kernel regime and when it learns a linear target, one definition of the extrapolation error, and one observation of what trained deep networks do in practice.
 
 ## Intuition
 
-A ReLU network is a piecewise-linear function. Its linear pieces are the regions on which the set of active units — the units whose pre-activation is positive — does not change. Far from the origin along a ray, that set stops changing, because each pre-activation grows linearly with the distance and its sign settles. The network is then exactly affine along the ray, and the affine function is the one its active units define. A network with a saturating activation behaves the same way for the same reason: far out, every tanh unit has saturated at $+1$ or $-1$, so the output is constant.
+A ReLU network is a piecewise-linear function. Its linear pieces are the regions on which the set of active units — the units whose pre-activation is positive — does not change. Far from the origin along a ray, that set stops changing, because each pre-activation grows linearly with the distance and its sign settles. The network is then exactly affine along the ray, and the affine function is the one its active units define. A network with a saturating activation behaves the same way for the same reason: far out, the first hidden layer's pre-activations grow without bound, each of its tanh units tends to $+1$ or $-1$, and the layers after it are continuous maps of that vector, so the output tends to a constant.
 
 Training does not change that shape; it chooses the slope, or the constant, through the weights. That is why it is usually wrong for a nonlinear target: the far field of a ReLU network is a line, and a line cannot turn back to follow a period, a parabola or a square root. The linear pieces near the data may fit the target well, but the piece that continues outside is fixed by the active units at the edge of the data, not by the target.
 
@@ -53,20 +53,20 @@ Training fixes the coefficients. For a two-layer ReLU network in the neural tang
 
 ## Evidence and limits
 
-The first two results hold at any weights, trained or not, and give no rate: the distance at which the affine or constant behaviour begins depends on the weights and on the direction. The next two are for two layers in the neural tangent kernel regime — infinite width, the NTK parameterization, gradient flow and the squared loss — and the second of them is asymptotic in the sample size. Neither is proved for a deeper network.
+The first two results hold at any weights, trained or not, and give no rate. The next two are for two layers in the neural tangent kernel regime — infinite width, the NTK parameterization, gradient flow and the squared loss — and the second of them is asymptotic in the sample size.
 
-The condition on the training distribution is not a formality. A distribution whose support is confined to a cone that does not contain every direction, such as one with a coordinate constrained to be positive, violates it, and then the theorem gives no guarantee for a linear target. What the theorems do not cover is a deep network trained in the rich regime, where the features themselves move.
+The condition on the training distribution is not a formality. A distribution whose support is confined to a cone that does not contain every direction, such as one with a coordinate constrained to be positive, violates it, and then the theorem gives no guarantee for a linear target. The source reports that its experiments confirm the linear extrapolation across networks with different depths, widths, learning rates and batch sizes, and that its proof technique potentially extends to deeper networks.
 
 A different kind of evidence comes from trained deep networks observed directly. In the experiments of the source, the predictions of trained networks move towards a single constant as the inputs move away from the training distribution, rather than becoming an arbitrary function:
 
 ![[Predictions on out-of-distribution inputs revert to the optimal constant solution]]
 
-Both report that far from the data the prediction is simple: a line, a constant, or the constant that minimizes the training loss. They differ in what they measure: the theorems are about the function a network computes at fixed weights, the observation about the average prediction over a test distribution, across architectures and losses.
+[[liu2020neural]] prove the line and the constant for a network at any fixed weights; [[xu2021how]] proves the linear extrapolation in the kernel regime; [[kang2023deep]] observe the constant.
 
 ## Relation to other ideas
 
-Extrapolation is the extreme end of [[Distribution shift]]: the definition fixes a test distribution outside the training support, and the extrapolation error is an expectation over that distribution, so it is a property of the model and of that distribution together.
+Extrapolation is measured by the extrapolation error: the expected loss of the model over a distribution on the inputs outside the support of the training data ([[xu2021how]], Definition 1).
 
-The far-field behaviour is a property of the architecture, so it belongs with the [[Inductive bias of architectures]]. Encoding the nonlinearity of a task in the architecture or the input features is the route that [[xu2021how]] proposes for networks that do extrapolate algorithmic tasks. [[liu2020neural]] do this for a periodic target by replacing the activation with a periodic one.
+The far-field behaviour follows from the activation alone, at any weights: [[liu2020neural]] write that one can hypothesize that the properties of the activation functions are carried over to the property of the neural networks. Encoding the nonlinearity of a task in the architecture or the input features is the route that [[xu2021how]] proposes for networks that do extrapolate algorithmic tasks. [[liu2020neural]] do this for a periodic target by replacing the activation with a periodic one, the [[Snake activation]].
 
-In the kernel regime the trained network is a kernel machine, and the [[Neural tangent kernel]] is what makes the trained case analyzable: the features of the kernel are what become linear along a ray. [[Length generalization]] is the same question for sequence models, with the input length as the coordinate that leaves the training range.
+In the kernel regime the trained network is a kernel machine, and the [[Neural tangent kernel]] is what makes the trained case analyzable ([[xu2021how]], Definition 2).
