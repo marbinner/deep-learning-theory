@@ -25,7 +25,11 @@ and the number of iterations for it to travel from $\rho_\alpha(0)$ to $\rho_\al
 
 $$t = \frac{1}{\eta L} \int_{\rho_\alpha(0)}^{\rho_\alpha(t)} \frac{\mathrm{d}\rho}{\rho^{2 - 2/L} \bigl(s_\alpha - \rho\bigr)} .$$
 
-At a fixed learning rate this is of order $1/L$, so the number of iterations needed to learn a mode tends to zero as the depth grows.
+At a fixed learning rate, in the source's continuous-time formulation, this is of order $1/L$, so the number of iterations needed to learn a mode tends to zero as the depth grows; the source notes that any implementation operates in discrete time and must choose a finite learning rate that yields stable dynamics.
+
+```quote
+Making the change of variables $W_{l}=R_{l+1}\overline{W}_{l}R_{l}^{T}$ along with the assumption that $\Sigma^{11}=I$ leads to a set of decoupled connectivity modes that evolve independently of each other. [...] We focus on the invariant submanifold in which $a_{i}(t=0)=a_{0}$ for all $i$, and track the dynamics of $u=\textstyle\prod_{i=1}^{N_{l}-1}a_{i}$, the overall strength of this mode, which obeys (i.e. the generalization of (10)), [...] This can be integrated for any positive integer $N_{l}$, though the expression is complicated. [...] Remarkably this implies that, for a fixed learning rate, the learning time as measured by the number of iterations required tends to zero as $N_{l}$ goes to infinity. This result depends on the continuous time formulation, however.
+```
 
 > [!notation]
 > - $\nu_l$ — the scalar factor of one singular mode in weight matrix $l$.

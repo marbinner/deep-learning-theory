@@ -21,11 +21,15 @@ for those modes, and $a^\alpha = \beta^\alpha = 0$ for the rest. When $m \le r$ 
 
 $$W^{(2)} W^{(1)} = \sum_{\alpha=1}^{m} s_\alpha u_\alpha v_\alpha^\top ,$$
 
-which is the closest rank-$m$ matrix to $C$, and the training loss has no local minimum other than the global ones: every other critical point is a saddle.
+which is the closest rank-$m$ matrix to $C$, and, as the source states citing an earlier analysis of linear networks, the dynamics has only saddle points and no non-global local minima: every other critical point is a saddle.
+
+```quote
+The fixed point structure of gradient descent learning in linear networks was worked out in [19]. [...] In the language of the connectivity modes, a necessary condition for a fixed point is $a^{\alpha}\cdot b^{\beta}=s_{\alpha}\delta_{\alpha\beta}$, [...] To satisfy these relations for undercomplete hidden layers ($N_{2}<N_{1},N_{2}<N_{3}$), $a^{\alpha}$ and $b^{\alpha}$ can be nonzero for at most $N_{2}$ values of $\alpha$. [...] However, all of these fixed points are unstable, except for the one in which only the first $N_{2}$ strongest modes, i.e. $a^{\alpha}$ and $b^{\alpha}$ for $\alpha=1,\ldots,N_{2}$ are active. [...] In terms of the original synaptic variables ${W^{21}}$ and ${W^{32}}$, all globally stable fixed points satisfy $${W^{32}}{W^{21}}=\textstyle\sum_{\alpha=1}^{N_{2}}s_{\alpha}u_{\alpha}v_{\alpha}^{T}.$$ [...] Hence when learning has converged, the network will represent the closest rank $N_{2}$ approximation to the true input-output correlation matrix.
+```
 
 ## Proof
 
-In the source, Section 1.2. It reads the fixed point condition off the mode equations, counts the families by choosing which $m$ of the $r$ modes are active, and shows that the fixed points with a weaker mode active are unstable. The source attributes the fixed point structure to an earlier analysis of linear networks, which it cites.
+In the source, Section 1.2. It reads the fixed point condition off the mode equations, counts the families by choosing which $m$ of the $r$ modes are active, and shows that the fixed points with a weaker mode active are unstable. The source attributes the fixed point structure, the count of families and their instability to an earlier analysis of linear networks, which it cites as reference [19]; of its own, the source states Eq. (7) and that the network then represents the closest rank-$m$ approximation.
 
 ## Remarks
 

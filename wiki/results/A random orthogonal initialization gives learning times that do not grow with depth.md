@@ -11,14 +11,18 @@ about: ["[[Learning dynamics of deep linear networks]]"]
 review: draft
 ---
 
-On MNIST, with deep linear networks whose hidden layers have $1000$ units and which have between 2 and 99 weight matrices, the number of iterations needed for the training error to fall below a fixed threshold behaves as follows.
+On MNIST, with deep linear networks whose hidden layers have $1000$ units and whose depths range from $3$ to $100$ layers in the source's counting of layers, which includes the input layer, that is from 2 to 99 weight matrices, the number of iterations needed for the training error to fall below a fixed threshold behaves as follows.
 
 - With every layer initialized with independent random entries scaled so that back-propagated gradients keep their norm, the learning time grows with the number of layers.
 - With every layer initialized as a random orthogonal matrix, the learning time does not grow with the number of layers.
 - With greedy layer-wise unsupervised pretraining, the learning time does not grow with the number of layers either, and it is indistinguishable from the orthogonal case.
-- With a decoupled initialization whose initial mode strength is $0.001$, the learning time in the same architecture also stays bounded as the number of layers grows.
+- In a separate experiment on the same data and architecture, with a decoupled initialization whose initial mode strength is $0.001$ (Figure 4 of the source), the learning time also stays bounded as the number of layers grows.
 
 The experiments vary depth and the initialization; the data, the architecture otherwise, the optimizer and the threshold for the training error are held fixed.
+
+```quote
+As an alternative to greedy layerwise pre-training, [13] proposed choosing appropriately scaled initial conditions on weights that would preserve the norm of typical error vectors as they were backpropagated through the deep network. [...] With this scaling, in linear networks, both the forward propagation of activity, and backpropagation of gradients is typically norm-preserving. However, with this initialization, the learning time with depth on linear networks trained on MNIST grows with depth (Fig. 6A, left, blue). [...] In contrast, learning times with greedy layerwise pre-training do not grow with depth (Fig. 6A, left, green curve hiding under red curve), consistent with the predictions of our theory [...] We empirically show (Fig. 6A, left, red curve) that if we choose the initial weights in each layer to be a random orthogonal matrix (satisifying $W^{T}W=I$), instead of a scaled random Gaussian matrix, then this orthogonal random initialization condition yields depth independent learning times just like greedy layerwise pre-training (indeed the red and green curves are indistinguishable).
+```
 
 ## Method
 
@@ -28,4 +32,4 @@ The networks are trained by batch gradient descent on the squared error of the M
 
 - The source argues that the scaled Gaussian and orthogonal initializations both preserve the norm of a typical vector propagated forward and backward, and that the orthogonal one in addition keeps the singular values of the product of the layers equal to one, while the product of Gaussian matrices develops a few large singular values and many small ones.
 - The exact theory predicts depth-independent learning times only for the decoupled submanifold of weights, so the experiment is a test of which initializations find that submanifold.
-- The source reports that the difference between the Gaussian and the orthogonal initialization is modest at the depths of about six used in practice at the time, and grows with depth.
+- The source reports that the difference between the scaled Gaussian initialization and the orthogonal (or pre-training) one is modest at the depths of about six used in practice, and is magnified at larger depths (Section 3, after Fig. 6).

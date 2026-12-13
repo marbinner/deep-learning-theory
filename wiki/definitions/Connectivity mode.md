@@ -15,6 +15,10 @@ $$a^\alpha = W^{(1)} v_\alpha \in \mathbb{R}^m , \qquad \beta^\alpha = W^{(2)\to
 
 Here $a^\alpha$ holds the weights from input direction $v_\alpha$ into the hidden units, and $\beta^\alpha$ holds the weights from the hidden units to output direction $u_\alpha$.
 
+```quote
+Now, performing the change of variables on synaptic weight space, ${W^{21}}={\overline{W}^{21}}{V^{11}}^{T}$, ${W^{32}}={U^{33}}{\overline{W}^{32}}$, the dynamics in (2) simplify to [...] To gain intuition for these equations, note that while the matrix elements of ${W^{21}}$ and ${W^{32}}$ connected neurons in one layer to neurons in the next layer, we can think of the matrix element ${\overline{W}^{21}}_{i\alpha}$ as connecting input mode $v_{\alpha}$ to hidden neuron $i$, and the matrix element ${\overline{W}^{32}}_{\alpha i}$ as connecting hidden neuron $i$ to output mode $u_{\alpha}$. Let $a^{\alpha}$ be the $\alpha^{\textrm{th}}$ column of ${\overline{W}^{21}}$, and let $b^{\alpha T}$ be the $\alpha^{\textrm{th}}$ row of ${\overline{W}^{32}}$. Intuitively, $a^{\alpha}$ is a column vector of $N_{2}$ synaptic weights presynaptic to the hidden layer coming from input mode $\alpha$, and $b^{\alpha}$ is a column vector of $N_{2}$ synaptic weights postsynaptic to the hidden layer going to output mode $\alpha$. In terms of these variables, or connectivity modes, the learning dynamics in (4) become [...]
+```
+
 > [!notation]
 > - $a^\alpha$ — the vector of weights from input mode $\alpha$ into the hidden units.
 > - $\beta^\alpha$ — the vector of weights from the hidden units to output mode $\alpha$.

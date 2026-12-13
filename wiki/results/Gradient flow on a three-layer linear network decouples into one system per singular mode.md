@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[saxe2013exact]]"
 locator: "Section 1.1 and Section 1.3, Eqs. (2) to (12)"
-assumes: ["[[Whitened inputs]]", "[[Decoupled initialization]]"]
+assumes: ["[[Whitened inputs]]"]
 uses: ["[[Deep linear network (definition)]]", "[[Input-output correlation matrix]]", "[[Connectivity mode]]"]
 models: ["[[Deep linear network]]"]
 about: ["[[Learning dynamics of deep linear networks]]"]
@@ -23,15 +23,17 @@ $$\frac{\mathrm{d}}{\mathrm{d}t} a^\alpha_t = \eta \Bigl[ \bigl(s_\alpha - \rho_
 
 $$\frac{\mathrm{d}}{\mathrm{d}t} \beta^\alpha_t = \eta \Bigl[ \bigl(s_\alpha - \rho_\alpha(t)\bigr) a^\alpha_t - \sum_{\gamma \neq \alpha} \bigl(\beta^\alpha_t \cdot a^\gamma_t\bigr) a^\gamma_t \Bigr] ,$$
 
-where $\rho_\alpha(t) = a^\alpha_t \cdot \beta^\alpha_t$ is the strength of mode $\alpha$.
-
-Under a [[decoupled initialization]] the sums over $\gamma$ vanish for all $t$, so the modes evolve independently. If in addition $a^\alpha_0 = \beta^\alpha_0$ for every $\alpha$, then $a^\alpha_t = \beta^\alpha_t$ for all $t$ and
+where $\rho_\alpha(t) = a^\alpha_t \cdot \beta^\alpha_t$ is the strength of mode $\alpha$; these mode equations hold under whitened inputs alone. Under a [[decoupled initialization]] the sums over $\gamma$ vanish for all $t$, so the modes evolve independently. If in addition $a^\alpha_0 = \beta^\alpha_0$ for every $\alpha$, then $a^\alpha_t = \beta^\alpha_t$ for all $t$ and
 
 $$\frac{\mathrm{d}}{\mathrm{d}t} \rho_\alpha(t) = 2\eta \, \rho_\alpha(t) \bigl(s_\alpha - \rho_\alpha(t)\bigr) ,$$
 
 $$\rho_\alpha(t) = \frac{s_\alpha \exp(2\eta s_\alpha t)}{\exp(2\eta s_\alpha t) - 1 + s_\alpha/\rho_\alpha(0)} ,$$
 
 and $\lVert a^\alpha_t \rVert^2 - \lVert \beta^\alpha_t \rVert^2$ is the same for every $t$.
+
+```quote
+Now, performing the change of variables on synaptic weight space, ${W^{21}}={\overline{W}^{21}}{V^{11}}^{T}$, ${W^{32}}={U^{33}}{\overline{W}^{32}}$, the dynamics in (2) simplify to [...] In terms of these variables, or connectivity modes, the learning dynamics in (4) become [...] These dynamics arise from gradient descent on the energy function [...] Furthermore, because the different active modes are orthogonal to each other, they do not compete, or even interact with each other (all dot products in the second terms of (5)-(6) are $0$). Thus this class of conditions defines an invariant manifold in weight space where the modes evolve independently of each other. [...] This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^{2}-b^{2}$, which is a constant of motion.
+```
 
 > [!notation]
 > - $\gamma$ — a second index over the singular modes.

@@ -17,6 +17,10 @@ where $x \in \mathbb{R}^d$ is the input, $W^{(l)} \in \mathbb{R}^{m_l \times m_{
 
 The map is linear in $x$, so depth adds no expressive power: the product $W^{(L)}\cdots W^{(1)}$ is a single matrix. The training loss is still not convex in $\theta$ for $L \ge 2$, and it is a polynomial of degree $2L$ in the entries.
 
+```quote
+We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig 1). [...] The input-output map of the network is $y={W^{32}}{W^{21}}x$. [...] where $\lambda$ is a small learning rate. As long as $\lambda$ is sufficiently small, we can take a continuous time limit to obtain the dynamics, [...] Because of its linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. [...] Indeed, the training error, as a function of the network weights, is non-convex [...]
+```
+
 > [!notation]
 > - $c$ — the output dimension, the number of entries of a label $y$.
 
