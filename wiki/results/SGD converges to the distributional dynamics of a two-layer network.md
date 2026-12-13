@@ -19,9 +19,9 @@ $$\partial_t\rho_t=2\xi(t)\,\nabla_\theta\cdot\bigl(\rho_t\,\nabla_\theta\Psi(\t
 
 with initial distribution $\rho_0$. Then, for every fixed $t\geq 0$, $\hat\rho_{m,t}$ converges weakly to $\rho_t$ almost surely along any sequence with $m\to\infty$, $\varepsilon\to0$, $m/\log(m/\varepsilon)\to\infty$ and $\varepsilon\log(m/\varepsilon)\to0$.
 
-Moreover, for every function $h$ of the parameter and the label, $h:\mathbb{R}^D\times\mathbb{R}\to\mathbb{R}$, with $\lVert h\rVert_\infty\leq 1$ and Lipschitz constant at most one, and every step size $\varepsilon\leq 1$,
+Moreover, for every function $h$ of the parameter, $h:\mathbb{R}^D\to\mathbb{R}$ (the source declares its test function on $\mathbb{R}^D\times\mathbb{R}$ but evaluates it at the parameter alone), with $\lVert h\rVert_\infty\leq 1$ and Lipschitz constant at most one, and every step size $\varepsilon\leq 1$,
 
-$$\sup_{k\in[0,T/\varepsilon]\cap\mathbb{N}}\left|\frac{1}{m}\sum_{j=1}^{m}h(\theta_j^k,y_k)-\int h(\theta,y)\,\rho_{k\varepsilon}(\mathrm{d}\theta)\right|\leq C\,\mathrm{e}^{CT}\,\operatorname{err}_{m,D}(\tau) ,$$
+$$\sup_{k\in[0,T/\varepsilon]\cap\mathbb{N}}\left|\frac{1}{m}\sum_{j=1}^{m}h(\theta_j^k)-\int h(\theta)\,\rho_{k\varepsilon}(\mathrm{d}\theta)\right|\leq C\,\mathrm{e}^{CT}\,\operatorname{err}_{m,D}(\tau) ,$$
 
 and the same bound holds with $R_m(\theta^k)$ in place of the average and the population risk $R(\rho_{k\varepsilon})$ in place of the integral, with probability at least $1-\mathrm{e}^{-\tau^2}$, where
 
