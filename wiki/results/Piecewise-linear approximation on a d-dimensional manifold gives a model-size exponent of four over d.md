@@ -12,6 +12,7 @@ uses: ["[[Power-law scaling of the test loss]]"]
 models: []
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Theory of neural scaling laws]]"]
+supports: ["[[The model-size scaling exponent is at least four over the intrinsic dimension of the data manifold]]"]
 review: draft
 ---
 

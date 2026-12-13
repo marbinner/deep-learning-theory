@@ -6,6 +6,7 @@ provenance: published
 source: "[[thilak2022slingshot]]"
 locator: "Sections 3.1 and 3.2"
 about: ["[[Grokking]]"]
+supports: ["[[The adaptive denominator makes the last-layer norm growth stall at high curvature]]"]
 review: draft
 ---
 

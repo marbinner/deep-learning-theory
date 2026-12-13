@@ -8,6 +8,7 @@ locator: "Section 1.1 and Section 4"
 assumes: ["[[MNIST]]", "[[Fashion-MNIST classification]]", "[[IMDb sentiment classification]]", "[[Ionosphere classification]]", "[[Cross-entropy loss]]", "[[Squared loss]]", "[[Training stops at zero training error]]", "[[Stochastic gradient descent (definition)]]", "[[Truncated Gaussian initialization]]", "[[Adam]]"]
 architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]", "[[Recurrent networks]]"]
 about: ["[[SGD as a Bayesian sampler]]"]
+supports: ["[[The exponential bias of the Bayesian posterior extends to the whole range of generalisation error]]"]
 review: draft
 ---
 

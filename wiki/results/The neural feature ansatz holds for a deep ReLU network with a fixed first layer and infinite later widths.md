@@ -10,6 +10,7 @@ assumes: ["[[Gradient descent with a fixed first layer]]", "[[Infinite widths of
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Average gradient outer product]]"]
 independent-of: ["target", "objective"]
+supports: ["[[Neural feature ansatz]]"]
 review: draft
 ---
 

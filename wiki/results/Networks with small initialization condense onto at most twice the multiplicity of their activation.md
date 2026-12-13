@@ -11,6 +11,7 @@ shows: ["[[Condensation of hidden weights]]"]
 uses: ["[[Multiplicity of an activation function]]", "[[Condensation of hidden weights]]"]
 models: []
 architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]"]
+supports: ["[[Maximal number of condensed orientations is twice the multiplicity of the activation]]"]
 review: draft
 ---
 

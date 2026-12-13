@@ -10,6 +10,7 @@ assumes: ["[[Deep linear network (definition)]]", "[[Convex cost on the matrix c
 independent-of: [data, target, regime]
 about: ["[[Saddle-to-saddle dynamics]]"]
 models: ["[[Deep linear network]]"]
+supports: ["[[Gradient flow in a deep linear network visits a sequence of saddles of increasing rank]]"]
 review: draft
 ---
 

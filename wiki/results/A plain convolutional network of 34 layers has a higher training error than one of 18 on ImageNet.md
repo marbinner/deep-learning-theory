@@ -8,6 +8,7 @@ locator: "Section 4.1, Table 2 and Figure 4 left"
 assumes: ["[[ImageNet]]", "[[Cross-entropy loss]]", "[[Stochastic gradient descent with momentum]]"]
 unreported: [initialization, regime]
 architectures: ["[[Convolutional networks]]"]
+supports: ["[[Deep plain networks have exponentially low convergence rates]]"]
 review: draft
 ---
 

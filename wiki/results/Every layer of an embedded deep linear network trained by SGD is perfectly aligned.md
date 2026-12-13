@@ -10,6 +10,7 @@ assumes: ["[[Embedded deep linear network]]", "[[One dataset seen through two in
 independent-of: [initialization]
 uses: ["[[Perfect layer alignment]]"]
 models: ["[[Deep linear network]]"]
+supports: ["[[The platonic representation hypothesis (conjecture)]]"]
 review: draft
 ---
 

@@ -8,6 +8,7 @@ locator: "Section 4.1, Figure 1(b)"
 assumes: ["[[MNIST]]", "[[Cross-entropy loss]]", "[[Gaussian initialization of a fully connected network]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[SGD as a Bayesian sampler]]"]
+supports: ["[[The exponential bias of the Bayesian posterior extends to the whole range of generalisation error]]"]
 review: draft
 ---
 

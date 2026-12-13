@@ -9,6 +9,7 @@ assumes: ["[[Inputs in the unit box]]", "[[Projected gradient descent adversary]
 unreported: [target, initialization, regime]
 architectures: ["[[Convolutional networks]]"]
 about: ["[[Adversarial examples]]"]
+supports: ["[[No first-order adversary beats projected gradient descent]]"]
 review: draft
 ---
 
