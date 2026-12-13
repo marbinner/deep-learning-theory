@@ -13,7 +13,7 @@ review: draft
 > [!claim]
 > An attention layer computes a weighted sum of the value vectors of the tokens, the weights being the softmax of the scaled dot products of a query with the keys — and the same layer, read three ways, is a kernel smoother over its inputs, an associative memory written as outer products and read by a matrix-vector product, and the learned router that induction heads show forming in training.
 
-**Attention mechanism** is the layer that [[vaswani2017attention]] introduced as the whole of a sequence model: every token of a sequence is mapped to a query, a key and a value by linear maps, and each token's output is a weighted sum of all the tokens' values, the weight on each value being computed from the compatibility of the query with the key ([[Scaled dot-product attention]] gives the definition and its notation). The layer matters because it replaced recurrence in the state-of-the-art sequence model of 2017: [[schlag2021linear]] showed that a self-attention layer without the softmax is a fast weight programmer — an associative memory — and [[vonoswald2023transformers]] showed that with constructed weights one layer performs one step of gradient descent on the examples in its input, which is one account of [[In-context learning|in-context learning]]. This page reads the same layer three ways — as kernel smoothing, as associative memory and as learned routing — a framing of its own, not a claim any paper makes; the statements below say where each reading is proved and where it is only heuristic.
+**Attention mechanism** is the layer that [[vaswani2017attention]] introduced as the whole of a sequence model: every token of a sequence is mapped to a query, a key and a value by linear maps, and each token's output is a weighted sum of all the tokens' values, the weight on each value being computed from the compatibility of the query with the key ([[Scaled dot-product attention]] gives the definition and its notation). The layer matters because it replaced recurrence in the state-of-the-art sequence model of 2017: [[schlag2021linear]] showed that a self-attention layer without the softmax is a fast weight programmer — an associative memory — and [[vonoswald2023transformers]] showed that with constructed weights one layer performs one step of gradient descent on the examples in its input. This page reads the same layer three ways — as kernel smoothing, as associative memory and as learned routing — a framing of its own, not a claim any paper makes; the statements below say where each reading is proved and where it is only heuristic.
 
 ## Intuition
 
@@ -58,6 +58,14 @@ The two further statements of the source complete the picture: the construction 
 ![[Stacked linear self-attention layers perform further gradient steps]]
 
 ![[Trained self-attention layers match the gradient-descent construction]]
+
+[[tandon2026context]] read the softmax of the scaled dot products as an approximation of the heat kernel on the data manifold, and give weights for a softmax transformer layer — a query, a key and a value matrix that depend only on a diffusion time and the learning rates — for which the layer is exactly one step of normalized heat-kernel descent on the in-context loss, the softmax cancelling the kernel's prefactor so that the attention weights are the normalized Gaussian at that time:
+
+![[A softmax transformer layer implements normalized heat-kernel descent]]
+
+The same paper's experiments find that a trained single-layer softmax transformer, and only it, reaches the error of one step of intrinsic heat-kernel descent on the torus, the sphere and the rotation group, and that its trained weights come within $1.6\%$, $0.8\%$ and $5.5\%$ of the construction's, up to attention-equivalent matrices:
+
+![[A trained softmax layer matches one step of intrinsic heat-kernel descent]]
 
 ## Evidence and limits
 

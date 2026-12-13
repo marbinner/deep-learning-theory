@@ -19,6 +19,7 @@ review: draft
 
 > [!notation]
 > - $\beta$ — the coefficient vector of the linear model that is fitted to the in-context examples: the $\beta$ of [[Linear model with additive noise]], with the noise that assumption allows set to zero.
+> - $\tau$ — the diffusion time of the heat kernel, as the two statements of [[tandon2026context]] embedded below use it.
 
 One step of [[Gradient descent|gradient descent]] on the squared error of a [[Linear regression|linear regression]] moves the coefficient vector of the model by a sum over the examples of the residual times the input. The same sum can be read the other way round: instead of a weight that changes, look at the labels, which change by the amount the weights would have produced on their inputs. A step of gradient descent is then a transformation of the data,
 
@@ -55,6 +56,14 @@ The second paper proves the same kind of statement for a transformer with softma
 
 This theorem is an upper bound on what a transformer can compute, not a description of what training finds; the paper says so where it states it. Its second construction, of a Sherman–Morrison update of the closed-form ridge solution, needs $O(d^2)$ hidden units in place of $O(d)$, and no note of this wiki states it.
 
+[[tandon2026context]] give the same account for a softmax transformer on data that lies on an unknown manifold, reading the softmax of the query–key scores as an approximation of the heat kernel of the manifold's geometry. One layer given the weights they construct performs one step of normalized heat-kernel descent on the in-context loss, the step size being set by the value matrix and the kernel time by a diffusion time that fixes the width of the attention:
+
+![[A softmax transformer layer implements normalized heat-kernel descent]]
+
+On a compact manifold with noiseless labels drawn from a continuous target, that single layer is a consistent in-context estimator of the target at the query, at a rate governed by the intrinsic dimension of the manifold and not by the ambient dimension:
+
+![[In-context regression on a manifold converges at the rate of the intrinsic dimension]]
+
 ## Evidence and limits
 
 The evidence is behavioural, on small regression tasks, in two papers whose tasks and models differ.
@@ -64,6 +73,10 @@ The evidence is behavioural, on small regression tasks, in two papers whose task
 ![[Trained self-attention layers match the gradient-descent construction]]
 
 The agreement is not exact, and the paper says why: the coefficient vector of the inner linear model is hidden in the trained parameters, so the comparison is up to a rescaling. In the same paper, trained models with more than one layer do better than plain gradient descent and align better with a variant that transforms each input before the step; the authors interpret the transformation as an iterative curvature correction.
+
+[[tandon2026context]] test their construction on in-context regression over three manifolds — the torus, the sphere and the rotation group — and find that a trained single-layer softmax transformer reaches the error of one step of normalized intrinsic heat-kernel descent, while linear, SiLU and ReLU attention end several times higher; the trained query–key product of the softmax layer comes within $1.6\%$, $0.8\%$ and $5.5\%$ of the weights the construction predicts, up to matrices that leave the attention unchanged. The paper states this as an indication that the trained model performs the descent, not as a proof that it does.
+
+![[A trained softmax layer matches one step of intrinsic heat-kernel descent]]
 
 **What algorithm a trained learner matches.** [[akyurek2023what]] train a 16-layer transformer with 512 hidden units on prompts of 40 examples from 8-dimensional linear functions, and compare it with textbook predictors in two ways: the expected squared difference of the two predictions on a new input, and the squared distance between the weight vectors that each predictor implies on test inputs. On noiseless prompts it agrees closely with ordinary least squares, which below the number of examples equal to the dimension is the [[minimum-norm least squares estimator]]. On noisy prompts the ridge penalty that best explains it is the one that minimizes Bayes risk, $\sigma^2/\tau^2$, at every noise level and prior variance tested.
 
