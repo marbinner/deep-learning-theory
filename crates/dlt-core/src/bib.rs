@@ -66,9 +66,11 @@ impl Name {
         slug.trim_matches('-').to_string()
     }
 
-    /// Whether two different spellings could be the same person: the family names agree, and
-    /// each given name agrees with the other's or abbreviates it. "R. Tibshirani" and
-    /// "Ryan J. Tibshirani" are such a pair; "Jason Lee" and "Jaehoon Lee" are not.
+    /// Whether two different spellings could be the same person: the family names agree, each
+    /// given name that both write agrees with the other's or abbreviates it, and the given names
+    /// that one writes beyond the other are initials. "R. Tibshirani" and "Ryan J. Tibshirani"
+    /// are such a pair; "Jason Lee" and "Jaehoon Lee" are not, nor are "Li Zhang" and
+    /// "Li Lyna Zhang".
     pub fn may_be(&self, other: &Name) -> bool {
         if fold(&self.family) != fold(&other.family) {
             return false;
@@ -78,20 +80,40 @@ impl Name {
         if a.is_empty() || b.is_empty() {
             return true;
         }
-        a.iter()
-            .zip(&b)
-            .all(|(x, y)| x == y || (x.len() == 1 && y.starts_with(x.as_str())) || (y.len() == 1 && x.starts_with(y.as_str())))
+        // The given names that both write must agree; what one writes beyond the other may only
+        // be initials. "Li Zhang" and "Li Lyna Zhang" are as likely two people as one.
+        let (shorter, longer) = if a.len() <= b.len() { (&a, &b) } else { (&b, &a) };
+        shorter.iter().zip(longer.iter()).all(|(x, y)| same_given(x, y))
+            && longer[shorter.len()..]
+                .iter()
+                .all(|part| part.split('-').all(|piece| piece.chars().count() == 1))
     }
+}
+
+/// Whether two given names may be one: equal, or one the initial of the other. A hyphenated
+/// name is one name, whose pieces are compared in turn: "J.-P." may be "Jean-Pierre", and
+/// "Yu" is not "Yu-Xiang".
+fn same_given(x: &str, y: &str) -> bool {
+    let xs: Vec<&str> = x.split('-').collect();
+    let ys: Vec<&str> = y.split('-').collect();
+    xs.len() == ys.len()
+        && xs
+            .iter()
+            .zip(&ys)
+            .all(|(p, q)| p == q || (p.chars().count() == 1 && q.starts_with(p)) || (q.chars().count() == 1 && p.starts_with(q)))
 }
 
 const PARTICLES: [&str; 9] = ["van", "von", "der", "den", "de", "del", "di", "la", "le"];
 
-/// The given names of an author, folded, with the full stop of an initial removed.
+/// The given names of an author, folded, with the full stop of an initial removed. A hyphenated
+/// name stays one name, with its hyphens: "J.-P." is "j-p".
 fn given_parts(given: &str) -> Vec<String> {
     fold(given)
-        .split(|c: char| c.is_whitespace() || c == '.' || c == '-')
+        .replace(".-", "-")
+        .replace('.', " ")
+        .split_whitespace()
+        .map(|part| part.split('-').filter(|piece| !piece.is_empty()).collect::<Vec<_>>().join("-"))
         .filter(|part| !part.is_empty())
-        .map(str::to_string)
         .collect()
 }
 
@@ -346,6 +368,14 @@ mod tests {
         assert!(!name.may_be(&Name::parse("Robert Tibshirani")));
         assert!(!Name::parse("Jason D. Lee").may_be(&Name::parse("Jaehoon Lee")));
         assert!(Name::parse("Song Mei").may_be(&Name::parse("Song Méi")));
+        // What one writes beyond the other may only be initials, and a hyphenated given name is
+        // one name.
+        assert!(Name::parse("Ian Goodfellow").may_be(&Name::parse("Ian J. Goodfellow")));
+        assert!(!Name::parse("Li Zhang").may_be(&Name::parse("Li Lyna Zhang")));
+        assert!(!Name::parse("Yu Wang").may_be(&Name::parse("Yu-Xiang Wang")));
+        assert!(Name::parse("Yi-Ling Chen").may_be(&Name::parse("Yi-ling Chen")));
+        assert!(Name::parse("Jean-Pierre Serre").may_be(&Name::parse("J.-P. Serre")));
+        assert!(!Name::parse("Jean-Pierre Serre").may_be(&Name::parse("Jean Serre")));
     }
 
     #[test]
