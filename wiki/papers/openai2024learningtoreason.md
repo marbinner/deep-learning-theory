@@ -21,4 +21,4 @@ review: draft
 ## Limits
 
 - The announcement is a product post and not a technical report: it gives no parameter count, architecture, context length, training-token count or optimizer, and no proportions or names of the pretraining data; it names the training method as large-scale reinforcement learning without naming an algorithm.
-- The page was read on 11 December 2026; it has been edited since its publication (it now carries the note that o1-preview, o1-mini and o1 have been retired from the API) and quotes are from that reading.
+- The page was read on 11 December 2026; it has been edited since its publication (it now carries the note that o1-preview and o1-mini have been retired from the API and that o1 is deprecated) and quotes are from that reading.
