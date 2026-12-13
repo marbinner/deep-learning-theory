@@ -629,6 +629,32 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
             rows.push((label, ctx.note_list(&incoming)));
         }
     }
+    // Below the prerequisites, what they rest on in turn, in an order to read it in, where
+    // that is more than the prerequisites themselves.
+    let path = dlt_core::analyze::reading_path(ctx.vault, i);
+    let direct: Vec<usize> = note
+        .linked("prerequisites")
+        .iter()
+        .filter_map(|l| ctx.vault.resolve(&l.target))
+        .collect();
+    if path.iter().any(|n| !direct.contains(n)) {
+        let at = rows
+            .iter()
+            .position(|(label, _)| *label == "Prerequisites")
+            .map_or(rows.len(), |k| k + 1);
+        rows.insert(
+            at,
+            (
+                "Reading path",
+                html! {
+                    @for (k, &n) in path.iter().enumerate() {
+                        @if k > 0 { " → " }
+                        (ctx.note_link(n))
+                    }
+                },
+            ),
+        );
+    }
     let source = note.linked("source").first().and_then(|l| ctx.vault.resolve(&l.target));
     let heading = if note.kind.is_statement() {
         note.statement_label()
@@ -685,6 +711,29 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                 }
             }
             (crate::catalogue::infobox_rows(ctx, i))
+        }
+    }
+}
+
+/// Where the page stands in each learning path that passes through it, with the step before
+/// it and the step after it, so that a reader on the path goes on from here.
+fn learning_paths(ctx: &Ctx, i: usize) -> Markup {
+    let through = dlt_core::analyze::paths_through(ctx.vault, i);
+    html! {
+        @if !through.is_empty() {
+            nav.path-steps aria-label="Learning paths" {
+                @for (path, k, steps) in &through {
+                    p {
+                        "Step " (k + 1) " of " (steps.len()) " of the learning path " (ctx.note_link(*path)) ". "
+                        @if *k > 0 { "Before it: " (ctx.note_link(steps[k - 1])) ". " }
+                        @if k + 1 < steps.len() {
+                            "Next: " (ctx.note_link(steps[k + 1])) "."
+                        } @else {
+                            "This is its last step."
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1296,6 +1345,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (review_notice(ctx, i))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            (learning_paths(ctx, i))
             (crate::catalogue::statements_section(ctx, i))
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))
