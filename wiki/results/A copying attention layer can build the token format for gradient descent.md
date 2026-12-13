@@ -14,11 +14,15 @@ Let the tokens alternate between an input and a label, $e_{2j} = (x_j)$ and $e_{
 
 These are the paired input-label tokens that the construction of [[A linear self-attention layer implements one step of gradient descent]] acts on.
 
+```quote
+one can construct key, query and value matrix $W_{K},W_{Q},W_{V}$ as well as the projection matrix $P$ such that all tokens $e_{j}$ are transformed into tokens equivalent to the ones required in proposition 1. [...] This means that a token replaces its own positional encoding by coping the target data of the next token to itself leading to $e_{j}=(x_{j/2},0,y_{j/2+1})$, with slight abusive of notation. [...] Note that then simply $K^{T}W_{Q}e_{j}=p_{j+1}$ i.e. it chooses the $j+1$ element of $V$ which stays $p_{j+1}$ if we apply the softmax operation on $K^{T}q_{j}$.
+```
+
 ## Proof
 
-By construction, in [[vonoswald2023transformers]], Proposition 3 and Appendix A.5. The projection is the identity, the value matrix carries the difference between the label of the next token and the positional encoding, and the key and query matrices select that position, so that the attention weight on the next token is one. The construction works for softmax attention as well as for linear attention because the softmax puts all of its weight on that token.
+By construction, in [[vonoswald2023transformers]], Proposition 3 and Appendix A.5. The projection is the identity, the value matrix carries the difference between the label of the next token and the positional encoding, and the key and query matrices select that position, so that the attention weight on the next token is one; with the softmax operation, the element of the value matrix at the next token is the one the update takes.
 
 ## Remarks
 
 - The paper trains a two-layer model on this alternating token layout and reports that the first layer becomes sensitive to the next token before the loss reaches that of one gradient step, and that the model matches one gradient step rather than two (Section 4 and Figure 5).
-- In that experiment the first layer had to use softmax attention, not linear attention.
+- In that experiment the authors were not able to train the Transformer with linear self-attention layers, and used softmax attention in the first layer.
