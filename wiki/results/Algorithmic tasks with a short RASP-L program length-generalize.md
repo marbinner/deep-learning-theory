@@ -10,6 +10,7 @@ uses: ["[[RASP-L program]]"]
 architectures: ["[[Transformers]]"]
 shows: ["[[Length generalization (definition)]]"]
 unreported: [initialization]
+supports: ["[[RASP generalization conjecture]]"]
 review: draft
 ---
 
