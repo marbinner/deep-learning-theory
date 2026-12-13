@@ -12,7 +12,7 @@ state: fixed
 review: draft
 ---
 
-**Mamba** is a sequence model whose token mixer is a selective state space model: the step size and the input and output parameters of its recurrence are functions of the input at each position, so that it can keep or forget information by content rather than by a fixed schedule. On a sequence of $T$ inputs $e_1, \dots, e_T$ to the recurrence, for each channel $c$ and each position $s$ the layer applies the discretized linear recurrence
+**Mamba** is a sequence model whose token mixer is a [[Selective state space model|selective state space model]]: the step size and the input and output parameters of its recurrence are functions of the input at each position, so that it can keep or forget information by content rather than by a fixed schedule. On a sequence of $T$ inputs $e_1, \dots, e_T$ to the recurrence, for each channel $c$ and each position $s$ the layer applies the discretized linear recurrence
 
 $$h_{c,s} = \Phi_{c,s} h_{c,s-1} + \Psi_{c,s} e_{c,s}, \qquad u_{c,s} = \gamma_s^\top h_{c,s},$$
 
