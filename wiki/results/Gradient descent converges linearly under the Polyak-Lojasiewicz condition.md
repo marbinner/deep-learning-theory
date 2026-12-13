@@ -21,6 +21,17 @@ for every $k \ge 0$. The excess loss therefore falls by the factor $1 - \mu/U$ a
 Consider problem (1), where $f$ has an $L$-Lipschitz continuous gradient (2), a non-empty solution set $\mathcal{X}^{*}$, and satisfies the PL inequality (3). Then the gradient method with a step-size of $1/L$, $$x_{k+1}=x_{k}-\frac{1}{L}\nabla f(x_{k}),$$ (4) has a global linear convergence rate, $$f(x_{k})-f^{*}\leq\left(1-\frac{\mu}{L}\right)^{k}(f(x_{0})-f^{*}).$$
 ```
 
+```figure
+id: polyak-lojasiewicz-linear-rate
+title: Bound on the excess loss of gradient descent under the Polyak–Łojasiewicz inequality, against the number of steps *k*
+about: The bound of Theorem 2.1 of Karimi, Nutini and Schmidt: if the inequality holds with constant μ and the gradient is Lipschitz with constant U, gradient descent with step size 1/U has an excess loss of at most (1 − μ/U)^k times its excess loss at the start. The curve is that factor for k from 0 to 1000, on a logarithmic axis, for the ratio μ/U that the control sets. It is the bound, not a simulation: the excess loss of a run lies on or under it.
+x: steps *k* | 0 .. 1000
+y: excess loss over its value at the start | 0.000001 .. 1 | log
+control: q | ratio *μ*/*U* | 0.001 .. 0.05 step 0.001 | 0.01
+series: the bound (1 − *μ*/*U*)^*k* | (1 - q)^x
+```
+
+
 ## Proof
 
 In the source, in one line: the Lipschitz inequality bounds the decrease of the objective by $-\lVert \nabla_\theta \mathcal{L}(\theta_k) \rVert^2 / (2U)$, and the Polyak–Łojasiewicz inequality bounds that by $-(\mu/U)(\mathcal{L}(\theta_k) - \mathcal{L}^\star)$. Subtracting $\mathcal{L}^\star$ and iterating gives the rate.
