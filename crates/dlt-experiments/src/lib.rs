@@ -10,6 +10,7 @@
 
 mod condensation_orientations;
 mod least_squares_limit;
+mod saddle_to_saddle;
 mod staircase_overfitting;
 
 use std::collections::BTreeMap;
@@ -66,10 +67,11 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 3] = [
+static EXPERIMENTS: [&Experiment; 4] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
+    &saddle_to_saddle::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
