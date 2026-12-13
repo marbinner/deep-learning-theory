@@ -1,0 +1,30 @@
+---
+type: definition
+kind: object
+family: benchmark
+summary: "The second version of SQuAD: its answerable questions together with 53,775 unanswerable questions written adversarially by crowdworkers to look similar to answerable ones about the same paragraphs, which a system must leave unanswered."
+source: "[[rajpurkar2018know]]"
+locator: "Sections 1, 4.1 and 5.2, and Table 2"
+measures: "Whether a system answers a question when the paragraph supports an answer and abstains when it does not: to do well a system must decide that the paragraph entails that a span is the answer, not only select the span that seems most related to the question."
+domain: [knowledge, language]
+metric: "Exact match and macro-averaged F1 over the ground-truth answers of a question, as in SQuAD, with abstaining counted on a negative example: for a question the paragraph does not answer, abstaining receives a score of 1 and any other response 0, under both exact match and F1."
+items: 151054
+review: draft
+---
+
+**SQuAD 2.0** is the second version of [[SQuAD]], which pairs each question with the paragraph of an English Wikipedia article that is to contain its answer and from whose spans the answer is chosen ([[rajpurkar2016squad]], Section 3); the version the paper of 2018 introduces adds to the questions of SQuAD 1.1 questions that the paragraph does not answer ([[rajpurkar2018know]], Sections 1 and 4). It combines the answerable questions of SQuAD 1.1 with 53,775 new unanswerable questions about the same paragraphs, written by crowdworkers who were asked to pose up to five such questions for each paragraph while referring to entities in it and ensuring that a plausible answer is present, and who were also shown the SQuAD 1.1 questions of each paragraph, which the paper says further encouraged the unanswerable ones to look similar to answerable ones; the paper gives the two requirements of the questions as the desiderata of its Section 2, that they appear relevant to the topic of the paragraph and that the paragraph contain a span whose type matches the type of answer the question asks for, which it asks for because otherwise simple heuristics — based on word overlap, or on type matching — could distinguish answerable from unanswerable questions ([[rajpurkar2018know]], Sections 1, 2 and 4.1). The splits keep the article partition of SQuAD 1.1 and drop from the development and test sets the articles for which no unanswerable questions were collected, which gives a roughly one-to-one ratio of answerable to unanswerable questions in those two and roughly twice as many answerable as unanswerable ones in training, and totals 130,319 training examples over 442 articles, of which 43,498 are negative examples, 11,873 development examples over 35 articles, of which 5,945, and 8,862 test examples over 28 articles, of which 4,332 (Table 2). Scoring follows SQuAD: exact match and macro-averaged F1 over the ground-truth answers, with abstaining on a negative example scored 1 and any other response 0 under both ([[rajpurkar2018know]], Sections 5.1 and 5.2). A system therefore has to judge whether the paragraph entails that a span answers the question, not only pick the span that looks most related to it; in the paper the best tested model, DocQA + ELMo, reaches 66.3 F1 on the test set against 89.5 for crowdworkers answering the same questions, and a baseline that always abstains reaches 48.9.
+
+> [!notation]
+> - $F_1$ — the token-overlap F1 score of the benchmark, taken over the ground-truth answers of a question and averaged over the questions, as in [[SQuAD]] and as used in the source.
+
+```quote
+a new dataset that combines answerable questions from the previous version of SQuAD (SQuAD 1.1) with 53,775 new, unanswerable questions about the same paragraphs. [...] For each paragraph in the article, workers were asked to pose up to five questions that were impossible to answer based on the paragraph alone, while referencing entities in the paragraph and ensuring that a plausible answer is present. [...] For negative examples, abstaining receives a score of $1$, and any other response gets $0$, for both exact match and F1.
+```
+
+## Remarks
+
+- The entry is of the version whose construction the paper describes. A negative example is a paragraph paired with a question it does not answer (Section 3); in a manual inspection of 100 randomly chosen negatives of the development set the paper found 93% of them unanswerable (Section 4.3), and Table 1 lists the categories of the 2.0 negatives and their frequencies: entity swap 21%, other 24%, antonym 20%, mutual exclusion 15%, negation 9%, impossible condition 4%, and 7% of the sampled negatives answerable, which the paper calls dataset noise.
+- The counts differ across the versions of SQuAD, and this entry takes its numbers from the 2.0 paper: SQuAD 1.1 has 87,599 training examples over 442 articles, 10,570 development examples over 48 articles and 9,533 test examples over 46 articles, with no negative examples, as Table 2 gives them. The [[SQuAD]] entry states the counts of v1.0, the version the 2016 paper reports.
+- The paper reports human accuracy on the development and test sets from 4.8 answers per question on average, combined by majority vote, breaking ties in favour of answering and preferring shorter answers (Section 4.2); the 89.5 F1 is the majority-vote answer of crowdworkers, not of one worker.
+- The three architectures the paper evaluates — BNA and two versions of DocQA, with and without ELMo — all learn to predict the probability that a question is unanswerable in addition to a distribution over answer choices, and at test time abstain whenever that probability exceeds a threshold tuned separately for each model on the development set (Section 5.1).
+- The dataset was released under the CC BY-SA 4.0 licence, as the previous versions of SQuAD were, and became the primary benchmark of the official SQuAD leaderboard (Section 1); all code, data and experiments are on a public platform (the Reproducibility note).
