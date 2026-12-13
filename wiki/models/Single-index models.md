@@ -54,6 +54,18 @@ So a linear link (Adaline), a sigmoid and a ReLU have exponent one and are found
 
 ![[One gradient step adds a spike per degree to the feature matrix]]
 
+**Beyond Gaussian inputs.** [[young2026when]] ask whether the Gaussian rate of spherical online SGD survives when the inputs are independent but not Gaussian, for which directions, laws and activations, at information exponent one. Its first result is the incoherence bound of Bruna et al.'s conjecture, proved for spherical SGD under any product law and any spread target; the second proves the Gaussian rate for any spread target under any product law; the third replaces the spread requirement by a dimension-free condition for symmetric laws, and the last two delimit it: a sparse target with a bump-concentrated activation expels the normalized update, while a convex activation restores the signal even there.
+
+![[Spherical online SGD stays incoherent under product input laws]]
+
+![[Spherical online SGD learns a spread single-index target at the Gaussian rate under any product law]]
+
+![[Symmetric product laws learn every target whose direction is not concentrated on few coordinates]]
+
+![[A sparse target with a bump-concentrated activation expels spherical online SGD]]
+
+![[Convexity restores the signal on the one-coordinate target under Rademacher inputs]]
+
 **The direction of the generalization.** [[ren2024learning]] write that when the relevant dimension of a multi-index target is one, the model "is known as the single-index model" (Section 1). Their multi-index target has $P$ orthonormal directions. They prove that online SGD on a two-layer network recovers the individual directions of an orthogonal multi-index target whose link has its quadratic term at degree two and its next non-zero Hermite coefficient at degree $L_1 \ge 3$, with both coefficients $\Omega(1)$ (Assumption 1), with a total sample complexity $\tilde O(d P^{L_1-1})$ that is near-linear in $d$; the paper's remark states that, up to logarithmic terms, this matches learning $P$ single-index models with the relevant subspace known in advance, except that the noise scales with $d$.
 
 ![[Online SGD recovers the directions of an orthogonal multi-index target]]
