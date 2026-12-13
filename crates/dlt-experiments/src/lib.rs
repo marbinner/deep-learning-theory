@@ -10,6 +10,7 @@
 
 mod condensation_orientations;
 mod constrained_trajectory;
+mod feature_ansatz;
 mod least_squares_limit;
 mod resolution_limited;
 mod saddle_to_saddle;
@@ -70,13 +71,14 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 7] = [
+static EXPERIMENTS: [&Experiment; 8] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
+    &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
 ];
 
