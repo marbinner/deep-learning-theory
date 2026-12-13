@@ -10,7 +10,6 @@ unreported: [target, initialization, objective]
 frameworks: ["[[Renormalization group and deep learning]]"]
 models: ["[[Restricted Boltzmann machine]]"]
 about: ["[[Renormalization group and deep learning]]"]
-supports: ["[[Deep networks implement a generalized renormalization group]]"]
 review: draft
 ---
 

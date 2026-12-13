@@ -10,7 +10,6 @@ unreported: [objective, algorithm]
 frameworks: ["[[Renormalization group and deep learning]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Renormalization group and deep learning]]"]
-supports: ["[[Deep networks implement a generalized renormalization group]]"]
 review: draft
 ---
 
