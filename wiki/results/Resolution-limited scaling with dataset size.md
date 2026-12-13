@@ -13,7 +13,7 @@ about: ["[[Neural scaling laws]]"]
 review: draft
 ---
 
-Assume [[Data on a smooth manifold]] and [[interpolation of the training data]], which the source expects of a well-trained model with [[more parameters than samples]]. Then the test loss is bounded by
+Assume [[Data on a smooth manifold]], [[Interpolation of the training data]] and [[The dataset is far smaller than the model]], the double limit $p \gg n \gg 1$ that the source states for this bound. Then the test loss is bounded by
 
 $$R(n) = O\!\left(n^{-1/d}\right),$$
 
