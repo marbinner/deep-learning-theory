@@ -77,9 +77,24 @@ The update rule also includes the parameterization. In a deep matrix factorizati
 
 ![[Depth makes the singular values of a deep matrix factorization grow at depth-dependent rates]]
 
+### Momentum inside a mirror geometry
+
+Adding momentum to mirror descent does not change the direction the mirror geometry selects. Yang et al. prove that on separable linear classification, normalized momentum mirror flow and descent with any momentum parameter below one converge in direction to the maximum-margin direction of the mirror norm — the same direction normalized mirror descent without momentum selects, at the same rates — so within a geometry the potential sets the bias and the momentum changes only the trajectory and the constants [[yang2026implicit]].
+
+![[Normalized momentum mirror flow converges to the maximum-margin direction of the mirror geometry]]
+
+![[Normalized momentum mirror descent selects the same maximum-margin direction as momentum-free descent]]
+
+The rates are the part of the bias that the update rule does change: they carry the homogeneity degree of the mirror potential and the step-size exponent together, and the variant that averages the raw gradients before normalizing them — the order Muon follows — selects the same direction for the logistic and exponential losses but with a slower Bregman rate at degree two and step exponent below one half [[yang2026implicit]].
+
+> [!notation]
+> - $\psi$ — on this page, the mirror potential: the strongly convex potential of [[Mirror descent]] in the mirror-descent paragraph above, and the smoothed absolutely homogeneous potential of [[Absolutely homogeneous smoothed mirror potential]] in the momentum subsection; the two are the same kind of object, and the second is the first smoothed.
+
 ## Evidence and limits
 
 The theorems of [[gunasekar2018characterizing]] are proved for linear predictors; the paper states them for linear models and studies the factorized case separately [[gunasekar2018characterizing]]. The mirror descent theorem needs the data to be realizable and the loss to have a unique finite root, so the squared loss is covered and the logistic loss is not [[gunasekar2018characterizing]]. The steepest descent theorem needs the exponential loss and separable data, and the AdaGrad theorem the same; both are stated for full-batch updates [[gunasekar2018characterizing]].
+
+The momentum theorems are proved for a linear predictor, a smoothed mirror potential — the base potential is covered only through an error of the order of the smoothing parameter — and full-batch updates; minibatch training, multiclass classification and non-separable data are left open by the source, and its two-layer network results are experiments rather than theorems [[yang2026implicit]].
 
 The Adam observation is a single experiment on a small synthetic data set, reported as a figure rather than a theorem [[soudry2018implicit]]. It shows that the bias can change; it does not say what Adam selects, and the paper leaves the characterization of the bias of adaptive methods open [[soudry2018implicit]]. The AdaGrad theorem answers that question for AdaGrad but not for Adam, whose bias the sources of this page do not characterize.
 
