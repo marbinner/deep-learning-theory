@@ -109,6 +109,8 @@ And a loss that repels each pruning round's optimum from the previous rounds rem
 
 ![[A repellent loss removes the lottery tickets that iterative magnitude pruning finds]]
 
+Both papers read their measurements against the conjecture's picture of a good start that stochastic gradient descent finds: a ticket re-learns the pruning solution ([[evci2022gradient]], Section 1), and the tickets could not have been found without the dense training that precedes them ([[maene2022towards]], Abstract).
+
 Several specific questions remain.
 
 - **Why does a particular initialization work?** The sign experiments show that the sign pattern is enough in small networks; the source suggests that the basin of attraction is large, so an optimizer works anywhere in the correct sign quadrant but has difficulty crossing the barrier between signs.
