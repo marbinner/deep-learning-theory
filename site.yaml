@@ -12,6 +12,9 @@ vault: wiki
 # the site builds itself, written `page: <key>`: catalogue, graph, known, conditions, open,
 # figures, all, recent, research, bibliography, authors, symbols, wanted, checking.
 nav:
+  - title: Start here
+    items:
+      - Learning paths
   - title: Questions
     items:
       - Expressivity
