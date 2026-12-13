@@ -14,7 +14,7 @@ mod linalg;
 mod max_margin;
 mod output_distribution;
 mod random_features;
-mod rng;
+pub mod rng;
 mod spectral_bias;
 mod tangent_kernel;
 
