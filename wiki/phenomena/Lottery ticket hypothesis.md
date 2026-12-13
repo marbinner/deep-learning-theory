@@ -15,7 +15,7 @@ review: draft
 > [!claim]
 > A dense, randomly initialized network can contain a sparse subnetwork that trains in isolation, from the dense network's own initialization, to the accuracy of the dense network.
 
-**The lottery ticket hypothesis** is the claim, stated by [[frankle2019lottery]] in 2019, that every dense, randomly initialized feed-forward network contains such a subnetwork. The name comes from the initialization: the subnetwork keeps a small part of the dense network's connections, and their initial values are what make the subnetwork trainable. The hypothesis matters because it separates the question of which connections a network needs from the question of how to find and train them. If it holds, a sparse architecture could be trained from the start instead of training a dense network and pruning it afterwards.
+**The lottery ticket hypothesis** is the claim, stated by [[frankle2019lottery]] in 2019, that every dense, randomly initialized feed-forward network contains such a subnetwork. The name comes from the initialization: the subnetwork keeps a small part of the dense network's connections, and their initial values are what make the subnetwork trainable. The source asks why, if a network can be reduced in size, one does not train the smaller architecture instead, and lists what it hopes to do next: improve training performance, design better networks, and improve the theoretical understanding of neural networks ([[frankle2019lottery]], Sections 1 and 6).
 
 The page states the hypothesis and the procedure that finds candidates below. The evidence is strongest in small vision networks, where the subnetworks are called winning tickets ([[frankle2019lottery]]), and weaker at the scale of ImageNet, where later work needs a later starting point ([[frankle2020linear]]).
 
@@ -25,7 +25,7 @@ The observation is not merely that a trained network can be compressed. It is th
 
 ![[Winning ticket]]
 
-The hypothesis that every dense network contains one is a separate statement.
+The hypothesis that [[frankle2019lottery|every dense network]] contains one is a separate statement.
 
 ![[Every dense network contains a winning ticket]]
 
@@ -71,21 +71,27 @@ Several explanations have been offered.
 
 ![[Rewinding to early training finds matching subnetworks at ImageNet scale]]
 
-The sign result refines which part of the initialization matters; the supermask and edge-popup results show that a mask can be good without training; the stability result identifies a property that separates the subnetworks that train from those that do not. The sources report both kinds of case: a supermask is good without training ([[zhou2019deconstructing]]; [[ramanujan2020whats]]), while a winning ticket loses its advantage when its initialization is replaced ([[frankle2019lottery]]).
+The sign result refines which part of the initialization matters: [[zhou2019deconstructing|Zhou et al.]] find that as long as the sign is kept, reinitialization is not a deal breaker, and suggest the basin of attraction for an LT network is quite large. The mask results show that a mask can be good without training: [[zhou2019deconstructing|Zhou et al.]] find Supermasks, and [[ramanujan2020whats|Ramanujan et al.]] find untrained subnetworks that match trained networks. The stability result of [[frankle2020linear|Frankle et al.]] identifies a property that separates the subnetworks that train from those that do not: at extreme sparsity the subnetworks are matching exactly when they are stable to SGD noise. The sources report both kinds of case: a supermask is good without training ([[zhou2019deconstructing]]; [[ramanujan2020whats]]), while a winning ticket loses its advantage when its initialization is replaced ([[frankle2019lottery]]).
 
 ## How robust is it?
 
 The evidence is uneven across settings.
 
-- **Small vision networks.** The original experiments cover MNIST and CIFAR-10, with fully connected and small convolutional networks. The source does not test ImageNet ([[frankle2019lottery]], Section 6).
-- **Deeper networks.** VGG-19 and ResNet-18 on CIFAR-10 do not yield winning tickets at the original higher learning rate. A lower learning rate or learning rate warmup is needed; for VGG-19 the lower learning rate alone brings the subnetworks within 1 percentage point of the dense network without matching it ([[frankle2019lottery]], Section 4).
+- **Small vision networks.** The original experiments cover MNIST and CIFAR-10, with fully connected and small convolutional networks. The authors say they do not investigate ImageNet, because iterative pruning is computationally intensive, requiring training a network 15 or more times consecutively for multiple trials ([[frankle2019lottery]], Section 6).
+- **Deeper networks.** VGG-19 and ResNet-18 on CIFAR-10 do not yield winning tickets at the original higher learning rate. For VGG-19 the lower learning rate brings the subnetworks within 1 percentage point of the dense network without matching it, and warmup finds winning tickets even at the original learning rate; for ResNet-18 no warmup reaches the original learning rate of 0.1 ([[frankle2019lottery]], Section 4).
 - **Larger networks at initialization.** Standard ResNet-20 and VGG-16 on CIFAR-10, and ResNet-50 and Inception-v3 on ImageNet, do not yield matching subnetworks at nontrivial sparsity when the surviving weights are rewound to initialization. They do when rewound to an early training step ([[frankle2020linear]], Sections 4.3 and 4.4).
-- **What the mask alone gives.** At moderate sparsity, a randomly reinitialized winning ticket can still remain steady or improve in accuracy in Conv-2 and Conv-4, so the structure alone may help. At smaller sizes the initialization is needed. For the convolutional networks, randomly reinitialized tickets are not significantly better than random sparse networks of the same size ([[frankle2019lottery]], Section 3 and Appendix E).
+- **What the mask alone gives.** At moderate sparsity, a randomly reinitialized winning ticket can still remain steady or improve in accuracy in Conv-2 and Conv-4, so the structure alone may help. At a smaller $P_\mu$ — a smaller fraction of the weights kept — the initialization is needed. For the convolutional networks, randomly reinitialized tickets are not significantly better than random sparse networks of the same size ([[frankle2019lottery]], Section 3 and Appendix E).
+- **Rigorous sanity checks.** [[ma2021sanity|Ma et al.]] revised the definition to add conditions the original does not state — that the dense network be well trained, and that the ticket beat a random reinitialization and an equivalently sized small-dense network by a clear margin — and found that under it their search methods find no ticket on ResNet-20, ResNet-32, ResNet-18, VGG-16 and MobileNet-v1 for CIFAR-10 and CIFAR-100, and on ResNet-18 and ResNet-50 for Tiny-ImageNet and ImageNet-1K: the tickets that beat a reinitialization match a dense network trained at a small learning rate or for too few epochs, and the tickets that match a well-trained dense network do not beat the reinitialization ([[ma2021sanity]], Sections 2.1, 2.2 and 3.1). The authors' negative finding is about the tickets their search methods find under a stricter definition; they say they believe a ticket is likely to exist in a network of an appropriate size trained with a desirable learning rate, and no network here is shown not to contain one.
 - **What the theory covers.** The proved result is about a random network and a bounded target network, and it is an existence statement. It does not cover training, and the source shows that finding an optimal weight-subnetwork is computationally hard in the worst case ([[malach2020proving]], Section 2.1).
+- **Pre-trained transformers.** [[chen2020lottery|Chen et al.]] extended the lottery ticket observations to a transformer: BERT-base contains subnetworks at 40% to 90% sparsity on GLUE and SQuAD tasks that train in isolation to within one standard deviation of the full model, from the pre-trained initialization itself, and the subnetwork found on the pre-training task is universal in the sense that its transfer performance matches same-task performance in all cases. The setting lies outside the conjecture, whose initialization is random rather than pre-trained, but the observations of the original paper survive the move ([[chen2020lottery]], Sections 4 and 5).
+
+![[Sanity checks find no rigorous winning tickets on standard vision networks]]
+
+![[Pre-trained BERT contains winning tickets found at its initialization]]
 
 ## Relation to other ideas
 
-The dense network in the hypothesis is an example of [[Overparameterization]]: it has many more parameters than the training set needs. The winning ticket is a sparse subnetwork of that model, with the dense model's initialization, rather than a separately initialized smaller network. The stability used to extend the observations to larger networks is a form of [[Mode connectivity]], since it compares minima along the linear path between two runs ([[frankle2020linear]], Section 2).
+The dense network in the hypothesis is an example of [[Overparameterization]]; the source notes that in practice neural networks tend to be dramatically overparameterized and that contemporary experience and its Figure 1 suggest that overparameterized networks are easier to train ([[frankle2019lottery]], Section 7). The winning ticket is a sparse subnetwork of that model, with the dense model's initialization, rather than a separately initialized smaller network. The stability used to extend the observations to larger networks is linear mode connectivity between the minima of two runs with different SGD noise: two networks are linearly mode connected when the error barrier height along the linear path between them is approximately zero ([[frankle2020linear]], Section 2), as [[Linear mode connectivity (definition)]] says.
 
 ## What is not understood
 
@@ -109,11 +115,11 @@ And a loss that repels each pruning round's optimum from the previous rounds rem
 
 ![[A repellent loss removes the lottery tickets that iterative magnitude pruning finds]]
 
-Both papers read their measurements against the conjecture's picture of a good start that stochastic gradient descent finds: a ticket re-learns the pruning solution ([[evci2022gradient]], Section 1), and the tickets could not have been found without the dense training that precedes them ([[maene2022towards]], Abstract).
+Each paper reads its own measurements without settling the conjecture: a ticket re-learns the pruning solution rather than improving gradient flow ([[evci2022gradient]], Section 1), and existing lottery tickets could not have been found without the preceding dense training by iterative magnitude pruning ([[maene2022towards]], Abstract).
 
 Several specific questions remain.
 
-- **Why does a particular initialization work?** The sign experiments show that the sign pattern is enough in small networks; the source suggests that the basin of attraction is large, so an optimizer works anywhere in the correct sign quadrant but has difficulty crossing the barrier between signs.
+- **Why does a particular initialization work?** The sign experiments show that the sign pattern is enough in small networks; the source of the sign experiments suggests that the basin of attraction for an LT network is quite large, so an optimizer works anywhere in the correct sign quadrant but has difficulty crossing the barrier between signs ([[zhou2019deconstructing]], Section 5).
 - **Why is warmup needed in deeper networks?** The original source says that it does not know why iterative pruning needs warmup to find winning tickets in VGG-19 and ResNet-18, and leaves it for future work ([[frankle2019lottery]], Section 6).
 - **How can a ticket be found without training the dense network many times?** Iterative pruning retrains the network many times. The source calls this costly and lists more efficient search as future work ([[frankle2019lottery]], Section 6). The theoretical result on random networks shows that good subnetworks exist, but also that finding an optimal one is computationally hard in the worst case ([[malach2020proving]], Section 2.1).
 - **How far does the phenomenon extend?** The experiments are image classification. The original source does not investigate ImageNet, and later work extends the observations there only by rewinding to early training, not by training from initialization ([[frankle2020linear]], Sections 4.3 and 5).
