@@ -1,0 +1,24 @@
+---
+type: paper
+title: "Noisy Networks for Exploration"
+authors: ["Meire Fortunato", "Mohammad Gheshlaghi Azar", "Bilal Piot", "Jacob Menick", "Ian Osband", "Alex Graves", "Vlad Mnih", "Remi Munos", "Demis Hassabis", "Olivier Pietquin", "Charles Blundell", "Shane Legg"]
+year: 2018
+venue: "International Conference on Learning Representations (ICLR 2018)"
+arxiv: "1706.10295"
+summary: "Introduces NoisyNet, a deep reinforcement learning agent whose linear layers carry parametric noise whose magnitudes gradient descent learns together with the network weights, and measures it on 57 Atari games in three agents."
+review: draft
+---
+
+## What it shows
+
+- **The noisy layer and the learned noise.** In a NoisyNet the weights and biases of a network are perturbed by a parametric function of the noise, the perturbed parameters being a learnable mean plus a learnable scale times a zero-mean noise vector of fixed statistics, and the loss of the network is wrapped by the expectation over the noise, so that the noise magnitudes are adapted with gradient descent along with the rest of the agent (Section 3). A linear layer adds to its output the noise of its weights and of its bias scaled by learnable parameters (Eq. 9), the noise drawn either independently for every weight entry (independent Gaussian noise) or from one variable per input and one per output, factorised over the two by a fixed function of the two (factorised Gaussian noise, Eq. 10), the function the paper uses being the signed square root (Section 3).
+- **Noise in place of the usual exploration heuristic.** In the value-based agents the epsilon-greedy policy is dropped and the agent acts greedily with respect to the randomised action-value function, whose fully connected layers are noisy; in the policy-gradient agent the entropy bonus of the policy loss is dropped and the policy and value heads are noisy, with the noise held fixed over a roll-out so that the gradients stay unbiased (Section 3.1). The amount of noise is tuned by the algorithm itself, which does away with the hyper-parameter of the exploration heuristic (Section 5).
+- **Performance on Atari.** On the 57 Atari games, replacing the exploration heuristics of DQN, Dueling and A3C with NoisyNet raises the median human-normalized score by 48, 30 and 18 percentage points, the medians going from 83 to 123, from 132 to 172 and from 80 to 94 and the means from 319 to 379, from 524 to 633 and from 293 to 347, and the noisy agents do better than their baselines in the majority of games (Section 4.1, Table 1, Figure 1).
+- **The noise is not learned away.** Tracking $\bar\Sigma$, the mean-absolute value of the weight noise parameters of a noisy layer, during learning, the paper observes that $\bar\Sigma$ of the last layer decreases in all five games it follows while that of the penultimate layer decreases in only two of them and increases in the remaining three, so that the agent does not necessarily evolve towards a deterministic solution, and that the way $\bar\Sigma$ evolves differs from game to game and sometimes from seed to seed (Section 4.2, Figure 3).
+
+## Limits
+
+- The results are measurements on the 57 games of the Atari 2600 benchmark, with the architecture and the hyper-parameters of the three baselines kept as they were; the paper states no theory for NoisyNet. It says that the improvements in performance "might also come from the optimisation aspect since the cost functions are modified", that the uncertainty in the parameters of the networks is the only exploration mechanism of the method, and that "further analysis needs to be done in order to disentangle the exploration and optimisation effects" (Section 5).
+- The difference from parameter compression schemes and from Thompson sampling is a difference in what is maintained during training, not a result: the paper says that it does not maintain an explicit distribution over weights and that its distribution on the parameters of its agents "does not necessarily converge to an approximation of a posterior distribution" (Section 1).
+- The initialisation of the noise magnitudes, $0.017$ for every parameter in the unfactorised case and a constant over the square root of the number of inputs in the factorised one, is untuned: the paper says "We have not tuned for this parameter, but we believe different values on the same scale should provide similar results" (Section 3.2).
+- The note records the author list of the arXiv record of 1706.10295, which lists twelve authors and no Matteo Hessel; the paper was published at ICLR 2018, whose record and the PDF of the latest version (2019-07-09), whose text this note quotes, both print thirteen authors, Matteo Hessel between Jacob Menick and Ian Osband, and spell Volodymyr Mnih's name in full. The `quote` blocks of notes that cite this paper are checked against the arXiv text, so the note keeps the arXiv author list.
