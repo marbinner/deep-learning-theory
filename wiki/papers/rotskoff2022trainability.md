@@ -15,7 +15,7 @@ review: draft
 - Represents a one-hidden-layer network as an average of its units and writes its square loss as a functional of the empirical distribution of the parameters.
 - Derives a nonlinear Liouville (McKean–Vlasov) equation for the empirical distribution and, in the limit of large width, a Wasserstein gradient flow on the limiting loss (Propositions 3.2 and 3.3).
 - Shows that if the limiting distribution converges, it is a minimizer of the limiting loss and the limiting function reaches the target (Propositions 3.4 and 3.5).
-- Derives a central limit theorem: fluctuations of the empirical distribution are of order one over the square root of the width, and under conditions they shrink to order one over the width at long times (Propositions 3.7 to 3.9); the derivation is formal.
+- Derives a central limit theorem: the fluctuations of the network around its limit, of order one over the square root of the width, converge to a Gaussian field (Proposition 3.7); they are controlled at all times (Proposition 3.8) and, under conditions, heal to order one over the width at long times (Proposition 3.9); the derivation is formal.
 - Treats online SGD, derives a stochastic differential equation with multiplicative noise, and gives conditions on the step size and batch size.
 - Illustrates the predictions on the continuous 3-spin model in dimensions up to $d = 25$.
 

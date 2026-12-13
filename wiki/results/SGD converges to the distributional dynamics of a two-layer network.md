@@ -19,27 +19,37 @@ $$\partial_t\rho_t=2\xi(t)\,\nabla_\theta\cdot\bigl(\rho_t\,\nabla_\theta\Psi(\t
 
 with initial distribution $\rho_0$. Then, for every fixed $t\geq 0$, $\hat\rho_{m,t}$ converges weakly to $\rho_t$ almost surely along any sequence with $m\to\infty$, $\varepsilon\to0$, $m/\log(m/\varepsilon)\to\infty$ and $\varepsilon\log(m/\varepsilon)\to0$.
 
-Moreover, for every function $h$ with $\lVert h\rVert_\infty\leq 1$ and Lipschitz constant at most one,
+Moreover, for every function $h$ of the parameter and the label, $h:\mathbb{R}^D\times\mathbb{R}\to\mathbb{R}$, with $\lVert h\rVert_\infty\leq 1$ and Lipschitz constant at most one, and every step size $\varepsilon\leq 1$,
 
-$$\sup_{k\leq T/\varepsilon}\left|\frac{1}{m}\sum_{j=1}^{m}h(\theta_j^k)-\int h(\theta)\,\rho_{k\varepsilon}(\mathrm{d}\theta)\right|\leq C\,\mathrm{e}^{CT}\,\operatorname{err}_{m,D}(\tau) ,$$
+$$\sup_{k\in[0,T/\varepsilon]\cap\mathbb{N}}\left|\frac{1}{m}\sum_{j=1}^{m}h(\theta_j^k,y_k)-\int h(\theta,y)\,\rho_{k\varepsilon}(\mathrm{d}\theta)\right|\leq C\,\mathrm{e}^{CT}\,\operatorname{err}_{m,D}(\tau) ,$$
 
-and the same bound holds with the population risk in place of the average of $h$, with probability at least $1-\mathrm{e}^{-\tau^2}$, where
+and the same bound holds with $R_m(\theta^k)$ in place of the average and the population risk $R(\rho_{k\varepsilon})$ in place of the integral, with probability at least $1-\mathrm{e}^{-\tau^2}$, where
 
 $$\operatorname{err}_{m,D}(\tau)=\sqrt{1/m\vee\varepsilon}\left[\sqrt{D+\log(m/\varepsilon)}+\tau\right] .$$
+
+```quote
+Theorem 3. Assume that conditions A1, A2, A3 hold. For $\rho_{0}\in\mathscrsfs{P}({\mathbb{R}}^{D})$, consider SGD with initialization $({\bm{\theta}}^{0}_{i})_{i\leq N}\sim_{iid}\rho_{0}$ and step size $s_{k}={\varepsilon}\xi(k{\varepsilon})$. For $t\geq 0$, let $\rho_{t}$ be the solution of PDE (7). Then, for any fixed $t\geq 0$, $\hat{\rho}^{(N)}_{\lfloor t/{\varepsilon}\rfloor}\Rightarrow\rho_{t}$ almost surely along any sequence $(N,{\varepsilon}={\varepsilon}_{N})$ such that $N\to\infty$, ${\varepsilon}_{N}\to 0$, $N/\log(N/{\varepsilon}_{N})\to\infty$ and ${\varepsilon}_{N}\log(N/{\varepsilon}_{N})\to 0$. Further, there exists a constant $C$ (depending uniquely on the parameters $K_{i}$ of conditions A1-A3) such that, for any $f:{\mathbb{R}}^{D}\times{\mathbb{R}}\to{\mathbb{R}}$, with $\|f\|_{\infty},\|f\|_{\mbox{\tiny\rm Lip}}\leq 1$, ${\varepsilon}\leq 1$,
+
+$\displaystyle\sup_{k\in[0,T/{\varepsilon}]\cap{\mathbb{N}}}\Big|\frac{1}{N}\sum_{i=1}^{N}f({\bm{\theta}}^{k}_{i})-\int\!f({\bm{\theta}})\rho_{k{\varepsilon}}({\rm d}{\bm{\theta}})\Big|\leq Ce^{CT}\,{\sf err}_{N,D}(z)\,,$
+
+$\displaystyle\sup_{k\in[0,T/{\varepsilon}]\cap{\mathbb{N}}}\big|R_{N}({\bm{\theta}}^{k})-R(\rho_{k{\varepsilon}})\big|\leq Ce^{CT}\,{\sf err}_{N,D}(z)\,,$ (19)
+
+with probability $1-e^{-z^{2}}$.
+```
 
 > [!notation]
 > - $\varepsilon$ — the step size before the time change.
 > - $\xi$ — the time-change function that sets the step size.
 > - $\Psi(\theta;\rho)$ — the potential seen by a neuron at $\theta$ when the distribution is $\rho$.
 > - $T$ — the time horizon of the statement.
-> - $h$ — a test function with uniform bound at most one and Lipschitz constant at most one.
+> - $h$ — a test function of the parameter and the label, $h:\mathbb{R}^D\times\mathbb{R}\to\mathbb{R}$, with uniform bound at most one and Lipschitz constant at most one. The source writes the label as its second argument.
 > - $\tau$ — the parameter of the confidence bound.
 > - $C$ — a constant that depends only on the bounds in the assumptions.
 > - $\operatorname{err}_{m,D}$ — the error term of the bound.
 
 ## Proof
 
-In the source, Section 7 and the Supplementary Information, by a propagation-of-chaos argument. The proof compares the empirical distribution with the solution of the PDE through a martingale decomposition and a coupling of the neurons.
+In the source, Section 7 and the Supplementary Information, by a propagation-of-chaos argument. The proof compares the empirical distribution with the solution of the PDE through a martingale decomposition and Azuma-Hoeffding's inequality.
 
 ## Remarks
 
