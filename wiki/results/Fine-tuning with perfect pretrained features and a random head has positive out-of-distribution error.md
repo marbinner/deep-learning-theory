@@ -10,7 +10,8 @@ assumes: ["[[Linear feature extractor with a linear head (definition)]]", "[[Fin
 quantity: ["[[Out-of-distribution risk]]"]
 models: ["[[Linear regression]]"]
 about: ["[[Fine-tuning theory]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Take the setting of [[Out-of-distribution error of fine-tuning is bounded below by feature distortion]] with [[Perfect pretrained features]]: $\Phi_0 = U \Phi^\star$ for a rotation $U$. Let the out-of-distribution data satisfy [[Out-of-distribution data outside the training span]], and the true features satisfy [[Non-degenerate overlap of the true feature space with the data]]. Start fine-tuning from a [[Random or zero initialization of the head|randomly initialized head]].

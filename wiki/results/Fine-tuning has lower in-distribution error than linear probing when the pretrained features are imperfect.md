@@ -10,10 +10,11 @@ assumes: ["[[Linear feature extractor with a linear head (definition)]]", "[[Fin
 quantity: ["[[In-distribution risk]]"]
 models: ["[[Linear regression]]"]
 about: ["[[Fine-tuning theory]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Take the setting of [[Out-of-distribution error of fine-tuning is bounded below by feature distortion]] with [[Training span narrower than the input dimension]] and [[In-distribution data on a low-dimensional subspace]]: a [[Linear feature extractor with a linear head (definition)|linear feature extractor and head]], [[Fine-tuning (definition)|fine-tuning]] and [[Linear probing (definition)|linear probing]] under [[Gradient flow (definition)|gradient flow]] on the [[Squared loss|squared loss]], and a [[Noiseless linear target|noiseless linear target]]. Suppose the target direction lies outside the pretrained feature space, as [[Target direction outside the pretrained feature space]] says, and that fine-tuning converges to a local minimum ([[Fine-tuning converges to a local minimum]]).
+Take the setting of [[Out-of-distribution error of fine-tuning is bounded below by feature distortion]] with [[Training span narrower than the input dimension]] and [[In-distribution data on a low-dimensional subspace]]: a [[Linear feature extractor with a linear head (definition)|linear feature extractor and head]], [[Fine-tuning (definition)|fine-tuning]] and [[Linear probing (definition)|linear probing]] under [[Gradient flow (definition)|gradient flow]] on the [[Squared loss|squared loss]], and a [[Noiseless linear target|noiseless linear target]]. Let $\mathcal{R}_0$ be the row space of $\Phi_0$, and $R_{\mathrm{aug}}$ the span of $w^\star$ together with $\mathcal{R}_0$, as [[Target direction outside the pretrained feature space]] names it. Suppose the target direction lies outside the pretrained feature space and the data subspace is not orthogonal to $R_{\mathrm{aug}}$, as that assumption says, and that fine-tuning converges to a local minimum ([[Fine-tuning converges to a local minimum]]).
 
 Then, with probability one over the draw of the training examples, the fine-tuning limit has the smaller in-distribution risk:
 

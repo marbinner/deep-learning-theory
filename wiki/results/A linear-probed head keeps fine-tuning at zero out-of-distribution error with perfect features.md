@@ -10,7 +10,8 @@ assumes: ["[[Linear feature extractor with a linear head (definition)]]", "[[Fin
 quantity: ["[[Out-of-distribution risk]]"]
 models: ["[[Linear regression]]"]
 about: ["[[Fine-tuning theory]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Take the setting of [[Out-of-distribution error of fine-tuning is bounded below by feature distortion]] with [[Perfect pretrained features]], [[Out-of-distribution data outside the training span]] and [[Non-degenerate overlap of the true feature space with the data]]. Run [[Linear probing (definition)|linear probing]] first, let $v_{\mathrm{lp}}^\infty$ be the head it converges to, and then start [[Fine-tuning (definition)|fine-tuning]] from that head instead of a random one.
@@ -37,4 +38,4 @@ In the source, Appendix A.7. [[Linear probing with perfect pretrained features h
 ## Remarks
 
 - This is the two-step procedure the source calls LP-FT: linear probing to find the head, then fine-tuning all parameters.
-- The result needs perfect features. The source says that with imperfect features there is no closed form for the fine-tuning iterates and it could not show an upper bound on their out-of-distribution error (Section 3.4).
+- The result needs perfect features. The source says that with imperfect features, except in very special cases, there is no closed form for the fine-tuning iterates, and that it was not able to show an upper bound on their out-of-distribution error (Section 3.4).
