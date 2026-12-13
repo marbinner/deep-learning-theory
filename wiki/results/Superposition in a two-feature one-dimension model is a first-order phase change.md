@@ -12,13 +12,20 @@ about: ["[[Superposition]]"]
 review: draft
 ---
 
-Consider the ReLU output model with $N = 2$ features and $m = 1$ dimension, trained on [[sparse independent features]]. There are three natural ways to use the single dimension:
+Consider the tied ReLU output model $\hat x = \varphi(E^\top E x - \nu)$, the source writing it $\text{ReLU}(W^\top W x - b)$, with $N = 2$ features and $m = 1$ dimension, trained on [[sparse independent features]]. There are three natural ways to use the single dimension:
 
 - ignore the second feature, $E = (1, 0)$;
 - ignore the first feature, $E = (0, 1)$;
-- store both features in superposition in an antipodal pair, $E = (1, -1)$, with a bias and an output weight.
+- store both features in superposition in an antipodal pair, $E = (1, -1)$, with a bias.
 
 For each configuration the expected loss is a closed-form function of the importance of the second feature and of the sparsity. As these vary, the minimizing configuration changes discontinuously: the crossover between the closed-form losses makes the derivative of the optimal loss jump. The paper calls this a first-order phase change.
+
+> [!notation]
+> - $\nu$ — the output bias vector of the model.
+
+```quote
+But most interestingly, there appears to be a real phase change, observed in both the empirical and theoretical diagrams! The optimal weight configuration discontinuously changes in magnitude and superposition. (In the theoretical model, we can analytically confirm that there's a first-order phase change: there's crossover between the functions, causing a discontinuity in the derivative of the optimal loss.)
+```
 
 ## Proof
 

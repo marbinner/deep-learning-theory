@@ -17,7 +17,11 @@ $$\hat x = \varphi(E^\top e + \nu) = \varphi(E^\top E x + \nu),$$
 
 where $\varphi$ is the ReLU activation, applied entrywise, and $\nu \in \mathbb{R}^N$ is a bias vector. The model is trained on [[sparse independent features]] to minimize the importance-weighted mean squared error $\mathcal{L} = \sum_{i=1}^{N} \iota_i \mathbb{E}[(\hat x_i - x_i)^2]$.
 
-In the paper's experiment $N = 20$, $m = 5$ and $\iota_i = 0.7^i$. With dense features ($\pi_0 = 0$) the model represents the five most important features with orthogonal directions, as a linear model does. As the probability $\pi_0$ that a feature is zero increases, the model represents more than five features by making their directions non-orthogonal. The first such configuration is an antipodal pair, in which one feature's direction is the negative of another's; the model gradually moves to other configurations as it represents more features. The paper reports qualitatively similar results for $N = 80$, $m = 20$ and $\iota_i = 0.9^i$.
+In the paper's experiment $N = 20$, $m = 5$ and $\iota_i = 0.7^i$. With dense features ($\pi_0 = 0$) the ReLU output model behaves as the linear model does, which learns the $m$ most important features, analogous to learning the top principal components. As the probability $\pi_0$ that a feature is zero increases, the model represents more features by making their directions non-orthogonal. The first such configuration is an antipodal pair, in which one feature's direction is the negative of another's; the model gradually moves to other configurations as it represents more features. The paper reports qualitatively similar results for $N = 80$, $m = 20$ and $\iota_i = 0.9^i$.
+
+```quote
+The ReLU output model behaves the same on dense features (1 − S = 1.0), but as sparsity increases, we see superposition emerge. The model represents more features by having them not be orthogonal to each other. It starts with less important features, and gradually affects the most important ones. Initially this involves arranging them in antipodal pairs, where one feature's representation vector is exactly the negative of the other's, but we observe it gradually transition to other geometric structures as it represents more features.
+```
 
 > [!notation]
 > - $e$ — the embedding of the feature vector in the ReLU output model, $e = Ex$.
@@ -30,4 +34,4 @@ The input features are drawn from the distribution of [[sparse independent featu
 
 ## Remarks
 
-The linear model, which omits the output activation, learns the principal components and does not represent more than $m$ features in the paper's experiments. The ReLU changes the solution because it filters negative interference, and because a negative bias can convert small positive interference into negative interference.
+The linear model, which omits the output activation, learns the principal components and does not represent more than $m$ features in the paper's experiments. The paper notes that ReLU makes negative interference free in the $1$-sparse case, which explains why the observed solutions prefer to have only negative interference when possible, and that a negative bias can convert small positive interferences into essentially negative ones.
