@@ -34,6 +34,10 @@ opt-level = 2
 [profile.dev.package.dlt-figures]
 opt-level = 3
 
+# The experiments run in the tests and when the site is built, two runs each in the tests.
+[profile.dev.package.dlt-experiments]
+opt-level = 3
+
 # The graph is laid out when the site is built, in a few hundred steps over every pair of nodes.
 [profile.dev.package.dlt-graph]
 opt-level = 3

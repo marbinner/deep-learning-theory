@@ -182,13 +182,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_network_condenses_onto_more_orientations_than_twice_the_multiplicity() {
-        for finding in run() {
-            assert!(finding.holds(), "{}: {}", finding.name, finding.value);
-        }
-    }
-
-    #[test]
     fn the_corners_of_the_tetrahedron_are_unit_vectors_that_sum_to_zero() {
         let corners = tetrahedron();
         for corner in &corners {
