@@ -54,6 +54,12 @@ The paper does not sample the neuron basis: it interprets the neurons above the 
 
 The two results say different things about the hypothesis. The first bounds how much of a model is universal in the component-level sense: between 1 and 5 percent of the neurons, with GPT-2 small the outlier at 4.16 percent. The second says that the universal neurons usually have clear interpretations: their weight statistics — large norm, negative bias, sparse and skewed activations — are the properties the paper would expect of monosemantic neurons ([[gurnee2024universal]], Sections 4.2 and 4.3).
 
+[[gurnee2024universal]] suggests that its measurement could be replicated on an overcomplete dictionary basis that is more likely to contain the true model features (Section 7). [[lan2024quantifying]] measures on such a basis, the features of sparse autoencoders: it pairs them across models of one family — Pythia-70m against Pythia-160m, two pairs of Gemma models, and Llama 3-8B-Instruct against Llama 3.1-8B — by the correlation of their activations, and compares the paired feature spaces with rotation-invariant indexes, each against the scores of randomly paired features. It finds that the paired feature spaces are statistically similar, most of all in middle layers and for semantically matched subspaces such as time, calendar and emotions, but that only $10$ to $30\%$ of the feature pairings survive its filters, and it reads the result as evidence for [[weak universality of a mechanism]] with a notable fraction of features idiosyncratic to particular autoencoders ([[lan2024quantifying]], Sections 4 and 6).
+
+![[Sparse-autoencoder feature spaces are similar across language models of one family]]
+
+The comparison covers language models that share a tokenizer; the conjecture is stated for models and tasks without restriction, so what the measurement shows is one special case of it, and the paper says that models with different tokenizers cannot be compared this way (Limitations).
+
 ## Evidence and limits
 
 The evidence for the hypothesis is real but narrow, and each source states its own limits.

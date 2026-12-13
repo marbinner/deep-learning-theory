@@ -1,0 +1,31 @@
+---
+type: result
+summary: Feature spaces read out by sparse autoencoders of Pythia, Gemma and Llama models are similar under rotation-invariant indexes, most of all in middle layers, while most feature pairings do not survive the comparison's filters.
+rigor: empirical
+provenance: published
+source: "[[lan2024quantifying]]"
+locator: "Sections 3, 4.1, 4.2 and 4.3, Figures 2 to 4, Tables 1 and 2"
+assumes: ["[[Pretrained sparse autoencoder features on OpenWebText]]", "[[Transformer language models share one tokenizer within a compared pair]]"]
+unreported: [target, initialization, objective, algorithm, regime]
+supports: ["[[Analogous features and circuits form across models]]"]
+about: ["[[Universality in interpretability]]"]
+architectures: ["[[Transformers]]"]
+review: draft
+---
+
+Sparse autoencoders are trained on the residual stream of transformer language models of three families — Pythia-70m against Pythia-160m, Gemma-1-2B against Gemma-2-2B and Gemma-2-2B against Gemma-2-9B, and Llama 3-8B-Instruct against Llama 3.1-8B at layer 25 — each pair sharing a tokenizer. Features of two autoencoders are paired by the highest correlation of their activations on samples of the activation dataset, pairings whose top tokens are non-concept tokens and many-to-one pairings are filtered out, and the paired decoder weight matrices are compared with singular value canonical correlation analysis (SVCCA) and with representational similarity analysis (RSA), each against the mean of scores of randomly paired features. For almost every pair of layers after layer 0 in the Pythia and Gemma-1-2B/Gemma-2-2B comparisons the SVCCA p-value is between 0 and 0.01 and the RSA p-values are also low but much lower, the middle layers are the most similar, and semantically matched subspaces — time, calendar, emotions and people/roles — pass the same tests with paired SVCCA scores well above the shuffled means; the countries subspace passes in the Pythia pair but not in the Gemma-1-2B/Gemma-2-2B pair, whose p-value is $0.07$. The paper keeps $10$ to $30\%$ of the feature pairings, typically $20\%$, after filtering, so the similarity is of a subset of the feature spaces, not of all of them. The source reads the result as evidence for weakly universal features and for a notable fraction of features that are idiosyncratic to particular sparse autoencoders.
+
+```quote
+In summary, for almost all layer pairs after layer 0, we find the p-value of SAE experiments for SVCCA, which measures rotationally-invariant alignment, to be low; most are between 0.00 to 0.01 using 100 samples. [...] We find that middle layer pairs have the highest scores. [...] Because LLMs, even with the same architecture, can learn many different features, we do not expect entire feature spaces to be highly similar; instead, we hypothesize there may be highly similar subspaces. In other words, there are many similar features universally found across SAEs, but not every feature learned by different SAEs is the same. Our results support this hypothesis. For all experiments in this section, approximately 10-30% (and typically 20%) of feature pairs are kept after filtering both non-concept and many-1 pairings.
+```
+
+## Method
+
+The sparse autoencoders are pretrained ones: 32,768 features for the Pythia models, trained by EleutherAI, and 16,384 for the Gemma models; the Llama 3 model has a 65,536-feature Gated ReLU autoencoder and the Llama 3.1 model a 32,768-feature JumpReLU one. Activations are computed on OpenWebText samples for the Pythia and Gemma pairs — 100 samples of up to 300 tokens for Pythia, 30 thousand tokens in all, and 150 samples of up to 150 tokens for Gemma, 22.5 thousand tokens — and on 10,000 tokens from a dataset the paper does not name for the Llama pair; features are paired by highest activation correlation. Non-concept pairings, those whose top five tokens include padding, spaces, newlines or punctuation, and many-to-one pairings, are filtered out; what remains is about 10 to 30 per cent of the pairings, typically 20. The scores are SVCCA on truncated singular vector bases and RSA on the Euclidean distance matrices of the decoder weights, each compared with the mean of 100 random pairings to give a p-value below 0.05 for significance. For the semantic subspaces the paper defines two baseline tests: Test 1 compares each subspace with randomly shuffled pairings of the same subspace, and Test 2 compares it with mappings between randomly selected feature subsets of the same size. The paper reports that Test 2 is passed for all layers and all concept categories; for Test 1, the Pythia pair passes every concept category, but in the Gemma-1-2B/Gemma-2-2B pair the countries category does not, with a p-value of $0.07$.
+
+## Remarks
+
+- The comparison ranges over model sizes within three families that share a tokenizer; the source pairs features by activation correlation and says that models with different tokenizers cannot be compared this way (Section 3, Limitations). The data of the autoencoder training is not reported beyond the models and the residual stream it reads, so the data part of the setup is left out.
+- The finding is about what the sparse autoencoders captured. Two autoencoders trained with different seeds on the same Pythia-70m agree on average only at $0.376$ for the same layer, against $1$ for the same autoencoder against itself, and the paper says that SAEs cannot capture these features consistently (Appendix E). A subspace that scores dissimilar may be one that the autoencoder failed to capture, and the source says the dissimilar areas are not evidence that the models share no feature there (Appendix H).
+- The paper relates its result to [[weak universality of a mechanism]]: it reads its high similarity of paired feature spaces with dissimilar individual features as weak universality, and says that strong universality would correspond to the models capturing the same true features (Appendix H). It builds its definition of analogous features on the [[analogous features and circuits form across models|conjecture of Olah et al.]] (Appendix H).
+- The layer-0 exception is reported: the first layer of every model has a very high p-value against every other layer, which the source reads as layer 0 containing few discernible, meaningful and comparable features (Section 4.2).
