@@ -20,7 +20,7 @@ Most results in this wiki are stated for generic networks. The pages listed here
 ## Residual and recurrent networks
 
 - [[Residual connections]] — why skip connections make very deep networks trainable.
-- [[Neural ordinary differential equations]] — residual networks as discretizations of a continuous-depth flow.
+- [[Neural ODEs]] — residual networks as discretizations of a continuous-depth flow.
 - [[Recurrent networks]] (architecture) — theory specific to networks that reuse their weights across time.
 - [[Chaos in recurrent networks]] — random recurrent networks undergo a transition to chaotic dynamics as the weight scale grows.
 - [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
