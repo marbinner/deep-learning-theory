@@ -1,0 +1,33 @@
+---
+type: paper
+title: "Local Analyticity and Optimal Statistical Rates for Diffusion Models"
+authors: [Yuan Gao, Yuling Jiao]
+year: 2026
+venue: "arXiv preprint"
+arxiv: "2612.10145"
+summary: "Proves that the conditional noise mean of a Gaussian denoiser is locally analytic with explicit radii, and derives total variation rates for sub-Gaussian and cube-supported targets that match minimax lower bounds under stated conditions."
+review: draft
+---
+
+## What it shows
+
+- For any target law, the conditional noise mean has a jointly holomorphic extension in the complex observation and noise scale to a polydisc whose radii are proportional to the noise scale divided by a power of the log of a posterior exponential moment, outside a set of small probability under the noisy law, with the extension bounded by the square root of that moment; Cauchy's estimates then bound every mixed derivative ([[The conditional noise mean is locally analytic in the observation and the noise scale]]). The expectation of the posterior moment under the noisy law depends only on the dimension, which makes the probability bound uniform over target laws (Section 3).
+- For every sub-Gaussian target and tolerance, local Taylor polynomials on a deterministic grid in space and noise scale, blended by overlapping hat functions, give a deep ReLU network that approximates the conditional noise mean with integrated squared error at most the squared tolerance over the training interval, with size and width at most the smallest training scale to the minus $d$ up to logarithmic factors and depth at most the square of a logarithmic size parameter ([[A deep ReLU network approximates the denoiser across noise scales with size inverse to the stopping scale to the d]]). On a fixed interval of scales the size grows only polylogarithmically in the inverse tolerance.
+- For a density supported on the unit cube, bounded away from zero there and Hölder smooth of order greater than two up to the boundary, a single spatial grid of width $r$ suffices at noise scales down to $r$ to the power $s$: a piecewise polynomial density approximates it to uniform accuracy of order $r$ to the power $s$, replacing its denoiser by that of the approximation costs an integrated squared error of order $r$ to the power $2s$ (Proposition 3.1), and the resulting deep ReLU network has size of order $r$ to the minus $d$ up to logarithmic factors, against $r$ to the minus $sd$ for the general construction ([[A ReLU network approximates the denoiser of a cube density with size inverse to the grid width to the d]]).
+- The global empirical minimizer of the noise-prediction risk, with one fixed log-uniform noise scale and one fixed Gaussian vector per observation, has expected integrated squared denoising error at most the sum of a term of order $n^{-2}$ and a term of order the inverse sample size times the smallest training scale to the minus $d$ times a power of the logarithm, uniformly over sub-Gaussian targets, and the reverse diffusion sampler built on it is within that order in expected KL divergence from the smoothed target (Theorem 4.1).
+- For sub-Gaussian densities with Gaussian smoothing bias of order $\sigma^\beta$ in total variation, with $\beta$ in $(0, 2]$, the Euler–Maruyama sampler stopped at the scale balancing bias and statistical error has expected total variation error of order $n^{-\beta/(2\beta+d)}$ up to logarithmic factors, with a network of at most $n^{d/(2\beta+d)}$ nonzero parameters up to logarithmic factors ([[The diffusion sampler recovers a sub-Gaussian target at the minimax total variation rate]]), and a minimax lower bound with the same exponent holds over the class when the tail and bias bounds are large enough (Theorem 4.3).
+- For densities supported on the unit cube, bounded away from zero there and Hölder smooth of order $s > 2$ up to the boundary, the same estimator at the stopping scale $r^s$ with $r$ of order $n^{-1/(2s+d)}$ has expected total variation error of order $n^{-s/(2s+d)}$ up to logarithmic factors ([[The diffusion sampler recovers a cube density at the minimax total variation rate]]), and this exponent is minimax optimal when the class contains a Hölder neighborhood of the uniform density (Appendix F). The paper's explanation of why smoothness on the support helps is that the distinction between the two constructions explains how the TV rate improves despite a first-order boundary bias (Section 8).
+
+## Limits
+
+- The estimator is the global empirical risk minimizer over a specified deep ReLU class; the paper says nothing about what gradient descent finds, and Lemma A.4 only gives that a measurable global minimizer exists (Section 2.4).
+- The sub-Gaussian rate needs the smoothing bias assumption of [[Gaussian smoothing bias of order beta]] (Assumption 2.2), which for $\beta \in (0, 2)$ holds for some finite bias constant if and only if the density belongs to the Besov space of order $\beta$ with integrability one and its second-differences bounded in $\ell^\infty$ (Remark 2.1); without it the guarantee is only for the smoothed target, not for the original law (Theorem 4.1).
+- The minimax lower bound of Theorem 4.3 matches the upper bound only when the tail bound and the bias bound are sufficiently large; the paper does not claim optimality for small bounds (Section 8).
+- The cube result needs the density bounded away from zero on the cube and smoothness $s > 2$ up to the boundary; for an $s$-Hölder density that may vanish on the cube it is unclear whether size of order $r^{-d}$ suffices for error of order $r^{2s}$, and the paper leaves it open (Section 8).
+- Whether global empirical risk minimization achieves the rate $n^{-s/(2s+d)}$ up to logarithmic factors for sub-Gaussian $s$-Hölder densities on the whole space with $s > 2$ is left open (Section 8).
+- The rates are in fixed dimension with logarithmic factors; the constant in the upper bounds degrades as the tail or bias bounds shrink, and the paper reports no experiments.
+
+> [!notation]
+> - $r$ — the width of the single spatial grid on the unit cube in the cube construction; the stopping noise scale is $r^s$.
+> - $s$ — the order of the Hölder smoothness of the density on the cube, greater than two. The integer order of the derivatives that the Hölder norm bounds is one below the ceiling of $s$.
+> - $\beta$ — the order of the smoothing bias: the exponent of the noise scale in the bound.
