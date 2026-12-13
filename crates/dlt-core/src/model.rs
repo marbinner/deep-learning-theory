@@ -199,6 +199,11 @@ impl NoteType {
         ARTICLES.contains(&self)
     }
 
+    /// The types that a hub can plan a page as: an article, or a learning path.
+    pub fn is_plannable(self) -> bool {
+        self.is_knowledge() || self == NoteType::Path
+    }
+
     /// Notes that hold exactly one definition, assumption, result or conjecture.
     pub fn is_statement(self) -> bool {
         STATEMENTS.contains(&self)

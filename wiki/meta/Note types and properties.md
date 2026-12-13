@@ -27,7 +27,7 @@ The wiki has two layers. **Statements** are notes that hold exactly one definiti
 | `conjecture` | `conjectures/` | Statement: one conjecture or hypothesis. |
 | `paper` | `papers/` | One publication: its bibliographic data and what it shows. |
 | `notation` | `notation/` | A list of symbols that mean the same thing on every page. |
-| `path` | `paths/` | A guided route through several notes. |
+| `path` | `paths/` | A guided route through several notes: whom it is for, then its steps as a numbered list, one link to a page at the head of each item. Every page that is a step shows its place in the path, with the step before it and the step after it, and so does its pack. |
 | `hub` | `hubs/` | A curated list of articles on one question or facet. It may say what type of page it lists, with `lists`. |
 | `meta` | `meta/` | A page about the wiki itself. |
 
@@ -37,6 +37,7 @@ The type of an article is not chosen by whoever writes it. The hubs plan the art
 
 - A hub that is a catalogue of one type says so with `lists:` in its properties. [[Phenomena]] has `lists: phenomenon`, and every page on its list is a phenomenon.
 - An entry of a list says it for itself, in brackets after the link: `- [[Transformers]] (architecture) — theory specific to attention-based sequence models.`
+- A learning path is planned the same way, as `path`: in a hub with `lists: path`, or after its link.
 - A page about which no hub says anything is a `concept`.
 - A family of the catalogue in the brackets plans a definition that is an entry of that family: `- [[GELU]] (activation) — the Gaussian error linear unit.` See [Entries of the catalogue](#Entries of the catalogue).
 

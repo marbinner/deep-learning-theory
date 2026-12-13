@@ -715,6 +715,29 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
     }
 }
 
+/// Where the page stands in each learning path that passes through it, with the step before
+/// it and the step after it, so that a reader on the path goes on from here.
+fn learning_paths(ctx: &Ctx, i: usize) -> Markup {
+    let through = dlt_core::analyze::paths_through(ctx.vault, i);
+    html! {
+        @if !through.is_empty() {
+            nav.path-steps aria-label="Learning paths" {
+                @for (path, k, steps) in &through {
+                    p {
+                        "Step " (k + 1) " of " (steps.len()) " of the learning path " (ctx.note_link(*path)) ". "
+                        @if *k > 0 { "Before it: " (ctx.note_link(steps[k - 1])) ". " }
+                        @if k + 1 < steps.len() {
+                            "Next: " (ctx.note_link(steps[k + 1])) "."
+                        } @else {
+                            "This is its last step."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Parts of a setup as they read in a sentence: "the data, the target".
 fn axes_in_words(axes: &[dlt_core::model::Axis]) -> String {
     axes.iter().map(|axis| format!("the {}", axis.key())).collect::<Vec<_>>().join(", ")
@@ -1322,6 +1345,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (review_notice(ctx, i))
             (infobox(ctx, i))
             div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            (learning_paths(ctx, i))
             (crate::catalogue::statements_section(ctx, i))
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))

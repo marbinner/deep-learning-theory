@@ -1131,13 +1131,13 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
 
     // What a hub plans the pages on its list to be.
     let lists = p.string("lists").and_then(|key| {
-        let kind = NoteType::from_key(&key).filter(|kind| kind.is_knowledge());
+        let kind = NoteType::from_key(&key).filter(|kind| kind.is_plannable());
         if kind.is_none() {
             p.error(
                 "bad-lists",
                 "lists",
                 format!(
-                    "`lists` names the type of the pages that the hub lists, and \"{key}\" is no type of article; the types are {}",
+                    "`lists` names the type of the pages that the hub lists, and \"{key}\" is no type of article; the types are {}, and path for learning paths",
                     article_keys()
                 ),
             );

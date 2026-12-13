@@ -1140,10 +1140,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let only = match kind {
                 Some(key) => Some(
                     NoteType::from_key(key)
-                        .filter(|kind| kind.is_knowledge() || *kind == NoteType::Definition)
+                        .filter(|kind| kind.is_plannable() || *kind == NoteType::Definition)
                         .with_context(|| {
                             format!(
-                                "\"{key}\" is no type of article, and no definition; the types are {}",
+                                "\"{key}\" is no type of article, and no definition or path; the types are {}",
                                 dlt_core::model::article_keys()
                             )
                         })?,
