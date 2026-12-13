@@ -53,6 +53,12 @@ The in-context side of expressivity: what a transformer computes on an input of 
 
 ![[A multi-head self-attention approximates one step of in-context gradient descent]]
 
+The looped side of expressivity: what a transformer computes when its blocks are one shared block applied many times. [[xie2026expressivity]] prove that standard looping simulates any unshared transformer of the same depth with wider states, and that a frozen key-value cache turns the loops into a bounded-bandwidth communication channel — the two results that separate looping from depth.
+
+![[A looped transformer simulates any unshared transformer of the same depth with wider states]]
+
+![[A frozen-KV looped transformer needs k loops for k-hop pointer chasing]]
+
 ## Evidence and limits
 
 The positive results are constructions: they give weights that approximate, and say nothing about whether training finds them. The construction of [[yun2020transformers]] needs a number of blocks of order $n(1/\delta)^{dn}/n!$ to reach accuracy $\delta$ for a permutation-equivariant target, and $n(1/\delta)^{dn}$ for a general one — exponential in $dn$, the input dimension times the sequence length — and the paper argues that this order cannot be improved in the worst case (Section 4.4). The softmax results of [[hu2025universal]] keep the architecture and add linear connections, and give rates in the interpolation resolution and the number of heads but no rate in the smoothness of the target; their in-context gradient-descent theorem approximates one step of gradient descent on a bounded input, and is a construction rather than a claim about trained models.

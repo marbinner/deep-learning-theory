@@ -47,6 +47,24 @@ The last is the measurement at language-model scale.
 
 ![[A recursive transformer outperforms a reduced-size model of the same parameter count]]
 
+[[xie2026expressivity]] adds the comparison that gives the page its second architecture: the same block looped with the context refreshed every loop, standard looping, against the same block looped with the keys and values frozen at the input, the [[Frozen-KV looped transformer|frozen-KV looped transformer]]. Standard looping keeps its power over depth: it simulates any unshared transformer of the same depth with wider states.
+
+![[A looped transformer simulates any unshared transformer of the same depth with wider states]]
+
+It also folds any number of parallel heads of a one-layer transformer into two single-head loops, strictly more than one layer computes, which is why the inclusion is strict.
+
+![[Two single-head loops simulate any one-layer transformer with parallel heads]]
+
+Freezing the cache turns looping into a communication protocol, and the protocol forces a cost the frozen architecture pays on tasks a standard loop solves in few loops: the frozen model needs $k$ loops for $k$-hop pointer chasing, linearly many loops for set disjointness, and a single parameter set that meets the $k$-loop bound in the frozen class while a standard loop needs only logarithmically many.
+
+![[A frozen-KV looped transformer is a two-party communication protocol]]
+
+![[A frozen-KV looped transformer needs k loops for k-hop pointer chasing]]
+
+![[A frozen-KV transformer computes pointer chasing in logarithmically many loops]]
+
+![[Set disjointness needs linearly many loops when the key-value cache is frozen]]
+
 ## Evidence and limits
 
 The evidence splits along the same line as the statements. The constructions of [[giannou2023]] and [[saunshi2025]] are proofs with explicit weights: nothing is proved about whether gradient descent finds them, [[giannou2023]] hardcode the weights of their constructions (Section 1) and list experimental validation as an open problem (Section 10), and [[saunshi2025]] prove its theorems for explicit constructions. The constructions also assume a fixed precision — [[giannou2023]] store each integer of the emulated computer in a fixed number $N$ of bits and [[saunshi2025]] run on fixed-point numbers of a constant precision, the condition [[Constant-precision state]] records — and that the loop runs for as many steps as the program needs, which is the condition [[Unbounded computation time]].
