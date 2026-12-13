@@ -11,6 +11,7 @@ shows: ["[[Low-rank bias]]"]
 quantity: ["[[Effective rank of a matrix (definition)]]"]
 models: ["[[Matrix factorization]]"]
 architectures: ["[[Convolutional networks]]"]
+supports: ["[[Deeper networks map more parameter volume to low-rank embeddings]]"]
 review: draft
 ---
 
