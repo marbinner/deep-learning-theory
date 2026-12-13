@@ -3,7 +3,7 @@ type: paper
 title: "A Minimalist Example of Edge-of-Stability and Progressive Sharpening"
 authors: [Liming Liu, Zixuan Zhang, Simon Du, Tuo Zhao]
 year: 2025
-venue: "arXiv preprint"
+venue: "Advances in Neural Information Processing Systems 38 (NeurIPS 2025)"
 arxiv: "2503.02809"
 doi: 10.48550/arXiv.2503.02809
 summary: Proves progressive sharpening and self-stabilization along the whole gradient descent trajectory for a width-one two-layer linear network with a two-dimensional Gaussian input.
