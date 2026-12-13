@@ -12,8 +12,8 @@ review: draft
 
 For Inception, AlexNet and multilayer perceptrons on CIFAR-10, and Inception V3 on ImageNet, trained with the architecture, optimizer and hyperparameters used for the true labels, replacing every label by one drawn independently of its input leaves stochastic gradient descent able to fit the training set: nearly perfectly on CIFAR-10 and to 95.20% top-1 on ImageNet.
 
-- On CIFAR-10, Inception, AlexNet, a three-layer multilayer perceptron with 512 hidden units per layer and a one-hidden-layer one with 512 hidden units reach 100.0%, 99.82%, 100.0% and 99.34% training accuracy respectively.
-- On ImageNet, Inception V3 reaches 95.20% top-1 and 99.14% top-5 training accuracy.
+- On CIFAR-10, Inception, AlexNet, a three-layer multilayer perceptron with 512 hidden units per layer and a one-hidden-layer one with 512 hidden units reach 100.0%, 99.82%, 100.0% and 99.34% training accuracy respectively. The paper writes that the same runs on ImageNet with all explicit regularizers off reach 95.20% top-1 training accuracy.
+- On ImageNet, Inception V3 reaches 95.20% top-1 and 99.14% top-5 training accuracy. The paper writes that 95.20% is "still very surprising" for a million random labels from 1000 categories.
 - Test accuracy is at the chance level: 9.78% and 10.12% for Inception with and without batch normalization, 9.86% for AlexNet, 10.48% and 10.61% for the two multilayer perceptrons on CIFAR-10, whose chance level is 10%, and 0.11% top-1 on ImageNet, whose chance level is 0.1%.
 
 The same fits occur when the inputs, rather than the labels, are randomized: with one pixel permutation shared by all images, with a different random pixel permutation for each image, and with independent Gaussian pixels whose mean and variance match the dataset.

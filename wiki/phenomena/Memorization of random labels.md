@@ -23,7 +23,7 @@ The experiment is a randomization test. Train a network on the true labels, then
 
 ![[Deep networks fit random labels]]
 
-On CIFAR-10, Inception, AlexNet and multilayer perceptrons reach 100% or close to it; on ImageNet, Inception V3 reaches 95.20% top-1 training accuracy. Test accuracy is at the chance level in every case, so the generalization error jumps to chance from true-label test errors of 11% to 50% on CIFAR-10 and 22% on ImageNet, without a change in the model or the optimizer. The same holds when the inputs rather than the labels are randomized: with shuffled pixels, independent random pixels and Gaussian pixels, the networks still fit. With partially corrupted labels, the training error stays at zero at every level of corruption, and the test error rises steadily to the chance level ([[zhang2017understanding]]).
+On CIFAR-10, Inception, AlexNet and multilayer perceptrons reach 100% or close to it; on ImageNet, Inception V3 reaches 95.20% top-1 training accuracy. Test accuracy is at the chance level in every case, so the generalization error jumps to chance from true-label test errors of 11% to 24% on CIFAR-10 for the convolutional networks and 47% to 50% for the multilayer perceptrons (Table 1), and from 22.16% top-1 on ImageNet with all regularizers on (Table 2), without a change in the model or the optimizer. The same holds when the inputs rather than the labels are randomized: with shuffled pixels, independent random pixels and Gaussian pixels, the networks still fit. With partially corrupted labels, the training error stays at zero at every level of corruption, and the test error rises steadily to the chance level ([[zhang2017understanding]]).
 
 ## The smallest model that shows it
 
@@ -37,9 +37,9 @@ The construction uses one hidden ReLU unit per training point. It chooses the hi
 
 ## Explanations
 
-[[zhang2017understanding]] distinguish the ease of optimization from the cause of generalization. They write that the reasons why optimization remains easy on random labels must be different from the true cause of generalization.
+[[zhang2017understanding]] write that "the reasons for why optimization is empirically easy must be different from the true cause of generalization" (Section 6).
 
-The capacity theorem explains why a fit exists. It does not explain why training finds it, and it does not distinguish a network that generalizes from one that does not. [[zhang2017understanding]] argue that VC dimension, Rademacher complexity and uniform stability cannot separate a network trained on true labels from the same network trained on random labels: the first two measure the capacity of the hypothesis class and are large enough to fit random signs, and uniform stability is a property of the algorithm that does not depend on the labels. See [[Generalization puzzle]], [[Uniform convergence]], [[Rademacher complexity]] and [[Algorithmic stability]].
+The capacity theorem says that a setting of the weights exists; it says nothing about how that setting is found or about the test error of the fitted network. [[zhang2017understanding]] argue that VC dimension, Rademacher complexity and uniform stability cannot separate a network trained on true labels from the same network trained on random labels: the first two measure the capacity of the hypothesis class and are large enough to fit random signs, and uniform stability is a property of the algorithm that does not depend on the labels. See [[Generalization puzzle]], [[Uniform convergence]], [[Rademacher complexity]] and [[Algorithmic stability]].
 
 [[arpit2017closer]] look at the optimization path as well as the capacity. They report that real and random data lead to qualitatively different training behaviour.
 
