@@ -308,6 +308,15 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic],
         let links: Vec<String> = first.iter().map(|name| format!("[[{name}]]")).collect();
         out.push_str(&format!("To read first: {}.\n\n", links.join(", ")));
     }
+    // With what those rest on in turn, in an order to read it in, where that is more.
+    let path = dlt_core::analyze::reading_path(vault, i);
+    if path.iter().any(|n| !first.contains(&vault.notes[*n].name.as_str())) {
+        let links: Vec<String> = path.iter().map(|&n| format!("[[{}]]", vault.notes[n].name)).collect();
+        out.push_str(&format!(
+            "Reading path, each page after what it rests on: {}.\n\n",
+            links.join(" → ")
+        ));
+    }
     out.push_str("---\n\n");
     out.push_str(&body(cfg, vault, note));
     out.push_str("\n\n---\n\n");

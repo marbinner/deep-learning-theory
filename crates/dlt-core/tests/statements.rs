@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use dlt_core::analyze::{Analysis, NavEntry, Picture, analyze};
+use dlt_core::analyze::{Analysis, NavEntry, Picture, analyze, reading_path};
 use dlt_core::config::{Config, NavItem, NavSection};
 use dlt_core::model::{LINK_PROPS, NoteType, Severity};
 use dlt_core::vault::Vault;
@@ -1516,4 +1516,44 @@ fn a_statement_says_what_it_shows_excludes_and_measures() {
         &theorem("shows: [\"[[Monotone risk]]\"]\nexcludes: [\"[[Monotone risk]]\"]\n"),
     );
     assert_eq!(codes(), ["shows-and-excludes"]);
+}
+
+#[test]
+fn a_reading_path_puts_each_page_after_what_it_rests_on() {
+    let fixture = Fixture::new("reading-path");
+    // Article rests on Middle and Basics, Middle on Basics and Ground; the order in which a
+    // page names its prerequisites is kept where nothing else decides it.
+    let with = |names: &[&str]| {
+        let list: Vec<String> = names.iter().map(|n| format!("\"[[{n}]]\"")).collect();
+        ARTICLE.replace(
+            "status: partial\n",
+            &format!("status: partial\nprerequisites: [{}]\n", list.join(", ")),
+        )
+    };
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{}Introduction.\n\n![[Main theorem]]\n", with(&["Middle", "Basics"])),
+    );
+    fixture.write("concepts/Middle.md", &format!("{}Text.\n", with(&["Basics", "Ground"])));
+    fixture.write("concepts/Basics.md", &format!("{}Text.\n", with(&["Ground"])));
+    fixture.write("concepts/Ground.md", &format!("{ARTICLE}Text.\n"));
+    fixture.write(
+        "hubs/Topic.md",
+        "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n- [[Middle]] — m.\n- [[Basics]] — b.\n- [[Ground]] — g.\n",
+    );
+    let (vault, _) = fixture.analyze();
+    let names = |path: Vec<usize>| path.into_iter().map(|i| vault.notes[i].name.clone()).collect::<Vec<_>>();
+    assert_eq!(
+        names(reading_path(&vault, index(&vault, "Article"))),
+        ["Ground", "Basics", "Middle"]
+    );
+    assert_eq!(names(reading_path(&vault, index(&vault, "Middle"))), ["Ground", "Basics"]);
+    assert!(reading_path(&vault, index(&vault, "Ground")).is_empty());
+    // A cycle, which the checks report, does not make the path go round.
+    fixture.write("concepts/Ground.md", &format!("{}Text.\n", with(&["Article"])));
+    let (vault, _) = fixture.analyze();
+    assert_eq!(
+        names(reading_path(&vault, index(&vault, "Article"))),
+        ["Ground", "Basics", "Middle"]
+    );
 }

@@ -88,7 +88,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | Property | Meaning |
 |---|---|
 | `home` | The hub or hubs the article belongs to. Required. |
-| `prerequisites` | Notes a reader should know first. Must not form a cycle. Also used by paths. |
+| `prerequisites` | Notes a reader should know first. Must not form a cycle. Also used by paths. The page and its pack show the reading path: these notes with what they rest on in turn, each after its own prerequisites. |
 | `frameworks`, `models`, `architectures` | The frameworks the article uses, the model systems it is studied in, the architectures it concerns. |
 | `explains` | The phenomena it explains. |
 | `status` | How well the field understands the subject. Required for concepts, phenomena and open problems. |

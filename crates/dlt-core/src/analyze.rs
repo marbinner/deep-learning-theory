@@ -176,6 +176,30 @@ impl Analysis {
     }
 }
 
+/// What to read before a note, in an order to read it in: the notes that its prerequisites
+/// name, with their own prerequisites, each after the notes it rests on and otherwise in the
+/// order in which the notes name them. The note itself is not in it. A cycle, which the checks
+/// report as an error, is cut where it closes.
+pub fn reading_path(vault: &Vault, note: usize) -> Vec<usize> {
+    fn visit(vault: &Vault, at: usize, seen: &mut [bool], out: &mut Vec<usize>) {
+        seen[at] = true;
+        for link in vault.notes[at].linked("prerequisites") {
+            if let Some(next) = vault.resolve(&link.target)
+                && !seen[next]
+            {
+                visit(vault, next, seen, out);
+            }
+        }
+        out.push(at);
+    }
+    let mut seen = vec![false; vault.notes.len()];
+    let mut out = Vec::new();
+    visit(vault, note, &mut seen, &mut out);
+    // The note itself is the last to be finished.
+    out.pop();
+    out
+}
+
 /// Path from a note's page back to the site root.
 pub fn prefix_for(note: &Note) -> &'static str {
     if note.kind == NoteType::Home { "" } else { "../../" }

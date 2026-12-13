@@ -629,6 +629,32 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
             rows.push((label, ctx.note_list(&incoming)));
         }
     }
+    // Below the prerequisites, what they rest on in turn, in an order to read it in, where
+    // that is more than the prerequisites themselves.
+    let path = dlt_core::analyze::reading_path(ctx.vault, i);
+    let direct: Vec<usize> = note
+        .linked("prerequisites")
+        .iter()
+        .filter_map(|l| ctx.vault.resolve(&l.target))
+        .collect();
+    if path.iter().any(|n| !direct.contains(n)) {
+        let at = rows
+            .iter()
+            .position(|(label, _)| *label == "Prerequisites")
+            .map_or(rows.len(), |k| k + 1);
+        rows.insert(
+            at,
+            (
+                "Reading path",
+                html! {
+                    @for (k, &n) in path.iter().enumerate() {
+                        @if k > 0 { " → " }
+                        (ctx.note_link(n))
+                    }
+                },
+            ),
+        );
+    }
     let source = note.linked("source").first().and_then(|l| ctx.vault.resolve(&l.target));
     let heading = if note.kind.is_statement() {
         note.statement_label()
