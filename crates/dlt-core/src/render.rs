@@ -883,6 +883,16 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
             }
 
             // ---- Interactive figures ----------------------------------------------------
+            // A `figure` block defines a figure, which the vault has read: it shows nothing
+            // where it stands, and the figure is the picture of its note.
+            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(lang))) if lang.as_ref() == "figure" => {
+                while i + 1 < events.len() {
+                    i += 1;
+                    if matches!(&events[i].0, Event::End(TagEnd::CodeBlock)) {
+                        break;
+                    }
+                }
+            }
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(lang))) if lang.as_ref() == "widget" => {
                 let mut spec = String::new();
                 while i + 1 < events.len() {
@@ -949,7 +959,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                         path,
                         Some(line),
                         format!(
-                            "there is no figure `{id}`; the figures are {}. A figure is a module of the crate `dlt-figures`",
+                            "there is no figure `{id}`; the figures are {}. A figure is a `figure` block in a note or a module of the crate `dlt-figures`",
                             known.join(", ")
                         ),
                     ));

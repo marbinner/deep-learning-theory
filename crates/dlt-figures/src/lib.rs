@@ -9,6 +9,7 @@
 
 pub mod chart;
 pub mod edge_of_stability;
+pub mod formula;
 pub mod least_squares;
 pub mod linalg;
 mod max_margin;
@@ -67,7 +68,14 @@ pub struct Figure {
     pub sampled: bool,
     /// The data of the figure, from the values of the controls and the seed alone: the size
     /// of the picture and the part of it that is shown are the business of the drawing.
-    build: fn(&Args) -> Chart,
+    build: Build,
+}
+
+/// How a figure computes its data: by the code of its module, or from the formulas of a block
+/// in a note (see `formula`).
+pub(crate) enum Build {
+    Code(fn(&Args) -> Chart),
+    Formula(&'static formula::Formula),
 }
 
 /// What a figure is drawn for.
@@ -102,11 +110,17 @@ static FIGURES: [&Figure; 7] = [
     &edge_of_stability::FIGURE,
 ];
 
-pub fn all() -> &'static [&'static Figure] {
-    &FIGURES
+/// Every figure: the modules of this crate, then the figures that blocks in notes define.
+pub fn all() -> Vec<&'static Figure> {
+    FIGURES.iter().copied().chain(formula::defined()).collect()
 }
 
 pub fn find(id: &str) -> Option<&'static Figure> {
+    built_in(id).or_else(|| formula::defined().into_iter().find(|figure| figure.id == id))
+}
+
+/// The figure of this crate with that name, if there is one.
+pub fn built_in(id: &str) -> Option<&'static Figure> {
     FIGURES.iter().copied().find(|figure| figure.id == id)
 }
 
@@ -165,7 +179,20 @@ impl Figure {
     /// The parts of the figure that change with its controls and with the view: the legend,
     /// the picture and the table.
     pub fn drawing(&self, args: &Args) -> Drawing {
-        chart::draw(&(self.build)(args), args.width, args.height, args.view)
+        chart::draw(&self.chart(args), args.width, args.height, args.view)
+    }
+
+    /// The data of the figure for these values of its controls.
+    pub fn chart(&self, args: &Args) -> Chart {
+        match self.build {
+            Build::Code(build) => build(args),
+            Build::Formula(formula) => formula.chart(self.title, &args.values),
+        }
+    }
+
+    /// Whether the figure is written as formulas in a note, and not as a module of this crate.
+    pub fn is_written_in_a_note(&self) -> bool {
+        matches!(self.build, Build::Formula(_))
     }
 
     /// The same as one fragment.
@@ -204,12 +231,12 @@ impl Figure {
 
     /// The data alone, small: what a link to the figure shows of it.
     pub fn thumbnail(&self) -> String {
-        chart::thumbnail(&(self.build)(&self.defaults()))
+        chart::thumbnail(&self.chart(&self.defaults()))
     }
 
     /// The data alone in a picture of the given size, for a page that the figure stands for.
     pub fn still(&self, width: f64, height: f64) -> String {
-        chart::still(&(self.build)(&self.defaults()), width, height)
+        chart::still(&self.chart(&self.defaults()), width, height)
     }
 
     /// The figure as a page shows it among its text: a small picture, the title and `words`,
@@ -299,7 +326,7 @@ pub fn respond(request: &str) -> Result<String, String> {
     LAST.with(|last| {
         let mut last = last.borrow_mut();
         if !matches!(&*last, Some((computed, _)) if *computed == key) {
-            *last = Some((key, (figure.build)(&args)));
+            *last = Some((key, figure.chart(&args)));
         }
         let chart = &last.as_ref().expect("the data was just computed").1;
         let drawing = chart::draw(chart, args.width, args.height, args.view);
@@ -317,13 +344,13 @@ mod tests {
 
     #[test]
     fn every_figure_is_well_formed() {
-        for (i, figure) in all().iter().enumerate() {
+        for (i, figure) in FIGURES.iter().enumerate() {
             let id = figure.id;
             assert!(
                 !id.is_empty() && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
                 "{id}"
             );
-            assert!(all()[..i].iter().all(|other| other.id != id), "{id} is listed twice");
+            assert!(FIGURES[..i].iter().all(|other| other.id != id), "{id} is listed twice");
             for control in figure.controls {
                 let reserved = ["seed", "width", "height", "part"];
                 assert!(
@@ -441,7 +468,7 @@ mod tests {
         assert!(whole.contains(&picture) && whole.starts_with("<ul class=\"fig-legend\">"));
         assert!(picture.contains("&quot;moved&quot;:false"));
         // All four ends make a view; fewer are no view at all.
-        let chart = (figure.build)(&figure.defaults());
+        let chart = figure.chart(&figure.defaults());
         let (x, y) = (chart.x.min, chart.y.min);
         let (x1, y1) = ((chart.x.min * chart.x.max).sqrt(), (chart.y.min + chart.y.max) / 2.0);
         let moved = respond(&format!(

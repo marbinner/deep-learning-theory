@@ -144,7 +144,7 @@ The catalogue under "Methods, models and data" holds activation functions, norma
 - Notes are listed on their home hub and are linked from somewhere.
 - No two notes would get the same web address, through their names or their aliases.
 - A figure block names a figure that exists, and gives it a caption.
-- Every article has a picture: a figure in its text, or one named with `image` (a warning; a stub needs none).
+- Every article has a picture: a figure in its text, one named with `image`, or the figure of a statement it embeds, which that statement defines in a `figure` block (a warning; a stub needs none).
 - A hub's `symbol` is a short formula that renders, and no two hubs have the same one. A hub without a symbol gets a warning.
 - No raw HTML, no relative Markdown links, no images from outside the vault.
 

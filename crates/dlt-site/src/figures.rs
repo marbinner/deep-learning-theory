@@ -50,14 +50,21 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
     let args = figure.args(&BUILT).expect("a figure can be drawn at the size of its page");
     let drawing = figure.drawing(&args);
     let interactive = !figure.controls.is_empty() || figure.sampled;
-    let back = match shown.first() {
-        Some(&(note, _)) => (ctx.href(note), ctx.vault.notes[note].title.clone()),
-        None => ("../".to_string(), "All figures".to_string()),
+    // A figure that a note defines in a `figure` block: the note, and the block, which the
+    // page hands to the browser to draw the figure again.
+    let home = figure
+        .is_written_in_a_note()
+        .then(|| ctx.vault.notes.iter().position(|note| note.display_path == figure.file))
+        .flatten();
+    let spec = dlt_figures::formula::spec_of(figure.id);
+    let back = match (shown.first(), home) {
+        (Some(&(note, _)), _) | (None, Some(note)) => (ctx.href(note), ctx.vault.notes[note].title.clone()),
+        (None, None) => ("../".to_string(), "All figures".to_string()),
     };
     let caption = |note: usize, text: &str| PreEscaped(render_inline(ctx.vault, note, text, ctx.prefix, &ctx.an.notation));
     let repo = &ctx.cfg.repo_url;
     let main = html! {
-        main #content .fv data-figure=(figure.id) {
+        main #content .fv data-figure=(figure.id) data-spec=[spec] {
             header.fv-head {
                 div.fv-name {
                     p.fig-kind { (figure.kind()) }
@@ -102,6 +109,9 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                 section {
                     h2 { "How it is computed" }
                     p { (PreEscaped(figure.about_html())) }
+                    @if let Some(note) = home {
+                        p.where { "Its formulas are written in " (ctx.note_link(note)) "." }
+                    }
                     @if interactive {
                         p {
                             "The controls draw the figure again in your browser, with the code that drew it "

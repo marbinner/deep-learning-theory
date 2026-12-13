@@ -39,7 +39,7 @@ pub static FIGURE: Figure = Figure {
         default: 2.0,
     }],
     sampled: false,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// The frequencies of the three components of the target, each with amplitude one.

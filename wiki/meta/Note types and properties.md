@@ -476,15 +476,47 @@ The first figure in the text of a page is the picture of that page (see below), 
 
 A figure illustrates what the page already states with a source: the curve of a theorem, or a simulation of the model that the theorem is about. Its caption says exactly what was computed, and calls a simulation a simulation. A figure that shows something which no cited statement says is original research; it belongs with an original statement note and not in an article.
 
+### A figure written as formulas
+
+A statement whose claim is a formula can carry the figure of that formula itself, written in a fenced block named `figure` in the statement's note, usually after the statement and its `quote`. The block defines a figure like any other: it has a page of its own, with a slider for each control, and the reader moves and zooms the drawing. It needs no code.
+
+````markdown
+```figure
+id: spiked-matrix-overlap
+title: Squared overlap of the top eigenvector with the spike against the signal strength *β*
+about: The limit of the theorem: the squared overlap is 1 − 1/β² above the threshold β = 1 and 0 below it, for β from 0 to 4.
+x: signal strength *β* | 0 .. 4
+y: squared overlap | 0 .. 1
+control: s | noise level *σ* | 0.5 .. 2 step 0.1 | 1
+let: b = x / s
+series: limit | if(b > 1, 1 - 1/b^2, 0)
+rule: x = s | the threshold
+```
+````
+
+One `key: value` on each line:
+
+- `id`, `title` and `about` as for every figure: the name in lower-case-with-hyphens, what is plotted, and how it is computed, in at least 120 characters, with the statement each formula comes from and the range it is drawn over. `*β*` sets a variable in italics.
+- `x` and `y`: the title of the axis and its range, `low .. high`, with `| log` after it for a logarithmic scale. The figure opens on these ranges and computes its curves over the range of `x`.
+- `control`: a slider, `name | label | low .. high step size | default`, or a choice among a few values, `name | label | 2, 4, 8 | 4`.
+- `let`: a name for a formula, `name = formula`, which the formulas after it can use.
+- `series`: a curve, `name | formula`, in `x`, the controls and the `let`s. Three series have a colour of their own; add `| grey` to one that is shown for comparison, and `| dots` to show dots at 21 points instead of a curve.
+- `rule`: a straight line across the plot, `x = formula | label` or `y = formula | label`, in the controls.
+
+A formula has numbers, the names above, `pi`, `e`, `nan` and `inf`, the operators `+ - * / ^`, the comparisons `< <= > >=` (1 where true, 0 where not), and the functions `sqrt`, `exp`, `ln`, `log10`, `abs`, `floor`, `min`, `max`, `tanh`, `sin`, `cos`, `atan`, `erf`, `gamma` (so that `gamma(n + 1)` is `n!`) and `if(condition, a, b)`. Two functions have a variable of their own: `sum(i, from, to, formula)` adds the formula over the whole numbers `i` from `from` to `to`, and `root(t, low, high, formula)` finds the `t` between `low` and `high` at which the formula is zero, so that a quantity defined by an equation, as many limits in random matrix theory are, can be drawn. Where a formula is not a number, its curve has a gap. The formulas use the symbols of the statement, as in its text, and the block keeps them in the statement's note, where whoever checks the statement checks them too.
+
+`dlt check` reads every block, and reports a mistake at its line: a name that the formula does not know, a range that is empty, a default outside its range, a curve that has no value anywhere at the defaults. The figure is the picture of its note, and of every article that embeds the note and has no picture of its own. Another page shows it with a `widget` block, by its `id`, like any figure.
+
 ### The picture of a page
 
 Every article has a picture: one figure that says at a glance what the page is about. The site shows it at the top of the box at the margin of the page, and in the preview that appears when a link to the page is pointed at.
 
 - The picture is the first figure in the text of the page. Its `widget` block is written where the figure belongs in the argument, usually directly after the lead paragraph, and its caption is the caption of the picture.
 - A page that shows no figure in its text names its picture with `image: double-descent-random-features` in the front matter. Statements and hubs may name one too. A page that names its picture keeps all of its figure blocks as cards in the text.
-- A statement that neither shows nor names a figure takes the first figure whose caption links to it: that is the figure which illustrates the statement.
+- A note that defines a figure in a `figure` block takes that figure, and an article that has no figure of its own takes the figure of the first statement it embeds that defines one.
+- A statement that neither shows nor names nor defines a figure takes the first figure whose caption links to it: that is the figure which illustrates the statement.
 - The linter warns about an article without a picture, unless it is a stub.
 
 A picture is a figure of this wiki, as it is built with every control at its default. Do not copy a figure from a paper or from a website: draw what it shows.
 
-A figure is not a file in the vault. It is a small program in the crate `dlt-figures`, which computes the data and draws it. The same program runs when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add one is described in `AGENTS.md` under "Adding a figure".
+A figure is a `figure` block in a note, or a small program in the crate `dlt-figures` where a formula cannot say what it shows, such as a simulation. Either is drawn by the same code when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add a program is described in `AGENTS.md` under "Adding a figure".

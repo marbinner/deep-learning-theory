@@ -502,6 +502,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Figures => {
+            // The figures that `figure` blocks in notes define are known once the vault is read.
+            if let Ok(cfg) = Config::load(&cli.config) {
+                let _ = Vault::load(&cfg.vault_dir(), &cfg.vault);
+            }
             for figure in dlt_figures::all() {
                 println!("{}: {}", figure.id, figure.title_text());
                 println!("  {}", figure.about_text());

@@ -83,8 +83,10 @@ pub struct Picture {
 }
 
 /// The picture of every note. A note names it with `image`. Without that it is the first
-/// figure in the note's own text. A statement that shows no figure takes the first figure
-/// whose caption links to it: that figure illustrates the statement.
+/// figure in the note's own text, or else the first figure that a `figure` block in the note
+/// defines. An article that has none of these takes the figure that the first statement it
+/// embeds defines. A statement that shows no figure takes the first figure whose caption links
+/// to it: that figure illustrates the statement.
 fn pictures(vault: &Vault, rendered: &[Rendered]) -> Vec<Option<Picture>> {
     // Every figure in the text of its own note, with the notes that its caption links to.
     let mut illustrated: Vec<(String, Vec<usize>)> = Vec::new();
@@ -120,6 +122,18 @@ fn pictures(vault: &Vault, rendered: &[Rendered]) -> Vec<Option<Picture>> {
                     figure: own.id.clone(),
                     caption: Some(own.caption.clone()),
                 });
+            }
+            let defined = |id: &String| Picture {
+                figure: id.clone(),
+                caption: None,
+            };
+            if let Some(id) = note.figures.first() {
+                return Some(defined(id));
+            }
+            if note.kind.is_knowledge()
+                && let Some(id) = rendered[i].embeds.iter().find_map(|embed| vault.notes[embed.to].figures.first())
+            {
+                return Some(defined(id));
             }
             if !note.kind.is_statement() {
                 return None;
@@ -970,7 +984,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                 "no-picture",
                 &note.display_path,
                 Some(1),
-                "the article has no picture: show a figure in it with a `widget` block (the first one stands at the top of the page), or name a figure with `image:`. `dlt figures` lists the figures".to_string(),
+                "the article has no picture: show a figure in it with a `widget` block (the first one stands at the top of the page), name a figure with `image:`, or embed a statement whose note draws its formula in a `figure` block. `dlt figures` lists the figures".to_string(),
             ));
         }
         // A conjecture that is no longer open is settled by a result, and the wiki holds it:

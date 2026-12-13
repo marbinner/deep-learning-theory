@@ -763,6 +763,69 @@ fn a_figure_is_named_captioned_and_part_of_the_page() {
 }
 
 #[test]
+fn a_figure_block_defines_a_figure_that_is_the_picture_of_its_note() {
+    let fixture = Fixture::new("formula-figures");
+    let plain = ARTICLE.replace("image: double-descent-least-squares\n", "");
+    let block = "```figure\nid: risk-against-noise\ntitle: The risk against the noise *σ*\nabout: The risk of the main theorem, one plus the slope times the square of the noise, over noise levels from zero to two and slopes from zero to two.\nx: noise *σ* | 0 .. 2\ny: risk | 0 .. 5\ncontrol: a | slope *a* | 0 .. 2 step 0.1 | 1\nseries: risk | 1 + a * x^2\n```\n";
+    let theorem =
+        |block: &str| format!("{RESULT}With [[Gaussian inputs]], the [[risk]] is small.\n\n{block}\n## Proof\n\nBy the [[key lemma]].\n");
+    // The statement defines the figure, and the article that embeds the statement takes it as
+    // its picture. The block shows nothing where it stands.
+    fixture.write("results/Main theorem.md", &theorem(block));
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{plain}Introduction.\n\n![[Main theorem]]\n\nDiscussion.\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(found.is_empty(), "{found:#?}");
+    let picture = |caption: Option<&str>| {
+        Some(Picture {
+            figure: "risk-against-noise".to_string(),
+            caption: caption.map(str::to_string),
+        })
+    };
+    let theorem_page = index(&vault, "Main theorem");
+    assert_eq!(vault.notes[theorem_page].figures, ["risk-against-noise"]);
+    assert_eq!(an.pictures[theorem_page], picture(None));
+    assert_eq!(an.pictures[index(&vault, "Article")], picture(None));
+    let html = &an.rendered[theorem_page].html;
+    assert!(!html.contains("risk-against-noise") && !html.contains("series:"), "{html}");
+    let figure = dlt_figures::find("risk-against-noise").expect("the block defines the figure");
+    assert_eq!(figure.file, "wiki/results/Main theorem.md");
+    assert!(dlt_figures::all().iter().any(|f| f.id == "risk-against-noise"));
+
+    // Another note shows it with a `widget` block, as any figure.
+    fixture.write(
+        "concepts/Article.md",
+        &format!("{plain}Introduction.\n\n```widget\nid: risk-against-noise\ncaption: The [[risk]].\n```\n\n![[Main theorem]]\n"),
+    );
+    let (vault, an) = fixture.analyze();
+    let found: Vec<String> = an.diagnostics.iter().map(|d| d.to_string()).collect();
+    assert!(found.is_empty(), "{found:#?}");
+    assert_eq!(an.pictures[index(&vault, "Article")], picture(Some("The [[risk]].")));
+
+    // What is wrong with a block is reported at its line: the series is the 19th line of the
+    // note, and its formula names nothing the figure knows. A widget block that names the
+    // figure that failed is reported too.
+    fixture.write("results/Main theorem.md", &theorem(&block.replace("1 + a * x^2", "1 + b")));
+    let (_, an) = fixture.analyze();
+    let wrong: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "bad-figure").collect();
+    assert_eq!(wrong.len(), 1, "{:#?}", an.diagnostics);
+    assert_eq!(wrong[0].line, Some(19));
+    assert!(wrong[0].message.contains("`b` is not a name"), "{}", wrong[0].message);
+    assert!(an.diagnostics.iter().any(|d| d.code == "unknown-widget"));
+
+    // Two notes may not define one figure.
+    fixture.write("results/Main theorem.md", &theorem(block));
+    fixture.write(
+        "results/Key lemma.md",
+        &(RESULT.replace("Theorem 1", "Lemma 2") + "The [[risk]] is bounded.\n\n" + block),
+    );
+    assert!(fixture.codes().contains(&"bad-figure"));
+}
+
+#[test]
 fn the_first_figure_of_a_page_is_its_picture() {
     let fixture = Fixture::new("pictures");
     let (figure, other) = (dlt_figures::all()[0].id, dlt_figures::all()[1].id);
