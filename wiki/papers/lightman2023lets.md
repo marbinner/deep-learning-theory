@@ -22,7 +22,7 @@ review: draft
 ## What it shows
 
 - Introduces the process-supervised reward model (PRM) as trained in this paper: a model that predicts the correctness of each step of a chain-of-thought solution, and whose score for a solution is the product of the correctness probabilities of its steps (Section 2.6, Appendix F).
-- Reports that under best-of-N search over 1860 samples per problem from a GPT-4 generator, the process-supervised reward model solves 78.2% of the problems of a 500-problem representative subset of the MATH test set, against 72.4% for the outcome-supervised reward model and 69.6% for majority voting (Section 3, Figure 3).
+- Reports that under best-of-N search over samples from a GPT-4 generator, the process-supervised reward model solves 78.2% of the problems of a 500-problem representative subset of the MATH test set, against 72.4% for the outcome-supervised reward model and 69.6% for majority voting, from 1860 solutions generated per problem in total (Section 3, Figure 3, Appendix C).
 - In small-scale experiments where the large PRM supervises smaller models on identical datasets, process supervision significantly outperforms both forms of outcome supervision at all data-collection scales (Section 4.1, Figure 4).
 - Reports that active learning, surfacing the most convincing wrong-answer solutions to labelers, is about 2.6 times more data efficient than uniform labelling (Section 4.2).
 - Releases PRM800K, the dataset of 800,000 step-level human feedback labels over 75K solutions to 12K problems, collected from the large-scale generator (Section 2.4, Appendix B).
