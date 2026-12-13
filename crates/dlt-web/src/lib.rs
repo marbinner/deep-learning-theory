@@ -30,6 +30,7 @@ pub fn respond(request: &str) -> String {
     let (command, rest) = request.split_once('\n').unwrap_or((request, ""));
     let result = match command.trim() {
         "figure" => dlt_figures::respond(rest),
+        "define" => dlt_figures::formula::respond(rest),
         "graph" => graph(rest),
         "search" => dlt_search::respond(rest),
         other => Err(format!("unknown command `{other}`")),
@@ -250,6 +251,23 @@ mod tests {
             &answer[..answer.len().min(80)]
         );
         assert!(answer.contains("viewBox=\"0 0 480 "));
+    }
+
+    #[test]
+    fn a_figure_written_as_formulas_is_defined_then_drawn() {
+        let spec = "id: web-parabola\ntitle: A parabola\nabout: The curve one plus the slope times the square of x, for x from zero to two, drawn to test the page's way of defining a figure written as formulas in a note.\nx: *x* | 0 .. 2\ny: value | 0 .. 5\ncontrol: a | slope *a* | 0 .. 2 step 0.1 | 1\nseries: value | 1 + a * x^2\n";
+        assert_eq!(call("figure\nweb-parabola"), "error\nthere is no figure `web-parabola`");
+        assert_eq!(call(&format!("define\n{spec}")), "ok\nweb-parabola");
+        let answer = call("figure\nweb-parabola\na=2\nwidth=480\npart=picture");
+        assert!(
+            answer.starts_with("ok\n<svg") && answer.contains("viewBox=\"0 0 480 "),
+            "{}",
+            &answer[..answer.len().min(80)]
+        );
+        // Defining it again replaces it; a block with a mistake is refused with its line.
+        assert_eq!(call(&format!("define\n{spec}")), "ok\nweb-parabola");
+        let wrong = call(&format!("define\n{}", spec.replace("1 + a * x^2", "1 + b")));
+        assert!(wrong.starts_with("error\nline 7 of the block: `b` is not a name"), "{wrong}");
     }
 
     #[test]

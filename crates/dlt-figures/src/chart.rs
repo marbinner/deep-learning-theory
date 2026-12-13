@@ -300,7 +300,7 @@ impl Chart {
 
 /// Round numbers along an axis from `min` to `max`: about `most` of them, and at least two
 /// wherever the stretch is long enough to hold two.
-fn ticks(scale: Scale, min: f64, max: f64, most: usize) -> Vec<f64> {
+pub(crate) fn ticks(scale: Scale, min: f64, max: f64, most: usize) -> Vec<f64> {
     let most = most.max(2);
     if scale == Scale::Log {
         let (first, last) = (min.log10().floor() as i32, max.log10().ceil() as i32);

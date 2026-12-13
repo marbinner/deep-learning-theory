@@ -36,7 +36,7 @@ pub static FIGURE: Figure = Figure {
         default: 2.0,
     }],
     sampled: true,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// How many networks are drawn.

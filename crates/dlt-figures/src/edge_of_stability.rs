@@ -28,7 +28,7 @@ pub static FIGURE: Figure = Figure {
         default: 0.0,
     }],
     sampled: true,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// The number of hidden units.

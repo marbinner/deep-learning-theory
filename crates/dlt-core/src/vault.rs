@@ -71,6 +71,8 @@ pub struct Note {
     /// The figure that stands for the page where the page shows none itself, by its name in
     /// `dlt-figures`.
     pub image: Option<String>,
+    /// The figures that `figure` blocks in the note define, by their names.
+    pub figures: Vec<String>,
     /// For a hub: the type of the pages on its list, unless an entry of the list names another.
     pub lists: Option<NoteType>,
     /// For a hub: the formula that stands for it wherever the site names it, as LaTeX.
@@ -243,10 +245,34 @@ impl Vault {
             }
             vault.placeholders.push((kind, placeholders(&template)));
         }
+        let mut read = Vec::with_capacity(files.len());
         for rel in files {
             let raw = fs::read_to_string(root.join(&rel)).with_context(|| format!("cannot read {rel}"))?;
+            read.push((rel, raw));
+        }
+        // The figures that `figure` blocks define come first, since a note may name one that a
+        // later note defines.
+        dlt_figures::formula::forget();
+        let mut defined = Vec::with_capacity(read.len());
+        for (rel, raw) in &read {
             let display_path = format!("{display_prefix}/{rel}");
-            if let Some(note) = parse_note(&rel, &display_path, raw, &mut vault.diagnostics) {
+            let mut ids = Vec::new();
+            for (line, spec) in figure_blocks(raw) {
+                match dlt_figures::formula::define(&spec, &display_path) {
+                    Ok(figure) => ids.push(figure.id.to_string()),
+                    Err((k, message)) => {
+                        vault
+                            .diagnostics
+                            .push(Diagnostic::error("bad-figure", &display_path, Some(line + 1 + k), message))
+                    }
+                }
+            }
+            defined.push(ids);
+        }
+        for ((rel, raw), ids) in read.into_iter().zip(defined) {
+            let display_path = format!("{display_prefix}/{rel}");
+            if let Some(mut note) = parse_note(&rel, &display_path, raw, &mut vault.diagnostics) {
+                note.figures = ids;
                 vault.notes.push(note);
             }
         }
@@ -1213,6 +1239,7 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         checked_by,
         experiment,
         image,
+        figures: Vec::new(),
         lists,
         symbol,
         authors,
@@ -1276,6 +1303,54 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
 }
 
 /// Whether pages of this type have a picture: the articles, the statements and the hubs.
+/// The `figure` blocks of a note: the line of each opening fence, counted from 1, and what
+/// the block holds. A block inside another fenced block, such as an example of one in a page
+/// of rules, is text and defines nothing.
+pub fn figure_blocks(raw: &str) -> Vec<(usize, String)> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(usize, String)> = None;
+    // The fence of another block that is open: its character and its length.
+    let mut other: Option<(char, usize)> = None;
+    let fence = |line: &str| -> Option<(char, usize)> {
+        let line = line.trim_start();
+        let c = line.chars().next().filter(|c| *c == '`' || *c == '~')?;
+        let length = line.chars().take_while(|d| *d == c).count();
+        (length >= 3).then_some((c, length))
+    };
+    for (k, line) in raw.lines().enumerate() {
+        if let Some((start, spec)) = &mut open {
+            if line.trim_end() == "```" {
+                blocks.push((*start, std::mem::take(spec)));
+                open = None;
+            } else {
+                spec.push_str(line);
+                spec.push('\n');
+            }
+        } else if let Some((c, length)) = other {
+            // A closing fence is the same character, at least as long, and nothing after it.
+            if fence(line).is_some_and(|(d, n)| d == c && n >= length) && line.trim().chars().all(|d| d == c) {
+                other = None;
+            }
+        } else if line.trim_end() == "```figure" {
+            open = Some((k + 1, String::new()));
+        } else if let Some(found) = fence(line) {
+            other = Some(found);
+        }
+    }
+    blocks
+}
+
+#[cfg(test)]
+mod figure_block_tests {
+    use super::figure_blocks;
+
+    #[test]
+    fn a_figure_block_is_found_where_it_stands_and_not_inside_another() {
+        let raw = "---\ntype: result\n---\nText.\n\n```figure\nid: a\nx: b\n```\n\n````markdown\n```figure\nid: example\n```\n````\n\n~~~\n```figure\n~~~\n```figure\nid: c\n```\n";
+        assert_eq!(figure_blocks(raw), [(6, "id: a\nx: b\n".to_string()), (20, "id: c\n".to_string())]);
+    }
+}
+
 pub fn has_picture(kind: NoteType) -> bool {
     kind.is_knowledge() || kind.is_statement() || kind == NoteType::Hub
 }

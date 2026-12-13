@@ -40,7 +40,7 @@ pub static FIGURE: Figure = Figure {
         },
     ],
     sampled: true,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// The ends of the horizontal axis: the ratio of parameters to samples.

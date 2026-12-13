@@ -38,7 +38,7 @@ pub static FIGURE: Figure = Figure {
         default: 2.0,
     }],
     sampled: true,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// A point of the plane with its class, `+1` or `-1`.

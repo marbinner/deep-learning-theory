@@ -55,7 +55,7 @@ pub static FIGURE: Figure = Figure {
         },
     ],
     sampled: true,
-    build,
+    build: crate::Build::Code(build),
 };
 
 /// The number of samples, the input dimension, and how often the data and the features are

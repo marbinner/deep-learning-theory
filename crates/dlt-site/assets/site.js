@@ -939,6 +939,14 @@ document.querySelectorAll("a[data-back]").forEach((link) => {
   wasmModule
     .load()
     .then((wasm) => {
+      // A figure written as formulas in a note is handed to the module before it is drawn.
+      if (view.dataset.spec) {
+        try {
+          wasmModule.call(wasm, "define\n" + view.dataset.spec);
+        } catch {
+          return;
+        }
+      }
       const legend = view.querySelector(".fv-legend");
       const table = view.querySelector(".fv-table");
       const buttons = view.querySelector(".fv-zoom");
