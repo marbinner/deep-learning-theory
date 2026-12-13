@@ -51,6 +51,12 @@ Stochastic gradients do not change the limit. Nacson et al. prove that stochasti
 
 ![[Stochastic gradient descent on separable data converges to the maximum-margin direction]]
 
+Mirror geometry replaces the Euclidean norm with the norm of a mirror potential, and the direction the algorithm reaches is the maximum-margin direction of that geometry. Yang et al. prove this for normalized momentum mirror flow and descent: the flow is globally defined, and both algorithms converge in direction to the maximum-margin direction of the mirror norm, with rates the homogeneity degree of the potential and the step-size schedule set. The momentum does not change the selected direction, or the rates: it changes the trajectory and the constants alone.
+
+![[Normalized momentum mirror flow converges to the maximum-margin direction of the mirror geometry]]
+
+![[Normalized momentum mirror descent selects the same maximum-margin direction as momentum-free descent]]
+
 Separability is not needed for a maximum-margin direction to appear. When the data is not separable, the logistic risk can have a finite minimizer, but the data still determines a maximal linearly separable subset, and the direction of the iterates is the maximum-margin predictor of that subset. Ji and Telgarsky prove this for gradient descent on the logistic loss, with a step size that decreases like the inverse square root of the step [[ji2019implicit]].
 
 ![[Gradient descent on non-separable data follows the maximum-margin direction of its separable part]]
@@ -66,6 +72,8 @@ The evidence for the bias is a set of theorems about linear predictors, and the 
 The slow rate has a practical consequence that the source draws out: the validation loss can increase like $\log t$ while the validation error slowly improves, because the growing norm makes the loss on the examples that are still misclassified grow, even as the classifier improves [[soudry2018implicit]]. A training curve that uses the loss to decide when to stop can therefore stop before the direction has settled. The theorem does not say that the maximum-margin direction generalizes best; it says which direction the algorithm reaches, and the two questions are separate.
 
 The limits are the setting of the theorems. They concern a linear predictor, and the proofs use the fact that the predictor is linear in the parameters. Soudry et al. present an experiment with a convolutional network on CIFAR-10 as motivation for the same behaviour, and do not prove the theorem for a network [[soudry2018implicit]]. For a homogeneous network the analogous statement is about limit points of the normalized parameters and a margin-maximization problem in parameter space, which is [[Implicit bias of homogeneous networks]] and not a consequence of the linear theorem. The theorems are about gradient descent and stochastic gradient descent, and say nothing about adaptive optimizers; [[Optimizer-dependent implicit bias]] treats the question of how another algorithm differs.
+
+The mirror-geometry theorems are proved for the smoothed potential, which the source transfers to the base potential with an error of the order of the smoothing parameter, and their network results are experiments, not theorems: the linear predictor is the setting the theorems cover [[yang2026implicit]].
 
 The non-separable result has its own limit. It identifies the direction as the maximum-margin predictor of the maximal linearly separable subset, which the source constructs by a greedy procedure, and it proves the rate for a particular decreasing step-size schedule. It does not say that the direction is a good classifier on new data [[ji2019implicit]].
 
