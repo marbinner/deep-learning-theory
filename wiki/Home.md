@@ -28,6 +28,7 @@ Some pages serve several questions at once: a phenomenon that more than one theo
 - [[Architectures]] — theory specific to convolutional networks, transformers, graph networks and generative models.
 - [[Foundations]] — the background mathematics, in this wiki's [[Notation|notation]].
 - [[Open problems]] — what is not known.
+- [[Learning paths]] — routes through the wiki in an order to read them, each toward one question.
 
 ## How to read a page
 
