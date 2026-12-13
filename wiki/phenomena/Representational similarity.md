@@ -84,6 +84,14 @@ The agreement between initializations of one architecture is the part with the m
 
 The agreement across datasets is weaker and is reported once. Early layers of models trained on CIFAR-10 and CIFAR-100 agree, and much less so for untrained networks ([[kornblith2019similarity]], Section 6.3). The source does not report the same comparison for two datasets whose images differ in kind.
 
+The agreement is also measured in chess, where the seven public models were trained by human imitation, self-play and distillation on different games and come in three architectures ([[litman2026all]], Sections 1 and 2.3) — though several share training data or lineage (Section 6). They have a middle-layer mutual nearest-neighbour alignment score above the raw-board baseline in 20 of the 21 pairs, including pairs that set a convolutional network against a square-token transformer and against a transformer that reads the position as text.
+
+![[Chess model representations converge in middle layers]]
+
+The agreement is not confined to one layer or one pair of initializations: over training, two chess models with different architectures and training data grow increasingly aligned with each other while moving away from their untrained controls ([[litman2026all]], Section 5.5, Figure 8; Appendix Figures A1 and A2).
+
+![[Chess models converge as they increase capability]]
+
 The agreement is not uniform over the depth of a network. At the unit level, [[li2016convergent]] reports the fraction of units with no counterpart above a correlation of $0.5$ rising from 17% in `conv1` to 92% in `conv4` and falling to 75% in `conv5`, so the middle layers are where its networks differ most. At the layer level, [[kornblith2019similarity]] recovers the corresponding layer in 99.3% of the cases on its own networks. The two measurements are of different networks, with different indexes, and neither source compares them.
 
 The comparisons across architectures are repeated on other pairs of models. The lowest 100 layers of a ResNet152 are most similar to the lowest 30 layers of a ViT-H/14, and the lowest 60 layers of a ResNet50 to about the lowest 25 layers of a ViT-B/32 ([[raghu2021vision]], Appendix B).

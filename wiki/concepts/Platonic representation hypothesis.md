@@ -63,11 +63,21 @@ The second piece is the cross-modal one: on paired Wikipedia images and captions
 
 ![[Larger language models align more with larger vision models]]
 
+The third piece is the chess one: on chess, a domain with a ground-truth value to score every model against, models trained with human imitation, self-play and distillation share internal representations of the board far more than with the raw board ([[litman2026all]], Section 5) — above-baseline similarity, not identity, and with several models sharing training data or lineage (Section 6). Seven public chess models have a middle-layer mutual nearest-neighbour alignment score above the raw-board baseline in 20 of the 21 pairs, including a convolutional network set against a square-token transformer and against a transformer that reads the position as text.
+
+![[Chess model representations converge in middle layers]]
+
+A single learned linear map stitches the early layers of one chess model into the late layers of another, and the stitched hybrid plays close to as well as its weaker parent: the median stitched hybrid loses only 0.05 more points per move than its weaker parent, and the convolutional Leela CNN stitches well into the transformer Leela T82, losing 0.19 points per move against the 0.20 Leela CNN loses alone.
+
+![[Chess model stitching preserves playing strength]]
+
+Over training, two chess models with different architectures and training data grow increasingly aligned with each other while moving away from their untrained controls, which rules out the alternative that training makes a network grow toward any generic chess-reading network.
+
+![[Chess models converge as they increase capability]]
+
 The alignment the conjecture speaks of is a shared representation of the underlying reality; the alignment the theorem proves is the perfect alignment of [[Perfect layer alignment]], in which the similarity structure of one representation is a positive multiple of the other's, and the source notes that this definition corresponds to the CKA metric at its maximum ([[ziyin2025proof]], footnote 8 to Definition 1). The two are not the same measurement: the hypothesis paper tried CKA, found only a weak trend, and measured with mutual nearest-neighbour alignment instead ([[huh2024platonic]], Appendix A), and on that metric the best cross-modal alignment it reports is a score of $0.16$ against a maximum of $1$, with the authors leaving open whether that is strong alignment with the remaining gap being noise or poor alignment with major differences left ([[huh2024platonic]], Section 6). The source also lists its own counterexamples: different modalities may carry information the other never has; not all modalities are converging yet; special-purpose models may not converge at all; and the measure of alignment is itself contested ([[huh2024platonic]], Section 6).
 
 The theorem shows what the endpoint looks like when it exists, and what breaks it. In the embedded deep linear network the perfect alignment holds at the minima that stochastic gradient descent selects, but the source suggests at least six things that break it: weight decay, gradient flow, transformations of the label, convergence to a saddle or a local minimum, data heterogeneity beyond the shared view, and the edge of stability preventing stochastic gradient descent from reaching arbitrarily sharp aligned solutions ([[ziyin2025proof]], Section 5). Gradient flow in particular does not reach the perfectly aligned minima: it conserves quantities that make its solution depend on the initialization, so two networks with different initializations do not share aligned representations ([[ziyin2025proof]], Section 5). And the theorem's setting is linear; whether linearity is necessary for perfect alignment, or only for this proof of it, the source leaves as an open problem ([[ziyin2025proof]], Section 4).
-
-What is missing is the bridge between the two: neither paper proves a connection between the measured alignment and a shared endpoint. The source reports that the measured alignment increases with scale but reaches only $0.16$ of the metric's maximum, and leaves it open whether that is strong alignment with a noisy remainder or poor alignment with major differences left to explain ([[huh2024platonic]], Section 6).
 
 ## Relation to other ideas
 
