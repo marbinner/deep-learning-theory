@@ -6,7 +6,8 @@ aliases: [ERM]
 axis: algorithm
 source: "[[vonluxburg2008statistical]]"
 locator: "Section 4"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 An **empirical risk minimizer** over a function class $\mathcal{F}$ for a loss $\ell$ is a function $f_n \in \mathcal{F}$ that minimizes the empirical risk on the training sample,

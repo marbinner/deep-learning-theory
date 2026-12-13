@@ -6,12 +6,13 @@ kind: theorem
 provenance: published
 source: "[[vonluxburg2008statistical]]"
 locator: "Section 5.5, Eq. (19)"
-assumes: ["[[Training set drawn independently from the data distribution]]", "[[Binary classification task]]", "[[Bounded loss on one example]]"]
+assumes: ["[[Training set drawn independently from the data distribution]]", "[[Binary classification task]]"]
 independent-of: [architecture, initialization, algorithm, regime]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let the training sample of $n$ examples be drawn independently from a distribution $\mathcal{D}$ ([[Training set drawn independently from the data distribution]]), let the task be [[binary classification task|binary classification]] with a loss that takes values in $[0, 1]$ ([[Bounded loss on one example]], with $C = 1$), and let $\mathcal{F}$ be a class of binary functions with [[Shattering coefficient of a function class|shattering coefficient]] $\Pi_{\mathcal{F}}$. Then for every $\delta \in (0, 1)$, with probability at least $1 - \delta$ over the draw of the sample, every $f \in \mathcal{F}$ satisfies
+Let the training sample of $n$ examples be drawn independently from a distribution $\mathcal{D}$ ([[Training set drawn independently from the data distribution]]), let the task be [[binary classification task|binary classification]], and let $\mathcal{F}$ be a class of binary functions with [[Shattering coefficient of a function class|shattering coefficient]] $\Pi_{\mathcal{F}}$. Then for every $\delta \in (0, 1)$, with probability at least $1 - \delta$ over the draw of the sample, every $f \in \mathcal{F}$ satisfies
 
 $$R(f) \le \hat R(f) + \sqrt{ \frac{4}{n} \bigl( \log(2 \Pi_{\mathcal{F}}(n)) - \log \delta \bigr) } .$$
 

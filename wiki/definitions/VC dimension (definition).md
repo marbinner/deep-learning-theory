@@ -4,7 +4,8 @@ kind: quantity
 summary: The largest number of inputs that a class of binary functions can label in every possible way.
 source: "[[vonluxburg2008statistical]]"
 locator: "Section 5.6"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 A set of $n$ inputs is **shattered** by a class $\mathcal{F}$ of binary functions when every one of the $2^n$ labelings of the set is realized by some function in the class. The **VC dimension** of $\mathcal{F}$, written $\operatorname{VCdim}(\mathcal{F})$, is the largest $n$ for which some set of $n$ inputs is shattered, and is infinite when there is no largest such $n$.
