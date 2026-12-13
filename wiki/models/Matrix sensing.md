@@ -21,6 +21,10 @@ The model is the one of [[Matrix sensing (definition)]].
 
 ![[Matrix sensing (definition)]]
 
+> [!notation]
+> - $U$, $V$ — the two factors of the matrix, with $M = UV^\top$ as in [[Matrix sensing (definition)]]; this page uses that convention throughout, and not the symmetric $Z = UU^\top$ of [[Matrix factorization regression]].
+> - $M$ — the matrix being recovered, of size $D_1 \times D_2$; the label-noise results below write it as a product $M = UV^\top$ of two factors, except [[Label-noise SGD on a one-layer linear matrix model never recovers the target]], which trains $M$ directly.
+
 The two sizes that matter are the number of measurements $k$ and the number of degrees of freedom of a matrix of rank at most $r$, which is $r(D_1 + D_2 - r)$. When $k$ is below that number, the measurements cannot determine a matrix of rank $r$ in general. The theory therefore asks how many measurements a method needs, and the guarantee it gives is a constant multiple of $r(D_1 + D_2)$, up to a logarithm in the size of the matrix ([[recht2010guaranteed]], Section 1).
 
 Two methods are studied. [[Nuclear norm minimization (definition)]] is convex: it selects the matrix of smallest nuclear norm among those that reproduce the measurements. [[Matrix factorization regression]] writes the matrix as $Z = UU^\top$ and fits the factor by gradient methods, which is non-convex in $U$ even though the squared error is convex in $Z$. Their objectives are different, and so is the set of matrices that each returns; that difference is the subject of [[Matrix factorization]].
@@ -72,12 +76,30 @@ The second question of the model is not whether a method recovers the target but
 
 The statement is about the limit of gradient flow as the initialization goes to zero, and it assumes that the limit exists and fits the measurements. Its conclusion is that the limit is a solution of the convex program of [[Nuclear norm minimization (definition)]], so in the commuting case the non-convex parameterization selects a matrix that the convex estimator also returns.
 
+### Label noise separates the two training algorithms
+
+The selection question has a sharper answer for a second algorithm. On the same Gaussian measurements through a two-layer linear network, deterministic gradient descent from a large initialization and label-noise SGD from essentially any full-row-rank initialization do not reach the same place: the first converges to an interpolator fixed by the initialization that stays far from the target, and the second recovers the target to any fixed relative accuracy. The separation is a theorem, and, to the best of the source's knowledge, it is the first strict benefit of stochasticity to generalization proved for a two-layer linear network ([[stephanovitch2026label]], Theorem 1):
+
+![[Label-noise SGD recovers a low-rank matrix that gradient descent does not]]
+
+The deterministic branch is the statement about what large-initialized training selects: the endpoint approaches the interpolator of the linearized model determined by the initialization, which stays far from the target:
+
+![[Gradient descent on a large-initialized matrix factorization selects the linearized interpolator]]
+
+The noise branch is carried by a flow. On the slow time scale set by the step size, as the step size goes to zero and under the regularity conditions the source verifies in its Appendix D, the iterates follow the sharpness flow on the interpolation manifold, and that flow's product converges to the target from any full-row-rank start, on the source's high-probability Gaussian sensing event:
+
+![[The sharpness flow of label noise reaches the target of matrix sensing]]
+
+The separation needs the two-layer parameterization: on the same measurements, label-noise SGD applied directly to the matrix, with no factorization, never gets closer than a fixed fraction of the initial distance, at any step size:
+
+![[Label-noise SGD on a one-layer linear matrix model never recovers the target]]
+
 ## What it leaves out
 
 - **The measurements are noiseless.** Both recovery theorems are stated for exact measurements, and the source of the convex result says that its results address only the noiseless case and leaves the behaviour under noise open ([[recht2010guaranteed]], Section 7). The landscape theorem shown here is the noiseless one of its source; the noisy version replaces the equality by a bound that shrinks as the number of measurements grows, and is not stated on this page.
 - **The condition on the measurements is not checkable in general.** The restricted isometry property is a condition on every low-rank matrix at once, and the source says that it is at least as hard to check as the problem it certifies ([[recht2010guaranteed]], Section 1). The results say nothing about an operator outside it, and the conditions are not cosmetic: [[Benign landscapes in matrix factorization]] records matrix completion instances, with a deterministic pattern of observed entries, in which the factorized objective has exponentially many spurious local minima.
 - **The target is a matrix, not a network.** The model has no nonlinearity and no features to learn. A theorem about it is not a theorem about a deep network, and the model says nothing about feature learning or about the geometry of a network's loss surface beyond the factorization itself.
-- **The implicit bias is a limit, not a run.** The statement about the selected solution takes the initialization to zero and the training time to infinity, assumes that the limit exists and fits the measurements, and is proved only when the measurement matrices commute. A finite initialization or a finite step can select another matrix ([[gunasekar2017implicit]], Section 2).
+- **The implicit bias is a limit, not a run.** The statement about the selected solution takes the initialization to zero and the training time to infinity, assumes that the limit exists and fits the measurements, and is proved only when the measurement matrices commute. The choice of step size and initialization affects which solution gradient descent converges to, and the minimum-nuclear-norm conclusion is stated only in the limit of a small enough step size and an initialization approaching zero ([[gunasekar2017implicit]], Sections 2 and 3).
 - **The constants are not optimized.** The recovery theorems need a constant below one tenth, which the numerical experiments of the source find to be conservative: the source reports a sharp transition to perfect recovery at about twice the number of degrees of freedom, fewer measurements than the analysis guarantees ([[recht2010guaranteed]], Section 6).
 
 ## See also
