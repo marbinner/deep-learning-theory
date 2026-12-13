@@ -4,6 +4,7 @@ summary: The parameters of the hidden units of a two-layer network are drawn ind
 axis: initialization
 source: "[[ferbach2024proving]]"
 locator: "Assumption 1"
+implies: ["[[Independent initial neurons]]"]
 review: draft
 ---
 

@@ -6,7 +6,7 @@ provenance: original
 author: "Claude Opus 5.5 (claude-opus-5-5)"
 date: "2026-12-13"
 experiment: linear-mode-connectivity-mean-field
-assumes: ["[[Isotropic Gaussian covariates]]", "[[Multi-index model (definition)]]", "[[Fully connected ReLU network with a linear readout]]", "[[Mean-field scaling]]", "[[Squared loss]]", "[[Stochastic gradient descent (definition)]]"]
+assumes: ["[[Isotropic Gaussian covariates]]", "[[Multi-index model (definition)]]", "[[Fully connected ReLU network with a linear readout]]", "[[Independent initial neurons]]", "[[Mean-field scaling]]", "[[Squared loss]]", "[[Stochastic gradient descent (definition)]]"]
 supports: ["[[Most SGD solutions are linearly mode connected modulo permutation]]"]
 shows: ["[[Linear mode connectivity]]"]
 uses: ["[[Loss barrier along a linear path]]", "[[Permutation symmetry of a neural network]]"]
@@ -18,7 +18,7 @@ Take the task and the networks of [[Matching hidden units removes the loss barri
 
 $$f(x) = c + \frac{1}{m} \sum_{j=1}^{m} a_j \max\Bigl(\frac{w_j^\top x}{\sqrt{d}} + b_j,\ 0\Bigr),$$
 
-the [[Mean-field scaling|mean-field scaling]]. Every $w_j$ and $a_j$ is standard normal at the start, and the biases are zero. Train it by [[Stochastic gradient descent (definition)|stochastic gradient descent]] on the [[Squared loss|squared loss]], with a learning rate that grows in proportion to $m$, so that each hidden unit moves by an amount that does not shrink with the width.
+the [[Mean-field scaling|mean-field scaling]]. Every $w_j$ and $a_j$ is standard normal at the start and the biases are zero, so the hidden units start as [[Independent initial neurons|independent draws from one distribution]]. Train it by [[Stochastic gradient descent (definition)|stochastic gradient descent]] on the [[Squared loss|squared loss]], with a learning rate that grows in proportion to $m$, so that each hidden unit moves by an amount that does not shrink with the width.
 
 Training then moves the first layer by about its own norm: at width $256$ the change of the matrix of the $w_j$ is $0.97$ times its norm at the start. In the parametrization of the neural tangent kernel, with the same seeds, it is $0.12$ times. Two networks trained from different seeds, with different orders of minibatches, are separated by a [[Loss barrier along a linear path|loss barrier]] of $0.25$ on the test set at width $256$. Reorder the hidden units of the second to match those of the first, a [[Permutation symmetry of a neural network|permutation symmetry]] that does not change what it computes. The barrier then falls to $0.0008$, less than a hundredth of what it was. It falls with the width: it is $0.0045$ at width $16$ and $0.0026$ at width $64$. These are means over four pairs.
 
