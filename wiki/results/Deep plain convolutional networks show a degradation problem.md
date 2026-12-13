@@ -10,6 +10,7 @@ assumes: ["[[CIFAR-10]]", "[[Cross-entropy loss]]", "[[Stochastic gradient desce
 unreported: [initialization, regime]
 architectures: ["[[Convolutional networks]]"]
 about: ["[[Residual connections]]"]
+supports: ["[[Deep plain networks have exponentially low convergence rates]]"]
 review: draft
 ---
 

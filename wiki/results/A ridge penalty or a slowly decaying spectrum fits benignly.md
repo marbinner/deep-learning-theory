@@ -11,6 +11,7 @@ shows: ["[[Benign overfitting]]"]
 frameworks: ["[[Kernel methods]]"]
 models: ["[[Kernel ridge regression]]"]
 about: ["[[Kernel methods]]", "[[Tempered and catastrophic overfitting]]"]
+supports: ["[[A spectrum that decays slower than every power law fits benignly]]"]
 review: draft
 ---
 

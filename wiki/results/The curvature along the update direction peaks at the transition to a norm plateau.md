@@ -8,6 +8,7 @@ locator: "Section 3.1, Figure 3; Appendix A.1"
 assumes: ["[[Adam]]", "[[Cross-entropy loss]]"]
 about: ["[[Slingshot mechanism]]"]
 unreported: [data, target, architecture, initialization, regime]
+supports: ["[[The adaptive denominator makes the last-layer norm growth stall at high curvature]]"]
 review: draft
 ---
 

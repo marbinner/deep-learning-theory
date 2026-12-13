@@ -10,6 +10,7 @@ assumes: ["[[Zero initialization of the first layer of a deep network]]", "[[Gra
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Average gradient outer product]]"]
 independent-of: ["data", "target", "objective", "regime"]
+supports: ["[[Neural feature ansatz]]"]
 review: draft
 ---
 

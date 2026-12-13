@@ -10,6 +10,7 @@ assumes: ["[[Two-layer ReLU network with an unnormalized readout]]", "[[Uniform 
 independent-of: [data, target, objective, algorithm, regime]
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
+supports: ["[[Most SGD solutions are linearly mode connected modulo permutation]]"]
 review: draft
 ---
 
