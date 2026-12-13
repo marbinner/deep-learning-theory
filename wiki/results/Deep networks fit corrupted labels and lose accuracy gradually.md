@@ -15,7 +15,11 @@ review: draft
 
 On CIFAR-10, the Inception network, AlexNet and a one-hidden-layer multilayer perceptron are trained after a fraction of the training labels is replaced, independently for each example, by a uniformly random class. At every fraction, from no corruption to complete random labels, the networks reach zero training error. The test error after convergence rises with the fraction of corrupted labels and approaches 90%, the error of random guessing on CIFAR-10, as the fraction tends to one. The curves are reported in Figure 1 of [[zhang2017understanding]].
 
-Thus a perfect fit to partly corrupted labels is compatible with a test error well below chance: the harm from wrong labels grows steadily with their number. This is the empirical regularity that [[bartlett2020benign]] call benign overfitting and try to explain in linear regression.
+The networks fit the corrupted training set perfectly at every level of corruption, the generalization error deteriorates steadily as the corruption increases, and it converges to 90% — the performance of random guessing on CIFAR-10 — as the corruption approaches one. The name [[bartlett2020benign]] give to a perfect fit with accurate prediction is benign overfitting; their paper says the phenomenon "was first observed in deep neural networks" but does not describe this experiment.
+
+```quote
+The networks fit the corrupted training set perfectly for all the cases. [...] As the noise level approaches 1, the generalization errors converge to 90% — the performance of random guessing on CIFAR10. [...] We furthermore vary the amount of randomization, interpolating smoothly between the case of no noise and complete noise. [...] We observe a steady deterioration of the generalization error as we increase the noise level.
+```
 
 ## Method
 
@@ -23,4 +27,4 @@ The dataset is [[CIFAR-10]], with each image scaled, cut at its centre to 28 by 
 
 ## Remarks
 
-The result is a measurement on three architectures and one dataset. It does not show that every interpolating classifier is benign, and it does not separate the effect of fitting the corrupted labels from the effect of learning features from the uncorrupted images. The paper calls the observation a challenge to explanations of generalization, not benign overfitting; the name and the analysis in linear regression come from [[bartlett2020benign]].
+The result is a measurement on three architectures and one dataset. It does not show that every interpolating classifier is benign, and it does not separate the effect of fitting the corrupted labels from the effect of learning features from the uncorrupted images. The paper presents the observation as a challenge to the traditional explanations of generalization, not as an instance of a named phenomenon; the name benign overfitting and the analysis in linear regression come from [[bartlett2020benign]].

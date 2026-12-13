@@ -12,6 +12,10 @@ review: draft
 
 Let $x_1, \dots, x_n$ be distinct points in $\mathbb{R}^d$ and let $g$ be any real-valued function on them. There is a two-layer neural network with ReLU activations and $2n + d$ weights that outputs $g(x_i)$ at $x_i$ for every $i = 1, \dots, n$.
 
+```quote
+Theorem 1. There exists a two-layer neural network with ReLU activations and 2 n + d weights that can represent any function on a sample of size n in d dimensions.
+```
+
 > [!notation]
 > - $g$ — an arbitrary real-valued function on the sample.
 > - $a$ — the direction of the hidden units' weight vectors.
@@ -19,7 +23,7 @@ Let $x_1, \dots, x_n$ be distinct points in $\mathbb{R}^d$ and let $g$ be any re
 
 ## Proof
 
-The source proves the result in Appendix C. Choose $a \in \mathbb{R}^d$ and biases $b_1 < \dots < b_n$ so that the numbers $a^\top x_i$ interleave with the biases:
+The source proves the result in Appendix C, where the construction needs the $x_i$ distinct, so that the numbers $a^\top x_i$ can interleave with the biases. Choose $a \in \mathbb{R}^d$ and biases $b_1 < \dots < b_n$ so that:
 
 $$b_1 < a^\top x_1 < b_2 < a^\top x_2 < \dots < b_n < a^\top x_n .$$
 

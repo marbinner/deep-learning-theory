@@ -15,7 +15,7 @@ review: draft
 - The networks tested also fit the data when the images are replaced by shuffled pixels, independent random pixels or Gaussian noise. With partially corrupted labels, they fit every training set and test error rises steadily to the chance level as the corruption increases. See [[Deep networks fit corrupted labels and lose accuracy gradually]].
 - Explicit regularization, including weight decay, dropout and data augmentation, is not necessary for fitting random labels, and does not by itself explain generalization on the true labels. See [[Explicit regularization does not reliably prevent fitting random labels]].
 - Proves that a two-layer ReLU network with $2n+d$ weights can represent any function on a sample of $n$ points in $\mathbb{R}^d$. See [[Two-layer ReLU networks can represent any labelling of a finite sample]].
-- In the linear case, observes that solving the kernel system for its coefficients fits the training labels exactly, and reports test errors of 1.2% on MNIST and 46% on CIFAR-10 without preprocessing, lower with preprocessing.
+- In the linear case, observes that solving the kernel system for its coefficients fits the training labels exactly, and reports test errors of 1.2% on MNIST and 46% on CIFAR-10 without preprocessing, and 0.6% and 17% with the preprocessing of Table 3.
 
 ## Limits
 

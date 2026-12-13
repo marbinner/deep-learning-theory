@@ -17,7 +17,7 @@ review: draft
 Let $x_1, \dots, x_n$ be $n$ distinct points in $\mathbb{R}^d$ and $y \in \mathbb{R}^n$ any vector of labels, and let $X \in \mathbb{R}^{n \times d}$ be the matrix whose $i$-th row is $x_i^\top$. If $d \ge n$ and $X$ has rank $n$, then the system $Xw = y$ has a solution for every $y$, so a [[Linear predictor|linear predictor]] fits every labelling of the training inputs exactly; the empirical risk of any nonnegative loss that is zero when its argument equals the label is then minimized by solving this linear system.
 
 ```quote
-If d ≥ n , then we can fit any labeling. [...] Let X denote the n × d data matrix whose i -th row is x T i . If X has rank n , then the system of equations Xw = y has an infinite number of solutions regardless of the right hand side. We can find a global minimum in the ERM problem (2) by simply solving this linear system.
+If d ≥ n , then we can fit any labeling. [...] But is it then possible to generalize with such a rich model class and no explicit regularization? [...] Let X denote the n × d data matrix whose i -th row is x T i . If X has rank n , then the system of equations Xw = y has an infinite number of solutions regardless of the right hand side. We can find a global minimum in the ERM problem (2) by simply solving this linear system.
 ```
 
 ## Proof
