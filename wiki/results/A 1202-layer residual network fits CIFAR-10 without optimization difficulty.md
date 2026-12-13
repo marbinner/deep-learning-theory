@@ -29,4 +29,4 @@ The network is the CIFAR-10 architecture of Figure 3 (middle) of the source with
 - The point of the experiment is the training error, and the source is explicit that its aim is the behaviour of extremely deep networks and not the state of the art on CIFAR-10. The test error is not a claim about the best network at this size.
 - One network, one data set, one recipe, no confidence intervals. The claim of no optimization difficulty is that the training error falls to below $0.1\%$ under the schedule above; the source reports nothing about other schedules or initializations.
 - The source uses no maxout and no dropout here on purpose, so this is not a setting at [[No explicit regularization]]: it has a weight decay of 0.0001 and it augments the data.
-- This is the limit of the trend in [[Identity shortcuts beat plain networks of the same depth and size]]: depth keeps helping optimization and stops helping generalization on this data set.
+- The source reports that the 1202-layer network has a worse test error than the 110-layer one at a similar training error and argues that this is overfitting; that depth stops helping generalization here is the wiki's reading.
