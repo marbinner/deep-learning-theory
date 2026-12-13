@@ -36,7 +36,9 @@ const POINTS: usize = 401;
 const COLUMNS: usize = 21;
 /// The most terms of a sum, and the steps of the bisection of a root.
 const MOST_TERMS: f64 = 100_000.0;
-const BISECTIONS: usize = 100;
+/// The most steps that a `root` takes: Brent's method needs a few dozen at most, and bisection,
+/// to which it falls back, halves the bracket down to the precision of a number in fewer.
+const ROOT_STEPS: usize = 200;
 /// The words that a name may not be.
 const FUNCTIONS: [&str; 17] = [
     "sqrt", "exp", "ln", "log10", "abs", "floor", "min", "max", "tanh", "sin", "cos", "atan", "erf", "gamma", "if", "sum", "root",
@@ -88,6 +90,9 @@ enum Expr {
     Sum(usize, Box<Expr>, Box<Expr>, Box<Expr>),
     /// The slot of the variable, the ends of the bracket, and the body.
     Root(usize, Box<Expr>, Box<Expr>, Box<Expr>),
+    /// A part of the terms of a sum, computed once for a chart: the slot of the sum's variable,
+    /// its first value, and the value of the part at each value of the variable.
+    Table(usize, f64, Vec<f64>),
 }
 
 impl Expr {
@@ -173,33 +178,168 @@ impl Expr {
                 }
                 total
             }
+            Expr::Table(slot, first, values) => values.get((env[*slot] - first) as usize).copied().unwrap_or(f64::NAN),
             Expr::Root(slot, low, high, body) => {
-                let (mut low, mut high) = (low.eval(env), high.eval(env));
-                let at = |t: f64, env: &mut [f64]| {
+                let (low, high) = (low.eval(env), high.eval(env));
+                brent(low, high, |t| {
                     env[*slot] = t;
                     body.eval(env)
-                };
-                let (mut f_low, f_high) = (at(low, env), at(high, env));
-                if !(f_low.is_finite() && f_high.is_finite()) || f_low * f_high > 0.0 {
-                    return f64::NAN;
-                }
-                for _ in 0..BISECTIONS {
-                    let middle = 0.5 * (low + high);
-                    let f_middle = at(middle, env);
-                    if f_middle.is_nan() {
-                        return f64::NAN;
-                    }
-                    if (f_middle < 0.0) == (f_low < 0.0) && f_middle != 0.0 {
-                        low = middle;
-                        f_low = f_middle;
-                    } else {
-                        high = middle;
-                    }
-                }
-                0.5 * (low + high)
+                })
             }
         }
     }
+}
+
+impl Expr {
+    /// Whether every slot that the expression reads, other than the variables of its own sums
+    /// and roots, is one for which `fixed` holds.
+    fn only(&self, fixed: &dyn Fn(usize) -> bool) -> bool {
+        match self {
+            Expr::Number(_) => true,
+            Expr::Slot(slot) | Expr::Table(slot, ..) => fixed(*slot),
+            Expr::Neg(inner) => inner.only(fixed),
+            Expr::Binary(_, a, b) => a.only(fixed) && b.only(fixed),
+            Expr::Call(_, args) => args.iter().all(|arg| arg.only(fixed)),
+            Expr::Sum(slot, a, b, body) | Expr::Root(slot, a, b, body) => {
+                a.only(fixed) && b.only(fixed) && body.only(&|k| k == *slot || fixed(k))
+            }
+        }
+    }
+
+    /// The expression for one chart, in which the slots for which `fixed` holds keep the values
+    /// they have in `env`: what reads only those is computed once, and in a sum whose ends are
+    /// fixed, what reads only those and the sum's variable is computed once for each term.
+    fn specialize(&self, fixed: &dyn Fn(usize) -> bool, env: &mut [f64]) -> Expr {
+        if !matches!(self, Expr::Number(_)) && self.only(fixed) {
+            return Expr::Number(self.eval(env));
+        }
+        let mut each = |inner: &Expr| Box::new(inner.specialize(fixed, env));
+        match self {
+            Expr::Number(_) | Expr::Slot(_) | Expr::Table(..) => self.clone(),
+            Expr::Neg(inner) => Expr::Neg(each(inner)),
+            Expr::Binary(op, a, b) => Expr::Binary(*op, each(a), each(b)),
+            Expr::Call(function, args) => Expr::Call(*function, args.iter().map(|arg| *each(arg)).collect()),
+            Expr::Root(slot, low, high, body) => Expr::Root(*slot, each(low), each(high), each(body)),
+            Expr::Sum(slot, from, to, body) => {
+                let (from, to) = (each(from), each(to));
+                let body = match (&*from, &*to) {
+                    (Expr::Number(a), Expr::Number(b))
+                        if a.ceil().is_finite() && b.floor().is_finite() && b.floor() - a.ceil() < MOST_TERMS =>
+                    {
+                        body.tabulate(*slot, a.ceil(), b.floor(), fixed, env)
+                    }
+                    _ => body.specialize(fixed, env),
+                };
+                Expr::Sum(*slot, from, to, Box::new(body))
+            }
+        }
+    }
+
+    /// The body of a sum over `slot` from `first` to `last`, with each part that reads only
+    /// the fixed slots and the variable replaced by its table.
+    fn tabulate(&self, slot: usize, first: f64, last: f64, fixed: &dyn Fn(usize) -> bool, env: &mut [f64]) -> Expr {
+        let with = |k: usize| k == slot || fixed(k);
+        if !matches!(self, Expr::Number(_) | Expr::Slot(_) | Expr::Table(..)) && self.only(&with) {
+            if self.only(fixed) {
+                return Expr::Number(self.eval(env));
+            }
+            let saved = env[slot];
+            let mut values = Vec::new();
+            let mut i = first;
+            while i <= last {
+                env[slot] = i;
+                values.push(self.eval(env));
+                i += 1.0;
+            }
+            env[slot] = saved;
+            return Expr::Table(slot, first, values);
+        }
+        let mut each = |inner: &Expr| Box::new(inner.tabulate(slot, first, last, fixed, env));
+        match self {
+            Expr::Number(_) | Expr::Slot(_) | Expr::Table(..) => self.clone(),
+            Expr::Neg(inner) => Expr::Neg(each(inner)),
+            Expr::Binary(op, a, b) => Expr::Binary(*op, each(a), each(b)),
+            Expr::Call(function, args) => Expr::Call(*function, args.iter().map(|arg| *each(arg)).collect()),
+            // A sum or a root inside the terms has a variable of its own: what it can compute
+            // once is what reads only the fixed slots.
+            Expr::Sum(..) | Expr::Root(..) => self.specialize(fixed, env),
+        }
+    }
+}
+
+/// The zero of `f` between `a` and `b`, where `f` changes sign, by Brent's method: inverse
+/// quadratic interpolation and secant steps while they make progress, bisection where they do
+/// not, so the bracket always holds the zero. To the precision of a number, in a dozen or so
+/// evaluations where bisection takes a hundred. Not a number if `f` does not change sign or is
+/// not a number somewhere on the way.
+fn brent(a: f64, b: f64, mut f: impl FnMut(f64) -> f64) -> f64 {
+    let (mut a, mut b) = (a, b);
+    let (mut fa, mut fb) = (f(a), f(b));
+    if !(fa.is_finite() && fb.is_finite()) || fa * fb > 0.0 {
+        return f64::NAN;
+    }
+    if fa == 0.0 {
+        return a;
+    }
+    let (mut c, mut fc) = (b, fb);
+    let (mut d, mut e) = (b - a, b - a);
+    for _ in 0..ROOT_STEPS {
+        if (fb > 0.0) == (fc > 0.0) {
+            // The zero lies between `a` and `b`: `c` takes the place of `a`.
+            c = a;
+            fc = fa;
+            d = b - a;
+            e = d;
+        }
+        if fc.abs() < fb.abs() {
+            // `b` is the best guess so far.
+            a = b;
+            b = c;
+            c = a;
+            fa = fb;
+            fb = fc;
+            fc = fa;
+        }
+        let tolerance = 2.0 * f64::EPSILON * b.abs() + f64::MIN_POSITIVE;
+        let half = 0.5 * (c - b);
+        if half.abs() <= tolerance || fb == 0.0 {
+            return b;
+        }
+        if e.abs() >= tolerance && fa.abs() > fb.abs() {
+            let s = fb / fa;
+            let (mut p, mut q) = if a == c {
+                (2.0 * half * s, 1.0 - s)
+            } else {
+                let (q, r) = (fa / fc, fb / fc);
+                (
+                    s * (2.0 * half * q * (q - r) - (b - a) * (r - 1.0)),
+                    (q - 1.0) * (r - 1.0) * (s - 1.0),
+                )
+            };
+            if p > 0.0 {
+                q = -q;
+            }
+            p = p.abs();
+            if 2.0 * p < (3.0 * half * q - (tolerance * q).abs()).min((e * q).abs()) {
+                e = d;
+                d = p / q;
+            } else {
+                d = half;
+                e = d;
+            }
+        } else {
+            d = half;
+            e = d;
+        }
+        a = b;
+        fa = fb;
+        b += if d.abs() > tolerance { d } else { tolerance.copysign(half) };
+        fb = f(b);
+        if fb.is_nan() {
+            return f64::NAN;
+        }
+    }
+    b
 }
 
 /// The error function: its Taylor series near zero and the continued fraction of its
@@ -883,6 +1023,30 @@ impl Formula {
         }
     }
 
+    /// The formulas for the values of the controls: the environment with the controls and the
+    /// `let`s that do not depend on `x` set, the other `let`s, and the curves, each with what
+    /// does not change along the axis computed once.
+    fn prepare(&self, values: &[f64]) -> (Vec<f64>, Vec<(usize, Expr)>, Vec<Expr>) {
+        let mut env = vec![f64::NAN; self.slots];
+        env[1..=self.controls].copy_from_slice(&values[..self.controls]);
+        let mut fixed = vec![false; self.slots];
+        fixed[1..=self.controls].iter_mut().for_each(|slot| *slot = true);
+        let mut lets = Vec::new();
+        for (slot, expr) in &self.lets {
+            let known = fixed.clone();
+            let is_fixed = |k: usize| known[k];
+            if expr.only(&is_fixed) {
+                env[*slot] = expr.eval(&mut env);
+                fixed[*slot] = true;
+            } else {
+                lets.push((*slot, expr.specialize(&is_fixed, &mut env)));
+            }
+        }
+        let is_fixed = |k: usize| fixed[k];
+        let curves = self.curves.iter().map(|curve| curve.expr.specialize(&is_fixed, &mut env)).collect();
+        (env, lets, curves)
+    }
+
     /// `count` points along an axis, evenly in its own scale.
     fn along(line: &Line, count: usize) -> Vec<f64> {
         (0..count)
@@ -897,34 +1061,50 @@ impl Formula {
     }
 
     pub(crate) fn chart(&self, title: &str, values: &[f64]) -> Chart {
-        let mut env = vec![f64::NAN; self.slots];
+        let (mut env, lets, exprs) = self.prepare(values);
         let points = Formula::along(&self.x, POINTS);
         let columns = Formula::along(&self.x, COLUMNS);
-        let value = |curve: &Curve, x: f64, env: &mut [f64]| {
-            self.at(x, values, env);
-            let y = curve.expr.eval(env);
-            y.is_finite().then_some(y)
+        // Every curve at each point, with the `let`s that change along the axis computed once
+        // for all of them.
+        let mut read = |xs: &[f64]| -> Vec<Vec<Option<f64>>> {
+            let mut out = vec![Vec::with_capacity(xs.len()); exprs.len()];
+            for &x in xs {
+                env[0] = x;
+                for (slot, expr) in &lets {
+                    env[*slot] = expr.eval(&mut env);
+                }
+                for (k, expr) in exprs.iter().enumerate() {
+                    let y = expr.eval(&mut env);
+                    out[k].push(y.is_finite().then_some(y));
+                }
+            }
+            out
         };
+        let along = read(&points);
+        let at_columns = read(&columns);
         let series = self
             .curves
             .iter()
-            .map(|curve| Series {
+            .enumerate()
+            .map(|(k, curve)| Series {
                 name: curve.name.clone(),
                 slot: curve.slot,
                 mark: curve.mark,
                 curve: if curve.mark == Mark::Line {
                     points
                         .iter()
-                        .map(|&x| value(curve, x, &mut env).map_or((f64::NAN, f64::NAN), |y| (x, y)))
+                        .zip(&along[k])
+                        .map(|(&x, y)| y.map_or((f64::NAN, f64::NAN), |y| (x, y)))
                         .collect()
                 } else {
                     Vec::new()
                 },
                 base: Vec::new(),
-                values: columns.iter().map(|&x| value(curve, x, &mut env)).collect(),
+                values: at_columns[k].clone(),
                 label: None,
             })
             .collect::<Vec<_>>();
+        let mut env = vec![f64::NAN; self.slots];
         let rules = self
             .rules
             .iter()
@@ -1055,6 +1235,50 @@ mod tests {
         assert!(value("sqrt(-1)").is_nan());
         assert!((value("e^ln(a) + sin(pi/2)") - 4.0).abs() < 1e-12);
         assert!((value("log10(1000)") - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_chart_computes_what_its_formulas_say_at_every_point() {
+        // Parts of sums that the chart computes once, a sum whose ends move along the axis,
+        // a sum inside a sum, a root over a sum, and `let`s of both kinds: every value of the
+        // chart has to be what the formulas give when they are computed afresh at its point.
+        let spec = "id: prepared-equals-direct\ntitle: Test\nabout: A figure whose formulas mix parts that change along the axis with parts that do not, to compare what the chart computes with the formulas computed afresh at each point.\nx: n | 1 .. 100 | log\ny: y | 0 .. 10\ncontrol: a | a | 1.1 .. 3 step 0.1 | 1.5\ncontrol: c | c | 1, 2, 3 | 2\nlet: w = c * gamma(a + 1)\nlet: t = root(k, 0.000000001, 1000, k - 0.01 - sum(i, 1, 60, k * i^(-a) / (k + x * i^(-a))))\nseries: one | sum(i, 1, 60, i^(-a) * t^2 / (t + x * i^(-a))^2) * w\nseries: two | sum(i, 1, floor(x), sum(j, 1, 5, j^(-a) / (i + j * c))) + if(x > 10, 1, 0)\nseries: three | t * x | grey\n";
+        let figure = read(spec, "test").unwrap();
+        let Build::Formula(formula) = &figure.build else { unreachable!() };
+        fn tables(expr: &Expr) -> usize {
+            match expr {
+                Expr::Table(..) => 1,
+                Expr::Number(_) | Expr::Slot(_) => 0,
+                Expr::Neg(inner) => tables(inner),
+                Expr::Binary(_, a, b) => tables(a) + tables(b),
+                Expr::Call(_, args) => args.iter().map(tables).sum(),
+                Expr::Sum(_, a, b, body) | Expr::Root(_, a, b, body) => tables(a) + tables(b) + tables(body),
+            }
+        }
+        let (_, lets, curves) = formula.prepare(&[1.5, 2.0]);
+        // `w` is computed once; in the root and in the first curve, the powers of `i` are tables;
+        // the sum whose end moves with `x` keeps its terms.
+        assert_eq!(lets.len(), 1);
+        assert!(tables(&lets[0].1) >= 1 && tables(&curves[0]) >= 1, "nothing was tabulated");
+        // The inner sum over j has fixed ends: its powers of j and its j c are tables, and what
+        // reads the outer i is not.
+        assert_eq!(tables(&curves[1]), 2);
+        for values in [[1.5, 2.0], [2.7, 3.0]] {
+            let chart = formula.chart("Test", &values);
+            let mut env = vec![f64::NAN; formula.slots];
+            let columns = Formula::along(&formula.x, COLUMNS);
+            for (k, curve) in formula.curves.iter().enumerate() {
+                for (column, &x) in columns.iter().enumerate() {
+                    formula.at(x, &values, &mut env);
+                    let direct = curve.expr.eval(&mut env);
+                    let shown = chart.series[k].values[column].unwrap();
+                    assert!(
+                        (shown - direct).abs() <= 1e-12 * direct.abs().max(1.0),
+                        "{k} at {x}: {shown} {direct}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
