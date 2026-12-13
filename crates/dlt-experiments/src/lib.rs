@@ -8,6 +8,7 @@
 //! An experiment takes no arguments and draws everything random from a fixed seed, so it
 //! gives the same numbers on every machine.
 
+mod condensation_orientations;
 mod least_squares_limit;
 mod staircase_overfitting;
 
@@ -65,7 +66,11 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 2] = [&least_squares_limit::EXPERIMENT, &staircase_overfitting::EXPERIMENT];
+static EXPERIMENTS: [&Experiment; 3] = [
+    &least_squares_limit::EXPERIMENT,
+    &staircase_overfitting::EXPERIMENT,
+    &condensation_orientations::EXPERIMENT,
+];
 
 pub fn all() -> &'static [&'static Experiment] {
     &EXPERIMENTS
