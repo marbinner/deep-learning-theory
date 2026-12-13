@@ -8,7 +8,6 @@ locator: "Sections 2.1, 2.2 and 3.1"
 assumes: ["[[Iterative magnitude pruning]]", "[[CIFAR-10]]", "[[CIFAR-100]]", "[[ImageNet]]"]
 unreported: [initialization, objective, regime]
 architectures: ["[[Convolutional networks]]"]
-supports: ["[[Every dense network contains a winning ticket]]"]
 about: ["[[Lottery ticket hypothesis]]"]
 review: draft
 ---
