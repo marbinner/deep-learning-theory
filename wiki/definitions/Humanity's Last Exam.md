@@ -11,7 +11,7 @@ domain:
   - reasoning
   - mathematics
   - vision
-metric: "Accuracy, the share of questions answered correctly; because answers are precise and close-ended, a language model (o3-mini) judges correctness against each question's known solution, accounting for equivalent formats. The paper also reports RMS calibration error."
+metric: "Accuracy, the share of questions answered correctly; because answers are precise and close-ended, a language model ([[o3-mini]]) judges correctness against each question's known solution, accounting for equivalent formats. The paper also reports RMS calibration error."
 items: 2500
 review: draft
 ---
