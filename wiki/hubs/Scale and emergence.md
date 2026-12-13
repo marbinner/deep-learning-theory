@@ -45,6 +45,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Low-rank adaptation]] — what restricting weight updates to low rank can express, and how such updates train.
 - [[Task arithmetic and model merging]] — adding and subtracting weight differences to combine or remove abilities, and why this works.
 - [[Next-token prediction]] — what the autoregressive objective forces a model to learn.
+- [[Tokenization]] — what theory says about splitting text into tokens, and how the choice of tokens changes what a language model can learn and how fast.
 - [[Hallucination and calibration]] — a statistical argument that a calibrated language model must sometimes state falsehoods.
 - [[Length generalization]] — when a sequence model trained on short inputs extrapolates to longer ones.
 - [[Compositional generalization]] — combining known parts in new ways, and where transformers fail at it.

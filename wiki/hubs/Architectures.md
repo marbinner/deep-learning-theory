@@ -59,5 +59,6 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Generative adversarial networks]] (architecture) — min-max training, its instabilities, and what the discriminator's capacity implies for what is learned.
 - [[Variational autoencoders]] (architecture) — the evidence lower bound and posterior collapse.
 - [[Next-token prediction]] — what the autoregressive objective forces a model to learn.
+- [[Weight tying]] — sharing the input embedding of a language model with its output layer, and what the sharing changes in training and in the learned embeddings.
 - [[Normalizing flows]] — invertible networks whose likelihood is exact by the change-of-variables formula.
 - [[Flow matching]] — generative models trained to regress a velocity field that carries noise to data.
