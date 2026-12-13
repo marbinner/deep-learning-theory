@@ -20,6 +20,10 @@ $$\lambda = \frac{\sigma^2}{\tau^2},$$
 
 which is the penalty of the predictor that minimizes Bayes risk, at every noise level and prior variance tested.
 
+```quote
+As can be seen, there are clear differences in fit to predictors: for almost any number of examples, normalized SPD and ILWD are small between the transformer and OLS predictor (with squared error less than 0.01), while other predictors (especially nearest neighbors) agree considerably less well. [...] For all values of $\sigma^{2},\tau^{2}$, the ridge parameter that gives the best fit to the transformer behavior is also the one that minimizes Bayes risk.
+```
+
 > [!notation]
 > - $\tau^2$ — the prior variance of the coefficient vector of the linear function.
 
