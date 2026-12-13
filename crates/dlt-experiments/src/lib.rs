@@ -11,6 +11,7 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod least_squares_limit;
+mod resolution_limited;
 mod saddle_to_saddle;
 mod staircase_overfitting;
 
@@ -68,12 +69,13 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 5] = [
+static EXPERIMENTS: [&Experiment; 6] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
+    &resolution_limited::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {

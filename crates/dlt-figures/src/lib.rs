@@ -10,7 +10,7 @@
 pub mod chart;
 pub mod edge_of_stability;
 pub mod least_squares;
-mod linalg;
+pub mod linalg;
 mod max_margin;
 mod output_distribution;
 mod random_features;
