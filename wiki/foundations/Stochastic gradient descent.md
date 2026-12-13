@@ -24,6 +24,16 @@ so each step moves the parameters a distance $\eta_t$ times the average gradient
 
 ![[Stochastic gradient descent (definition)]]
 
+One epoch of reshuffling — drawing the whole training sample without replacement, in a random order — is a use of this iteration in which the examples are not drawn anew at every step. On a quadratic finite sum whose components lie between zero and the identity, the part of the one-epoch update operator that the pairings among the samples build is, after normalization by the norm of the one-step SGD operator, the expectation of a Gaussian-perturbed matrix exponential, and its norm is at most one for every step size; this is the contraction behind the advantage of reshuffling that [[liu2026why]] identify:
+
+![[The pairing part of the expected update operator of random reshuffling is a Gaussian-perturbed matrix exponential and contracts]]
+
+The one-epoch update operator of reshuffling then has norm at most that of the same number of steps of SGD with replacement, up to a step size of order one over the square root of the sample size, and that order is the best possible: a counterexample built from positive definite matrices fails beyond it, settling the optimal step-size scale of the RS–GD inequality in the COLT 2021 open problem of Yun, Sra and Jadbabaie:
+
+![[Random reshuffling has the smaller expected update operator on a quadratic up to a step size of order one over the square root of the sample size]]
+
+![[The supremum of the step sizes for which reshuffling beats SGD on a quadratic is of order one over the square root of the sample size]]
+
 ## Facts used in this wiki
 
 **The noise scale sets the useful batch size.** A gradient estimated on a batch of size $B$ is a noisy estimate of the true gradient, and the scale of that noise relative to the gradient is what decides how much a larger batch buys.
