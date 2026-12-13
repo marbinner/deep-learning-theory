@@ -18,7 +18,7 @@ review: draft
 - Reports that the highway networks always converge significantly faster than the plain ones (Section 3.1).
 - Reports that a similar 900-layer highway network on CIFAR-100, at 80 epochs and still training, "so far has shown no signs of optimization difficulties", without reporting its accuracy (Section 3.1); the MNIST comparison itself goes up to 100 layers.
 - Says that the two limits of the gate, the plain layer and the pass-through, "can never be exactly true", since the gate is a sigmoid and takes values strictly between 0 and 1 (Section 2.2).
-- Reports on CIFAR-10 that convolutional highway networks of 11 and 19 layers, trained directly by backpropagation, reach a test error of 89.18% and 92.24%, against 89.01% and 91.61% for the FitNets of the same depths trained with a pre-trained teacher (Table 1, Section 3.2); the table marks two of the four highway networks with a star, trained on 40K of the 50K examples — a 19-layer and a 32-layer network, the latter of which this note does not quote — while the two it quotes are trained on the full set (Table 1 caption).
+- Reports on CIFAR-10 that convolutional highway networks of 11 and 19 layers, trained directly by backpropagation, reach a test accuracy of 89.18% and 92.24%, against 89.01% and 91.61% for the FitNets of the same depths trained with a pre-trained teacher (Table 1, Section 3.2); the table marks two of the four highway networks with a star, trained on 40K of the 50K examples — a 19-layer and a 32-layer network, the latter of which this note does not quote — while the two it quotes are trained on the full set (Table 1 caption).
 
 ## Limits
 
