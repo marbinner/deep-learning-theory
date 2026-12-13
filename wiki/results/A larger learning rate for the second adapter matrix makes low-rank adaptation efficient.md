@@ -38,5 +38,5 @@ The source proves both propositions in Appendix A. For the first, it writes the 
 
 - The paper writes the width as `n`, the adapter rank as `r`, the two factors as `a` and `b` (this note writes the second as $\gamma$ because $b$ is a bias vector in the wiki's notation), and the learning rates as `\eta_a` and `\eta_b`; this note writes the width as $m$.
 - The statement is about a rank-one adapter in a linear model and about the order of the changes as the width grows, not about the value of the loss or the accuracy at finite width.
-- The paper extends the conclusion to general architectures and to Adam informally, as Theorem 1, and describes that extension as being of physics-level rigor.
+- The paper extends the conclusion to general architectures and to Adam in Section 4, whose Theorem 1 it labels informal and whose proof it calls non-rigorous, and says the results of that section are of physics-level rigor.
 - The paper's condition on the label of the single sample is not stated; the analysis uses a sample whose output change is of order one, and the statement here records no condition on the target.
