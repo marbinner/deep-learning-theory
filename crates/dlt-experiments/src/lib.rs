@@ -11,7 +11,11 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod least_squares_limit;
+<<<<<<< HEAD
 mod resolution_limited;
+=======
+mod saddle_to_saddle;
+>>>>>>> origin/main
 mod staircase_overfitting;
 
 use std::collections::BTreeMap;
@@ -68,11 +72,12 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 5] = [
+static EXPERIMENTS: [&Experiment; 6] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
+    &saddle_to_saddle::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
 ];
 
