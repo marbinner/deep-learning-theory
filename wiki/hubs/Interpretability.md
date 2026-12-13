@@ -41,6 +41,7 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Probing]] — training classifiers on activations to read out information, and what that does and does not show the model uses.
 - [[Activation patching]] — replacing activations on one input with those from another to locate the components that matter.
 - [[Attribution methods]] — gradient-based attributions of an output to inputs or components, and the conditions under which they mislead.
+- [[Feature visualization]] — synthesizing the inputs that most excite a unit, and what such pictures do and do not show about what the unit computes.
 - [[Logit lens and tuned lens]] — reading the intermediate states of the residual stream through the unembedding.
 - [[Steering vectors]] — adding a direction to the activations to change a model's behaviour.
 - [[Causal abstraction]] — when a high-level algorithm is a faithful description of what a network computes.
