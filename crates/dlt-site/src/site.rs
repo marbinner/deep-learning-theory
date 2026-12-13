@@ -731,6 +731,21 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     let front = front::front(vault, an);
     let link = |i: usize| format!("[{}]({base}{})", notes[i].title, markdown_path(&notes[i]));
     let links = |list: &[usize]| list.iter().map(|&i| link(i)).collect::<Vec<_>>().join("; ");
+    // A statement that bears on a conjecture, with how it is known and whether it is the wiki's
+    // own work: a reader weighs a proof of the literature and an original one differently.
+    let bearing = |i: usize| {
+        let note = &notes[i];
+        let mut how: Vec<&str> = note.rigor.iter().map(String::as_str).collect();
+        if note.is_original() {
+            how.push("first published in this wiki, not peer reviewed");
+        }
+        if how.is_empty() {
+            link(i)
+        } else {
+            format!("{} ({})", link(i), how.join(", "))
+        }
+    };
+    let bearings = |list: &[usize]| list.iter().map(|&i| bearing(i)).collect::<Vec<_>>().join("; ");
     let source = |i: usize| {
         let note = &notes[i];
         let paper = note.linked("source").first().and_then(|target| vault.resolve(&target.target));
@@ -754,7 +769,7 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          Its pack is the conjecture with the definitions, assumptions and results that it rests on, in one file: \
          read it before working on the conjecture. A result that proves or refutes one, or that supports it in a special case, \
          is a statement note with `implies`, `supports` or `contradicts` naming the conjecture; how to write one and open a pull request \
-         is in AGENTS.md of the repository. Work first published in this wiki has `provenance: original` and is not peer reviewed.\n",
+         is in AGENTS.md of the repository. Each statement that bears on a conjecture is marked with how it is known (proved, heuristic or empirical), and as first published in this wiki where it is: work first published in this wiki has `provenance: original` and is not peer reviewed.\n",
     );
     let conjecture = |out: &mut String, entry: &Conjecture| {
         let note = &notes[entry.note];
@@ -777,11 +792,11 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
             if entry.supported_by.is_empty() {
                 "nothing in the wiki yet".to_string()
             } else {
-                links(&entry.supported_by)
+                bearings(&entry.supported_by)
             }
         ));
         if !entry.contradicted_by.is_empty() {
-            out.push_str(&format!("- Contradicted by: {}\n", links(&entry.contradicted_by)));
+            out.push_str(&format!("- Contradicted by: {}\n", bearings(&entry.contradicted_by)));
         }
         if let Some(experiment) = entry.experiment {
             out.push_str(&format!(

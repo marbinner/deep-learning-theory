@@ -776,6 +776,11 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
             .replace("review:", "supports: [\"[[A guess]]\"]\nabout: [\"[[A hard question]]\"]\nreview:")
             + "It is seen.\n"),
     );
+    // A proof of the wiki's own speaks for it as well.
+    site.write(
+        "results/Our special case.md",
+        "---\ntype: result\nsummary: A special case.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-13\"\nsupports: [\"[[A guess]]\"]\nabout: [\"[[A hard question]]\"]\nreview: draft\n---\nThe [[risk]] vanishes in one case.\n\n## Proof\n\nBy inspection.\n",
+    );
     // A conjecture of the wiki's own on the problem, and one of the literature that a lemma proved.
     site.write(
         "conjectures/Our guess.md",
@@ -837,6 +842,12 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
         "{guess}"
     );
     assert!(guess.contains("- Supported by: [An observation]("), "{guess}");
+    // Each statement that bears on it says how it is known, and whether it is the wiki's own.
+    assert!(guess.contains("wiki/an-observation.md) (empirical)"), "{guess}");
+    assert!(
+        guess.contains("wiki/our-special-case.md) (proved, first published in this wiki, not peer reviewed)"),
+        "{guess}"
+    );
     assert!(
         guess.contains("wiki/a-guess.md") && guess.contains("wiki/a-guess.pack.md"),
         "{guess}"
