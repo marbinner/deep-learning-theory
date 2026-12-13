@@ -97,6 +97,18 @@ The hypothesis itself is open in general.
 
 ![[SGD seeks out a well-initialized subnetwork]]
 
+Later work has measured the conjecture's mechanism without settling it. On MNIST and ImageNet, the initialization of a lottery ticket is close to the pruning solution the ticket is derived from, and the trained ticket stays in that solution's basin ([[evci2022gradient]], Section 4.3).
+
+![[Lottery tickets retrain to the region of the pruning solution]]
+
+The mechanism needs the pruning procedure itself: at a large batch size, where the training of the dense network is stable, iterative magnitude pruning finds tickets that beat a random reinitialization of the kept weights, while at small batch sizes it does not ([[maene2022towards]], Section 2).
+
+![[Winning tickets are found from initialization when the batch size is large]]
+
+And a loss that repels each pruning round's optimum from the previous rounds removes the tickets the procedure finds, with no effect on the reinitialization experiment ([[maene2022towards]], Section 3).
+
+![[A repellent loss removes the lottery tickets that iterative magnitude pruning finds]]
+
 Several specific questions remain.
 
 - **Why does a particular initialization work?** The sign experiments show that the sign pattern is enough in small networks; the source suggests that the basin of attraction is large, so an optimizer works anywhere in the correct sign quadrant but has difficulty crossing the barrier between signs.
