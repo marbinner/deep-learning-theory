@@ -21,12 +21,12 @@ review: draft
 - Section 3.2: training is time-parallel, costing $O(BTd^2)$ for the projections and $O(BTd)$ for the WKV scan; Section 3.3: inference is recurrent, in time-sequential mode; Table 1: inference cost $O(Td)$ in time and $O(d)$ in space.
 - Section 4, Table 2: six dense models from 169 million to 14 billion parameters, each trained one epoch (330 billion tokens) on the Pile; Section 4.2: RWKV follows the log-log linear scaling law of transformers, with $r^2 = 0.994$ on the Pareto fit of the 45 models.
 - Section 4.1: training uses Adam without weight decay, bfloat16 precision, a context of 1024 tokens, a learning rate that is constant and then decays exponentially, and the auxiliary loss of PaLM.
-- Section 5.2: finetuning that doubles the context length from 1024 to 8192 tokens lowers the test loss on the Pile.
+- Section 5.2: finetuning that doubles the context length three times, from 1024 to 2048, then 4096, then 8192 tokens, lowers the test loss on the Pile.
 
 ## Limits
 
-- The authors state that the linear attention of RWKV limits the model on tasks that require recalling minutiae over very long contexts, because information passes through a single vector representation over many steps, unlike the full information of quadratic self-attention (Section 9).
-- The comparisons with similarly sized transformers are at matched FLOPs, on models the paper trained itself; the paper states no theorem about what the WKV operator can store or compute, and lists larger internal states as future work (Section 7).
+- The authors state that the linear attention of RWKV may limit the model's performance on tasks that require recalling minutiae information over very long contexts, because information passes through a single vector representation over many time steps, unlike the full information maintained by the quadratic attention of standard Transformers (Section 9).
+- The comparisons with similarly sized transformers are at matched FLOPs, against models that other groups trained (Pythia, OPT and BLOOM); the paper states no theorem about what the WKV operator can store or compute, and lists larger internal states as future work (Section 7).
 - The paper was published in the Findings track of EMNLP 2023; this note lists the authors as the arXiv rendering of the paper writes them, in its order, with the diacritics of the title block.
 
 > [!notation]
