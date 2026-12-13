@@ -18,7 +18,7 @@ use dlt_core::analyze::{Analysis, analyze};
 use dlt_core::config::Config;
 use dlt_core::model::{Axis, Diagnostic, NoteType, Severity, contributor};
 use dlt_core::quote;
-use dlt_core::vault::Vault;
+use dlt_core::vault::{Vault, parse_wikilink};
 use dlt_site::history::History;
 
 /// Where a diagnostic about the description points.
@@ -442,8 +442,14 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
             Status::Modified | Status::Renamed(_) => {
                 changed.push(i);
                 let before = file.before.as_deref().unwrap_or_default();
-                // A paper that the page did not name before is cited for the first time.
-                cited.extend(cites_of(i).into_iter().filter(|&paper| !before.contains(&vault.notes[paper].name)));
+                // A paper that the page did not name before is cited for the first time. A link
+                // may name a paper by its title or an alias as well as by its citation key.
+                let linked_before = papers_linked(vault, before);
+                cited.extend(
+                    cites_of(i)
+                        .into_iter()
+                        .filter(|paper| !before.contains(&vault.notes[*paper].name) && !linked_before.contains(paper)),
+                );
                 let was = property(before, "review");
                 if rank(note.review.as_deref()) > rank(was.as_deref()).max(1) {
                     summary.push(format!(
@@ -657,6 +663,25 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
         sources,
         diagnostics,
     }
+}
+
+/// The papers that a text links to, each link resolved as the vault resolves it: by the paper's
+/// citation key, its title or one of its other names.
+fn papers_linked(vault: &Vault, text: &str) -> BTreeSet<usize> {
+    let mut found = BTreeSet::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("[[") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find("]]") else { break };
+        if let Some(target) = parse_wikilink(&format!("[[{}]]", &after[..end]))
+            && let Some(i) = vault.resolve(&target)
+            && vault.notes[i].kind == NoteType::Paper
+        {
+            found.insert(i);
+        }
+        rest = &after[end + 2..];
+    }
+    found
 }
 
 #[cfg(test)]
@@ -943,6 +968,10 @@ mod tests {
         let cited = "---\ntype: concept\nreview: draft\n---\nSee [[smith2020result]].\n";
         let report = fixture.examine(vec![file("wiki/concepts/Article.md", Status::Modified, Some(cited))], None);
         assert!(report.sources.is_empty());
+        // Nor does a page that linked to the paper by its title.
+        let by_title = "---\ntype: concept\nreview: draft\n---\nSee [[A result|the result]].\n";
+        let report = fixture.examine(vec![file("wiki/concepts/Article.md", Status::Modified, Some(by_title))], None);
+        assert!(report.sources.is_empty(), "{:?}", report.sources);
         // A page that somebody checked is reported with who checked it.
         fixture.article("source-checked", "checked-by: Another model 2.0\n");
         let report = fixture.examine(vec![file("wiki/concepts/Article.md", Status::Modified, Some(cited))], None);
