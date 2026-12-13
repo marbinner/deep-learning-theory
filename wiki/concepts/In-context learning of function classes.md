@@ -11,9 +11,9 @@ review: draft
 ---
 
 > [!claim]
-> A transformer trained from scratch on prompts drawn from a function class predicts comparably to the best estimator of that class fitted to the same examples — least squares for linear functions — and the paper argues against memorization of the functions or prompts it was trained on as the explanation of its performance.
+> A transformer trained from scratch on prompts drawn from a function class predicts comparably to the algorithm the paper compares it with for that class — least squares for linear functions — and, for linear functions, the paper argues against memorization of the functions or prompts it was trained on as the explanation of its performance.
 
-**In-context learning of function classes** is the controlled version of in-context learning: instead of asking a language model to do a task it may have seen before, one fixes a class of functions $\mathcal{F}$, a distribution over the functions of the class and a distribution over the inputs, generates prompts from them, and trains a model from scratch to predict the value of the function at the query input. The question the setup asks is whether the trained model does what the best estimator of that class does, and the point of the control is that the answer can be checked: the estimator is known, the data are generated, and nothing else is available to the model. [[garg2022what]] propose the framework and test it on four classes; [[akyurek2023what]] and [[vonoswald2023transformers]] ask what computation a trained learner performs, and both answer it for linear regression. The phenomenon itself, seen in language models, is [[In-context learning]]; this page is the setting in which it is measured.
+**In-context learning of function classes** is the controlled version of in-context learning: instead of asking a language model to do a task it may have seen before, one fixes a class of functions $\mathcal{F}$, a distribution over the functions of the class and a distribution over the inputs, generates prompts from them, and trains a model from scratch to predict the value of the function at the query input. The question the setup asks is whether the trained model does what the best estimator of that class does, and the point of the control is that the answer can be checked: the estimator is known, the data are generated, and nothing else is available to the model. [[garg2022what]] propose the framework and test it on four classes; [[akyurek2023what]] and [[vonoswald2023transformers]] ask what computation a trained learner performs and construct transformers that implement learning algorithms; neither shows that training finds those weights. The phenomenon itself, seen in language models, is [[In-context learning]]; this page is the setting in which it is measured.
 
 ## Intuition
 
@@ -65,7 +65,7 @@ The evidence is empirical, at small sizes, and its clearest form is a comparison
 
 ![[Transformers in-context learn linear functions as well as least squares]]
 
-The comparison is a fair one because the baseline is the optimal estimator: least squares fitted to the same in-context examples is what no estimator can beat on prompts from this distribution, and the model comes close to it at every number of examples. The simpler baselines — nearest neighbours, and averaging the products of inputs and labels — do worse, so the model is not merely doing something easy.
+The comparison is a fair one because the baseline is the optimal estimator for this problem, which the paper calls a lower bound to the best error one can achieve, and the model's error decreases at a rate comparable to it over the numbers of examples it plots. The simpler baselines — nearest neighbours, and averaging the products of inputs and labels — do worse, so the model is not merely doing something easy.
 
 The first rival explanation is memorization: the model may have seen the function, or a prompt like it, during training. Two measurements rule it out.
 
@@ -83,7 +83,21 @@ Beyond linear functions the same training produces models that in-context learn 
 
 ![[Transformers in-context learn sparse linear functions, decision trees and two-layer networks]]
 
-Each of the three is a case in which the paper compares the model with an algorithm other than least squares: Lasso for the sparse weights, greedy tree learning and gradient-boosted trees for the decision trees, and a two-layer network of the same architecture trained on the in-context examples for the two-layer networks. Least squares is what the paper calls no longer optimal only for the sparse class; for the other two it compares with the algorithms it has, and says of the decision trees that the space of efficient algorithms is not well understood. The trained model is compared with the algorithm used for that class and does as well as or better than it, most clearly on the decision trees. The paper does not identify what the model computes in any of the three cases.
+Each of the three is a case in which the paper compares the model with an algorithm other than least squares: Lasso for the sparse weights, greedy tree learning and gradient-boosted trees for the decision trees, and a two-layer network of the same architecture trained on the in-context examples for the two-layer networks; for the two-layer networks the same model is also compared with least squares and in-context learns linear functions. Least squares is what the paper calls no longer optimal only for the sparse class; for the other two it compares with the algorithms it has, and says of the decision trees that the space of efficient algorithms is not well understood. The trained model does as well as or better than the algorithm used for its class on the decision trees, and comparably to it on the sparse weights and the two-layer networks. The paper does not identify what the model computes in any of the three cases.
+
+[[anato2026softmax]] extend the setting from these classes to a class of functions whose smoothness varies across the input: the Besov balls, which contain the heterogeneous regime with integrability index below two that the earlier in-context analyses did not cover. On that class the same question has a proved answer at the level of rates: a constructed softmax transformer trained as an empirical risk minimizer on $T$ tasks reaches the minimax rate for the ball up to a logarithmic factor, with sufficiently many pretraining tasks,
+
+![[An in-context transformer empirical risk minimizer attains the minimax rate over Besov balls]]
+
+and no rule of any architecture does better, so the rate is optimal up to that factor,
+
+![[No in-context rule beats the minimax rate over Besov balls]]
+
+The construction is what separates it from the earlier in-context analyses: the transformer reads the responses of the prompt through its bandwidth tokens, which is exactly what the class of clipped affine-in-response rules — a class that contains the constructions used in several previous Transformer analyses — cannot do, and that class is provably rate-suboptimal in the heterogeneous regime,
+
+![[Clipped affine-in-response rules are rate-suboptimal in heterogeneous in-context regression]]
+
+Unlike the pages above, this evidence is a rate and a construction, not a trained model: the guarantee concerns an empirical risk minimizer over a transformer class whose sizes the proof prescribes, and the source says it does not characterize gradient-based pretraining. The simulation in the paper is a smaller three-block transformer trained from random initialization that beats the Nadaraya–Watson smoothers and the RBF kernel ridge regression on heterogeneous tasks, while a learned multiscale reference and a practical Lepski estimator do as well or better, with finite-sample exponents that do not verify the theoretical rate over the tested range.
 
 > [!warning] What the evidence does not settle
 > - The constructions are upper bounds: they say what a transformer can compute, not what training finds. The behavioural experiments say what a trained model's predictions agree with.
@@ -93,7 +107,7 @@ Each of the three is a case in which the paper compares the model with an algori
 
 > [!open] What is open
 > - What algorithm a trained transformer implements for a class beyond linear functions. [[garg2022what]] do not identify it, and for decision trees they note that the efficient algorithms are not known.
-> - How far the results carry to language models. All three papers say that this is open; the question has a page of its own, [[In-context learning in pretrained language models]].
+> - How far the results carry to language models. All three papers leave the question open: [[garg2022what]] says the extent to which such behaviour exists in large language models is still open, [[akyurek2023what]] says its methodology could be applied to language models with much work remaining, and [[vonoswald2023transformers]] expects its findings to explain only a limited part of the process; the question has a page of its own, [[In-context learning in pretrained language models]].
 > - How the in-context learning loss depends on the complexity of the class, the capacity of the model and the number of training prompts. [[garg2022what]] raise it and do not answer it.
 
 ## Relation to other ideas
