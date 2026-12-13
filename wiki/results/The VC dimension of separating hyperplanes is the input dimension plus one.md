@@ -9,7 +9,8 @@ locator: "Section 10"
 assumes: ["[[Linear predictor]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
 quantity: ["[[VC dimension (definition)]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $\mathcal{F}$ be the class of affine hyperplanes in $\mathbb{R}^d$: the binary functions that label each input by the side of a hyperplane on which it lies. This is the class of [[Linear predictor|linear predictors]] on the inputs $\tilde x = (x, 1) \in \mathbb{R}^{d+1}$, read through the sign of the output. Then $\operatorname{VCdim}(\mathcal{F}) = d + 1$: some set of $d + 1$ inputs is shattered by $\mathcal{F}$, and no set of $d + 2$ inputs is.

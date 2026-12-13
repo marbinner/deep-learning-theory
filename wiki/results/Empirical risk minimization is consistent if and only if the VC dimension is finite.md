@@ -6,10 +6,11 @@ kind: theorem
 provenance: published
 source: "[[vonluxburg2008statistical]]"
 locator: "Theorem 6"
-assumes: ["[[Training set drawn independently from the data distribution]]", "[[Binary classification task]]", "[[Bounded loss on one example]]", "[[Empirical risk minimization]]"]
-independent-of: [architecture, initialization, regime]
+assumes: ["[[Training set drawn independently from the data distribution]]", "[[Binary classification task]]", "[[Bounded loss on one example]]", "[[Empirical risk minimization]]", "[[Sample size tending to infinity]]"]
+independent-of: [architecture, initialization]
 shows: ["[[Consistency of a learning algorithm]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the training sample of $n$ examples be drawn independently from a distribution $\mathcal{D}$ ([[Training set drawn independently from the data distribution]]), let the task be [[binary classification task|binary classification]] with the 0--1 loss ([[Bounded loss on one example]], with $C = 1$), and let $\mathcal{F}$ be a class of binary functions. Then [[Empirical risk minimization]] over $\mathcal{F}$ is [[Consistency of a learning algorithm|consistent]] with respect to $\mathcal{F}$ and $\mathcal{D}$ if and only if $\operatorname{VCdim}(\mathcal{F})$ is finite.
@@ -22,7 +23,7 @@ $\text{VC}(\mathcal{F})$ is finite.
 
 ## Proof
 
-In the source, Theorem 6 follows from the uniform convergence bound of Section 5.4 and the lemma of Vapnik, Chervonenkis, Sauer and Shelah in Section 5.6. The source states the necessity of uniform convergence as Theorem 3 and does not prove it, referring to Vapnik and Chervonenkis (1971, 1981), Mendelson (2003) and Devroye et al. (1996).
+In the source, Theorem 6 follows from the uniform convergence bound of Section 5.4 and the lemma of Vapnik, Chervonenkis, Sauer and Shelah in Section 5.6. The source states the necessity of uniform convergence as Theorem 3 and does not prove it, referring to Vapnik and Chervonenkis (1971), Mendelson (2003) and Devroye et al. (1996).
 
 ## Remarks
 
