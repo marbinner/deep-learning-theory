@@ -36,6 +36,22 @@ A second regularity accompanies the first: the time to generalize is very sensit
 
 The pattern has since been reported in several other settings: on modular addition with a one-layer transformer ([[nanda2023progress]]), on polynomial regression with a two-layer perceptron and no weight decay ([[kumar2023grokking]]), and on MNIST with a small training set and a large initialization ([[liu2022towards]]). [[thilak2022slingshot]] report that on CIFAR-10 with a vision transformer the best test accuracy typically comes after the onset of a slingshot.
 
+The timing of the transition also depends on how the data are presented. [[kotte2026order]] varied the order, the exposure and the recent support of the training stream on six algorithmic tasks, holding each fixed while the other two changed. Exposure counts are not what matters: with every example seen equally often, a difficulty sort still blocks the transition within the step budget on four of the six tasks.
+
+![[A difficulty sort blocks grokking at fixed exposure]]
+
+Fine-grained order costs little where the global order blocks: a difficulty sort confined within each epoch, so that every stretch of the stream covers the whole difficulty range, costs at most $1.9\times$ with the main difficulty keys (sorting the greatest common divisor task by its label is the exception).
+
+![[A curriculum applied within epochs costs little on six algorithmic tasks]]
+
+At fixed exposure the delay grows with the length of the sorted stretches, setting in at about 22 steps on modular addition modulo 97.
+
+![[The delay of a difficulty sort grows with the length of the sorted stretches]]
+
+Replay separates the support set from its distribution: a small replay fraction makes most of the training set appear within a weight-decay window while the windowed bias barely moves. Replacing a small fraction of the slots of a sorted stream with examples from the whole training set restores the early transition, while replay of only the examples the sort has shown restores it late.
+
+![[Random and difficulty-selected subsets delay the transition, and replay from the whole training set restores it early]]
+
 ## The smallest model that shows it
 
 The smallest setting in which the two phases can be computed exactly is least squares with a small weight decay. Take $n$ samples with inputs $X \in \mathbb{R}^{n \times d}$ and labels $y$, and the loss $\mathcal{L}(\theta) = \lVert X\theta - y\rVert^2$. When the data can be interpolated, the stationary set is the affine subspace $\mathcal{M} = \{\theta : X\theta = y\}$, on which the loss is zero. Without weight decay, gradient flow from $\theta_0$ converges to the projection of $\theta_0$ onto $\mathcal{M}$. With a small weight decay, the flow first follows that trajectory, then drifts along $\mathcal{M}$ towards the point of smallest norm. The first phase takes a time of order one and the second a time of order $1/\lambda$.
@@ -110,14 +126,14 @@ The observation has been reproduced across tasks, architectures and optimizers.
 - **Architectures.** One- and two-layer transformers, MLPs, deep linear networks and a two-layer ReLU network.
 - **Optimizers.** Adam, AdamW, RMSProp and, for the polynomial task, plain gradient descent ([[kumar2023grokking]]).
 - **Where it does not appear.** With 60% or more of the pairs in the modular addition task the network generalizes immediately, and with 10% or 20% it does not grok within the budget ([[nanda2023progress]]). For a larger prime, 401, the paper could not induce grokking by varying weight decay. Some operations are only memorized at every data fraction tried ([[power2022grokking]]). When the model sees fresh data at every step, training and test performance move together and there is no gap ([[nanda2023progress]]); [[kumar2023grokking]] states the same condition as the infinite-data limit.
-- **What removes it.** Weight decay can shorten the delay, and dropout can also produce grokking, while an $\ell_1$ penalty did not in the one-layer transformer ([[nanda2023progress]]). Raising the adaptive optimizer's constant removes the cycles and with them grokking ([[thilak2022slingshot]]). Increasing the output scale lengthens the delay in the feature-learning account, and reducing it makes the delay vanish ([[kumar2023grokking]]).
+- **What removes it.** Weight decay can shorten the delay, and dropout can also produce grokking, while an $\ell_1$ penalty did not in the one-layer transformer ([[nanda2023progress]]). Raising the adaptive optimizer's constant removes the cycles and with them grokking ([[thilak2022slingshot]]). Increasing the output scale lengthens the delay in the feature-learning account, and reducing it makes the delay vanish ([[kumar2023grokking]]). Replaying examples from the whole training set inside a sorted stream restores the early transition, while a difficulty sort confined to each epoch costs little ([[kotte2026order]]).
 
 > [!contested] Is weight decay necessary?
 > [[nanda2023progress]] reports that one-layer transformers on modular addition do not grok without weight decay or another regularizer, while [[kumar2023grokking]] reports grokking with no weight decay and a parameter norm that rises during training. The two sets of experiments differ in task, architecture and loss. Neither claim is stated as universal.
 
 ## What is not understood
 
-- **When the transition happens.** These papers do not predict the onset time from the task, the architecture and the hyperparameters. [[boursier2025theoretical]] identifies a timescale of order $1/\lambda$ for the slow drift, but does not predict the test error. [[nanda2023progress]] says it lacks a general notion of criticality for the transition, and [[kumar2023grokking]] says it has no sharp characterization of the sample size or time at which it occurs.
+- **When the transition happens.** These papers do not predict the onset time from the task, the architecture and the hyperparameters. [[boursier2025theoretical]] identifies a timescale of order $1/\lambda$ for the slow drift, but does not predict the test error. [[nanda2023progress]] says it lacks a general notion of criticality for the transition, and [[kumar2023grokking]] says it has no sharp characterization of the sample size or time at which it occurs. [[kotte2026order]] locates the onset of the delay of a difficulty sort at about 22 sorted steps on modular addition modulo 97 — a length that neither Adam's momentum timescale nor the weight-decay window explains — but does not derive which timescale sets it.
 - **Why the generalizing solution is found.** The circuit account shows that a generalizing circuit exists and is formed before the accuracy rises, but not why training finds it rather than only memorising. The discussion in [[nanda2023progress]] offers lottery-ticket and random-walk pictures as speculations, and does not settle between them.
 - **The relation to double descent.** [[power2022grokking]] say the phenomenon "might be distinct" from double descent, because the second descent of the loss happens far after the training loss first becomes small and accuracy does not behave non-monotonically; [[liu2022towards]] call it "somewhat reminiscent" of epoch-wise double descent.
 - **From norm to test error.** The optimization result that a small weight decay reaches a minimum-norm stationary point is proved under assumptions that exclude settings in which the iterates diverge, such as separable classification, and it says nothing about test risk. The claim that the low-norm solution generalizes better is supported by other work and by the simulations, not by that theorem.
