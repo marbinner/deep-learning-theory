@@ -70,7 +70,8 @@ impl Name {
     /// given name that both write agrees with the other's or abbreviates it, and the given names
     /// that one writes beyond the other are initials. "R. Tibshirani" and "Ryan J. Tibshirani"
     /// are such a pair; "Jason Lee" and "Jaehoon Lee" are not, nor are "Li Zhang" and
-    /// "Li Lyna Zhang".
+    /// "Li Lyna Zhang", nor "Jun Jin" and "J. H. Jin": the spelling with more given names may
+    /// not abbreviate one that the other writes in full.
     pub fn may_be(&self, other: &Name) -> bool {
         if fold(&self.family) != fold(&other.family) {
             return false;
@@ -83,11 +84,22 @@ impl Name {
         // The given names that both write must agree; what one writes beyond the other may only
         // be initials. "Li Zhang" and "Li Lyna Zhang" are as likely two people as one.
         let (shorter, longer) = if a.len() <= b.len() { (&a, &b) } else { (&b, &a) };
+        let extra = &longer[shorter.len()..];
         shorter.iter().zip(longer.iter()).all(|(x, y)| same_given(x, y))
-            && longer[shorter.len()..]
-                .iter()
-                .all(|part| part.split('-').all(|piece| piece.chars().count() == 1))
+            && extra.iter().all(|part| part.split('-').all(|piece| piece.chars().count() == 1))
+            // An initial where the other writes a name, together with initials that the other
+            // does not write, is too little to go by: in "J. H. Jin" the initials are as likely
+            // the two syllables of one given name as a name and a middle initial, and
+            // "J. H. Jin" is "Jiahao Jin" as often as "Jun Jin".
+            && (extra.is_empty() || shorter.iter().zip(longer.iter()).all(|(x, y)| !abbreviates(y, x)))
     }
+}
+
+/// Whether the given name `x` writes as an initial a piece that `y` writes in full.
+fn abbreviates(x: &str, y: &str) -> bool {
+    x.split('-')
+        .zip(y.split('-'))
+        .any(|(p, q)| p.chars().count() == 1 && q.chars().count() > 1)
 }
 
 /// Whether two given names may be one: equal, or one the initial of the other. A hyphenated
@@ -376,6 +388,13 @@ mod tests {
         assert!(Name::parse("Yi-Ling Chen").may_be(&Name::parse("Yi-ling Chen")));
         assert!(Name::parse("Jean-Pierre Serre").may_be(&Name::parse("J.-P. Serre")));
         assert!(!Name::parse("Jean-Pierre Serre").may_be(&Name::parse("Jean Serre")));
+        // The spelling with more given names may not abbreviate one that the other writes in
+        // full: its initials may be the syllables of one name.
+        assert!(Name::parse("Andrew Dai").may_be(&Name::parse("Andrew M. Dai")));
+        assert!(!Name::parse("Jun Jin").may_be(&Name::parse("J. H. Jin")));
+        assert!(!Name::parse("Y. K. Li").may_be(&Name::parse("Yin Li")));
+        assert!(!Name::parse("Ryan Tibshirani").may_be(&Name::parse("R. J. Tibshirani")));
+        assert!(Name::parse("J. Smith").may_be(&Name::parse("John Smith")));
     }
 
     #[test]
