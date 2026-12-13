@@ -75,9 +75,16 @@ pub fn blocks(body: &str) -> Vec<(usize, String)> {
 /// The words of a text outside its formulas, in lower case and without its single letters,
 /// which are mostly the names of variables; and whether every formula that opens also closes.
 fn read(text: &str) -> (Vec<String>, bool) {
+    // Outside a formula, inside one opened by one dollar sign, or inside one opened by two.
+    #[derive(PartialEq)]
+    enum In {
+        Text,
+        Inline,
+        Display,
+    }
     let mut found = Vec::new();
     let mut word = String::new();
-    let mut in_formula = false;
+    let mut state = In::Text;
     let mut chars = text.chars().peekable();
     let mut close = |word: &mut String| {
         if word.chars().count() >= 2 {
@@ -91,12 +98,30 @@ fn read(text: &str) -> (Vec<String>, bool) {
             chars.next();
             close(&mut word);
         } else if c == '$' {
-            if chars.peek() == Some(&'$') {
-                chars.next();
-            }
-            in_formula = !in_formula;
             close(&mut word);
-        } else if in_formula {
+            state = match state {
+                In::Text if chars.peek() == Some(&'$') => {
+                    chars.next();
+                    In::Display
+                }
+                In::Text => In::Inline,
+                // One dollar sign closes a formula that one opened. Of two formulas side by
+                // side, "$a$$b$", the second starts where the first ends; but two dollar signs
+                // before a space or the end of the text close the formula, as in "$a$$ and".
+                In::Inline => {
+                    let mut ahead = chars.clone();
+                    if ahead.next() == Some('$') && ahead.peek().is_none_or(|c| c.is_whitespace()) {
+                        chars.next();
+                    }
+                    In::Text
+                }
+                In::Display if chars.peek() == Some(&'$') => {
+                    chars.next();
+                    In::Text
+                }
+                In::Display => In::Display,
+            };
+        } else if state != In::Text {
         } else if c.is_alphanumeric() {
             word.extend(c.to_lowercase());
         } else {
@@ -104,7 +129,7 @@ fn read(text: &str) -> (Vec<String>, bool) {
         }
     }
     close(&mut word);
-    (found, !in_formula)
+    (found, state == In::Text)
 }
 
 /// The words of a text outside its formulas.
@@ -450,6 +475,26 @@ minimum-norm interpolator is <math display="block" alttext="\sigma^{2}\frac{n}{p
             text,
             "## 1 Introduction\n\n###### Theorem 1.\n\nLet $X\\in{\\mathbb{R}}^{n\\times p}$ have independent standard normal entries & let the noise have variance $\\sigma^{2}$. Then the risk of the minimum-norm interpolator is $$\\sigma^{2}\\frac{n}{p-n-1}$$ whenever the model is over-parameterized.\n\nIt follows that the risk falls again — a second descent. Training cost \\$5 or \\$6 for $\\text{each \\(k\\)}$ run.\n"
         );
+    }
+
+    #[test]
+    fn two_formulas_side_by_side_do_not_swallow_the_text_after_them() {
+        // An algorithm on an arXiv page can read "for $k=1$ to $N$$-1$ do".
+        let text = "for $k=1$ to $N$$-1$ do the step. Then we see that the attack wins.";
+        assert_eq!(
+            words(text),
+            [
+                "for", "to", "do", "the", "step", "then", "we", "see", "that", "the", "attack", "wins"
+            ]
+        );
+        assert!(balanced(text));
+        assert!(locate("we see that the attack wins", text).is_ok());
+        assert_eq!(words("an $$x + y$$ ox"), ["an", "ox"]);
+        assert!(balanced("$$x$$ and $y$"));
+        assert!(!balanced("an $open formula"));
+        // A formula opened by one dollar sign and closed by two is closed.
+        assert!(balanced("is $x_k = A x_{k-1}.$$"));
+        assert_eq!(words("so $x$$ we go"), ["so", "we", "go"]);
     }
 
     #[test]
