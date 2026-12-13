@@ -11,16 +11,27 @@ Let $\mathcal{F}$ be a class of functions from an input space $\mathcal{X}$ to a
 
 $$P = \left(x_1, f^\star(x_1), \dots, x_k, f^\star(x_k), x_{\text{query}}\right).$$
 
-The model $M$ **can in-context learn** $\mathcal{F}$ with respect to a distribution over prompts, for a loss $\ell$, when the average loss
+The model $M$ **can in-context learn** $\mathcal{F}$ up to $\varepsilon$, with respect to a pair of distributions over the functions of the class and over the inputs — `D_F` and `D_X` in the source's notation — and a loss $\ell$, when
 
-$$\mathbb{E}_{P}\left[\ell\left(M(P), f^\star(x_{\text{query}})\right)\right]$$
+$$\mathbb{E}_{P}\left[\ell\left(M(P), f^\star(x_{\text{query}})\right)\right] \leq \varepsilon,$$
 
-is small, where the expectation is over the functions and the inputs of the prompt. The parameters $\theta$ of $M$ are fixed: they do not change when the model is given a prompt, and all of the adaptation happens in the forward pass.
+where the expectation is over the functions and the inputs of the prompt. The parameters $\theta$ of $M$ are fixed: they do not change when the model is given a prompt, and all of the adaptation happens in the forward pass.
+
+```quote
+Formally, let $D_{\mathcal{X}}$ be a distribution over inputs and $D_{\mathcal{F}}$ be a distribution over functions in $\mathcal{F}$. A prompt $P$ is a sequence $(x_{1},f(x_{1}),\ldots,x_{k},f(x_{k}),x_{\text{query}})$ where inputs (i.e., $x_{i}$ and $x_{\text{query}}$) are drawn i.i.d. from $D_{\mathcal{X}}$ and $f$ is drawn from $D_{\mathcal{F}}$. We say that a model $M$ can in-context learn the function class $\mathcal{F}$ up to $\epsilon$, with respect to $(D_{\mathcal{F}},D_{\mathcal{X}})$, if it can predict $f(x_{\text{query}})$ with an average error
+
+$$\mathds{E}_{P}\left[\ell\left(M\left(P\right),f\left(x_{\text{query}}\right)\right)\right]\leq\epsilon,$$
+
+(1)
+
+where $\ell(\cdot,\cdot)$ is some appropriate loss function, such as the squared error.
+```
 
 > [!notation]
 > - $P$ — a prompt: $k$ input-output pairs followed by a query input.
 > - $M$ — the model, viewed as a map from a prompt to a prediction.
 > - $x_{\text{query}}$ — the query input of a prompt: the input whose label is to be predicted.
+> - $\varepsilon$ — the tolerance of a definition of in-context learning: the average loss at most $\varepsilon$.
 
 ## Remarks
 
