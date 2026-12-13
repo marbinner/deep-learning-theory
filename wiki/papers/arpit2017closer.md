@@ -13,7 +13,7 @@ review: draft
 
 - Defines the effective capacity of a learning algorithm as the set of hypotheses it can reach on some dataset, and argues that it depends on the data and not only on the architecture and optimizer.
 - Reports qualitative differences between training on real and on random data: examples differ more in difficulty on real data, and the loss sensitivity is concentrated on a few examples on real data but spread over most examples on random data. See [[Training on random labels differs qualitatively from training on real labels]].
-- Shows that with partially random labels the network reaches its best validation accuracy before it fits the training set, and that the critical sample ratio rises as the network moves from fitting real labels to fitting noise. See [[Networks learn simple patterns before fitting random labels]].
+- Shows that for datasets with 20% to 80% random labels the network reaches its best validation accuracy on the clean set before it fits the training set, and that the critical sample ratio rises as the network moves from fitting real labels to fitting noise. See [[Networks learn simple patterns before fitting random labels]].
 - Reports that dropout, input dropout, input and hidden Gaussian noise, weight decay and dropout with adversarial training change the training accuracy on random labels by different amounts, that for dropout the best validation accuracy on clean data stays roughly the same, and that dropout is the most effective. See [[Regularization can slow memorization without hurting clean accuracy]].
 
 ## Limits
