@@ -45,6 +45,14 @@ The same paper trains deeper models and finds that they outperform plain gradien
 
 **What it does not settle.** The construction shows what a layer *can* do; the experiments show what training finds on small regression tasks. Whether the same mechanism operates in large language models is left open by the source, and the paper says its findings may explain only a limited part of in-context learning. The behaviour of the model on noisy data and with weight regularization is left open, and the empirical part is on small regression tasks.
 
+**In-context classification, with a max-margin bias.** On multiclass classification tasks whose class centers are drawn from a [[Spectral in-context classification task|spectral generator]], gradient descent on the cross-entropy loss of the trained key-query matrix converges in direction to the solution of a multiclass attention max-margin problem, and the generalization error of that solution decays with the [[Stable rank of a matrix|stable rank]] of the test class-center spectrum.
+
+![[Gradient descent on multiclass in-context classification converges in direction to the max-margin solution]]
+
+![[In-context multiclass classification error decays with the stable rank of the test class centers]]
+
+These are the results of [[yoon2026transformers]], which train the merged key-query matrix directly, with the value block fixed, on balanced training prompts; [[In-context sample complexity of multiclass classification is near optimal per label]] and [[Test-time label imbalance biases in-context multiclass classification toward majority classes]] give its sample-complexity and imbalance companions.
+
 ## What it leaves out
 
 - **It is not the standard transformer.** The softmax is gone, and with it the normalized attention weights. [[vonoswald2023transformers]] report that softmax attention and layer normalization match gradient descent less well than linear attention in their tasks, and that a two-head softmax layer recovers part of the gap by cancelling an offset; the copying layer of their Section 4 had to use softmax attention, not linear attention. The model therefore says nothing about what a standard transformer computes.
