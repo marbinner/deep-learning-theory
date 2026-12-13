@@ -22,6 +22,24 @@ where $p'$ is the [[Effective parameter count|effective parameter count]] and $D
 Nevertheless, we are able to get a fairly stable fit resulting in $R_{N}^{*}=5.309743$ and $R_{D}^{*}=15.387756$. [...] Inserting these learned parameters and the parameters from Appendix B, and simplifying Equation 15 yields the precise formulation we use to predict loss ($L$) given unique tokens ($U_{N}$), parameter repetitions ($R_{N}$) and data repetitions ($R_{D}$): $\displaystyle L(U_{D},R_{N},R_{D})=$ $\displaystyle\frac{521}{(U_{N}+5.3\cdot U_{N}(1-e^{\frac{-R_{N}}{5.3}}))^{0.35}}+\frac{1488}{(U_{D}+15.4\cdot U_{D}(1-e^{\frac{-R_{D}}{15.4}}))^{0.35}}+1.87$ $\displaystyle\text{ where }U_{N}=U_{D}\cdot 0.051$
 ```
 
+```figure
+id: data-constrained-scaling-law
+title: Fitted test loss of a language model against the number of epochs *E* over a corpus of fixed size
+about: The law that Muennighoff and coauthors fit to 182 training runs on C4 (Section 3.1 and Appendix A, Eq. (17)): R = 521/p′^0.35 + 1488/D′^0.35 + 1.87, with the effective data size D′ = U + 15.4 U (1 − exp(−(E − 1)/15.4)) for a corpus of U unique tokens passed over E times, and the effective parameter count p′ = p_sup + 5.3 p_sup (1 − exp(−max(p/p_sup − 1, 0)/5.3)), where p_sup is the smaller of p and the count 0.051 U that is compute-optimal for U tokens. The coloured curve is the law; the grey curve is the same law with every repeated token counted as fresh, D′ = E U, the form that the decay improves on. Both are fitted formulas, not simulations. E runs from 1 to 1000 on a logarithmic axis, and the horizontal line is the irreducible loss 1.87.
+x: epochs *E* | 1 .. 1000 | log
+y: test loss *R* | 1.8 .. 4.6
+control: lu | unique tokens, log₁₀ *U* | 8, 9, 10, 11 | 9
+control: lp | parameters, log₁₀ *p* | 7, 8, 9, 10 | 8
+let: u = 10^lu
+let: p = 10^lp
+let: sup = min(p, 0.051 * u)
+let: pe = sup + 5.3 * sup * (1 - exp(-max(p/sup - 1, 0)/5.3))
+series: the fitted law | 521/pe^0.35 + 1488/(u + 15.4*u*(1 - exp(-(x - 1)/15.4)))^0.35 + 1.87
+series: every token counted as fresh | 521/pe^0.35 + 1488/(x*u)^0.35 + 1.87 | grey
+rule: y = 1.87 | irreducible loss
+```
+
+
 > [!notation]
 > - $R_{\mathrm{irr}}$ — the irreducible loss: the value that the fitted law approaches as both effective sizes grow without bound.
 
