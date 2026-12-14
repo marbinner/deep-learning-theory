@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use dlt_core::analyze::{Analysis, NavEntry, Picture, analyze, path_steps, paths_through, reading_path};
+use dlt_core::analyze::{Analysis, NavEntry, Picture, analyze, reading_path};
 use dlt_core::config::{Config, NavItem, NavSection};
 use dlt_core::model::{LINK_PROPS, NoteType, Severity};
 use dlt_core::vault::Vault;
@@ -1556,40 +1556,4 @@ fn a_reading_path_puts_each_page_after_what_it_rests_on() {
         names(reading_path(&vault, index(&vault, "Article"))),
         ["Ground", "Basics", "Middle"]
     );
-}
-
-#[test]
-fn a_hub_plans_learning_paths_and_a_page_knows_its_place_in_one() {
-    let fixture = Fixture::new("learning-paths");
-    fixture.write("concepts/Second.md", &format!("{ARTICLE}Text.\n"));
-    fixture.write(
-        "hubs/Paths.md",
-        "---\ntype: hub\nsummary: Paths.\nsymbol: '\\to'\nlists: path\n---\n- [[A route]] — a written path.\n- [[Another route]] — a planned one.\n",
-    );
-    fixture.write(
-        "paths/A route.md",
-        "---\ntype: path\nsummary: A route.\nprerequisites: []\nreview: draft\n---\n\nFor whom.\n\n## Steps\n\n1. [[Article]]: first.\n2. [[Not written]]: left out.\n3. [[Second|the second page]]: then this.\n10. [[Article]]: not twice.\n",
-    );
-    let (vault, an) = fixture.analyze();
-    let errors: Vec<_> = an
-        .diagnostics
-        .iter()
-        .filter(|d| d.severity == Severity::Error)
-        .map(|d| d.code)
-        .collect();
-    assert!(
-        !errors.contains(&"bad-lists") && !errors.contains(&"planned-name-taken"),
-        "{errors:?}"
-    );
-    assert_eq!(
-        an.wanted.values().find(|w| w.name == "Another route").map(|w| w.kind),
-        Some(NoteType::Path)
-    );
-    let route = index(&vault, "A route");
-    assert_eq!(path_steps(&vault, route), [index(&vault, "Article"), index(&vault, "Second")]);
-    assert_eq!(
-        paths_through(&vault, index(&vault, "Second")),
-        [(route, 1, path_steps(&vault, route))]
-    );
-    assert!(path_steps(&vault, index(&vault, "Article")).is_empty());
 }

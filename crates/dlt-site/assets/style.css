@@ -458,8 +458,6 @@ a.card-title:hover { color: var(--link); }
 .symbol-table td.num { width: 5.5rem; color: var(--muted); font-size: 0.85rem; text-align: right; white-space: nowrap; }
 .kind-tag { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
 .listing { clear: both; }
-.path-steps { clear: both; margin: 1.5rem 0 0; padding: 0.6rem 0.9rem; border-left: 3px solid var(--border); background: var(--surface); font-size: 0.95rem; }
-.path-steps p { margin: 0.2rem 0; }
 .experiment-title { margin: 0.6rem 0 0; font-weight: 600; }
 .experiment table { margin: 0.8rem 0; border-collapse: collapse; }
 .experiment th, .experiment td { padding: 0.3rem 0.7rem; border: 1px solid var(--border); text-align: left; }
