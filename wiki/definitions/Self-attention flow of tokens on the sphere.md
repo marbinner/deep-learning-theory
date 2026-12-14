@@ -5,7 +5,8 @@ summary: "The evolution of a fixed number of tokens on the unit sphere in which 
 axis: architecture
 source: "[[geshkovski2025mathematical]]"
 locator: "Eq. (SA) and Eq. (2.6)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **self-attention flow of tokens on the sphere** is the evolution of $N$ tokens $x_1(t), \dots, x_N(t)$, unit vectors in $\mathbb{R}^d$, under
@@ -37,4 +38,4 @@ for $i\in[n]$ and $t\geq 0$ and, as before
 
 - The source derives the flow from a transformer block in which layer normalization divides each token by its norm and the trained scale is the identity, so that the tokens stay on the sphere, and the feed-forward layer is omitted; the flow is the continuous-depth limit of that block. It is the source's Eq. (SA) and Eq. (2.6), and the unnormalized variant is its Eq. (USA).
 - The tokens are the particles of the flow, and the words are the source's: "We use the words 'token' and 'particle' interchangeably." The weight that token $i$ puts on token $j$ is $\exp(\beta \langle x_i(t), x_j(t) \rangle) / Z_i(t)$, a softmax over the inner products, so the flow moves each token towards a convex combination of all tokens, weighted by their similarity to it.
-- The source states that the results it gives for this flow hold, with the same arguments, for the unnormalized flow, and several of them when the value matrix is the identity and the query and key matrices are arbitrary. The flow above is the case in which all three parameter matrices are the identity.
+- The source states that all of the results it shows are essentially the same for the unnormalized flow. For several of the clustering theorems it states more: the same result also holds for the full flow (2.3) with arbitrary query and key matrices and the value matrix the identity, or with the natural analogue of the unnormalized flow. The flow above is the case in which all three parameter matrices are the identity.

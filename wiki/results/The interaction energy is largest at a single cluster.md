@@ -9,7 +9,8 @@ locator: "Proposition 3.4"
 uses: ["[[Interaction energy of a token configuration]]"]
 quantity: ["[[Interaction energy of a token configuration]]"]
 about: ["[[Token dynamics as interacting particles]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $\beta > 0$ and $d \ge 2$. Among all probability measures on the unit sphere, the [[interaction energy of a token configuration]] has a unique global minimizer, the uniform measure, and every global maximizer is a point mass at some point of the sphere.

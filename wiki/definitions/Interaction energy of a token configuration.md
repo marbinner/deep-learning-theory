@@ -4,7 +4,8 @@ kind: quantity
 summary: "The average of the exponential of the inner product over two independent draws from a distribution of tokens, the energy that the self-attention flow increases."
 source: "[[geshkovski2025mathematical]]"
 locator: "Eq. (3.5)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **interaction energy of a token configuration** is the functional of a probability measure $\mu$ on the unit sphere
@@ -36,4 +37,4 @@ is one such quantity. Indeed,
 ## Remarks
 
 - The energy is largest when the tokens coincide: each term of the double sum is at most $\exp(\beta)$, with equality when $x = x'$. The source shows that over all probability measures its unique minimizer is the uniform measure and every maximizer is a point mass ([[The interaction energy is largest at a single cluster]]).
-- The source's `E_\beta` is this functional. The double integral over $\mu \otimes \mu$ is already symmetric, so the factor $1/2$ does not symmetrize it: it cancels the factor two that differentiating the quadratic functional produces, so that the first variation is $\beta^{-1}$ times the convolution $\int \exp(\beta\langle x, y\rangle)\,\mathrm{d}\mu(y)$, whose gradient is the vector field of the source's Lemma 3.6.
+- The source's `E_\beta` is this functional. This wiki's own computation, which the source does not give: the double integral over $\mu \otimes \mu$ is already symmetric, so the factor $1/2$ does not symmetrize it; it cancels the factor two that differentiating the quadratic functional produces, so that the first variation of the energy is $\beta^{-1}$ times the convolution $\int \exp(\beta\langle x, y\rangle)\,\mathrm{d}\mu(y)$. The source's Lemma 3.6 states the other half: the spherical gradient of that convolution, projected onto the tangent space of the sphere, is the vector field of the flow, and is the gradient of the first variation of the energy.

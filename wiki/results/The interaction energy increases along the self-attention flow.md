@@ -12,7 +12,8 @@ quantity: ["[[Interaction energy of a token configuration]]"]
 about: ["[[Token dynamics as interacting particles]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
 architectures: ["[[Transformers]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Along every trajectory of the [[self-attention flow of tokens on the sphere]], the [[interaction energy of a token configuration]] does not decrease. For every $\beta > 0$, every $d \ge 2$, every $N$ and every initial configuration,
