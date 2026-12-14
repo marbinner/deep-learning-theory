@@ -11,14 +11,15 @@ independent-of: [data, initialization, objective, algorithm, regime]
 excludes: ["[[Universal approximation property]]"]
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the activation $\varphi$ be a [[Polynomial activation|polynomial of degree $k$]], and let the network be a [[Two-layer network (definition)]] with $m$ hidden units. Then every function of the form
 
 $$f_m(x) = \sum_{j=1}^{m} a_j\,\varphi(w_j^\top x + b_j)$$
 
-is an algebraic polynomial of total degree at most $k$. Consequently the set of functions that such networks compute is not dense in the continuous functions on the unit cube $[0,1]^d$: there are [[Continuous target on a compact set|continuous targets]] on $[0,1]^d$ and accuracies that no network of this form reaches.
+is an algebraic polynomial of total degree at most $k$. Consequently the set of functions that such networks compute is not dense in the continuous functions on the unit cube $[0,1]^d$ with respect to the uniform norm: there are [[Continuous target on a compact set|continuous targets]] on $[0,1]^d$ and accuracies that no network of this form reaches.
 
 ```quote
 We end this subsection with a theorem from Leshno et al., (1993) that provides a necessary and sufficient condition on the activation function $\sigma$ for universal approximation.

@@ -11,7 +11,8 @@ independent-of: [data, initialization, objective, algorithm, regime]
 shows: ["[[Universal approximation property]]"]
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the network be a [[Two-layer network (definition)]] with $m$ hidden units, and let its activation $\varphi$ be [[Continuous sigmoidal activation|continuous and sigmoidal]]. Let the target $f^\star$ be [[Continuous target on a compact set|continuous on the compact set]] $\mathcal{K} = [0,1]^d$. Then for every accuracy $\varepsilon > 0$ there are a width $m$, weights $w_j \in \mathbb{R}^d$, offsets $b_j \in \mathbb{R}$ and output weights $a_j \in \mathbb{R}$ such that
