@@ -17,7 +17,11 @@ Let the objective be the quadratic
 
 $$\mathcal{L}(\theta)=\frac{1}{2}\theta^\top A\theta+r^\top\theta+c,$$
 
-with $A$ symmetric, and run gradient descent $\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L}(\theta_t)$ with step size $\eta>0$. Let $q$ be an eigenvector of $A$ with eigenvalue $a$. If $a>2/\eta$, then the sequence $q^\top\theta_t$ diverges.
+with $A$ the constant Hessian matrix of the quadratic, and run gradient descent $\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L}(\theta_t)$ with step size $\eta>0$. Let $q$ be an eigenvector of $A$ with eigenvalue $a$. If $a>2/\eta$, then the sequence $q^\top\theta_t$ diverges.
+
+```quote
+This appendix describes the stability properties of gradient descent [...] when optimizing the quadratic objective function [...] Consider running vanilla gradient descent on the quadratic objective (2) starting from $\mathbf{x}_{0}$. Let $(\mathbf{q},a)$ be an eigenvector/eigenvalue pair of $\mathbf{A}$. If $a>2/\eta$, then the sequence $\{\mathbf{q}^{T}\mathbf{x}_{t}\}$ will diverge. [...] Therefore, if $a_{i}>2/\eta$, then the sequence $\{\langle\mathbf{q}_{i},\mathbf{x}_{t}\rangle\}$ will oscillate with exponentially increasing magnitude; in this case, we say that the iterates $\{\mathbf{x}_{t}\}$ diverge along the direction $\mathbf{q}_{i}$.
+```
 
 > [!notation]
 > - $A$ — the Hessian of the quadratic objective, a symmetric matrix.
@@ -38,3 +42,4 @@ Define $\tilde{\theta}_t=q^\top\theta_t+\frac{1}{a}q^\top r$. Then $\tilde{\thet
 
 - If $A$ is positive definite, this is the threshold below which gradient descent converges along every eigenvector; above it, the objective is not $L$-smooth with $L<2/\eta$ along $q$.
 - The source states the proposition for the coordinate along an eigenvector; the coordinate decomposition is in Appendix B.
+- The source never states that $A$ is symmetric: the objective (2) of Appendix B, `f(x) = ½ xᵀAx + bᵀx + c`, carries no symmetry assumption, and the proof uses only the right-eigenvector relation `qᵀA = aq`. For the objective of a network the Hessian is symmetric, so the assumption holds in the setting the source has in mind, and the eigenbasis of the decomposition exists for it; it is a property of the model, not an assumption the source adds.
