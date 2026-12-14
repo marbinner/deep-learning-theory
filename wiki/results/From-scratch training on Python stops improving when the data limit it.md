@@ -9,7 +9,8 @@ assumes: ["[[From-scratch training on Python code]]", "[[Token-level cross-entro
 unreported: [initialization]
 about: ["[[Scaling laws for transfer]]"]
 architectures: ["[[Transformers]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For a Transformer trained from scratch on Python, at a [[Fixed size of the in-domain data set|fixed size of the training set]] that is small enough to limit it, the test loss does not fall as the number of parameters grows: over large regions the curve is flat, and the model gets no benefit from more parameters.
@@ -20,7 +21,7 @@ We observe large flat regions where the from-scratch models are entirely data co
 
 ## Method
 
-The models are Transformers spanning four orders of magnitude in the number of non-embedding parameters, trained on fractions of the 22-billion-character Python corpus and plotted against the number of parameters, with the size of the training set held fixed along each curve (Figure 3). The same runs are plotted against the size of the training set in Figure 5, where the smallest from-scratch models are seen to perform better than the fine-tuned models at the largest datasets.
+The models are Transformers spanning four orders of magnitude in the number of non-embedding parameters, trained on fractions of the 22-billion-character Python corpus, and Figure 3 holds the size of the training set fixed along each curve as the number of parameters varies. The same runs are plotted against the size of the training set in Figure 5, where the smallest from-scratch models are seen to perform better than the fine-tuned models at the largest datasets.
 
 ## Remarks
 
