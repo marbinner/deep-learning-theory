@@ -35,7 +35,7 @@ The smallest setting in which the conservation law can be seen is a fully connec
 
 The calculation shows why the failure is structural rather than a defect of one score: any score in the conserved class has the same bias toward the largest layer. It also shows why iteration helps. Once the first layer has lost weights, its remaining weights are fewer, its total score is spread over fewer entries, and its average score rises relative to the second layer, so the next round prunes it less ([[tanaka2020pruning]], Section 5).
 
-This is a calculation about a two-layer network. The empirical results below are about ResNet and VGG networks on image classification, and the two are not the same setting ([[frankle2021pruning]], Appendix A).
+This is a calculation about a two-layer network; the empirical results below are about ResNet and VGG networks on image classification, and the two are not the same setting. Appendix A of the comparison lists the networks, datasets and training of its experiments.
 
 ## Formal statement
 
@@ -47,7 +47,7 @@ The first score used for pruning at initialization is the connection sensitivity
 
 ![[Connection sensitivity]]
 
-GraSP replaces the loss with the gradient norm ([[wang2020picking]], Section 4), and SynFlow uses a score that is positive and data-free ([[tanaka2020pruning]], Section 6). Of the three, SNIP's score is the absolute value of a member of one class, the synaptic saliency of a scalar function of the network's output, normalized over the connections, and SynFlow's score is a member; the source says that the GraSP score is closely related to that class rather than an instance of it ([[tanaka2020pruning]], Section 4).
+GraSP replaces the loss with the gradient norm ([[wang2020picking]], Section 4), and SynFlow uses a score that is positive and data-free ([[tanaka2020pruning]], Section 6). Of the three, SynFlow's score is a member of the class of synaptic saliencies of scalar functions of the network's output; SNIP's score, the absolute value of a member of the class normalized over the connections, and the GraSP score, the source says, are closely related to that class rather than instances of it ([[tanaka2020pruning]], Section 4).
 
 ![[Synaptic saliency]]
 
@@ -79,9 +79,9 @@ That result is an existence statement about expressive power. It does not say th
 
 The limits of the evidence are the limits of the experiments.
 
-- **Small networks and image classification.** The ablations cover ResNet-20, VGG-16, ResNet-18 and ResNet-50 on CIFAR-10, TinyImageNet and ImageNet ([[frankle2021pruning]], Appendix A). The wiki has no note for TinyImageNet, so the statements above record the datasets they can name. The source does not test language models or other modalities.
+- **Small networks and image classification.** The ablations cover ResNet-20, VGG-16, ResNet-18 and ResNet-50 on CIFAR-10, [[Tiny ImageNet]] and ImageNet ([[frankle2021pruning]], Appendix A). The statements above record the datasets they can name. The source does not test language models or other modalities.
 - **One-shot against iterative.** The benchmark magnitude pruning after training uses one-shot pruning, so that it is compared on equal terms with the early methods, which do not train between pruning steps ([[frankle2021pruning]], Section 3). Iterative variants of SNIP improve on the one-shot version but still collapse a layer before the maximal compression ([[tanaka2020pruning]], Section 7).
-- **The cause is not known.** The authors of the comparison say that they do not identify why the methods fail to make useful per-weight decisions at initialization, and leave the question open ([[frankle2021pruning]], Section 7).
+- **The cause is not known.** The authors of the comparison do not identify a cause for why the methods are insensitive to the specific weights they prune at initialization, and leave the question open ([[frankle2021pruning]], Section 7).
 - **The guarantee is about collapse, not accuracy.** SynFlow provably reaches the maximal compression without emptying a layer, but the theorem does not say that the resulting subnetwork matches the accuracy of the dense network ([[tanaka2020pruning]], Theorem 3 and Section 7).
 
 ## Relation to other ideas
