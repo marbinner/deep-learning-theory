@@ -10,7 +10,8 @@ assumes: ["[[Linear feature extractor with a linear head (definition)]]", "[[Fin
 quantity: ["[[Out-of-distribution risk]]"]
 models: ["[[Linear regression]]"]
 about: ["[[Fine-tuning theory]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Take the setting of [[Out-of-distribution error of fine-tuning is bounded below by feature distortion]]: the [[Linear feature extractor with a linear head (definition)|linear feature extractor and head]], [[Fine-tuning (definition)|fine-tuning]] and [[Linear probing (definition)|linear probing]] under [[Gradient flow (definition)|gradient flow]] on the [[Squared loss|squared loss]], a [[Noiseless linear target|noiseless linear target]], [[Training span narrower than the input dimension]] with $\rho < d - \kappa$, [[In-distribution data on a low-dimensional subspace]] with $\kappa < \rho < d - \kappa$, [[Out-of-distribution data outside the training span]], and a [[Random or zero initialization of the head|random or zero head]]. Suppose the true feature space and the data satisfy [[Non-degenerate overlap of the true feature space with the data]].

@@ -5,7 +5,8 @@ summary: Adapting a pretrained model to a downstream task by updating all of its
 axis: algorithm
 source: "[[kumar2022fine]]"
 locator: "Section 2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 **Fine-tuning** starts from a pretrained feature extractor $\Phi_0$ and an initial head $v_0$ of a [[Linear feature extractor with a linear head (definition)|linear feature extractor with a linear head]], and updates both the extractor and the head by gradient descent on the training objective. Every parameter of the model is trained; the pretrained extractor is only the starting point.

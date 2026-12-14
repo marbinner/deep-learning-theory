@@ -5,7 +5,8 @@ summary: A predictor that applies a linear feature extractor to the input and a 
 axis: architecture
 source: "[[kumar2022fine]]"
 locator: "Section 3.1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 A **linear feature extractor with a linear head** maps an input $x \in \mathbb{R}^d$ to
@@ -27,5 +28,5 @@ In this section, we study models where the feature extractor is linear, i.e. $f_
 
 ## Remarks
 
-- The output is linear in the input, $f_{v,\Phi}(x)=w^\top x$ with $w=\Phi^\top v$, so the model is a linear predictor; its parameterization as a product of two matrices is what makes the training trajectory depend on the initialization. The source calls it a two-layer linear network (Section 1).
+- The output is linear in the input, $f_{v,\Phi}(x)=w^\top x$ with $w=\Phi^\top v$, so the model is a linear predictor. The source notes that fine-tuning and training from scratch optimize the same loss and differ only in their initializations, and that its analysis starts from the pretrained initialization, which is challenging because the problem is non-convex and has no known closed form for the trajectory (Section 1). The source calls it a two-layer linear network (Section 1).
 - The source writes the head as `v` and the extractor as `B`, as this note does; it writes the input dimension as `d` and the number of features as `k`.
