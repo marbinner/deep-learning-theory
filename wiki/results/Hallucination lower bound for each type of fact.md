@@ -24,10 +24,11 @@ quantity:
   - "[[Hallucination rate]]"
 models: []
 architectures: []
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let the factoids be split into $M$ types, each with its own [[Hallucination|facts]] and hallucinations, and suppose that for each type $i$ the world is $s$-sparse, with $|F_i| \le \mathrm{e}^{-s}|G_i|$, and has a regular factoid distribution. Let each document carry at most one factoid, let the training data contain only facts, and let the model generate without a prompt. Then for any learning algorithm, any $\delta \in (0,1]$ and any number $J$ of bins, with probability at least $1-\delta$ over the world and the training data,
+Let the factoids be split into $M$ types, each with its own set of factoids $Y_i$ and its own [[Hallucination|facts]] and hallucinations $F_i \cup H_i = Y_i$, and suppose that for each type $i$ the world is $s$-sparse, with $|F_i| \le \mathrm{e}^{-s}|G_i|$, and has a regular factoid distribution. The corollary inherits the model of Section 4.1 that the other bounds are stated in — each document carries at most one factoid, the training data contain only facts, and the model generates without a prompt. Then for any learning algorithm, any number $n \ge 1$ of training documents, any number $J \ge 1$ of bins and any $\delta \in [0,1]$, with probability at least $1-\delta$ over the world and the training data,
 
 $$q(G_i) \ge \widehat{\mathrm{MF}}_i - \mathrm{Mis}_{i,J}(q,\rho) - \frac{3M\mathrm{e}^{-s}}{\delta} - \sqrt{\frac{6\log(6M/\delta)}{n}} \qquad \text{for every } i \in [M],$$
 
@@ -38,7 +39,8 @@ Fix any $\delta\in[0,1],b,k,n\in{\mathbb{N}},s\in{\mathbb{R}}$ and any $s$-spars
 ```
 
 > [!notation]
-> - $M$ — the number of types of fact.
+> - $M$ — the number of types of fact; the source writes it $k$.
+> - $Y_i$ — the set of factoids of type $i$.
 
 ## Proof
 
