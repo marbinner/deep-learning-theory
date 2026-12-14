@@ -14,6 +14,10 @@ $$\lVert \mathcal{A}(UU^\top) - v \rVert^2 .$$
 
 The **nuclear norm** $\lVert Z \rVert_\star$ is the sum of the singular values of $Z$.
 
+```quote
+We consider least squares objectives over matrices $X\in\mathbb{R}^{n\times n}$ of the form: [...] where $\mathcal{A}:\mathbb{R}^{n\times n}\to\mathbb{R}^{m}$ is a linear operator specified by $\mathcal{A}(X)_{i}=\langle A_{i},X\rangle$, $A_{i}\in\mathbb{R}^{n\times n}$, and $y\in\mathbb{R}^{m}$. [...] Instead of working on $X$ directly, we will study a factorization $X=UU^{\top}$. We can write (1) equivalently as optimization over $U$ as, [...] (2) When $d<n$, this imposes a constraint on the rank of $X$, but we will be mostly interested in the case $d=n$, under which no additional constraint is imposed on $X$ (beyond being p.s.d.) and (2) is equivalent to (1).
+```
+
 > [!notation]
 > - $A_i$ — the $i$-th measurement matrix, a symmetric matrix of size $D \times D$.
 > - $D$ — the side length of the matrix being recovered.

@@ -21,6 +21,10 @@ exists and is a global optimum with $\mathcal{A}(\hat Z) = v$, then $\hat Z$ is 
 
 $$\hat Z \in \arg\min_{Z \succeq 0} \left\{ \lVert Z \rVert_\star : \mathcal{A}(Z) = v \right\} .$$
 
+```quote
+Based on the preliminary experiments in Section 2 and a more comprehensive numerical study discussed in Section 5, we state our main conjecture as follows: [...] For any full rank $X_{\textrm{init}}$, if $\widehat{X}=\lim_{\alpha\to 0}X_{\infty}(\alpha X_{\textrm{init}})$ exists and is a global optima for (1) with $\mathcal{A}(\widehat{X})=y$, then $\widehat{X}\in\argmin_{X\succeq 0}\ \norm{X}_{*}\ \textrm{s.t.}\ \mathcal{A}(X)=y$.
+```
+
 > [!notation]
 > - $Z_0$ — the initial matrix, taken to be full rank.
 > - $Z_\infty$ — the limit of $Z_t$ as $t \to \infty$.
