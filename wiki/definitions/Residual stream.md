@@ -30,6 +30,24 @@ The residual stream is simply the sum of the output of all the previous layers a
 > - $h$ — an attention head.
 > - $u^{(l)}_h$ — the vector that head $h$ of layer $l$ adds to the residual stream at the position.
 
+```figure
+id: residual-stream-reads-and-adds
+title: Each layer reads the residual stream and adds its output to it
+about: A schematic of the residual stream at one token position, after the definition. The stream starts as the token embedding; each layer, here an attention layer and then an MLP layer, reads it by a linear map and adds its output back to it, so that after the last layer the stream is the sum of the embedding and of the outputs of every layer.
+frame: 0 .. 12 | 0 .. 5
+arrow: (0.3, 1.2) (11.7, 1.2)
+text: (1.1, 1.65) | embedding
+text: (6.0, 0.45) | the residual stream at one token position
+arrow: (2.8, 1.2) (2.8, 2.8) | reads | left
+box: (2.3, 2.8) (4.7, 4.0) | attention
+arrow: (4.2, 2.8) (4.2, 1.48) | adds | right
+circle: (4.2, 1.2) | 0.28 | + | second
+arrow: (7.0, 1.2) (7.0, 2.8)
+box: (6.5, 2.8) (8.9, 4.0) | MLP
+arrow: (8.4, 2.8) (8.4, 1.48)
+circle: (8.4, 1.2) | 0.28 | + | second
+```
+
 ## Remarks
 
 - The definition is the one the framework uses; an attention-only transformer, whose residual blocks contain attention layers and no MLP layers, meets it. The formula above is the sum over attention heads only; a transformer with MLP layers has in addition the output of each MLP layer, which the paper's residual stream includes. The source writes the residual stream after layer $n$ as `x^n`, its dimension as `d_model`, the embedding matrix as `W_E` and an output as `h(x)`; this note writes $\varrho^{(l)}$, $d_{\mathrm{model}}$, $\mathcal{E}$ and $u^{(l)}_h$ because $x$ is the wiki's input, $W$ the weight matrix of a layer and $h(x)$ its notation for the output of a head.

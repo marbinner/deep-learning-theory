@@ -8,6 +8,7 @@
 //! To add a figure, write a module with a `static FIGURE` and list it in `FIGURES`.
 
 pub mod chart;
+mod diagram;
 pub mod edge_of_stability;
 pub mod formula;
 pub mod least_squares;
@@ -72,10 +73,12 @@ pub struct Figure {
 }
 
 /// How a figure computes its data: by the code of its module, or from the formulas of a block
-/// in a note (see `formula`).
+/// in a note (see `formula`). A diagram, which a block with a `frame` defines, has no data: it
+/// is a few shapes in a plane (see `diagram`).
 pub(crate) enum Build {
     Code(fn(&Args) -> Chart),
     Formula(&'static formula::Formula),
+    Diagram(&'static diagram::Diagram),
 }
 
 /// What a figure is drawn for.
@@ -179,20 +182,37 @@ impl Figure {
     /// The parts of the figure that change with its controls and with the view: the legend,
     /// the picture and the table.
     pub fn drawing(&self, args: &Args) -> Drawing {
-        chart::draw(&self.chart(args), args.width, args.height, args.view)
-    }
-
-    /// The data of the figure for these values of its controls.
-    pub fn chart(&self, args: &Args) -> Chart {
-        match self.build {
-            Build::Code(build) => build(args),
-            Build::Formula(formula) => formula.chart(self.title, &args.values),
+        match (self.build_diagram(), self.chart(args)) {
+            (Some(diagram), _) => diagram.drawing(args.width, args.height),
+            (None, Some(chart)) => chart::draw(&chart, args.width, args.height, args.view),
+            (None, None) => unreachable!("a figure is a chart or a diagram"),
         }
     }
 
-    /// Whether the figure is written as formulas in a note, and not as a module of this crate.
+    /// The data of the figure for these values of its controls. A diagram has none.
+    pub fn chart(&self, args: &Args) -> Option<Chart> {
+        match self.build {
+            Build::Code(build) => Some(build(args)),
+            Build::Formula(formula) => Some(formula.chart(self.title, &args.values)),
+            Build::Diagram(_) => None,
+        }
+    }
+
+    fn build_diagram(&self) -> Option<&'static diagram::Diagram> {
+        match self.build {
+            Build::Diagram(diagram) => Some(diagram),
+            _ => None,
+        }
+    }
+
+    /// Whether the figure is written in a block of a note, and not as a module of this crate.
     pub fn is_written_in_a_note(&self) -> bool {
-        matches!(self.build, Build::Formula(_))
+        matches!(self.build, Build::Formula(_) | Build::Diagram(_))
+    }
+
+    /// Whether the figure is a diagram: shapes in a plane, with no axes and no data.
+    pub fn is_diagram(&self) -> bool {
+        matches!(self.build, Build::Diagram(_))
     }
 
     /// The same as one fragment.
@@ -203,7 +223,9 @@ impl Figure {
 
     /// What kind of figure it is, as a page names it.
     pub fn kind(&self) -> &'static str {
-        if self.controls.is_empty() && !self.sampled {
+        if self.is_diagram() {
+            "Diagram"
+        } else if self.controls.is_empty() && !self.sampled {
             "Figure"
         } else {
             "Interactive figure"
@@ -231,12 +253,16 @@ impl Figure {
 
     /// The data alone, small: what a link to the figure shows of it.
     pub fn thumbnail(&self) -> String {
-        chart::thumbnail(&self.chart(&self.defaults()))
+        self.still(168.0, 96.0)
     }
 
     /// The data alone in a picture of the given size, for a page that the figure stands for.
     pub fn still(&self, width: f64, height: f64) -> String {
-        chart::still(&self.chart(&self.defaults()), width, height)
+        match (self.build_diagram(), self.chart(&self.defaults())) {
+            (Some(diagram), _) => diagram.still(width, height),
+            (None, Some(chart)) => chart::still(&chart, width, height),
+            (None, None) => unreachable!("a figure is a chart or a diagram"),
+        }
     }
 
     /// The figure as a page shows it among its text: a small picture, the title and `words`,
@@ -322,11 +348,19 @@ pub fn respond(request: &str) -> Result<String, String> {
         }
     }
     let args = figure.args(&given)?;
+    if let Some(diagram) = figure.build_diagram() {
+        let drawing = diagram.drawing(args.width, args.height);
+        return match part {
+            "all" => Ok(drawing.legend + &drawing.picture + &drawing.table),
+            "picture" => Ok(drawing.picture),
+            other => Err(format!("a figure has no part `{other}`")),
+        };
+    }
     let key = format!("{id} {:?} {}", args.values, args.seed);
     LAST.with(|last| {
         let mut last = last.borrow_mut();
         if !matches!(&*last, Some((computed, _)) if *computed == key) {
-            *last = Some((key, figure.chart(&args)));
+            *last = Some((key, figure.chart(&args).expect("a figure that is not a diagram has data")));
         }
         let chart = &last.as_ref().expect("the data was just computed").1;
         let drawing = chart::draw(chart, args.width, args.height, args.view);
@@ -468,7 +502,7 @@ mod tests {
         assert!(whole.contains(&picture) && whole.starts_with("<ul class=\"fig-legend\">"));
         assert!(picture.contains("&quot;moved&quot;:false"));
         // All four ends make a view; fewer are no view at all.
-        let chart = figure.chart(&figure.defaults());
+        let chart = figure.chart(&figure.defaults()).unwrap();
         let (x, y) = (chart.x.min, chart.y.min);
         let (x1, y1) = ((chart.x.min * chart.x.max).sqrt(), (chart.y.min + chart.y.max) / 2.0);
         let moved = respond(&format!(

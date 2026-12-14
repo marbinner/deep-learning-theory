@@ -30,6 +30,26 @@ where the softmax is taken row by row, over the $n_{\text{key}}$ keys. Row $r$ o
 We call our particular attention "Scaled Dot-Product Attention" (Figure 2). The input consists of queries and keys of dimension $d_{k}$, and values of dimension $d_{v}$. We compute the dot products of the query with all keys, divide each by $\sqrt{d_{k}}$, and apply a softmax function to obtain the weights on the values. [...] We compute the matrix of outputs as: $$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(\frac{QK^{T}}{\sqrt{d_{k}}})V$$ (1)
 ```
 
+```figure
+id: attention-weighted-sum-of-values
+title: Attention replaces the vector of a token by a weighted sum of the values of all tokens
+about: A schematic of scaled dot-product attention for the query of one token, the last of five: its output is the sum of the values of all five tokens, each weighted by the softmax of the scaled dot product of its key with that query. The weights are made up for the picture, and the solid arrow carries the largest.
+frame: 0 .. 12 | -0.9 .. 5.2
+box: (0.4, 0.4) (2.0, 1.4) | the
+box: (2.7, 0.4) (4.3, 1.4) | cat
+box: (5.0, 0.4) (6.6, 1.4) | sat
+box: (7.3, 0.4) (8.9, 1.4) | then
+box: (9.6, 0.4) (11.2, 1.4) | it
+arrow: (1.2, 1.4) (8.9, 3.6) | | grey dashed
+arrow: (3.5, 1.4) (9.3, 3.6) | | second
+arrow: (5.8, 1.4) (9.7, 3.6) | | grey dashed
+arrow: (8.1, 1.4) (10.1, 3.6) | | grey dashed
+arrow: (10.4, 1.4) (10.4, 3.6) | | grey dashed
+box: (8.6, 3.6) (11.6, 4.8) | output at *it* | second
+text: (3.6, 4.2) | the solid arrow: the largest weight
+text: (6.0, -0.45) | each value weighted by how well its key matches the query of *it*
+```
+
 ## Remarks
 
 - The factor $1/\sqrt{d_{\text{key}}}$ is a variance fix. If the entries of a query and a key are independent with mean zero and variance one, their dot product has variance $d_{\text{key}}$; without the scaling, for large $d_{\text{key}}$ the dot products grow large and push the softmax into regions where it has extremely small gradients (the paper's footnote 1).
