@@ -3,6 +3,7 @@ use dlt_experiments::neuron_growth::{self as growth, STEP, Unit};
 
 #[cfg(feature = "cuda")]
 mod cuda;
+mod threshold;
 
 fn sweep(seed: u64) {
     let start = growth::gaussian(seed, 200);
@@ -328,6 +329,10 @@ fn selection(case: &str, n: usize, begin: u64, end: u64, step: f64) {
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, begin, end] if cmd == "rotated" || cmd == "bias" => {
+            threshold::dense::run(begin.parse().unwrap(), end.parse().unwrap(), cmd == "bias")
+        }
+        [cmd, d, begin, end] if cmd == "threshold" => threshold::sweep(d.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, case, n, begin, end, step] if cmd == "selection" => selection(
             case,
             n.parse().unwrap(),
@@ -401,7 +406,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation selection DATA N FIRST_SEED LAST_SEED STEP | transfer DATA N FIRST_SEED LAST_SEED SCALE STEP | (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
+                "Usage: condensation (rotated|bias) FIRST_SEED LAST_SEED | threshold D FIRST_SEED LAST_SEED | selection DATA N FIRST_SEED LAST_SEED STEP | transfer DATA N FIRST_SEED LAST_SEED SCALE STEP | (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
             );
             std::process::exit(2);
         }

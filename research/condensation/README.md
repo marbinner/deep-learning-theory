@@ -284,3 +284,48 @@ Each row describes one start and sample. The CLI computes all scores in both blo
 - `proxy_population` and `deleted_population` are the analytic full forecast gain and mean analytic gain of its deletion fits. Subtract the former from a score to measure signed error. For leave-one-out this equals the score minus the latter plus the latter minus the former.
 - `first_split` and `repeated` are the first random split and the average of 32. `half_population` is the mean population gain of the 64 half fits. `split_variance` is the sample variance of the 32 scores with divisor 31.
 - For a diagnostic with the parity family and rotation plane supplied, use `transfer weak` at the same settings with scale 0.04 and compare its first-stage `planar` column to the same observed gains. This additional comparison was chosen after looking at the follow-up.
+
+## A sample threshold for learning a hidden signed feature
+
+### Evaluation plan
+
+Record this grid before running the evaluation seeds. The question is how many independent examples suffice to recover more than half the available reduction in population half squared loss, relative to predicting zero. With a regression function of constant magnitude β this means squared distance to that function strictly below β²/2. Predict a transition at n* = log(2M)/I, where I = ((1+β) log(1+β) + (1−β) log(1−β))/2 in natural units. Compare with finite binomial bounds as well as the asymptotic scale. The location n* is not a proposed exact median.
+
+- Use independent uniform sign coordinates. Choose an unknown feature uniformly among the M = d + binom(d,3) products of one or three distinct coordinates. Choose a hidden overall sign fairly. The label is the signed feature times a fresh independent sign of mean β. The learner receives no support, sign or noise level. The third moment method knows the Boolean coordinates and uses the products that appear in that tensor. Predict with the feature of largest absolute empirical label correlation times that signed empirical coefficient. Break ties in enumeration order. Record strict wins, ties, signed identification and recovery of more than half the available gain.
+- Evaluate dimensions 8, 16, 32, 64, 128 and 256, β in 0.25, 0.5 and 0.75, and nearest positive integer sample counts at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 and 3 times n*. Use 1024 runs per cell with seeds 9001–10024. Reuse each seed across conditions. Use development seeds below 9001 for implementation checks. Check the GPU scorer against the CPU including ties and partial words. The fixed CPU reproduction uses d = 16, β = 0.5, the first 256 evaluation seeds and multiples 0.5, 1 and 2.
+- Separately test d = 8, β = 0.5, with the first 64 evaluation seeds and multiples 0.5, 1, 2 and 4. Apply a hidden random orthogonal map to both training and test inputs. Recover the coordinate lines from observed edges without labels. With seven independent lines, complete the basis. Predict zero if reconstruction fails. Record basis recovery, and compare searches through the third moment and through all nonconstant Boolean products after reconstruction. The second search has no supplied degree. Neither reconstruction nor search uses the unseen vertices. Compute test quantities by averaging over all 256 vertices.
+- On the same rotated samples train untied bias-free two-layer cubic and ReLU networks with widths 8 and 64. Divide inner products by √d and the output sum by √width. Start hidden entries as independent standard normals and output weights at zero. Train both layers on half mean squared loss with full-batch gradient descent. Use step 0.5 divided by one plus the sample mean squared norm of the prediction gradient, halving until the loss is nonincreasing. Compare 128 and 1024 updates. Use all starts, without selecting a stopping time on test loss. Record training loss, exact population gain, the fraction of available gain recovered, and the count above one half. These are tests of particular training budgets.
+- Compare on the same examples by seed. Conditions sharing starts are dependent. Distinguish the proof for the feature search, the extra samples for learning the coordinates, and the behavior of ordinary gradient descent.
+
+### Follow-up on expressivity and training
+
+The initial comparison exposed a structural problem with bias-free ReLU. Its odd part is linear, so it cannot correlate with a triple on this symmetric input law. Keep those runs as a negative control. On new seeds 11001–11064, repeat the rotated comparison at width 64, multiples 4 and 16, with cubic, bias-free ReLU and ReLU with trainable hidden biases starting at zero. Include the bias derivatives in the step calculation. Keep both predetermined checkpoints. Split results by the true degree. As a positive control, compile the feature chosen after coordinate recovery by the degree-one-or-three search into a cubic network and a biased ReLU network. Check the resulting predictions against the product on all vertices. This comparison was specified after observing the original network results.
+
+### Reproduce the threshold studies
+
+From the repository root, run
+
+```sh
+cargo run --release --locked -- reproduce hidden-feature-threshold
+cd research/condensation
+cargo run --release --locked -- threshold 16 9001 9256
+cargo run --release --locked -- rotated 9001 9064
+cargo run --release --locked -- bias 11001 11064
+```
+
+The last two arguments are the first and last seed, inclusive. A threshold call takes one dimension from 3 through 256 and up to 4096 seeds. It runs the full grid of noise levels and sample multiples. For the large sweep, repeat with dimensions 8, 16, 32, 64, 128 and 256. The optional CUDA build scores the same data with integer XOR and population counts. CPU scoring is sufficient for the wiki subset. On a CUDA machine the large sweep can be split across two available devices. For example, in two shells using device indices 0 and 1, after `cargo build --release --locked --features cuda`, run
+
+```sh
+CUDA_VISIBLE_DEVICES=0 target/release/condensation threshold 256 9001 9512 > part-a.csv
+CUDA_VISIBLE_DEVICES=1 target/release/condensation threshold 256 9513 10024 > part-b.csv
+```
+
+The GPU checks its first sample against a CPU scan in every cell. The CUDA tests cover strided supports, ties and partially occupied words. The network runs use CPU code with or without the CUDA feature.
+
+**Streams.** Enumerate singletons first and then triples lexicographically, zero based. At seed plus 10000 choose the support by rounding a uniform times M down, then take the positive sign below one half. For each block of 32 inputs take one uniform per coordinate at seed plus 20000. Take the integer part of the uniform times 2³² and use successive bits from the low end for the signs, with one meaning negative. Ignore unused bits in the last block. Flip the signed label for uniforms at least (1+β)/2 in a separate stream at seed plus 30000. Restart streams per condition.
+
+**Threshold columns.** The sample count `n` is rounded from `multiple` times `nstar`. The chosen support and sign are `target` and `target_sign`. The first maximum in enumeration order gives `winner` and its signed empirical `coefficient`. The number of unsigned supports attaining the maximum absolute correlation is `ties`. Correct sign and index give `identified`, and a unique correct winner gives `strict`. The fraction `gain` is (2ab − a²)/β², with a the empirical coefficient and b the true signed coefficient on that support, zero for a wrong support. `success` requires gain strictly above 0.5. `lower` and `upper` are the finite binomial bounds from the theorem, evaluated by adjacent probability ratios from the mode. They bound the success probability and do not enclose every finite frequency.
+
+**Rotated inputs.** Use standard Gaussian columns at seed plus 40000, subtract projections on all preceding normalized columns twice and normalize. Recover axes by the edge rule in the wiki experiment. The rotated scans enumerate increasing integer masks, coordinate zero in the low bit. `basis` records finding seven lines and completing the last line. The fractions `known_gain`, `third_gain` and `all_gain` use supplied axes, recovered axes with degrees one and three, and recovered axes with all nonconstant products, respectively. The latter two use zero on recovery failure. `construction_error` checks both explicit network constructions on all vertices for the degree-restricted fit. `degree` gives the hidden target degree for evaluation only.
+
+**Training columns.** Each row describes one of two checkpoints of a dense network. Use standard Gaussian incoming weights from the unmodified seed, in hidden-unit order. Reuse prefixes across widths. Neither inputs nor targets are centered. For biased ReLU add the bias after scaling the inner product. At zero use rectifier derivative zero. `backtracks` counts cumulative step halvings and `train_loss` is half mean squared error. `population_gain` is β²/2 minus half mean squared distance to the regression function on all vertices. Divide by β²/2 for `recovered`. `success` refers to this trained network. When aggregating, count the feature searches once per sample, since they repeat in each row for that seed and sample size.

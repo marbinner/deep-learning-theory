@@ -11,6 +11,7 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod feature_ansatz;
+pub mod learnability;
 mod least_squares_limit;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
@@ -74,8 +75,9 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 19] = [
+static EXPERIMENTS: [&Experiment; 20] = [
     &least_squares_limit::EXPERIMENT,
+    &learnability::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &neuron_growth::EXPERIMENT,
