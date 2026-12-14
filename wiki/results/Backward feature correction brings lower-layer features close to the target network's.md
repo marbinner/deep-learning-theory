@@ -10,10 +10,11 @@ models: ["[[Teacher-student setup]]"]
 assumes: ["[[Isotropic Gaussian covariates]]", "[[Hierarchical target network]]", "[[Quadratic DenseNet]]", "[[Zero initialization of the trainable matrices]]", "[[Squared loss]]", "[[Distillation regularizer between the two copies of each layer]]", "[[Layerwise-pretrained SGD]]", "[[Depth grows slower than log log of the dimension]]", "[[The prefix of the learner reaches the target error]]"]
 shows: ["[[Backward feature correction]]"]
 about: ["[[Hierarchical learning and backward feature correction]]", "[[Role of depth in feature learning]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let the inputs be [[isotropic Gaussian covariates|isotropic Gaussian]] in $\mathbb{R}^d$, let the target be a [[hierarchical target network]] of depth $L = o(\log\log d)$ that meets the conditions of [[A deep quadratic network learns a hierarchical target in polynomial time|the polynomial-time result]], and let a [[quadratic DenseNet]] of the same depth be trained by [[layerwise-pretrained SGD]] on the [[squared loss]] plus the [[distillation regularizer between the two copies of each layer]], from the [[zero initialization of the trainable matrices]]. Suppose that at some time during training [[the prefix of the learner reaches the target error|the learner truncated after its first $l$ layers has population squared error at most $\varepsilon^2$]]. Then for every $l' \le l$ there is a unitary matrix $U_{l'}$ such that
+Let the inputs be [[isotropic Gaussian covariates|isotropic Gaussian]] in $\mathbb{R}^d$, let the target be a [[hierarchical target network]] of depth $L = o(\log\log d)$ that meets the conditions of [[A deep quadratic network learns a hierarchical target in polynomial time|the polynomial-time result]], and let a [[quadratic DenseNet]] of the same depth be trained by [[layerwise-pretrained SGD]] on the [[squared loss]] plus the [[distillation regularizer between the two copies of each layer]], from the [[zero initialization of the trainable matrices]]. Suppose that at some time during training [[the prefix of the learner reaches the target error|the learner truncated after its first $l$ layers has population squared error at most $\varepsilon^2$]]. Then, in the setting of Theorem 1 and during the training process, for every $l' \le l$ there is a unitary matrix $U_{l'}$ such that
 
 $$\mathbb{E}_{x \sim \mathcal{D}}\bigl[\alpha_{l'}^2 \, \lVert \psi^\star_{l'}(x) - U_{l'} \psi_{l'}(x) \rVert^2\bigr] \lesssim \alpha_{l+1}^2 + \varepsilon^2 ,$$
 
@@ -39,7 +40,7 @@ $$\operatornamewithlimits{\mathbb{E}}\left[\alpha_{\ell^{\prime}}^{2}\left\|S^{\
 
 ## Proof
 
-In the source, the statement is Theorem 2, which the paper presents as a highlight of Corollary E.3. The proof is the induction over layers in Appendix E: Lemma E.1 shows that if the training objective is at most $\varepsilon^2$ and the size of the features is controlled, then every layer's features are close to the target's up to a unitary matrix, and Corollary E.3 part (d) gives the bound displayed above. The main text states the conclusion in the simplified form with the coefficient $\alpha_{l+1}$ of the next layer, which is the form quoted here.
+In the source, the statement is Theorem 2, which the paper presents as a highlight of Corollary E.3. The proof is the induction over layers in Appendix E: Lemma E.1 shows that if the training objective is at most $\varepsilon^2$ and the parameters satisfy its other conditions — the feature sizes bounded at every layer, the regularizer weights and the information gap at the values the lemma names — then every layer's features are close to the target's up to a unitary matrix, and Corollary E.3 part (d) gives the bound displayed above. Theorem 2 itself states the conclusion in the setting of Theorem 1 without repeating those conditions; the source's proof of Theorem 1 maintains them along the run — the feature-size bounds by self-regularization (Appendix C) — so the conclusion is about the parameters the training process reaches, not about every network with a small prefix error.
 
 ## Remarks
 
