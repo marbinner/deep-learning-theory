@@ -6,7 +6,7 @@ year: 2022
 venue: "Sampling Theory, Signal Processing, and Data Analysis 20(2)"
 arxiv: "2011.11619"
 doi: 10.1007/s43670-022-00027-5
-summary: Introduces the unconstrained features model with the squared loss and shows that gradient flow from near the origin converges to a strong form of neural collapse.
+summary: Introduces the unconstrained features model with the squared loss; shows empirically that gradient descent from near the origin approaches strong neural collapse, and proves convergence to it from an explicit subspace (their Theorem 3).
 review: draft
 ---
 
@@ -19,4 +19,4 @@ review: draft
 
 ## Limits
 
-The result concerns the squared loss and free features. It does not model a network that computes its features, and it does not show that gradient descent on a deep network reaches the invariant subspace. The convergence statement for gradient flow assumes an initialization in $S$; the paper's Theorem 2 analyzes the initial trajectory from a small initialization as an approximation, not the full nonlinear flow.
+The result concerns the squared loss and free features. It does not model a network that computes its features, and it does not show that gradient descent on a deep network reaches the invariant subspace. The convergence statement for gradient flow assumes an initialization in $S$; the paper's Theorem 2 solves the flow of a modification of the empirical risk, which approximates it where $(H,W)$ is small, and shows that the initial trajectory approximately travels along the subspace, not the full nonlinear flow.
