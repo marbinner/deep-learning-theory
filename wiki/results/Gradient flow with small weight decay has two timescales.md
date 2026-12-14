@@ -19,6 +19,13 @@ from $\theta_0$, and let $\theta^{\mathrm{GF}}$ be the gradient flow of $\mathca
 - For every $T \ge 0$, $\theta^\lambda$ converges to $\theta^{\mathrm{GF}}$ uniformly on the interval $[0, T]$.
 - For every $0 < \tau \le T$, $\tilde\theta^\lambda$ converges uniformly on $[\tau, T]$ to the Riemannian gradient flow on $\mathcal{M}$ of $\theta \mapsto \frac12\lVert\theta\rVert^2$, started at the limit of $\theta^{\mathrm{GF}}$.
 
+```quote
+If Assumption 1 holds, then for all $T\geq 0$, $w^{\lambda}\underset{\lambda\to 0}{\longrightarrow}w^{GF}$ in $(\mathcal{C}^{0}([0,T],\mathbb{R}^{d}),\|\cdot\|_{\infty})$
+[...]
+Now the mapping $\Phi$ is well defined on a neighbourhood of $\mathcal{M}$, it can be used to describe the limit of the slow dynamics. For $\lambda>0$, we let $\tilde{w}^{\lambda}:t\mapsto w^{\lambda}(t/\lambda)$. [...] The slow dynamics will be shown to approximate the Riemannian flow of the squared Euclidean norm on the stationary manifold $\mathcal{M}$ for $t>0$. This limit flow is defined by $\tilde{w}^{\circ}$, which is the solution of the following differential equation on $\mathbb{R}_{+}$, for the function $\ell_{2}:w\mapsto\|w\|_{2}^{2}/2$, [...]
+If 1 and 2 hold, then for all $T,\varepsilon>0$, we have $\tilde{w}^{\lambda}\underset{\lambda\to 0}{\longrightarrow}\tilde{w}^{\circ}$ in $(\mathcal{C}^{0}([\varepsilon,T],\mathbb{R}^{d}),\|\cdot\|_{\infty})$, where $\tilde{w}^{\circ}$ is the unique solution on $\mathbb{R}_{+}$ of the differential equation (6).
+```
+
 > [!notation]
 > - $T$ — a finite time horizon.
 > - $\tau$ — a positive lower bound on the rescaled time.
