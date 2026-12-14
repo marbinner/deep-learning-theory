@@ -5,6 +5,8 @@ use crate::condensation_orientations::{self as adam, SAME, SCALE, SEEDS, WIDTH};
 use crate::{Expected, Experiment, Finding};
 use dlt_figures::rng::Rng;
 
+pub mod competition;
+
 pub type Unit = [f64; 4];
 
 pub fn gaussian(seed: u64, width: usize) -> Vec<Unit> {
