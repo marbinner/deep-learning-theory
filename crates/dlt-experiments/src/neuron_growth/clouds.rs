@@ -153,7 +153,7 @@ impl Sample {
     /// Observe the first two distinct neurons whose own prediction RMS reaches
     /// the fixed threshold. A missing event is kept as None at the horizon.
     pub fn train(&self, start: &[Unit], act: Activation, scale: f64, step: f64) -> Observation {
-        self.train_with_crossings(start, act, scale, step, |_, _| {})
+        self.train_with_crossings(start, act, scale, step, 2, |_, _| {})
     }
 
     fn train_with_crossings(
@@ -162,9 +162,11 @@ impl Sample {
         act: Activation,
         scale: f64,
         step: f64,
+        stop_after: usize,
         mut observe: impl FnMut(Event, &[Unit]),
     ) -> Observation {
         assert!(start.len() >= 2 && scale > 0. && step > 0.);
+        assert!((1..=2).contains(&stop_after));
         let mut units: Vec<_> = start.iter().map(|q| q.map(|u| u * scale)).collect();
         let mut rk = Integrator::new(units.len());
         let mut seen = [None; 2];
@@ -210,7 +212,7 @@ impl Sample {
                 time += dt
             }
             std::mem::swap(&mut units, &mut rk.next);
-            if time >= limit || count == 2 {
+            if time >= limit || count == stop_after {
                 let loss = self.residual(&units, act).iter().map(|v| v * v).sum::<f64>() / (2. * self.y.len() as f64);
                 assert!(loss.is_finite());
                 return Observation {
