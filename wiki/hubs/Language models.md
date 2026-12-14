@@ -17,6 +17,7 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[PaLM]] (trained-model) — Google's 540-billion-parameter model of 2022, with weights not released.
 - [[OPT-175B]] (trained-model) — Meta's model, on Hugging Face as facebook/opt-66b (the largest checkpoint on request only).
 - [[BLOOM]] (trained-model) — BigScience's model, on Hugging Face as bigscience/bloom.
+- [[BLOOMZ]] (trained-model) — BigScience's BLOOM fine-tuned on prompts of many tasks, on Hugging Face as bigscience/bloomz.
 - [[Pythia]] (trained-model) — EleutherAI's model, on Hugging Face as EleutherAI/pythia-12b, a suite of models with their training checkpoints.
 - [[GPT-1]] (trained-model) — OpenAI's generatively pretrained transformer of 2018, the first of the series.
 - [[RoBERTa]] (trained-model) — Meta's robustly optimized BERT of 2019, on Hugging Face as FacebookAI/roberta-large.
@@ -178,6 +179,7 @@ Each entry below is a catalogue entry for one released model: its size, its atte
 - [[OLMoE-1B-7B]] (trained-model) — the Allen Institute for AI's model, on Hugging Face as allenai/OLMoE-1B-7B-0125.
 - [[Olmo 3 32B]] (trained-model) — the Allen Institute for AI's model, on Hugging Face as allenai/Olmo-3-1125-32B.
 - [[Olmo Hybrid 7B]] (trained-model) — the Allen Institute for AI's model, on Hugging Face as allenai/Olmo-Hybrid-7B.
+- [[Tulu 3 70B]] (trained-model) — the Allen Institute for AI's Tülu 3, a post-trained Llama 3.1 70B, on Hugging Face as allenai/Llama-3.1-Tulu-3-70B.
 - [[Phi-4]] (trained-model) — Microsoft's model, on Hugging Face as microsoft/phi-4.
 - [[Phi-3.5-MoE]] (trained-model) — Microsoft's model, on Hugging Face as microsoft/Phi-3.5-MoE-instruct.
 - [[BitNet b1.58 2B4T]] (trained-model) — Microsoft's model, on Hugging Face as microsoft/bitnet-b1.58-2B-4T.
