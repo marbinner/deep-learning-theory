@@ -141,11 +141,44 @@ fn crossings(width: usize, begin: u64, end: u64) {
     }
 }
 
+fn sequence(width: usize, begin: u64, end: u64) {
+    use growth::sequence::{FLOW_STEP, forecast, train};
+    assert!(width >= 2 && begin <= end);
+    println!(
+        "seed,width,scale,step,predicted_first_time,predicted_first_unit,predicted_first_vertex,original_second_time,original_second_unit,original_second_vertex,predicted_second_time,predicted_second_unit,predicted_second_vertex,first_time,first_unit,first_vertex,second_time,second_unit,second_vertex"
+    );
+    for seed in begin..=end {
+        let start = growth::gaussian(seed, width);
+        let p = forecast(&start);
+        for scale in [0.15, 0.10, 0.03, 0.01, 0.005] {
+            for step in [FLOW_STEP, FLOW_STEP / 2.] {
+                if step != FLOW_STEP && scale == 0.005 {
+                    continue;
+                }
+                let (first, second) = train(&start, scale, step);
+                print!("{seed},{width},{scale},{step}");
+                for e in [p.first, p.runner_up, p.second, first, second] {
+                    print!(",{},{},{}", e.time, e.neuron, e.vertex);
+                }
+                println!();
+            }
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
         [cmd, width, begin, end] if cmd == "crossings" => crossings(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, width, begin, end] if cmd == "transition" => transition(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
+        [cmd, width, seed, scale] if cmd == "trace" => {
+            let start = growth::gaussian(seed.parse().unwrap(), width.parse().unwrap());
+            println!("scaled_time,loss");
+            growth::sequence::train_with_trace(&start, scale.parse().unwrap(), growth::sequence::FLOW_STEP, |time, loss| {
+                println!("{time},{loss}")
+            });
+        }
+        [cmd, width, begin, end] if cmd == "sequence" => sequence(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, begin, end] if cmd == "pairs" => pairs(begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, width, begin, end] if cmd == "widths" => width_sweep(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, begin, end] if cmd == "sweep" => {
@@ -166,7 +199,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings) WIDTH FIRST_SEED LAST_SEED"
+                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE"
             );
             std::process::exit(2);
         }

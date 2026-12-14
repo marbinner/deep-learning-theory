@@ -100,3 +100,21 @@ In `gaps`, multiply the absolute gap by c log²(m), with c = 2/√3 and natural 
 - `smallest_output` is the smallest signed network prediction over the inputs divided by ε². For `kappa` at least one its predicted limit is one.
 
 For a summary, take the median of each quantity at each width and setting, averaging the central two values for an even sample. Compute ratios for each run before taking the median. The theory gives convergence in probability without a finite-width accuracy guarantee.
+
+## Which neuron grows second?
+
+Run `cargo run --release --locked -- reproduce neuron-second-feature` at the repository root for the wiki comparison at scales 0.03, 0.10 and 0.15. For the paired sweep and a loss trace, run these commands in this directory.
+
+```sh
+cargo run --release --locked -- sequence 8 201 232 > second-8.csv
+cargo run --release --locked -- sequence 12 301 364 > second-12.csv
+cargo run --release --locked -- trace 8 210 0.01 > trace-210.csv
+```
+
+The [forecast](../../wiki/definitions/Residual%20growth%20time%20on%20tetrahedral%20inputs.md) uses the starting weights alone. The coupled solver uses the true residuals throughout. For each seed, `sequence` reports scales 0.15, 0.10, 0.03, 0.01 and 0.005 with step factor 0.30 and repeats all except 0.005 with factor 0.15. Treat each seed as one start.
+
+Each triple gives scaled time (physical time times scale squared), neuron and vertex. Indices start at zero. The forecast triples are the first arrival, the original runner-up and the earliest survivor after updating the residual. The two measured triples are the first crossings of loss 0.45 and 49/122 − 0.01. At each crossing take the neuron of largest prediction norm, leaving out the observed first neuron at the second crossing. Its vertex is where its signed prediction is largest. `trace WIDTH SEED SCALE` exports the full solver's loss at the start and each accepted step up to the second crossing.
+
+For instance at seed 210, width eight and scale 0.01, the runner-up favors the same vertex as the first neuron and predicts time 0.1922. Updating the residual picks neuron 0 at vertex 0 and predicts 0.9027. The coupled solver finds that pair at 0.9026. The [theorem](../../wiki/results/The%20first%20residual%20predicts%20the%20second%20loss%20drop%20on%20the%20tetrahedron.md) gives a small-scale limit under separation conditions and leaves open which fixed loss decreases it covers.
+
+These commands target small starts with distinct first growth times and a finite second arrival. The forecast approximates divergence by reaching norm 1024. The forecast and measurement require the second event by scaled time four. Training has a limit of 20 million accepted steps. An out-of-range run fails visibly.
