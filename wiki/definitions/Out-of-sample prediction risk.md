@@ -15,6 +15,16 @@ $$R_X(\hat\beta; \beta) = \mathbb{E}\left[ \left( x_0^\top \hat\beta - x_0^\top 
 
 where $x_0$ is a new input, drawn from the distribution of the training inputs and independent of them. The training inputs are held fixed; the expectation is over $x_0$ and the label noise.
 
+```quote
+Consider a test point $x_{0}\sim P_{x}$, independent of the training data. [...] we define its out-of-sample prediction risk (or simply, risk) as
+
+$$R_{X}(\hat{\beta};\beta)={\mathbb{E}}\big[(x_{0}^{T}\hat{\beta}-x_{0}^{T}\beta)^{2}\,|\,X\big]={\mathbb{E}}\big[\|\hat{\beta}-\beta\|_{\Sigma}^{2}\,|\,X\big],$$
+
+where $\|x\|_{\Sigma}^{2}=x^{T}\Sigma x$. Note that our definition of risk is conditional on $X$ (as emphasized by our notation $R_{X}$). Note also that we have the bias-variance decomposition
+
+$$R_{X}(\hat{\beta};\beta)=\underbrace{\|{\mathbb{E}}(\hat{\beta}|X)-\beta\|_{\Sigma}^{2}}_{B_{X}(\hat{\beta};\beta)}{}+{}\underbrace{{\sf Tr}[\mathrm{Cov}(\hat{\beta}|X)\Sigma]}_{V_{X}(\hat{\beta};\beta)}.$$
+```
+
 ## Remarks
 
 The risk splits into a squared bias and a variance, $R_X = \mathcal{B}_X + \mathcal{V}_X$, with
