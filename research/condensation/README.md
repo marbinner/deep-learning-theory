@@ -267,3 +267,20 @@ Keep the width-eight cubic network, unit sphere, individual training RMS thresho
 ### Follow-up after observing unstable deletions
 
 The deletion correction was close to centered overall but made larger absolute errors in the group with frequent winner changes. A single half split also had smaller absolute error overall. Before evaluating fresh seeds 8601–8664, fix a follow-up. Draw 32 random half splits per run, run the competition in both directions for each split and average their validation scores. Use the repository generator at seed plus 70000, with a fresh Fisher–Yates permutation of the original order for each split. Compare the mean with its first random split, the original ordered split, leave-one-out, and the full-data training score. Use the same four tasks and three sizes at step 0.6. Report root mean squared error for the full predicted feature, the shift in population gains from training on half the points, and the same sign and stability measures. Averaging addresses variability due to partition choice. It does not change the expected training size. Use the first 16 seeds at size 64 on random and weak labels for a second fixed reproduction.
+
+### Running the selection experiment
+
+```sh
+cargo run --release --locked -- reproduce neuron-selection-bias
+cargo run --release --locked --manifest-path research/condensation/Cargo.toml -- selection weak 64 8501 8564 0.6
+```
+
+Arguments after `selection` are task (`random`, `weak`, `parity` or `linear`), even sample size, first and last seed inclusive and step factor. Use the same training and data streams as for `transfer`. The linear task has positive noise sign below a uniform cutoff of 0.625. With unit teacher direction u and input weight w, put t = u · w. Its label correlation with a cubic feature of output weight a is a t (3 ‖w‖² − t²) / 32. To see this, condition on the uniform coordinate along u. The perpendicular projection has zero conditional mean and third moment. Its conditional second moment is half the remaining squared radius times the squared perpendicular weight norm. Expanding the cube and integrating the axial coordinate gives the formula including the noise sign mean.
+
+Each row describes one start and sample. The CLI computes all scores in both blocks. The repeated-split columns for seeds 8501–8564 are retrospective.
+
+- `predicted` and `observed` give zero-based indices with blanks for missing events. `population` and `train_actual` evaluate the actual crossing neuron against all the others on the law and the training set.
+- `training`, `loo`, `fixed_index` and `half` are the full-data empirical score, deletion score, index-leaking diagnostic and ordered half split. `switches` and `absent` count changed selections and missing forecasts among the deletions. A change from a missing event to an index or the reverse is a switch.
+- `proxy_population` and `deleted_population` are the analytic full forecast gain and mean analytic gain of its deletion fits. Subtract the former from a score to measure signed error. For leave-one-out this equals the score minus the latter plus the latter minus the former.
+- `first_split` and `repeated` are the first random split and the average of 32. `half_population` is the mean population gain of the 64 half fits. `split_variance` is the sample variance of the 32 scores with divisor 31.
+- For a diagnostic with the parity family and rotation plane supplied, use `transfer weak` at the same settings with scale 0.04 and compare its first-stage `planar` column to the same observed gains. This additional comparison was chosen after looking at the follow-up.

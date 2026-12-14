@@ -4,6 +4,8 @@
 use super::{Activation, Event, Input, Sample, THRESHOLD, Unit, project, start};
 use dlt_figures::rng::Rng;
 
+pub mod selection;
+
 const TEST_SIZE: usize = 16_384;
 const CUBIC: Activation = Activation::Cubic;
 
@@ -12,6 +14,7 @@ enum Law {
     Axis(f64),
     Rotated(f64),
     Oblique,
+    Linear,
 }
 fn rotate([a, b, c]: Input) -> Input {
     let r = std::f64::consts::FRAC_1_SQRT_2;
@@ -30,7 +33,8 @@ impl Law {
             "rotated" => Self::Rotated(1.),
             "weak" => Self::Rotated(0.25),
             "oblique" => Self::Oblique,
-            _ => panic!("expected random, noisy, parity, rotated, weak or oblique"),
+            "linear" => Self::Linear,
+            _ => panic!("expected random, noisy, parity, rotated, weak, oblique or linear"),
         }
     }
     fn draw(self, n: usize, seed: u64) -> Sample {
@@ -47,6 +51,10 @@ impl Law {
                     let feature = parity(if matches!(self, Self::Axis(_)) { v } else { rotate(v) });
                     if signs.uniform() < (1. + b) / 2. { feature } else { -feature }
                 }
+                Self::Linear => {
+                    let sign = (v[0] - 2. * v[1] + 3. * v[2]).signum();
+                    if signs.uniform() < 0.625 { sign } else { -sign }
+                }
                 Self::Oblique => {
                     let [a, b, c] = v;
                     ((2. * a * b + a * a - b * b) * c).signum()
@@ -59,6 +67,12 @@ impl Law {
     fn target(self, h: Unit) -> f64 {
         match self {
             Self::Axis(b) => b * axis_moment(h),
+            Self::Linear => {
+                // On the two-sphere the coordinate along the teacher is uniform
+                // on [-1,1]. The independent label sign has mean one quarter.
+                let t = (h[1] - 2. * h[2] + 3. * h[3]) / 14_f64.sqrt();
+                h[0] * t * (3. * dot(h, h) - t * t) / 32.
+            }
             Self::Rotated(b) => b * rotated_moment(h),
             Self::Oblique => (axis_moment(h) + rotated_moment(h)) * std::f64::consts::FRAC_1_SQRT_2,
         }
@@ -236,7 +250,7 @@ pub fn run_pair(case: &str, n: usize, seed: u64, scale: f64, step: f64) -> [Row;
 
     let test = law.draw(TEST_SIZE, 40_000 + seed);
     let mut k = 0;
-    train.train_with_crossings(&units, CUBIC, scale, step, |e, state| {
+    train.train_with_crossings(&units, CUBIC, scale, step, 2, |e, state| {
         let mut background = state.to_vec();
         let h = background.swap_remove(e.neuron);
         let c = Contrast::new(h, &background);
@@ -365,7 +379,7 @@ mod tests {
     fn observation_is_the_full_network_at_each_crossing() {
         let train = Law::Rotated(0.25).draw(64, 8401);
         let mut seen = Vec::new();
-        train.train_with_crossings(&start(8401), CUBIC, 0.04, 0.6, |event, state| {
+        train.train_with_crossings(&start(8401), CUBIC, 0.04, 0.6, 2, |event, state| {
             assert_eq!(event.q, state[event.neuron]);
             assert!((train.power(event.q, CUBIC).sqrt() - THRESHOLD).abs() < 1e-8);
             assert!(!seen.contains(&event.neuron));

@@ -305,9 +305,36 @@ fn transfer(case: &str, n: usize, begin: u64, end: u64, scale: f64, step: f64) {
     }
 }
 
+fn selection(case: &str, n: usize, begin: u64, end: u64, step: f64) {
+    assert!(begin <= end);
+    println!(
+        "case,n,seed,step,predicted,training,loo,fixed_index,half,switches,absent,proxy_population,deleted_population,observed,population,train_actual,first_split,repeated,half_population,split_variance"
+    );
+    for seed in begin..=end {
+        let r = growth::clouds::transfer::selection::evaluate(case, n, seed, step);
+        let index = r.predicted.map(|j| j.to_string()).unwrap_or_default();
+        print!(
+            "{case},{n},{seed},{step},{index},{},{},{},{},{},{},{},{}",
+            r.training, r.leave_one_out, r.fixed_index, r.halves, r.switches, r.absent, r.population, r.deleted_population
+        );
+        match r.observed {
+            Some((j, p, t)) => print!(",{j},{p},{t}"),
+            None => print!(",,,"),
+        }
+        println!(",{},{},{},{}", r.first_split, r.repeated, r.half_population, r.split_variance);
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, case, n, begin, end, step] if cmd == "selection" => selection(
+            case,
+            n.parse().unwrap(),
+            begin.parse().unwrap(),
+            end.parse().unwrap(),
+            step.parse().unwrap(),
+        ),
         [cmd, case, n, begin, end, scale, step] if cmd == "transfer" => transfer(
             case,
             n.parse().unwrap(),
@@ -374,7 +401,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation transfer DATA N FIRST_SEED LAST_SEED SCALE STEP | (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
+                "Usage: condensation selection DATA N FIRST_SEED LAST_SEED STEP | transfer DATA N FIRST_SEED LAST_SEED SCALE STEP | (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
             );
             std::process::exit(2);
         }

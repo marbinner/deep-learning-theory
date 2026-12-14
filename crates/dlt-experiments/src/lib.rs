@@ -74,7 +74,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 18] = [
+static EXPERIMENTS: [&Experiment; 19] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
@@ -85,6 +85,7 @@ static EXPERIMENTS: [&Experiment; 18] = [
     &neuron_growth::geometry::EXPERIMENT,
     &neuron_growth::clouds::EXPERIMENT,
     &neuron_growth::clouds::transfer::EXPERIMENT,
+    &neuron_growth::clouds::transfer::selection::EXPERIMENT,
     &neuron_growth::width::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
