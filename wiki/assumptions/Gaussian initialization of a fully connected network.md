@@ -18,6 +18,10 @@ $$W^{(l)}_{ij} \sim \mathcal{N}\Bigl(0, \frac{\sigma_w^2}{m_{l-1}}\Bigr), \qquad
 
 for every $i$ and $j$, and $\varphi$ is applied entrywise. Here $\sigma_w^2$ is the variance of a weight before the factor $1/m_{l-1}$, and $\sigma_b^2$ is the variance of a bias.
 
+```quote
+Consider an $L$-hidden-layer fully-connected neural network with hidden layers of width $N_{l}$ (for layer $l$) and pointwise nonlinearities $\phi$. Let $x\in\mathbb{R}^{d_{\text{in}}}$ denote the input to the network, and let $z^{L}\in\mathbb{R}^{d_{\text{out}}}$ denote its output. The $i$th component of the activations in the $l$th layer, post-nonlinearity and post-affine transformation, are denoted $x^{l}_{i}$ and $z^{l}_{i}$ respectively. We will refer to these as the post- and pre-activations. (We let $x^{0}_{i}\equiv x_{i}$ for the input, dropping the Arabic numeral superscript, and instead use a Greek superscript $x^{\alpha}$ to denote a particular input $\alpha$). Weight and bias parameters for the $l$th layer have components $W^{l}_{ij},b^{l}_{i}$, which are independent and randomly drawn, and we take them all to have zero mean and variances $\sigma_{w}^{2}/N_{l}$ and $\sigma_{b}^{2}$, respectively. $\mathcal{GP}(\mu,K)$ denotes a Gaussian process with mean and covariance functions $\mu(\cdot),\,K(\cdot,\cdot)$, respectively.
+```
+
 > [!notation]
 > - $z^{(l)}(x)$ — the pre-activation of layer $l$ on the input $x$; $z^{(0)}(x) = x$, and $z^{(L)}(x)$ is the output of the network.
 
