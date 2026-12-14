@@ -14,6 +14,12 @@ $$\operatorname{rank}\bigl(H(\theta)\bigr)=M \qquad\text{for every } \theta\in\G
 
 Let $U$ be the set of parameter vectors from which gradient flow converges to a point of $\Gamma$.
 
+```quote
+Assumption 4.1. Assume that the loss $L:\mathbb{R}^{D}\rightarrow\mathbb{R}$ is a $\mathcal{C}^{4}$ function, and that $\Gamma$ is a $(D-M)$-dimensional $\mathcal{C}^{2}$-submanifold of $\mathbb{R}^{D}$ for some integer $1\leq M\leq D$, where for all $x\in\Gamma,x$ is a local minimizer of $L$ with $L(x)=0$ and $\operatorname{rank}\left(\nabla^{2}L(x)\right)=M$.
+
+[...] Let $U$ be the attraction set of $\Gamma$, that is, the set of points starting from which gradient flow w.r.t. loss $L$ converges to some point in $\Gamma$, that is, $U:=\{x\in\mathbb{R}^{D}\mid\Phi(x)\textrm{ exists and }\Phi(x)\in\Gamma\}$.
+```
+
 > [!notation]
 > - $M$ — the rank of the Hessian on the manifold of minimizers, and the codimension of that manifold.
 > - $\Gamma$ — the manifold of local minimizers of the loss.

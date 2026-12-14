@@ -33,7 +33,7 @@ For a fixed number of independent prefixes and a fixed total budget, splitting t
 ```figure
 id: shared-prefix-coverage
 title: Where two continuations stop telling the whole story
-about: The chance of success on one continuation is one half. Change the probability that both succeed. The two attainable coverage curves agree at two draws but can separate as the budget grows. Read them at integer budgets.
+about: The chance of success on one continuation is held at one half, while the proposition states the bounds for every chance in (0, 1). Change the probability that two continuations both succeed. The two attainable coverage curves always agree at two draws and separate as the budget grows, except at the end pair = 1/2, where both bounds give the same value C_k = 1/2 at every budget, attained by the law that puts probability one half at each of U = 0 and U = 1. Read them at integer budgets.
 x: continuations per prefix | 2 .. 24
 y: chance of at least one success | 0.45 .. 1.02
 control: pair | both succeed | 0.25, 0.3, 0.375, 0.45, 0.5 | 0.375
