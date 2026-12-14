@@ -3,14 +3,18 @@ type: conjecture
 summary: The landscape result for the unconstrained features model with cross-entropy extends from a feature dimension strictly larger than the number of classes to equality.
 status: proved
 provenance: published
-source: "[[zhu2021geometric]]"
-locator: "Section 3.2, remark after Theorem 3.2"
+source: "[[shen2024geometric]]"
+locator: "Theorem 1.1"
 assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]"]
 uses: ["[[The regularized cross-entropy loss in the unconstrained features model has no spurious local minima]]"]
 review: draft
 ---
 
-The conclusion of [[The regularized cross-entropy loss in the unconstrained features model has no spurious local minima|the strict-saddle result]] holds also when the feature dimension equals the number of classes, $m = C$, and not only when $m > C$.
+The conclusion of [[The regularized cross-entropy loss in the unconstrained features model has no spurious local minima|the strict-saddle result]], conjectured by [[zhu2021geometric]] for the case of equality, holds also when the feature dimension equals the number of classes, $m = C$, and not only when $m > C$.
+
+```quote
+The following results, which called no spurious local minima and strict saddle property, answer the conjectures in [12, 13] positively. [...] Assume that the feature dimension $d$ is equal to the number of classes $K$. The function $f^{C}(\bm{W},\bm{H},\bm{b})$ in (1.3) is a strict saddle function with no spurious local minimum, in the sense that [...] Any local minimizer of (1.3) is a global minimizer of (1.3). [...] Any critical point of (1.3) that is not a local minimizer has at least one negative curvature direction, i.e., the Hessian $\nabla^{2}f^{C}(\bm{W},\bm{H},\bm{b})$, at this critical point, is non-degenerate and has at least one negative eigenvalue.
+```
 
 ## Remarks
 

@@ -26,6 +26,12 @@ Assume [[Feature dimension at least the number of classes|the feature dimension 
 
 The source's remark says that every global minimizer exhibits the variability collapse and the maximal separation of the simplex ETF — the first two properties of [[The four properties of neural collapse|neural collapse]] in the wiki's listing; it does not say that the third (self-duality) and fourth (nearest class center) follow.
 
+```quote
+We begin by characterizing the global solutions of (4), showing that the Simplex ETFs are its only global minimizer. [...]
+
+Assume that the feature dimension $d$ is no smaller than the number of classes $K$, i.e. $d\geq K$, and the number of training samples in each class is balanced, $n=n_{1}=\cdots=n_{K}$. Then any global minimizer $(\bm{W}^{\star},\bm{H}^{\star},\bm{b}^{\star})$ of $f(\mathbf{W},\mathbf{H},\mathbf{b})$ in (4) satisfies [...] where either $b^{\star}=0$ or $\lambda_{\bm{b}}=0$, and the matrix $\bm{W}^{\star\top}\in\mathbb{R}^{d\times K}$ forms a $K$-Simplex ETF (defined in Definition A.1) up to some scaling and rotation, [...]
+```
+
 > [!notation]
 > - $\ell_{\mathrm{CE}}$ — the cross-entropy loss of a classifier output and a one-hot label.
 > - $w_c^\star$ — row $c$ of the optimal classifier $W^{(L)\star}$.
