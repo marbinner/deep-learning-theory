@@ -4,7 +4,8 @@ kind: quantity
 summary: The probability that the factoid of a generated document is not a fact.
 source: "[[kalai2024calibrated]]"
 locator: "Corollary 1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For the generated fact distribution $q$ of [[Semantic calibration of a language model]] and the set $G$ of [[Hallucination|hallucinations]], the **hallucination rate** is
