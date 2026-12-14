@@ -47,7 +47,7 @@ const CONSTANTS: [&str; 4] = ["pi", "e", "nan", "inf"];
 const RESERVED: [&str; 9] = ["x", "seed", "width", "height", "part", "x0", "x1", "y0", "y1"];
 
 #[derive(Clone, Copy, Debug)]
-enum Op {
+pub(crate) enum Op {
     Add,
     Sub,
     Mul,
@@ -60,7 +60,7 @@ enum Op {
 }
 
 #[derive(Clone, Copy, Debug)]
-enum Function {
+pub(crate) enum Function {
     Sqrt,
     Exp,
     Ln,
@@ -79,7 +79,7 @@ enum Function {
 }
 
 #[derive(Clone, Debug)]
-enum Expr {
+pub(crate) enum Expr {
     Number(f64),
     /// A value of the environment: `x`, a control, a `let` or the variable of a sum or a root.
     Slot(usize),
@@ -96,7 +96,7 @@ enum Expr {
 }
 
 impl Expr {
-    fn eval(&self, env: &mut [f64]) -> f64 {
+    pub(crate) fn eval(&self, env: &mut [f64]) -> f64 {
         match self {
             Expr::Number(value) => *value,
             Expr::Slot(slot) => env[*slot],
@@ -685,7 +685,7 @@ impl Reader<'_> {
 
 /// Reads one formula that may use `names`; the variables of its sums and roots take slots
 /// from `slots` on.
-fn formula(text: &str, names: &[(String, usize)], slots: &mut usize) -> Result<Expr, String> {
+pub(crate) fn formula(text: &str, names: &[(String, usize)], slots: &mut usize) -> Result<Expr, String> {
     let mut reader = Reader {
         tokens: tokens(text)?,
         at: 0,
@@ -737,7 +737,7 @@ pub struct Formula {
     controls: usize,
 }
 
-fn range(text: &str) -> Result<(f64, f64), String> {
+pub(crate) fn range(text: &str) -> Result<(f64, f64), String> {
     let (a, b) = text
         .split_once("..")
         .ok_or_else(|| format!("expected a range `low .. high`, found `{}`", text.trim()))?;
@@ -775,11 +775,11 @@ fn axis_line(value: &str) -> Result<Line, String> {
     })
 }
 
-fn leak(text: String) -> &'static str {
+pub(crate) fn leak(text: String) -> &'static str {
     Box::leak(text.into_boxed_str())
 }
 
-fn valid_name(name: &str, taken: &[(String, usize)]) -> Result<(), String> {
+pub(crate) fn valid_name(name: &str, taken: &[(String, usize)]) -> Result<(), String> {
     let mut chars = name.chars();
     let well_formed = chars.next().is_some_and(|c| c.is_ascii_lowercase())
         && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
@@ -802,6 +802,13 @@ fn valid_name(name: &str, taken: &[(String, usize)]) -> Result<(), String> {
 /// What a block defines: the figure, with the line of the block (from 0) where something is
 /// wrong if it is.
 fn read(spec: &str, file: &str) -> Result<Figure, (usize, String)> {
+    // A block with a frame draws shapes, and not curves against axes.
+    if spec
+        .lines()
+        .any(|line| line.split_once(':').is_some_and(|(key, _)| key.trim() == "frame"))
+    {
+        return crate::diagram::read(spec, file);
+    }
     let (mut id, mut title, mut about) = (None, None, None);
     let (mut x, mut y) = (None, None);
     let mut controls: Vec<Control> = Vec::new();
@@ -919,7 +926,7 @@ fn read(spec: &str, file: &str) -> Result<Figure, (usize, String)> {
             }
             other => {
                 return Err(fail(format!(
-                    "a figure block has no `{other}`; its keys are id, title, about, x, y, control, let, series and rule"
+                    "a figure block has no `{other}`; its keys are id, title, about, x, y, control, let, series and rule, and a diagram's are frame and its shapes"
                 )));
             }
         }
@@ -1003,7 +1010,7 @@ fn read(spec: &str, file: &str) -> Result<Figure, (usize, String)> {
         build: Build::Formula(Box::leak(Box::new(formula))),
     };
     // At its defaults the figure has to show something.
-    let chart = figure.chart(&figure.defaults());
+    let chart = figure.chart(&figure.defaults()).expect("a figure of formulas has data");
     if chart.series.iter().all(|series| series.curve.iter().all(|(_, y)| !y.is_finite())) {
         return Err((
             last,
@@ -1368,7 +1375,7 @@ rule: x = s | the threshold
             "{controls}"
         );
         // The defaults: s = 1 and k = 6, the second step.
-        let chart = figure.chart(&figure.defaults());
+        let chart = figure.chart(&figure.defaults()).unwrap();
         let limit = &chart.series[0];
         let at = |x: f64| limit.curve.iter().find(|(px, _)| (px - x).abs() < 1e-9).unwrap().1;
         assert!((at(2.0) - 0.75).abs() < 1e-12 && at(0.5) == 0.0);
@@ -1379,7 +1386,7 @@ rule: x = s | the threshold
         assert_eq!(chart.columns.len(), COLUMNS);
         // A control moved: the threshold moves with the noise.
         let moved = figure.args(&[("s", "2")]).unwrap();
-        let chart = figure.chart(&moved);
+        let chart = figure.chart(&moved).unwrap();
         assert_eq!(chart.rules[0].at, 2.0);
         // Through the requests of the page.
         let body = crate::respond("test-overlap\ns=1.5\nk=2").unwrap();

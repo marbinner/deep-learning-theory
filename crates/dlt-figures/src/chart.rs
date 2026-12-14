@@ -215,7 +215,7 @@ fn tick(value: f64) -> String {
 }
 
 /// A coordinate in the picture, to a tenth of a pixel.
-fn px(value: f64) -> String {
+pub(crate) fn px(value: f64) -> String {
     let text = format!("{value:.1}");
     match text.strip_suffix(".0") {
         Some("-0") => "0".to_string(),
