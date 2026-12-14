@@ -16,6 +16,10 @@ $$W^{(2)} W^{(1)} = \rho_0 \sum_{\alpha=1}^{\min(m,c,d)} u_\alpha v_\alpha^\top 
 
 The composite map has $\min(m,c,d)$ modes, every one of them starts with the same strength $\rho_0$, and their singular vectors are the corresponding singular vectors of the training data.
 
+```quote
+Thus we also consider a special class of training aligned (TA) initial conditions in which ${\bf{W}^{21}}$ and ${\bf{W}^{32}}$ are chosen such that the composite map ${\bf W}={\bf{W}^{32}}{\bf{W}^{21}}$ has an SVD $\bf W=\epsilon{{\bf\hat{U}}}{{\bf\hat{V}}}^{T}$. That is, the TA network (henceforth referred to simply as the TA) has the same singular vectors as the training data covariance ${\bf\Sigma}^{31}$, but has all singular values equal to $\epsilon$.
+```
+
 > [!notation]
 > - $\rho_0$ — the common strength of the modes at a training-aligned initialization: the singular value that the composite map has on every mode.
 
@@ -23,4 +27,4 @@ The composite map has $\min(m,c,d)$ modes, every one of them starts with the sam
 
 - The initialization is a property of the composite map, not of the two weight matrices separately: any factorization of that map is allowed.
 - The source writes the initial value with a letter it also uses for other small quantities; it is the strength $\rho_0$ here.
-- Learning from such an initialization follows the same exact curve as learning from a decoupled initialization, and the source uses it as an approximation to learning from a small random initialization, which has to align its singular vectors first.
+- The singular values of the composite map follow the exact learning curve of Equation (9) of the source, which Saxe et al. derived for initializations aligned with the singular vectors of the data; the source uses the training-aligned solution as an approximation to learning from a random initialization, which has to align its singular vectors first.
