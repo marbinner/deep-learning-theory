@@ -15,7 +15,7 @@ about: ["[[Neuron alignment and condensation]]"]
 review: draft
 ---
 
-Under [[Parity after a planar rotation with independent label noise|rotated parity]], take a bias-free two-layer network of finite width with cubic activation and scalar output. Let $\chi(x)=a(w^\top x)^3$ and $g=\sum_j h_j$ be the remaining neurons. For a second neuron $\chi'(x)=a'(v^\top x)^3$ write $s=w^\top v$. Set
+Under [[Parity after a planar rotation with independent label noise|rotated parity]], take a bias-free two-layer network of finite width with cubic activation and scalar output. Let $\chi(x)=a(w^\top x)^3$ and $g=\sum_j \chi_j$ be the remaining neurons. For a second neuron $\chi'(x)=a'(v^\top x)^3$ write $s=w^\top v$. Set
 
 $$M_1(\chi)=\frac{3a}{2\pi}w_1w_2w_3,\qquad
 M_2(\chi)=\frac{3a}{4\pi}(w_1^2-w_2^2)w_3,$$
@@ -25,7 +25,7 @@ $$C(\chi,\chi')=\frac{aa's}{35}\left(2s^2+3\lVert w\rVert^2\lVert v\rVert^2\righ
 
 With $M=(M_1,M_2)$, the [[Change in population loss from a neuron at fixed weights|gain]] is
 
-$$\Delta(g,\chi)=A^\top M(\chi)-\sum_j C(\chi,h_j)-\tfrac12 C(\chi,\chi).$$
+$$\Delta(g,\chi)=A^\top M(\chi)-\sum_j C(\chi,\chi_j)-\tfrac12 C(\chi,\chi).$$
 
 > [!notation]
 > - $a$ — output weight, primed for the second neuron.
@@ -54,4 +54,4 @@ Multiplying by the independent sign mean gives $\mathbb E[yh(x)]=A^\top M(\chi)$
 
 ## Remarks
 
-For random labels a nonzero first feature against zero background always hurts. Against a fitted background, a neuron can help even on random labels if it cancels enough of the existing prediction. The condition is $\sum_j C(\chi,h_j)<-C(\chi,\chi)/2$.
+For random labels a nonzero first feature against zero background always hurts. Against a fitted background, a neuron can help even on random labels if it cancels enough of the existing prediction. The condition is $\sum_j C(\chi,\chi_j)<-C(\chi,\chi)/2$.
