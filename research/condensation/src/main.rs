@@ -63,9 +63,53 @@ fn gap(seed: u64, width: usize) {
     println!("{seed},{width},{first},{second},{}", second - first);
 }
 
+/// Compare the predicted and observed participation of all units without
+/// normalizing their growth times. Reuse a draw across scales.
+fn width_sweep(width: usize, begin: u64, end: u64) {
+    use growth::competition::{effective_count, norms_at};
+    assert!(width >= 2 && begin <= end);
+    println!("seed,width,scale,first_time,gap,predicted_count,observed_count");
+    for seed in begin..=end {
+        let units = growth::gaussian(seed, width);
+        let mut times: Vec<_> = units.iter().copied().map(growth::growth_time).collect();
+        times.sort_unstable_by(f64::total_cmp);
+        let first = times[0];
+        let gap = times[1] - first;
+        for scale in [1e-2, 1e-3, 1e-4, 1e-5] {
+            assert!(first > scale, "observation before training for seed {seed}, scale {scale}");
+            let weights: Vec<_> = times.iter().map(|t| (1. + (t - first) / scale).powi(-2)).collect();
+            let predicted = effective_count(&weights);
+            let actual = effective_count(&norms_at(&units, scale, first - scale, STEP));
+            println!("{seed},{width},{scale},{first},{gap},{predicted},{actual}");
+        }
+    }
+}
+
+fn pairs(begin: u64, end: u64) {
+    use growth::competition::{GAPS, SCALES, observe, prediction};
+    assert!(begin <= end);
+    println!("seed,scale,gap,step,predicted_ratio,ratio,predicted_count,count,scaled_first_norm");
+    for seed in begin..=end {
+        for scale in SCALES {
+            for gap in GAPS {
+                let (ratio, count) = prediction(2, gap);
+                for step in [STEP, STEP / 2.] {
+                    let obs = observe(seed, 2, scale, gap, step);
+                    println!(
+                        "{seed},{scale},{gap},{step},{ratio},{},{count},{},{}",
+                        obs.ratio, obs.effective, obs.first
+                    );
+                }
+            }
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, begin, end] if cmd == "pairs" => pairs(begin.parse().unwrap(), end.parse().unwrap()),
+        [cmd, width, begin, end] if cmd == "widths" => width_sweep(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, begin, end] if cmd == "sweep" => {
             println!(
                 "seed,variant,solver,eps,cutoff,initial_near,near,occupied,minimum_count,top,share,corner,aligned_to_prediction,max_output,scaled_time,predicted_time,predicted_first,predicted_corner"
@@ -83,7 +127,7 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("Usage: condensation sweep FIRST_SEED LAST_SEED | gaps WIDTH FIRST_SEED LAST_SEED");
+            eprintln!("Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths) WIDTH FIRST_SEED LAST_SEED");
             std::process::exit(2);
         }
     }

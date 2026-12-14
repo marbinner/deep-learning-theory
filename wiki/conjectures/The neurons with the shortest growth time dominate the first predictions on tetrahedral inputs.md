@@ -1,7 +1,7 @@
 ---
 type: conjecture
 summary: On four tetrahedral inputs with equal labels, the neurons predicted to grow first share the initial output of a two-layer network equally as the initialization scale vanishes.
-status: open
+status: proved
 assumes: ["[[Tetrahedral inputs with unit labels]]", "[[Fixed finite width]]", "[[Initialization at a vanishing scale]]", "[[Two-layer network with an output scale]]", "[[Squared loss]]", "[[Gradient flow (definition)]]"]
 quantity: ["[[Growth time of a neuron on tetrahedral inputs]]"]
 architectures: ["[[Multilayer perceptron]]"]
@@ -40,6 +40,6 @@ On the tetrahedron the average of $(w^\top x)^3$ is $2w_1w_2w_3/\sqrt{3}$, where
 
 In this approximation the differences of the four squared coordinates are constant. Only the smallest absolute coordinate can change sign. Near divergence all four magnitudes therefore become equal to leading order, with a common scale proportional to the inverse square root of the time remaining. The earliest neurons reach parameter size of order $\sqrt{\varepsilon}$ together while the others are still of order $\varepsilon$. A neuron of the former size contributes at order $\varepsilon^2$. The limiting sign patterns permute the four predictions, so their norms agree to leading order.
 
-The unresolved step is to control the approximation all the way to the first crossing. In particular, when the growth times tie, the Taylor remainder and the changing residuals could separate the neurons on the scale of the time remaining. A numerical test should include ties. Multiplying each $\xi_j$ by $\sqrt{T(\xi_j)}$ makes all growth times equal to one without turning any neuron.
+The [[The first prediction threshold on the tetrahedron selects the earliest neurons in equal shares|proof at the first crossing]] controls the Taylor error and the changing residuals up to this time. It also shows that the leading predictions of tied neurons cannot cancel at every vertex. The proof is original to this wiki and awaits independent checking.
 
 The threshold tends to zero with the initialization. The conjecture makes no prediction about the shares at a fixed output threshold or under [[Adam]].
