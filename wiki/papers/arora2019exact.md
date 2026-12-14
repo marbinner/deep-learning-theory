@@ -14,7 +14,7 @@ review: draft
 - Under gradient flow on the squared loss, the outputs of any network on the training set follow a linear equation whose matrix is the tangent kernel at the current parameters (Lemma 3.1).
 - For ReLU, when the smallest hidden width is a sufficiently large polynomial in the inverse accuracy and in the logarithm of the inverse failure probability, the empirical tangent kernel is close to the limiting kernel at every pair of unit inputs, with probability close to one (Theorem 3.1).
 - With ReLU, a small output multiplier, and a width that is a polynomial in the inverse accuracy, the depth, the inverse smallest eigenvalue of the limiting kernel matrix, the number of samples and the logarithm of the inverse failure probability, the prediction of the fully trained network is within the accuracy of the neural tangent kernel regression predictor (Theorem 3.2).
-- An exact algorithm for the convolutional neural tangent kernel, with experiments on CIFAR-10: an 11-layer convolutional kernel with global average pooling reaches 77.43% accuracy, while the corresponding finite convolutional network reaches 82.92% (Table 1).
+- An exact algorithm for the convolutional neural tangent kernel, with experiments on CIFAR-10: an 11-layer convolutional kernel with global average pooling reaches 77.43% accuracy, below the 82.92% of the corresponding finite convolutional network (Table 1).
 
 ## Limits
 

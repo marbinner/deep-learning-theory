@@ -12,22 +12,36 @@ frameworks: ["[[Neural tangent kernel]]"]
 review: draft
 ---
 
-Let $\varphi$ be the rectified linear activation, $\varphi(u) = \max(0, u)$, let the network have $L$ hidden layers of equal width $m$ with the parameterization of the source, and let $\Theta(X, X) \in \mathbb{R}^{n \times n}$ be the limiting neural tangent kernel evaluated on the $n$ training inputs, with smallest eigenvalue $\lambda_{\min}(\Theta(X, X)) > 0$. Let $f_{\mathrm{nn}}$ be the network output multiplied by a constant $\kappa > 0$, trained by gradient flow on the squared loss to convergence, and let
+Let $\varphi$ be the rectified linear activation, $\varphi(u) = \max(0, u)$, let the network have $L$ hidden layers of equal width $m$ with the parameterization of the source, and let $\Theta(X, X) \in \mathbb{R}^{n \times n}$ be the limiting neural tangent kernel evaluated on the $n$ training inputs, with smallest eigenvalue $\lambda_{\min}(\Theta(X, X))$. Let $f(x; \theta)$ be the output of the network on input $x$ at parameters $\theta$, trained to convergence by minimizing the squared loss
+
+$$\mathcal{L}(\theta) = \frac{1}{2} \sum_{i=1}^{n} \bigl( f(x_i; \theta) - y_i \bigr)^2$$
+
+over the $n$ training pairs, in the source's Lemma 3.1 by gradient descent with infinitesimally small learning rate, which is gradient flow. Let
+
+$$f_{\mathrm{nn}}(x) = \lim_{t \to \infty} \kappa\, f(x; \theta_t)$$
+
+be the prediction of the network at the end of training, where $\kappa > 0$ is a constant multiplier on the output, chosen so that the output at initialization is close to zero, as the source explains. Let
 
 $$f_{\mathrm{ntk}}(x) = \Theta(x, X)^\top \Theta(X, X)^{-1} y$$
 
-be the kernel regression predictor with the limiting kernel.
+be the kernel regression predictor with the limiting kernel, which the source gives as the closed form of its Equation (5) at $t \to \infty$ under the assumption that the training outputs start at zero.
 
-If $1/\kappa$ is a polynomial in $1/\varepsilon$ and $\log(n/\delta)$, and $m$ is at least a polynomial in $1/\kappa$, $L$, $1/\lambda_{\min}(\Theta(X, X))$, $n$ and $\log(1/\delta)$, then for every test input $x$ with $\lVert x \rVert = 1$, with probability at least $1 - \delta$,
+If $1/\kappa$ is a polynomial in $1/\varepsilon$ and $\log(n/\delta)$, and $m$ is at least a polynomial in $1/\kappa$, $L$, $1/\lambda_{\min}(\Theta(X, X))$, $n$ and $\log(1/\delta)$, then for every test input $x$ with $\lVert x \rVert = 1$, with probability at least $1 - \delta$ over the random initialization,
 
 $$\bigl| f_{\mathrm{nn}}(x) - f_{\mathrm{ntk}}(x) \bigr| \le \varepsilon.$$
+
+```quote
+The following theorem establishes the equivalence between the fully-trained wide neural network $f_{nn}$ and the kernel regression predictor $f_{ntk}$ using the NTK. [...] Suppose $\sigma\left(z\right)=\max(0,z)$, $1/\kappa=\mathrm{poly}(1/\epsilon,\log(n/\delta))$ and $d_{1}=d_{2}=\cdots=d_{L}=m$ with $m\geq\mathrm{poly}(1/\kappa,L,1/\lambda_{0},n,\log(1/\delta))$. Then for any $\bm{x}_{te}\in\mathbb{R}^{d}$ with $\left\|\bm{x}_{te}\right\|=1$, with probability at least $1-\delta$ over the random initialization, we have
+
+$\displaystyle\left|f_{nn}(\bm{x}_{te})-f_{ntk}(\bm{x}_{te})\right|\leq\epsilon.$
+```
 
 > [!notation]
 > - $u$ — the argument of the activation function.
 > - $\kappa$ — the multiplier on the network output, chosen small so that the output at initialization is close to zero.
 > - $\varepsilon$ — the accuracy of the approximation.
 > - $\delta$ — the probability with which the bound may fail.
-> - $f_{\mathrm{nn}}$ — the trained network output.
+> - $f_{\mathrm{nn}}$ — the prediction of the trained network on $x$ at the end of training, the network output scaled by $\kappa$.
 > - $f_{\mathrm{ntk}}$ — the kernel regression predictor with the limiting neural tangent kernel.
 
 ## Proof
