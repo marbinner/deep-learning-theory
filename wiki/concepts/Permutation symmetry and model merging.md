@@ -34,7 +34,7 @@ with first-layer weights $w_1, w_2 \in \mathbb{R}^d$ and readout weights $V_1, V
 
 Now take two networks that differ only by that exchange: the first has $(w_1, V_1, w_2, V_2)$ and the second has $(w_2, V_2, w_1, V_1)$. Without alignment their average is the network with both units at $\tfrac{1}{2}(w_1 + w_2)$ and readout $\tfrac{1}{2}(V_1 + V_2)$, which computes a different function and, in general, a worse one. With the exchange applied to the second network, the two parameter vectors are identical, the segment between them is a point, and the barrier is zero. This is the trivial case of the conjecture: the two networks are already the same function, and the alignment only undoes a relabelling.
 
-The content of the subject is that networks trained from different initializations are often approximately in this relation, and that a wide enough network at random initialization is exactly in it in the function-space sense of the theorem below. In the theorem the relabelling is found by matching the rows of the first-layer weight matrix: the rows of two independent uniform draws are binned on a grid, matched within each bin, and the unmatched rows are matched arbitrarily; the readout entries are drawn on an interval of width set by $1/\sqrt{m}$, so the error of the interpolated function is controlled by the error in the first layer. The bound is $\tilde{O}(m^{-1/(2d+4)})$, which is informative only when the width grows with the input dimension.
+The content of the subject is that networks trained from different initializations are often approximately in this relation, and that a wide enough network at random initialization is exactly in it in the function-space sense of the theorem below. In the theorem the relabelling is found by matching the rows of the first-layer weight matrix: the rows of two independent uniform draws are binned on a grid, matched within each bin, and the unmatched rows are matched arbitrarily; the readout entries are drawn on an interval of width set by $1/\sqrt{m}$, so the error of the interpolated function is controlled by the error in the first layer. The bound is $\tilde{O}(m^{-1/(2d+4)})$.
 
 ## Formal statement
 
@@ -54,7 +54,7 @@ The central claim is the conjecture of [[entezari2022role]]: above a width, most
 
 ![[Most SGD solutions are linearly mode connected modulo permutation]]
 
-The only proof of the mechanism is at random initialization, for a wide one-hidden-layer ReLU network.
+The only proof at random initialization is for a wide one-hidden-layer ReLU network; for trained networks the mechanism is proved only in the mean-field regime for two-layer networks ([[ferbach2024proving]]), and the conjecture itself is open.
 
 ![[Wide one-hidden-layer ReLU networks are linearly mode connected at initialization modulo permutation]]
 
@@ -79,7 +79,7 @@ The example is the motivation for the spectral re-basin of the same paper: since
 
 ## Evidence and limits
 
-The empirical case is strongest for image classifiers trained from different initializations on one task. [[ainsworth2023git]] reaches zero barrier on MNIST and on CIFAR-10 with wide ResNets, and lowers the ImageNet barrier by 67%.
+The empirical case is strongest for image classifiers trained from different initializations on one task. [[ainsworth2023git]] reaches zero barrier on MNIST and, with wide ResNets, on CIFAR-10, and lowers the ImageNet barrier by 67%.
 
 ![[Permutation matching gives zero-barrier linear mode connectivity between independently trained networks]]
 
@@ -97,7 +97,7 @@ A softer version of the same alignment relaxes the permutation to an optimal tra
 
 ![[Spectral re-basin lowers the loss barrier of asymmetric networks of different widths below matching and transport baselines]]
 
-The limits are the ones the sources state. The conjecture is open; the theorem is at random initialization, not after training, and its rate depends on the input dimension. The empirical successes are on image classification with multilayer perceptrons, VGG11 and ResNet models; [[ainsworth2023git]] lists failure modes that include models of insufficient width, models early in training, VGGs on MNIST, some optimizer and learning-rate combinations, and ConvNeXt architectures, which have few permutation symmetries because of their depthwise convolutions. On ImageNet the barrier is lowered but not removed. [[tatro2020optimizing]] aligns networks of the same architecture and improves a curve rather than producing a single averaged model. [[stoica2024zipit]] shows that permutation plus averaging is far below an ensemble when the tasks are disjoint, and that merging features within each model recovers much of the gap. And the counterexample of [[ainsworth2023git]] is read by its authors as showing that any success in interpolating between permuted networks follows from the bias of the optimization algorithms, not from the architectures, so the conjecture is a statement about the solutions the optimizer selects.
+The limits are the ones the sources state. The conjecture is open; the theorem is at random initialization, not after training, and its rate depends on the input dimension. The empirical successes are on image classification with multilayer perceptrons, VGG11 and ResNet models; [[ainsworth2023git]] lists failure modes that include models of insufficient width, models early in training, VGGs on MNIST, some optimizer and learning-rate combinations, and the ConvNeXt architectures of [[ConvNeXt-L]], which have few permutation symmetries because of their depthwise convolutions. On ImageNet the barrier is lowered but not removed. [[tatro2020optimizing]] aligns networks of the same architecture and improves a curve rather than producing a single averaged model. [[stoica2024zipit]] shows that permutation plus averaging is far below an ensemble when the tasks are disjoint, and that merging features within each model recovers much of the gap. And the counterexample of [[ainsworth2023git]] is read by its authors as showing that any success in interpolating between permuted networks follows from the bias of the optimization algorithms, not from the architectures, so the conjecture is a statement about the solutions the optimizer selects.
 
 The permutation search is itself a limit. Activation matching is a linear assignment problem and is fast; weight matching is NP-hard in general and is solved by coordinate descent over the layers. Neither method certifies that the permutation it finds is the best one, and a failure to find a good permutation is not evidence that none exists.
 
