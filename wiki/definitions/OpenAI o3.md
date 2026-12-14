@@ -3,6 +3,7 @@ type: definition
 kind: object
 family: trained-model
 summary: "OpenAI's reasoning model of April 2025, which takes text and images, uses tools inside its chain of thought, and is described in a system card."
+aliases: [o3]
 axis: architecture
 source: "[[OpenAI o3 System Card]]"
 locator: "Sections 1 and 2"
