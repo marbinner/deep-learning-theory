@@ -857,6 +857,23 @@ a.author:hover { color: var(--link); }
 .cite-page p { margin: 0.5rem 0 0; overflow-wrap: anywhere; line-height: 1.5; }
 .cite-page .cite-words { color: var(--muted); }
 .bibtex pre { margin: 0.5rem 0 0; padding: 0.6rem 0.8rem; overflow-x: auto; border: 1px solid var(--border-soft); background: var(--surface); font-family: var(--mono); font-size: 0.8rem; line-height: 1.45; }
+.parts-filter { margin: 0.85rem 0; padding: 0.75rem 1rem; border: 1px solid var(--border); background: var(--surface); font-size: 0.9rem; }
+.parts-filter label, #parts-count { font-weight: 600; }
+.parts-controls, .parts-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.parts-controls { margin-top: 0.35rem; }
+.parts-choices:not(:empty) { margin: 0.75rem 0; }
+.parts-filter select, .parts-filter button { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
+.parts-filter select { flex: 1; min-width: 0; }
+@media (max-width: 32rem) {
+  .parts-filter select { flex-basis: 100%; font-size: 1rem; }
+  .parts-controls button { flex: 1; }
+}
+.parts-filter #parts-apply:enabled { color: var(--bg); border-color: var(--link); background: var(--link); }
+.parts-filter button:disabled { color: var(--muted); cursor: default; }
+.parts-filter button:enabled:hover, .parts-filter :focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.parts-choices button { color: var(--link); border-color: currentColor; text-align: left; overflow-wrap: anywhere; }
+.parts-filter .known-words, .parts-filter .parts-statements { margin-bottom: 0; }
+.part-numbers a.part-match { background: var(--mark); color: var(--warn); font-weight: 700; text-decoration: underline; }
 .parts-of-topic tbody th { min-width: 6.5rem; white-space: nowrap; }
 .parts-of-topic td.part-entry { min-width: 12rem; }
 .parts-of-topic td.part-numbers { min-width: 4.5rem; font-variant-numeric: tabular-nums; }

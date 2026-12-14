@@ -268,6 +268,104 @@ const cards = (() => {
   apply();
 })();
 
+// On an article, intersect the statement numbers in the chosen rows. Keep the whole
+// table and its key intact so the reader can follow each match across the other parts.
+(() => {
+  const filter = document.getElementById("parts-filter");
+  if (!filter) return;
+  const toc = document.querySelector(".toc ol");
+  if (toc) {
+    const link = document.createElement("a");
+    link.href = "#parts";
+    link.textContent = "Under which conditions";
+    toc.appendChild(document.createElement("li")).appendChild(link);
+  }
+  const add = document.getElementById("parts-add");
+  const apply = document.getElementById("parts-apply");
+  const options = new Map(Array.from(add.querySelectorAll("optgroup option"), (option) => [option.value, option]));
+  const clear = document.getElementById("parts-clear");
+  const choices = document.getElementById("parts-choices");
+  const count = document.getElementById("parts-count");
+  const statements = Array.from(document.querySelector(".parts-statements").children);
+  const links = document.querySelectorAll(".parts-of-topic .part-numbers a");
+  const matches = document.createElement("ol");
+  matches.className = "parts-statements";
+  filter.appendChild(matches);
+
+  // Links use names, since the statement numbers can change with every new result.
+  const requested = new URLSearchParams(location.search).getAll("under");
+  const selected = new Set(requested.filter((key) => options.has(key)));
+  const update = (save) => {
+    // A joint condition can appear under two parts. Disable it in both groups.
+    add.value = "";
+    apply.disabled = true;
+    clear.disabled = !selected.size;
+    for (const option of add.options) option.disabled = selected.has(option.value);
+    choices.replaceChildren();
+    const rows = [];
+    for (const key of selected) {
+      const option = options.get(key);
+      rows.push(new Set(option.dataset.statements.split(" ")));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = option.textContent + " ×";
+      remove.setAttribute("aria-label", "Remove " + option.textContent);
+      remove.addEventListener("click", () => {
+        selected.delete(key);
+        update(true);
+        add.focus();
+      });
+      choices.appendChild(remove);
+    }
+    const found = new Set();
+    matches.replaceChildren();
+    if (selected.size) {
+      statements.forEach((statement, i) => {
+        const number = String(i + 1);
+        if (!rows.every((row) => row.has(number))) return;
+        found.add(number);
+        const item = statement.cloneNode(true);
+        item.value = i + 1;
+        item.querySelector("a").hash = "setting";
+        matches.appendChild(item);
+      });
+    }
+    for (const link of links) link.classList.toggle("part-match", found.has(link.textContent));
+    matches.hidden = !found.size;
+    count.textContent = "";
+    if (found.size) {
+      count.textContent = `Showing ${found.size} of ${statements.length} statements. Their numbers are highlighted below.`;
+    } else if (selected.size) {
+      count.textContent = "No statement on this page lists all these conditions. Try removing one.";
+    }
+    if (save) {
+      const url = new URL(location.href);
+      url.searchParams.delete("under");
+      for (const key of selected) url.searchParams.append("under", key);
+      url.hash = "parts";
+      history.replaceState(null, "", url);
+    } else if (requested.some((key) => !options.has(key))) {
+      count.textContent += " Some conditions in the link are no longer listed here.";
+    }
+  };
+  add.addEventListener("change", () => {
+    apply.disabled = !add.value;
+  });
+  apply.addEventListener("click", () => {
+    if (!add.value) return;
+    selected.add(add.value);
+    update(true);
+    add.focus();
+  });
+  clear.addEventListener("click", () => {
+    selected.clear();
+    update(true);
+    add.focus();
+  });
+  filter.hidden = false;
+  update(false);
+})();
+
 // Tables that sort by a column when its heading is pressed. A cell gives what it sorts by in
 // `data-sort`; a column whose heading says `data-type="number"` sorts as numbers, and a cell
 // with nothing to sort by goes last in either direction.
