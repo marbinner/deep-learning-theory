@@ -1,4 +1,4 @@
-//! Larger runs of the tetrahedron experiment. See the README for the CSV columns.
+//! Larger runs of the neuron growth experiments. See the README for the CSV columns.
 use dlt_experiments::neuron_growth::{self as growth, STEP, Unit};
 
 #[cfg(feature = "cuda")]
@@ -220,9 +220,61 @@ fn geometry(case: &str, begin: u64, end: u64, scale: f64, step: f64) {
     }
 }
 
+fn clouds(case: &str, name: &str, n: usize, begin: u64, end: u64, scale: f64, step: f64) {
+    use growth::clouds::{self, Activation, Sample};
+    let act = match name {
+        "tanh" => Activation::Tanh,
+        "cubic" => Activation::Cubic,
+        _ => panic!("expected tanh or cubic"),
+    };
+    assert!(begin <= end);
+    println!(
+        "case,activation,n,seed,scale,step,observed_first,first_time,observed_second,second_time,forecast_first,first_eta,fit,fit_eta,runner,runner_eta,reset,reset_eta,projection,projection_eta,first_cosine,second_cosine,loss_at_stop,retained,retained_eta,retained_cosine"
+    );
+    for seed in begin..=end {
+        let data = Sample::new(case, n, seed);
+        let start = clouds::start(seed);
+        let p = data.predict(&start, act, scale, step < 0.5);
+        let o = data.train(&start, act, scale, step);
+        print!("{case},{name},{n},{seed},{scale},{step}");
+        for event in [o.first, o.second, p.first, p.second, p.runner, p.reset, p.projection] {
+            if let Some(e) = event {
+                print!(",{},{}", e.neuron, e.time)
+            } else {
+                print!(",,")
+            }
+        }
+        for pair in [p.first.zip(o.first), p.second.zip(o.second)] {
+            print!(",");
+            if let Some((a, b)) = pair {
+                print!("{}", clouds::similarity(a, b, act, seed));
+            }
+        }
+        print!(",{}", o.loss);
+        if let Some(e) = p.retained {
+            print!(",{},{},", e.neuron, e.time);
+            if let Some(b) = o.second {
+                print!("{}", clouds::similarity(e, b, act, seed));
+            }
+            println!();
+        } else {
+            println!(",,,");
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, case, name, n, begin, end, scale, step] if cmd == "clouds" => clouds(
+            case,
+            name,
+            n.parse().unwrap(),
+            begin.parse().unwrap(),
+            end.parse().unwrap(),
+            scale.parse().unwrap(),
+            step.parse().unwrap(),
+        ),
         [cmd, case, begin, end, scale, step] if cmd == "geometry" => geometry(
             case,
             begin.parse().unwrap(),
@@ -272,7 +324,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP"
+                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
             );
             std::process::exit(2);
         }
