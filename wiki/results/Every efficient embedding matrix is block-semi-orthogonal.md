@@ -17,6 +17,16 @@ $$E = QGP,$$
 
 where $Q$ is an $m \times m$ orthogonal matrix, $P$ is an $N \times N$ permutation matrix, and $G$ is block diagonal with blocks that are positive scalar multiples of matrices whose rows are orthonormal. Conversely, every matrix of this form is efficient.
 
+```quote
+In other words: a sufficient condition for efficiency is that $W$ is a $D\times N$ matrix of the form $QBP$, where
+
+$Q$ is a $D\times D$ orthogonal matrix, [...] $P$ is an $N\times N$ permutation matrix, and [...] $B$ is a $D\times N$ block-diagonal matrix whose (rectangular) blocks are of the form $R_{k}\sqrt{\gamma_{k}}$, where $\gamma_{k}$ is a positive scalar and $R_{k}$ is a semiorthogonal matrix.
+[...]
+#### Theorem 2
+
+This is also a necessary condition; all efficient matrices are of this form.
+```
+
 > [!notation]
 > - $Q$ — an orthogonal matrix that rotates the embedding space.
 > - $P$ — a permutation matrix that reorders the features.

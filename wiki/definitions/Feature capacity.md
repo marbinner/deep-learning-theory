@@ -13,6 +13,15 @@ $$C_i = \frac{(E_{\cdot,i} \cdot E_{\cdot,i})^2}{\sum_{j=1}^{N} (E_{\cdot,i} \cd
 
 and $C_i = 0$ when $E_{\cdot,i} = 0$. The total capacity is the sum of the capacities of all features.
 
+```quote
+Let $W_{\cdot,i}\in\mathbb{R}^{d}$ be the embedding vector for feature $i$. The capacity allocated to feature i is
+
+$\displaystyle C_{i}=\frac{(W_{\cdot,i}\cdot W_{\cdot,i})^{2}}{\sum_{j}(W_{\cdot,i}\cdot W_{\cdot,j})^{2}}$
+
+[(3)]
+[...] By this definition, $C_{i}$ is bounded between 0 and 1. In the case $W_{\cdot,i}=0$, where this expression is undefined, we set $C_{i}=0$.
+```
+
 > [!notation]
 > - $C_i$ — the capacity of feature $i$: the fraction of an embedding dimension it occupies.
 
