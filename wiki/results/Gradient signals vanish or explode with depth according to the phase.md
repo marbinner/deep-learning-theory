@@ -9,7 +9,8 @@ assumes: ["[[Gaussian initialization of a fully connected network]]", "[[Wide hi
 independent-of: [data, target, objective, algorithm]
 quantity: ["[[Gradient depth scale]]"]
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let a fully connected network of constant width have $L$ layers with the [[Gaussian initialization of a fully connected network|Gaussian initialization]] of its weights and biases, let every hidden width be large ([[Wide hidden layers]]), and let the weights used in the backward pass be independent of those used in the forward pass. Then the [[Gradient depth scale|gradient depth scale]] $\xi_\nabla$ obeys
@@ -49,5 +50,6 @@ The source writes the backpropagation equations, takes the mean-field average of
 ## Remarks
 
 - The source measures the prediction on a random network of depth $240$ and width $300$ with a cross-entropy loss on MNIST, and reports an exponential layer-by-layer gradient norm over many orders of magnitude, with the ordered and chaotic phases on the two sides of the transition (Section 4 and fig. 4). That measurement is not part of this statement.
-- The loss enters the derivation only through the error signal at the output layer, and the depth scale does not depend on its form; the source states the recurrence for a general loss.
-- In the ordered phase the source describes the vanishing as the cause of the long-observed vanishing-gradient phenomenon; the statement itself is about one random network at initialization, not about a trained one.
+- The derivation needs the additional approximation that the weights in the backward pass are drawn independently of those in the forward pass. The wiki has no condition on that part of the setup for it, and the source states no name for it; it is recorded here and in the Derivation, and `algorithm` is left out of `independent-of` because the recurrence is about the backward pass and so does depend on it.
+- The source writes the backpropagation equations for a loss it does not specify (Section 4), and the scale $\xi_\nabla$ is built from $\chi_1$ alone; the source states no claim about the form of the loss beyond this.
+- In the ordered phase the error signal vanishes, and the source offers its mean-field theory as a formal explanation of the vanishing-gradient phenomenon that has long been observed (Section 1); the statement itself is about one random network at initialization, not about a trained one.

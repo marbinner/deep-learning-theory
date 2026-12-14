@@ -5,15 +5,16 @@ rigor: heuristic
 provenance: published
 source: "[[schoenholz2017deep]]"
 locator: "Section 2, eq. (3) and Section 3, eqs. (6) and (7)"
-assumes: ["[[Gaussian initialization of a fully connected network]]", "[[Wide hidden layers]]"]
+assumes: ["[[Gaussian initialization of a fully connected network]]", "[[Wide hidden layers]]", "[[Bounded activation]]", "[[Asymptotic depth]]"]
 independent-of: [data, target, objective, algorithm]
 quantity: ["[[Squared length of a layer at initialization]]"]
 uses: ["[[Correlation of two inputs after l layers]]"]
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let a fully connected network have $L$ layers with the [[Gaussian initialization of a fully connected network|Gaussian initialization]] of its weights and biases, and let every hidden width be large ([[Wide hidden layers]]). Let $\varphi$ be bounded. Then the length map has a fixed point $q^\star$, and if $q^{(l)}$ is close to it, the distance $\varepsilon^{(l)} = q^{(l)} - q^\star$ from it obeys
+Let a fully connected network have $L$ layers with the [[Gaussian initialization of a fully connected network|Gaussian initialization]] of its weights and biases, let every hidden width be large ([[Wide hidden layers]]), and let the activation be bounded ([[bounded activation]]). Then the length map has a fixed point $q^\star$, and if $q^{(l)}$ is close to it and the depth is large enough for the exponential rate to have set in ([[Asymptotic depth]]), the distance $\varepsilon^{(l)} = q^{(l)} - q^\star$ from it obeys
 
 $$q^{(l)} = q^\star + \varepsilon^{(l)}, \qquad \varepsilon^{(l+1)} = \Bigl(\chi_1 + \sigma_w^2\, \mathbb{E}_\zeta\bigl[\varphi''(\sqrt{q^\star}\zeta)\, \varphi(\sqrt{q^\star}\zeta)\bigr]\Bigr) \varepsilon^{(l)} + O\bigl((\varepsilon^{(l)})^2\bigr) .$$
 
