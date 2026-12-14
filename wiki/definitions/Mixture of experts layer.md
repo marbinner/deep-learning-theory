@@ -12,7 +12,7 @@ A layer is **routed** $E$ ways when the layer keeps $E$ versions of its paramete
 
 $$h(x) = e_{\rho(x)}(x),$$
 
-and, when the router selects several experts at once, the sum of their outputs weighted by their router scores. A network is a mixture of experts, or a routed network, when some of its layers are routed and the rest is shared: the parameters of the shared part and of one expert are the parameters that process one token, and the others are held for the inputs that the other experts receive.
+and, when the router selects several experts at once, the sum of their outputs (the weighting form of Section 3.1 multiplies each by its router score). A network is a mixture of experts, or a routed network, when some of its layers are routed and the rest is shared: the parameters of the shared part and of one expert are the parameters that process one token, and the others are held for the inputs that the other experts receive.
 
 > [!notation]
 > - $E$ — the number of experts.
@@ -30,4 +30,4 @@ The core idea of a routed layer is that multiple versions of the parameters are 
 - The source writes the computation of expert $i$ as `f_i` and the router's parameters as `\varphi`; this note writes the expert $e_i$ and leaves the router's parameters unnamed, because $f$ is the model's function and $\varphi$ its activation in this wiki.
 - The total number of parameters of a routed network is the number of active parameters plus the parameters of the experts that a token does not reach, so it grows with $E$ while the compute needed for one token does not. That separation is what the scaling laws of this page are about.
 - The source routes every other feed-forward layer of a decoder-only Transformer, with the same number of experts in every routed layer. A layer may instead send a token to several experts and add their weighted outputs; the scaling laws on this page are for the case in which each token reaches one expert, or a number of experts fixed as the model grows.
-- The routing rule is a condition of its own, and the papers on this page use different ones: [[Switch routing]] in the Switch Transformer, and [[Expert choice routing]] in [[krajewski2024scaling]].
+- The routing rule is a condition of its own, and the papers on this page use different ones: [[Switch routing]] in the [[Switch Transformer]], and [[Expert choice routing]] of [[zhou2022mixture|Zhou et al. 2022]] in [[krajewski2024scaling]].
