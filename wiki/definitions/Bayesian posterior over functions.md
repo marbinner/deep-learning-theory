@@ -4,7 +4,8 @@ kind: object
 summary: The distribution over functions that Bayes' rule gives from a prior over functions and the requirement that a function fits the training sample exactly.
 source: "[[mingard2021sgd]]"
 locator: "Section 2.2, Eq. (2)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $S$ be a training sample and let $V$ be a prior over functions, such as the [[Volume of a function in parameter space|volume]] that random parameters induce. The **Bayesian posterior over functions** assigns to each function $f$ that fits every example of $S$ the probability

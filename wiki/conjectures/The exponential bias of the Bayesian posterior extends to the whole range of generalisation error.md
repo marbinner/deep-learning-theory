@@ -8,7 +8,8 @@ locator: "Section 4.1"
 assumes: ["[[MNIST]]", "[[Cross-entropy loss]]", "[[SGD stopped at zero training error]]", "[[Truncated Gaussian initialization]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[SGD as a Bayesian sampler]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The probability that [[Stochastic gradient descent (definition)|SGD]] finds a function follows the same exponential decrease with generalisation error as the [[Bayesian posterior over functions]], over the whole range of error and not only over the functions of low error that the experiments can sample: the mean log probability that the optimiser finds a function of a given error falls nearly linearly with the error, as the mean log posterior probability does.

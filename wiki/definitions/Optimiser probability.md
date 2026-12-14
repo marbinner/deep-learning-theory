@@ -4,7 +4,8 @@ kind: quantity
 summary: The probability, over the initialization, that an optimiser run on a training sample returns parameters that compute a given function.
 source: "[[mingard2021sgd]]"
 locator: "Section 2.3, Eq. (3)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let an optimiser start from parameters drawn from an initialization distribution, run on the training sample $S$ until a stopping rule is met, and return the parameters it reaches. The **optimiser probability** of a function $f$ is the probability, over the initialization, that the returned parameters compute $f$ under the [[Parameter-function map|parameter-function map]]:

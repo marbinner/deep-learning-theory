@@ -5,14 +5,15 @@ summary: The map from a model's parameters to the function that the model comput
 axis: architecture
 source: "[[mingard2021sgd]]"
 locator: "Section 2, Definition 2.1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Consider a model with parameters $\theta \in \mathbb{R}^{p}$ whose functions map the input space $\mathcal{X}$ to the output space $\mathcal{Y}$, and let $\mathcal{F} \subseteq \mathcal{Y}^{\mathcal{X}}$ be the set of functions that the model can compute. The **parameter-function map** is
 
 $$\mathcal{M} : \mathbb{R}^{p} \to \mathcal{F}, \qquad \theta \mapsto f(\cdot; \theta),$$
 
-the map that sends a parameter vector to the function the model computes with it. Two parameter vectors that compute the same function on the inputs of interest are one point of $\mathcal{F}$ for the purpose of this map, so the map is many-to-one whenever the model is overparameterized.
+the map that sends a parameter vector to the function the model computes with it. Two parameter vectors that compute the same function on the inputs of interest are one point of $\mathcal{F}$ for the purpose of this map.
 
 ```quote
 Consider a parameterised supervised model, and let the input space be $\mathcal{X}$ and the output space be $\mathcal{Y}$. The space of functions the model can express is a set $\mathcal{F}\subseteq\mathcal{Y}^{\mathcal{X}}$. If the model has some number of parameters, taking values within a set $\Theta\subseteq\mathbb{R}^{p}$, then the parameter-function map $\mathcal{M}$ is defined by [...] where $f_{\theta}$ is the function corresponding to parameters $\theta\in\Theta$.
