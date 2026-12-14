@@ -9,7 +9,7 @@ about: ["[[Grokking]]"]
 review: draft
 ---
 
-Two regression experiments with weight decay show the two-phase pattern of [[Gradient flow with small weight decay has two timescales]].
+Two regression experiments with weight decay show the grokking pattern that [[Gradient flow with small weight decay has two timescales]] explains, the second outside the theorem's hypotheses.
 
 - **Low-rank matrix completion.** With a rank-three ground-truth matrix of size $20 \times 20$, 50% of the entries observed, factors $U, V \in \mathbb{R}^{20 \times 10}$ initialized with independent standard Gaussian entries, gradient descent with weight decay $10^{-3}$ and step size $10^{-2}$, the training loss falls to near zero early while the test loss stays high. Later the test loss falls to near zero while the squared Frobenius norms of $U$ and of $V$ fall. All but three singular values of $UV^\top$ decay to zero, and the remaining three approach the singular values of the ground truth.
 - **Two-layer ReLU network.** With 100 hidden units of the form $\sum_j u_j \operatorname{ReLU}(v_j x + \gamma_j)$, a teacher that is a sum of three ReLUs, ten training points in $[-2, 2]$, squared loss, gradient descent with weight decay $10^{-3}$ for $10^6$ iterations, and initial weights of variance four, the training loss falls to near zero early while the test loss stays high. Later the test loss falls as the parameter norm falls, and the fitted function becomes smoother.

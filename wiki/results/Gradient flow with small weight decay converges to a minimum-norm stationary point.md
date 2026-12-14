@@ -1,6 +1,6 @@
 ---
 type: result
-summary: As the weight decay vanishes, the endpoint of gradient flow approaches the stationary point whose norm is smallest, and a strict local minimum of the norm on the stationary manifold is the limit.
+summary: As the weight decay vanishes, the endpoint of gradient flow approaches a KKT point of the minimum-norm problem on the stationary manifold, and a strict local minimum of the norm on that manifold is the limit.
 rigor: proved
 kind: proposition
 provenance: published
@@ -16,6 +16,15 @@ Let $\mathcal{L}$ satisfy [[Smooth loss with a bounded unregularised gradient fl
 $$\min_{\theta \in \mathcal{M}} \lVert\theta\rVert^2.$$
 If in addition the slow flow of [[Gradient flow with small weight decay has two timescales]] converges to a strict local minimum $\theta^\star$ of this problem, then
 $$\lim_{\lambda \to 0} \lim_{t \to \infty} \theta^\lambda(t) = \theta^\star.$$
+
+```quote
+By monotonicity of its norm, $\tilde{w}^{\circ}$ is obviously bounded over time. Typical optimisation results then guarantee that the limit set of $\tilde{w}^{\circ}(t)$ as $t\to\infty$ is contained in the set of critical points of the squared Euclidean norm on the manifold $\mathcal{M}$, given by the KKT points of the following constrained problem:
+$$\min_{w\in\mathcal{M}}\|w\|_{2}^{2}.$$
+[...]
+If Assumptions 1 and 2 hold, then for any sequence $(\lambda_{k})_{k\in\mathbb{N}}$ such that $\lambda_{k}\underset{k\to\infty}{\rightarrow}0$, the limit points of $(\lim_{t\to\infty}w^{\lambda_{k}}(t))_{k\in\mathbb{N}}$ are included in the KKT points of Equation 7.
+[...]
+Let Assumptions 1 and 2 hold and, assume additionally that $w^{\circ}(t)$ converges towards a strict local minimum $w^{\star}$ of the constrained problem (7). Then $\lim_{\lambda\to 0}\lim_{t\to\infty}w^{\lambda}(t)=w^{\star}$.
+```
 
 ## Proof
 
