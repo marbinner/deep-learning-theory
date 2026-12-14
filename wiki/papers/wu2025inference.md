@@ -3,7 +3,7 @@ type: paper
 title: "Inference Scaling Laws: An Empirical Analysis of Compute-Optimal Inference for Problem-Solving with Language Models"
 authors: [Yangzhen Wu, Zhiqing Sun, Shanda Li, Sean Welleck, Yiming Yang]
 year: 2024
-venue: arXiv preprint
+venue: "The Thirteenth International Conference on Learning Representations (ICLR 2025), Poster; the arXiv version cited here is the 2024 preprint, titled as above; the published title is \"Inference Scaling Laws: An Empirical Analysis of Compute-Optimal Inference for LLM Problem-Solving\""
 arxiv: "2408.00724"
 summary: "Compares model sizes and inference strategies under a fixed inference-compute budget on mathematics problems, proves that voting saturates, and proposes a tree search that is Pareto-optimal in the experiments."
 review: draft
