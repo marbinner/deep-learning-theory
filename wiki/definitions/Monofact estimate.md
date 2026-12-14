@@ -4,7 +4,8 @@ kind: quantity
 summary: The fraction of the training documents whose factoid appears exactly once in the training data.
 source: "[[kalai2024calibrated]]"
 locator: "Eq. (5), and Section 1 for the construction"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the training data be $n$ documents, each carrying at most one [[Hallucination|factoid]], and leave out the empty factoid. The **monofact estimate** is the fraction of the training documents whose factoid appears exactly once in the training data:

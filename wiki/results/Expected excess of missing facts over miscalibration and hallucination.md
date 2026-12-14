@@ -19,7 +19,8 @@ about:
   - "[[Hallucination and calibration]]"
 models: []
 architectures: []
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $\nu$ be any distribution over fact distributions $\rho$ of [[Semantic calibration of a language model]], let $V \subseteq F \subseteq \mathcal{Z}$ be any sets of observed and true [[Hallucination|factoids]], let $q$ be any generated fact distribution, and let $\Pi$ be any partition of the factoids. Write $U = \mathcal{Z} \setminus V$ for the unobserved factoids. Then
@@ -47,6 +48,6 @@ In the source, Section 6 proves the inequality from Lemma 2, which bounds the ex
 
 ## Remarks
 
-- The theorem assumes nothing about how $q$ was produced and nothing about the world beyond the posterior $\nu$, except that the observed factoids are facts, $V \subseteq F$: the data are restricted only by that, and the target, the architecture, the initialization, the objective, the algorithm and the regime are unrestricted.
+- The theorem assumes nothing about how $q$ was produced and about which partition is used, and the only condition on the world is that the observed factoids are facts, $V \subseteq F$: the data are restricted only by that, and the target, the architecture, the initialization, the objective, the algorithm and the regime are unrestricted.
 - The corollaries of the page apply Markov's inequality to the non-negative quantity in the expectation and the Good-Turing bound of the source's Appendix A to replace the missing facts rate by the monofact estimate. The two terms on the right are what the regularity assumptions of [[Regular factoid world]] make small: the first is the expected fraction of the unobserved factoids that are facts, $\mathbb{E}[|F \cap U|]/|U|$, and the second is bounded by $|F|/|U|$, the ratio of facts to unobserved factoids.
 - The source notes that the inequality holds for any partition $\Pi$, which is why it covers the adaptive bins of [[Miscalibration of a generative model]] and the fixed-width bins of its Appendix B.3.

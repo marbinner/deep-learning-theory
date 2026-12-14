@@ -4,7 +4,8 @@ kind: quantity
 summary: The total variation distance between a generated fact distribution and the coarsening of the fact distribution over bins of roughly equal generated mass.
 source: "[[kalai2024calibrated]]"
 locator: "Definition 2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $J \ge 1$ be a number of bins. The **miscalibration** of a generated fact distribution $q$ with respect to the fact distribution $\rho$, at $J$ bins, is the total variation distance between $q$ and the coarsening of $\rho$ over the partition $\Pi_J$ of the factoids into $J$ bins of roughly equal mass under $q$, where $\rho$, $q$ and $\Pi$ are those of [[Semantic calibration of a language model]]:

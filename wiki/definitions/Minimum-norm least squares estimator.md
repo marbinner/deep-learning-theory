@@ -16,6 +16,10 @@ $$\hat\beta = \arg\min \left\{ \lVert \theta \rVert : \theta \text{ minimizes } 
 
 where $(X^\top X)^{+}$ is the pseudoinverse of $X^\top X$.
 
+```quote
+We consider the minimum $\ell_{2}$ norm (min-norm) least squares regression estimator, of $y$ on $X$, defined by [...] This can be equivalently written as $\hat{\beta}=(X^{T}X)^{+}X^{T}y$, where $(X^{T}X)^{+}$ is the pseudoinverse of $X^{T}X$. [...] When $X$ has full column rank the min-norm least squares estimator reduces to $\hat{\beta}=(X^{T}X)^{-1}X^{T}y$, the usual least squares estimator. When $X$ has rank $n$, importantly, this estimator interpolates the training data: $y_{i}=x_{i}^{T}\hat{\beta}$, for $i=1,\ldots,n$.
+```
+
 > [!notation]
 > - $\hat\beta$ — the minimum-norm least squares estimator.
 

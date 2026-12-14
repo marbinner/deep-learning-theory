@@ -1202,6 +1202,23 @@ fn the_site_says_where_each_statement_holds_part_by_part() {
     // list under the table and the observation the second.
     let page = site.page("wiki/article/index.html");
     let table = part(&page, "id=\"parts\"", "</section>");
+    // The selector is a progressive enhancement. Its options carry the same numbers
+    // as the table, even for inherited assumptions and planned architectures.
+    let filter = part(table, "id=\"parts-filter\" hidden", "</select>");
+    assert!(filter.contains("<optgroup label=\"Data\">"), "{filter}");
+    for (key, number) in [
+        ("gaussian-inputs", 1),
+        ("isotropic-inputs", 2),
+        ("small-steps", 1),
+        ("deep-nets", 2),
+    ] {
+        assert!(
+            filter.contains(&format!("value=\"{key}\" data-statements=\"{number}\"")),
+            "{filter}"
+        );
+    }
+    assert_eq!(filter.matches("data-statements=").count(), 4, "{filter}");
+    assert!(!filter.contains("Initialization") && !filter.contains("Regime"), "{filter}");
     let list = part(table, "<ol", "</ol>");
     assert!(
         list.find(">Main theorem</a>").unwrap() < list.find(">An observation</a>").unwrap(),
@@ -1346,8 +1363,10 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
     );
     site.write(
         "results/No peak.md",
-        &(RESULT.replace("review:", "assumes: [\"[[Tuned penalty]]\"]\nexcludes: [\"[[Peak]]\"]\nreview:")
-            + "With the [[tuned penalty]] the [[risk]] has no peak.\n"),
+        &(RESULT.replace(
+            "review:",
+            "assumes: [\"[[Tuned penalty]]\", \"[[Gaussian inputs]]\"]\nexcludes: [\"[[Peak]]\"]\nreview:",
+        ) + "With the [[tuned penalty]] the [[risk]] has no peak.\n"),
     );
     site.build("out", None);
 
@@ -1356,6 +1375,10 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
     // the second apart.
     let page = site.page("wiki/peak/index.html");
     let table = part(&page, "id=\"parts\"", "</section>");
+    // A condition can lead both to a proof of a peak and to one that excludes it.
+    let filter = part(table, "id=\"parts-filter\"", "</select>");
+    assert!(filter.contains("value=\"gaussian-inputs\" data-statements=\"1 2\""), "{filter}");
+    assert!(filter.contains("value=\"tuned-penalty\" data-statements=\"2\""), "{filter}");
     let rows: Vec<&str> = part(table, "<tbody>", "</tbody>").split("<tr").skip(1).collect();
     let row = |name: &str| -> &str {
         rows.iter()
@@ -1363,7 +1386,7 @@ fn an_article_says_which_statements_show_its_subject_and_which_exclude_it() {
             .unwrap_or_else(|| panic!("no row {name}: {table}"))
     };
     assert!(
-        row("Gaussian inputs").contains(">1</a>") && !row("Gaussian inputs").contains("not: "),
+        row("Gaussian inputs").contains(">1</a>") && row("Gaussian inputs").contains("not: ") && row("Gaussian inputs").contains(">2</a>"),
         "{}",
         row("Gaussian inputs")
     );

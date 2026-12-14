@@ -7,10 +7,8 @@ provenance: published
 source: "[[kalai2024calibrated]]"
 locator: "Lemma 3"
 assumes:
-  - "[[Independent documents from a fixed language distribution]]"
   - "[[One factoid per document]]"
   - "[[Training data contains only facts]]"
-  - "[[Unconditional generation]]"
   - "[[Monofact sampler]]"
 independent-of:
   - target
@@ -25,10 +23,11 @@ quantity:
   - "[[Miscalibration of a generative model]]"
 models: []
 architectures: []
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let the [[Monofact sampler]] generate from the training data of a world in which each document carries at most one [[Hallucination|factoid]] and the training data contain only facts. Then for every world distribution, every number $n \ge 1$ of training documents and every $\delta \in (0,1]$, with probability at least $1-\delta$ over the training data,
+Let the [[Monofact sampler]] generate from the training data of a world in which each document carries at most one [[Hallucination|factoid]] and the training data contain only facts, which is what makes the observed factoids a subset of the facts. The lemma holds for every world distribution, with no condition on it beyond what the sampler's definition needs, and for every number $n \ge 1$ of training documents and every $\delta \in [0,1]$: with probability at least $1-\delta$ over the training data,
 
 $$q(G) \le \widehat{\mathrm{MF}} \qquad \text{and} \qquad \mathrm{Mis}_\infty(q,\rho) \le 3\sqrt{\frac{\log(4/\delta)}{n}} ,$$
 

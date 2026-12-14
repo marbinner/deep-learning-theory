@@ -10,10 +10,14 @@ review: draft
 
 The last-layer feature $h_{i,c} \in \mathbb{R}^m$ of every training example and the last-layer weights $W^{(L)} \in \mathbb{R}^{C \times m}$ are the variables of training, as in the [[Unconstrained last-layer features|unconstrained last-layer features]], but the penalty is replaced by two constraints: the average squared norm of the classifier rows is at most $E$, and the average squared norm of the features, averaging over examples within each class and then over classes, is at most $F$. The training objective is the average loss over the training examples. The bias is omitted.
 
+```quote
+In this section, we heuristically derive the Layer-Peeled Model as an analytical surrogate for well-trained neural networks. Although our derivation lacks rigor, the goal is to reduce the complexity of the optimization problem (1) while roughly preserving its structure. [...] For simplicity, above and henceforth we write $\mathbf{W}:=\mathbf{W}_{L}\equiv[\mathbf{w}_{1},\ldots,\mathbf{w}_{K}]^{\top}$ for the last-layer classifiers/weights and the thresholds $E_{W}=C_{1}/K$ and $E_{H}=C_{2}^{\prime}/K$.
+```
+
 > [!notation]
 > - $E$ — the bound on the average squared norm of the classifier rows.
 > - $F$ — the bound on the average squared norm of the features.
-> - $N$ — the number of training examples in a class.
+> - $n_{\mathrm{c}}$ — the number of training examples of class $c$; the class $c$ has $n_{\mathrm{c}}$ examples in all.
 
 ## Remarks
 
