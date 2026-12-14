@@ -14,6 +14,7 @@ The articles below explain what is known and what would settle each problem. The
 - [[Implicit bias beyond homogeneous models]] — Among solutions that fit the data, which does gradient descent favor in networks with normalization, skip connections or attention?
 - [[Mechanism of the edge of stability]] — Why does full-batch gradient descent drive the sharpness of the loss toward $2/\eta$ and keep it near that threshold?
 - [[Why adaptive methods beat SGD on transformers]] — Why does Adam's advantage persist in full-batch training yet shrink at small batch sizes?
+- [[Predicting the learned function from early training]] — Which measurements at initialization determine the predictions a network will make on unseen inputs after fitting the training data?
 - [[Non-vacuous generalization bounds at scale]] — Can we certify from the training sample that a large network beats chance on new data without modifying the trained network?
 - [[Why diffusion models generalize]] — When does a diffusion model learn a score that leads to new samples even though minimizing the empirical loss favors memorization?
 - [[Predicting scaling exponents from data]] — Can we predict how fast test loss will fall with model size from properties of the data measured before training?
