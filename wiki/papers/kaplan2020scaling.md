@@ -22,4 +22,4 @@ review: draft
 - The paper offers no theory for the exponents. Its Appendix C says that "at present we do not have a solid theoretical understanding for any of our proposed scaling laws", and that the scaling with dataset size at very large model size "remains mysterious".
 - The numerical scales `N_c`, `D_c` and `C_c` depend on the tokenizer and vocabulary and "do not have a fundamental meaning" (Section 1.2).
 - The fits are poor for the smallest datasets, where an epoch is 40 parameter updates, and the authors did not tune regularization or data augmentation (Appendix C).
-- All models were trained with one learning-rate schedule and a fixed number of tokens; [[hoffmann2022training]] argue that this makes the intermediate losses overestimates and contributes to the conclusion that model size should grow much faster than data.
+- All runs used one learning-rate schedule and a fixed number of steps, $2.5\times 10^5$; [[hoffmann2022training]] read this as a fixed number of training tokens, and argue that it makes the intermediate losses overestimates and contributes to the conclusion that model size should grow faster than training data size.

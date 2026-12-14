@@ -4,7 +4,7 @@ summary: The joint dependence of the loss on model size and dataset size is fitt
 rigor: empirical
 provenance: published
 source: "[[kaplan2020scaling]]"
-locator: "Eqs. (1.5), (4.3) and (4.4)"
+locator: "Eqs. (1.5), (4.2), (4.3) and (4.4)"
 uses: ["[[Power-law scaling of the loss with parameters, data and compute]]"]
 about: ["[[Neural scaling laws]]"]
 review: draft
@@ -16,7 +16,23 @@ $$R(p,n) = \left[\left(\frac{u}{p}\right)^{\alpha_p/\alpha_n} + \frac{v}{n}\righ
 
 for constants $u > 0$ and $v > 0$ that depend on the tokenizer.
 
-with the exponents of [[Power-law scaling of the loss with parameters, data and compute]]. Two consequences are stated by the paper. First, the excess loss from overfitting, $R(p,n)/R(p,\infty) - 1$, depends on $p$ and $n$ mainly through the combination $p^{\alpha_p/\alpha_n}/n$, so that every eightfold increase in model size needs about fivefold more data to avoid a penalty. Second, to keep the loss within the run-to-run variation of about $0.02$ of its converged value, the dataset size must satisfy $n \gtrsim (5 \times 10^3)\, p^{0.74}$.
+with the exponents of the joint fit (Table 2), $\alpha_p = 0.076$ and $\alpha_n = 0.103$. Two consequences are stated by the paper. First, the excess loss from overfitting, $R(p,n)/R(p,\infty) - 1$, depends on $p$ and $n$ mainly through the combination $p^{\alpha_p/\alpha_n}/n$, so that every eightfold increase in model size needs about fivefold more data to avoid a penalty. Second, to train to within the run-to-run variation of about $0.02$ of the converged loss while avoiding overfitting, the dataset size must satisfy $n \gtrsim (5 \times 10^3)\, p^{0.74}$ (Eq. (4.4), which bounds the excess loss $R(p,n)/R(p,\infty) - 1$).
+
+```quote
+Performance improves predictably as long as we scale up $N$ and $D$ in tandem, but enters a regime of diminishing returns if either $N$ or $D$ is held fixed while the other increases. The performance penalty depends predictably on the ratio $N^{0.74}/D$, meaning that every time we increase the model size 8x, we only need to increase the data by roughly 5x to avoid a penalty. [...] Equation (1.1) and (1.2) together suggest that as we increase the model size, we should increase the dataset size sublinearly according to $D\propto N^{\frac{\alpha_{N}}{\alpha_{D}}}\sim N^{0.74}$. In fact, we find that there is a single equation combining (1.1) and (1.2) that governs the simultaneous dependence on $N$ and $D$ and governs the degree of overfitting:
+
+$$L(N,D)=\left[\left(\frac{N_{c}}{N}\right)^{\frac{\alpha_{N}}{\alpha_{D}}}+\frac{D_{c}}{D}\right]^{\alpha_{D}}$$ (1.5)
+
+[...] To chart the borderlands of the infinite data limit, we can directly study the extent of overfitting. [...] and studying it as a function of $N,D$. In fact, we see empirically that $\delta L$ depends only a specific combination of $N$ and $D$, as shown in Figure 16. This follows from the scaling law of Equation (1.5), which implies
+
+$$\delta L\approx\left(1+\left(\frac{N}{N_{c}}\right)^{\frac{\alpha_{N}}{\alpha_{D}}}\frac{D_{c}}{D}\right)^{\alpha_{D}}-1$$ (4.3)
+
+Note that at large $D$ this formula also has a series expansion in powers of $1/D$.
+
+We estimate that the variation in the loss with different random seeds is roughly $0.02$, which means that to avoid overfitting when training to within that threshold of convergence we require
+
+$$D\gtrsim(5\times 10^{3})\,N^{0.74}$$ (4.4)
+```
 
 > [!notation]
 > - $u$ — the parameter scale of the joint law, in parameters.

@@ -14,7 +14,10 @@ For a fixed training compute budget $C$, the model size $p$ and the number of tr
 
 $$p \propto C^{0.50}, \qquad n \propto C^{0.50},$$
 
-that is, in approximately equal proportion. The three estimation methods give exponents $(0.50, 0.50)$ from the minimum over training curves, $(0.49, 0.51)$ from IsoFLOP profiles, and $(0.46, 0.54)$ from a parametric fit of the loss. The paper reads the result as saying that current large language models were oversized for their compute budgets, and checks it by training a 70-billion-parameter model on 1.4 trillion tokens, which outperforms a 280-billion-parameter model trained at the same compute.
+that is, in approximately equal proportion. The three estimation methods give exponents $(0.50, 0.50)$ from the minimum over training curves, $(0.49, 0.51)$ from IsoFLOP profiles, and $(0.46, 0.54)$ from a parametric fit of the loss. The paper reads the result as saying that current large language models were oversized for their compute budgets, and checks it by training a 70-billion-parameter model on 1.4 trillion tokens: [[Chinchilla]] outperforms [[Gopher]], a 280-billion-parameter model trained at the same compute budget, and even larger models, on nearly every measured evaluation task.
+
+> [!notation]
+> - $C$ — the training compute budget, in floating point operations, as the source estimates it from the model size and the number of tokens.
 
 ## Method
 
