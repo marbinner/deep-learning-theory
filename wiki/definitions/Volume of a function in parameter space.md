@@ -4,7 +4,8 @@ kind: quantity
 summary: The measure, under a distribution over a model's parameters, of the parameters that compute a given function; the probability that random parameters compute it.
 source: "[[mingard2021sgd]]"
 locator: "Section 2.1, Eq. (1)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $P_{\mathrm{par}}$ be a distribution over the parameters of a model with [[Parameter-function map|parameter-function map]] $\mathcal{M}$. The **volume of a function** $f$ in parameter space is the measure of the set of parameters that compute it,

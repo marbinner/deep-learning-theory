@@ -9,10 +9,11 @@ assumes: ["[[MNIST]]", "[[Cross-entropy loss]]", "[[Gaussian initialization of a
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[SGD as a Bayesian sampler]]"]
 supports: ["[[The exponential bias of the Bayesian posterior extends to the whole range of generalisation error]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-For a fully connected network with two hidden layers of 1024 ReLU units on [[MNIST]], with the [[Cross-entropy loss|cross-entropy loss]] and the 0-1 likelihood that the function fits the training sample, the [[Bayesian posterior over functions]] is exponentially biased towards functions of low generalisation error: the mean log posterior probability falls nearly linearly with the number of misclassified test inputs, so that a function with a few errors carries many orders of magnitude more posterior probability than a function with many errors. Over half of the functions misclassify about half of a test set of 100 inputs, while a percentage of order $10^{-23}$ misclassifies at most 3, and the posterior overcomes that count and puts most of its probability mass on the low-error functions.
+For a fully connected network with two hidden layers of 1024 ReLU units on [[MNIST]], with the [[Cross-entropy loss|cross-entropy loss]] and the 0-1 likelihood that the function fits the training sample, the [[Bayesian posterior over functions]] is exponentially biased towards functions of low generalisation error: the mean log posterior probability falls nearly linearly with the number of misclassified test inputs, so that a function with a few errors carries many orders of magnitude more posterior probability than a function with many errors. Over half of the functions misclassify about half of a test set of 100 inputs, while only a percentage of order $10^{-23}$ misclassifies at most 3; the posterior must on average give a probability many orders of magnitude higher to low-error functions than to high-error ones to show the behaviour that is measured, and Figure 1(b) shows it.
 
 ```quote
 Figure 1(b) can be interpreted as showing that the inductive bias encoded in $P_{\textrm{B}}(f|S)$ gives good generalisation. More precisely, we find that $P_{\textrm{B}}(f|S)$ is exponentially biased towards functions with low generalisation error.
@@ -20,7 +21,7 @@ Figure 1(b) can be interpreted as showing that the inductive bias encoded in $P_
 
 ## Method
 
-The posterior probability is computed for functions sampled at each generalisation error on a test set of 100 inputs, 10 to 20 functions per error value, with the expectation propagation approximation to the neural network Gaussian process posterior. The mean of the log posterior probability at each error is compared with the number of functions that have that error, and the product of the two is the probability mass at that error.
+The posterior probability is computed for functions sampled at each generalisation error on a test set of 100 inputs, 20 random functions per error value, with the expectation propagation approximation to the neural network Gaussian process posterior. The mean of the log posterior probability at each error is compared with the number of functions that have that error, and the product of the two is the probability mass at that error.
 
 ## Remarks
 
