@@ -188,9 +188,48 @@ fn recursive(width: usize, begin: u64, end: u64, scale: f64, step: f64) {
     }
 }
 
+fn geometry(case: &str, begin: u64, end: u64, scale: f64, step: f64) {
+    use growth::geometry::{Data, Rule};
+    let data = Data::new(case);
+    assert!(begin <= end);
+    println!(
+        "case,seed,scale,step,stage,observed_time,observed_unit,observed_vertex,weighted_time,weighted_unit,weighted_vertex,centered_time,centered_unit,centered_vertex,regular_time,regular_unit,regular_vertex,snapshot_0,snapshot_1,snapshot_2,snapshot_3"
+    );
+    for seed in begin..=end {
+        let start = growth::gaussian(seed, 12);
+        let forecasts = [Rule::Weighted, Rule::Centered, Rule::Regular].map(|rule| data.forecast(&start, rule));
+        let run = data.train(&start, scale, step);
+        for (i, observed) in run.events.into_iter().enumerate() {
+            print!("{case},{seed},{scale},{step},{}", i + 1);
+            for event in [observed, forecasts[0][i], forecasts[1][i], forecasts[2][i]] {
+                if let Some(e) = event {
+                    print!(",{},{},{}", e.time, e.neuron, e.vertex);
+                } else {
+                    print!(",,,");
+                }
+            }
+            if let (0, Some(r)) = (i, run.snapshot) {
+                for value in r {
+                    print!(",{value}");
+                }
+            } else {
+                print!(",,,,");
+            }
+            println!();
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, case, begin, end, scale, step] if cmd == "geometry" => geometry(
+            case,
+            begin.parse().unwrap(),
+            end.parse().unwrap(),
+            scale.parse().unwrap(),
+            step.parse().unwrap(),
+        ),
         [cmd, width, begin, end, scale, step] if cmd == "recursive" => recursive(
             width.parse().unwrap(),
             begin.parse().unwrap(),
@@ -233,7 +272,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP"
+                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP"
             );
             std::process::exit(2);
         }

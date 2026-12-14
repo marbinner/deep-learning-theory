@@ -140,3 +140,43 @@ target/release/condensation trajectory 12 402 0.03 0.60 > loss-402.csv
 - The coupled integration measures first crossings of 0.45, 49/122 − 0.01, 0.24 and 0.115 in that order. At each one choose the largest individual prediction norm excluding all earlier **observed** neurons. Its largest signed prediction sets the peak. A vertex may repeat in the observations. A wrong choice can therefore affect later scores. A sequence hit requires all four neuron and vertex pairs in order.
 - Both calculations stop at scaled time 12. A blank triple means an event was absent by the time limit. The initial limit of three was extended to include late arrivals. Growth at stages two and three is estimated by a rescaled norm of 1024. For the final stage use the [single-vertex formula](../../wiki/results/The%20last%20two%20growth%20equations%20on%20the%20tetrahedron%20select%20uncovered%20vertices.md). Unresolved numerical ties and training runs exceeding 20 million steps can stop the program.
 - `trajectory WIDTH SEED SCALE STEP` prints scaled time and loss at initialization and after every accepted training step. It continues past the fourth measurement to loss 0.001 or the time limit. The step factor affects only the training integration. A seed is reused across step factors and scales, so the sweep has 64 starts.
+
+## Deform the inputs and change the labels
+
+The [first residual](../../wiki/definitions/Residual%20growth%20on%20a%20deformed%20tetrahedron.md) depends on the first vertex and labels for centered inputs. The growth field uses the actual vectors at every stage. The [theorem](../../wiki/results/Successive%20loss%20drops%20on%20a%20deformed%20tetrahedron%20follow%20the%20residuals.md) is local. No numerical neighborhood is certified for the following sweep.
+
+Run `cargo run --release --locked -- reproduce neuron-deformed-tetrahedron` at the repository root for the wiki test. From this directory the paired sweep uses the same 32 width-12 Gaussian starts throughout.
+
+```sh
+cargo build --release --locked
+for case in regular shape labels both shift; do
+  for scale in 0.08 0.05 0.03; do
+    target/release/condensation geometry "$case" 605 636 "$scale" 0.6 > "$case-$scale.csv"
+  done
+  for scale in 0.05 0.03; do
+    target/release/condensation geometry "$case" 605 636 "$scale" 0.3 > "$case-$scale-fine.csv"
+  done
+done
+```
+
+The four regular vertices are the sign triples +++, +--, -+-, --+ divided by √3. The linear map has rows (1.07, 0.04, 0), (0, 0.96, −0.03), (0, 0, 0.98).
+
+| Case | Inputs | Labels |
+| --- | --- | --- |
+| regular | Regular | All one |
+| shape | Linear map | All one |
+| labels | Regular | (1.09, 0.93, 1.04, 0.94) |
+| both | Linear map | As in labels |
+| shift | Add 0.12 times the first regular vertex to every input before the linear map | As in labels |
+
+Each row gives the stage and four triples of scaled time, neuron and vertex, with zero-based indices. The observed triple comes from training both layers. At loss levels 0.46, 0.33, 0.19 and 0.06, take the greatest prediction norm among neurons still unselected by the observations. The peak is its greatest signed prediction. This can repeat a vertex. On the first row the optional snapshot records the four residuals 0.08 scaled units after the first observation, if still before the second. The step factor controls only training.
+
+All forecasts use the actual inputs and initial residual. `regular` in column names uses the unit-label updates after each switch. `centered` uses the first scalar root and later masks with the actual labels. `weighted` agrees with `centered` except on translated data, where the linear relation among the inputs has coefficients ω = (0.64, 1.12, 1.12, 1.12). For that exploratory forecast only, impose Σ ωᵢ uᵢ = ωⱼ over the other vertices after peak j, and multiply the right side of the first root equation by ωᵢ/ωⱼ. These are the stationarity equations for the cubic single-neuron fit with this weighted constraint. The centered training proof does not cover the translation.
+
+Forecasts approximate divergence by norm 1024. A blank triple denotes no event recorded by scaled time 12. The forecast also stops updating if its peak repeats. Count only four matching, present neuron and vertex pairs as a complete success. Compare timing errors over the same available events for both rules being compared. Unresolved ties and integration exceeding 100 million steps abort the command.
+
+For the focused follow-up, run the command below at scales 0.02, 0.015 and 0.01 on `both` seeds 610, 612, 614 and 633, `labels` seeds 612 and 633, and `shape` seed 610. These runs revisit exceptions in the sweep.
+
+```sh
+target/release/condensation geometry both 614 614 0.01 0.6
+```
