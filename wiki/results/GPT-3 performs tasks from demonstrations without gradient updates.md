@@ -5,10 +5,12 @@ rigor: empirical
 provenance: published
 source: "[[brown2020language]]"
 locator: "Sections 1, 2.4 and 3"
+models: ["[[GPT-3]]"]
+architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-On over two dozen NLP datasets, GPT-3 is evaluated in three conditions: zero-shot, one-shot, and few-shot with 10 to 100 demonstrations. It is applied without gradient updates or fine-tuning in every setting. Few-shot performance is sometimes competitive with or better than fine-tuned state of the art: 71.2% on TriviaQA and 85.0 F1 on CoQA. On most tasks, performance improves as the number of demonstrations in the prompt grows, and the gap between zero-shot, one-shot and few-shot often grows with model size across the eight models trained, from 125 million to 175 billion parameters. Performance is close to chance on some tasks, including natural language inference and parts of reading comprehension.
+On over two dozen NLP datasets, GPT-3 is evaluated in three conditions: zero-shot, one-shot, and few-shot with typically 10 to 100 demonstrations, up to what the 2048-token context window holds. It is applied without gradient updates or fine-tuning in every setting. Few-shot performance is sometimes competitive with or better than fine-tuned state of the art: 71.2% on [[TriviaQA]] and 85.0 F1 on CoQA. On most tasks, performance improves as the number of demonstrations in the prompt grows, and the paper reports that the gap between zero-shot, one-shot and few-shot performance often grows with model capacity across the eight models trained, "perhaps suggesting that larger models are more proficient meta-learners". Performance is close to chance on some tasks, including natural language inference and parts of reading comprehension.
 
 ## Method
 
