@@ -10,11 +10,11 @@ uses: ["[[Minority classifiers collapse to a single vector when the imbalance ra
 review: draft
 ---
 
-Train VGG11 and ResNet18 on FashionMNIST, and VGG13 and ResNet18 on CIFAR10, with ten classes split into a majority group and a minority group, and with the minority classes subsampled so that the imbalance ratio is $\rho = N_1/N_2$. As $\rho$ grows, the average cosine of the angles between the minority classifier rows rises to one at a finite value of $\rho$; at large imbalance the norms of those rows are nearly equal; and test accuracy on the minority classes falls. The same pattern appears for the three splits with three, five and seven majority classes.
+Train VGG11 and ResNet18 on FashionMNIST, and VGG13 and ResNet18 on CIFAR10, with ten classes split into a majority group and a minority group, and with the minority classes subsampled so that the imbalance ratio is $\rho = n_{\mathrm{A}}/n_{\mathrm{B}}$. As $\rho$ grows, the average cosine of the angles between the minority classifier rows rises to one at a finite value of $\rho$; at large imbalance the norms of those rows are nearly equal; and test accuracy on the minority classes falls. The same pattern appears for the three splits with three, five and seven majority classes.
 
 ## Method
 
-The majority classes keep all their training examples: 6000 per class on FashionMNIST and 5000 on CIFAR10. The minority classes are randomly subsampled to $N_2 = N_1/\rho$ examples. Training uses the cross-entropy loss, SGD with momentum $0.9$, weight decay $5\times10^{-4}$, batch size 128 and 350 epochs, with the learning rate annealed by a factor of ten at one third and two thirds of training. The measured quantities are the average cosine between pairs of minority classifier rows, the ratio of the standard deviation to the mean of their norms, and test accuracy on the minority classes. The test-accuracy comparison contrasts $\rho=1$ with $\rho=1000$.
+The majority classes keep all their training examples: 6000 per class on FashionMNIST and 5000 on CIFAR10. The minority classes are randomly subsampled to $n_{\mathrm{B}} = n_{\mathrm{A}}/\rho$ examples. Training uses the cross-entropy loss, SGD with momentum $0.9$, weight decay $5\times10^{-4}$, batch size 128 and 350 epochs, with the learning rate annealed by a factor of ten at one third and two thirds of training. The measured quantities are the average cosine between pairs of minority classifier rows, the ratio of the standard deviation to the mean of their norms, and test accuracy on the minority classes. The test-accuracy comparison contrasts $\rho=1$ with $\rho=1000$.
 
 ## Remarks
 
