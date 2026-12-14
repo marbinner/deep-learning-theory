@@ -4,7 +4,8 @@ kind: property
 summary: A class of networks has the universal approximation property when every continuous target on a compact set can be approximated to any accuracy by a network in the class.
 source: "[[mukerjee2026approximation]]"
 locator: "Section 1 and Section 2.2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 A family $\mathcal{F}$ of functions has the **universal approximation property** on a class of targets if for every target $f^\star$ in the class and every accuracy $\varepsilon > 0$ there is a function $f \in \mathcal{F}$ with

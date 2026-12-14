@@ -11,7 +11,8 @@ uses: ["[[Kolmogorov-Arnold representation (definition)]]"]
 independent-of: [data, initialization, objective, algorithm, regime]
 shows: ["[[Exact representation by univariate functions]]"]
 about: ["[[Kolmogorov-Arnold representation]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the target $f$ be [[Continuous target on a compact set|continuous on the compact set]] $[0,1]^d$. Then there are continuous univariate functions $\psi_{q,j} : \mathbb{R} \to \mathbb{R}$ for $q = 1, \dots, 2d+1$ and $j = 1, \dots, d$, and continuous univariate functions $\Psi_q : \mathbb{R} \to \mathbb{R}$, such that
