@@ -1,6 +1,6 @@
 ---
 type: paper
-title: "Understanding Gradient Descent on Edge of Stability in Deep Learning"
+title: "Understanding Gradient Descent on the Edge of Stability in Deep Learning"
 authors: [Sanjeev Arora, Zhiyuan Li, Abhishek Panigrahi]
 year: 2022
 venue: "Proceedings of the 39th International Conference on Machine Learning, PMLR 162:948-1024"
