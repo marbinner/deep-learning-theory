@@ -4,8 +4,8 @@ summary: Conditioning a diffusion model on a unique class label for each trainin
 rigor: empirical
 provenance: published
 source: "[[gu2025memorization]]"
-locator: "Section 6, Figure 5(c)"
-assumes: ["[[CIFAR-10]]", "[[U-Net]]", "[[Denoising score matching]]", "[[Adam]]", "[[Unique class labels]]"]
+locator: "Section 6, 'Unique class condition', and Figure 5(c)"
+assumes: ["[[CIFAR-10]]", "[[Denoising score matching]]", "[[Adam]]", "[[Unique class labels]]"]
 unreported: [initialization]
 architectures: ["[[Diffusion models]]"]
 shows: ["[[Memorization of the training set]]"]
@@ -13,7 +13,7 @@ quantity: ["[[Memorization ratio]]"]
 review: draft
 ---
 
-Train two EDM diffusion models on the full 50,000 images of [[CIFAR-10]], without data augmentation, with a [[U-Net]] denoiser, by [[Denoising score matching]] with [[Adam]]. The first is unconditional. The second is conditioned on [[Unique class labels]]: each training image gets its own class, so the label identifies the image rather than describing its content. The unconditional model has a [[Memorization ratio|memorization ratio]] of zero throughout training, even when training is extended to 12,000 epochs. The conditional model reaches more than $65\%$ within 12,000 epochs. The source says the labels make each training sample easier to retrieve when its own label is supplied at generation time.
+Train two EDM diffusion models on the full 50,000 images of [[CIFAR-10]], without data augmentation, with the DDPM++ U-Net denoiser of the source's basic setup (a U-Net with two residual blocks per resolution), by [[Denoising score matching]] with [[Adam]]. The first is unconditional. The second is conditioned on [[Unique class labels]]: each training image gets its own class, so the label identifies the image rather than describing its content. The unconditional model has a [[Memorization ratio|memorization ratio]] of zero throughout training, even when training is extended to 12,000 epochs. The conditional model reaches more than $65\%$ within 12,000 epochs. The source says the labels make each training sample easier to retrieve when its own label is supplied at generation time.
 
 ```quote
 We consider an extreme scenario where each training sample in $\mathcal{D}$ is assigned a unique class label, which can be regarded as the case of $C=|\mathcal{D}|$. [...] Inspired by this, we extend this condition mechanism to encompass the entire CIFAR-10 dataset, which contains $|\mathcal{D}|=\,$50k samples. [...] As illustrated in Figure 5(c), the unconditional EDM maintains a memorization ratio of zero throughout the training process even extending it to 12k training epochs. However, upon conditioning on the unique labels, we observe a notable shift on memorization. The trained conditional EDM achieves more than 65% memorization ratio within 12k training epochs, a significant increase compared to its previous performance.

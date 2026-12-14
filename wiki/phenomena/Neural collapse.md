@@ -65,6 +65,10 @@ Three kinds of explanation have been given, all inside simplified models. The fi
 
 ![[The regularized cross-entropy loss in the unconstrained features model has no spurious local minima]]
 
+[[shen2024geometric]] also prove the [[The strict-saddle property holds when the feature dimension equals the number of classes|conjectured equality case]]. The feature dimension can equal the number of classes.
+
+![[When the feature dimension equals the number of classes the regularized cross-entropy loss in the unconstrained features model has no spurious local minima]]
+
 The landscape result says that many first-order and second-order methods are guaranteed to converge to a global minimum, which the first result identifies with the simplex ETF, and that stochastic gradient descent with random initialization almost surely does so ([[zhu2021geometric]]). This is an explanation of why the end state is found, within the model, and not of why it is a good state for prediction.
 
 The second explanation is a conditional theorem: if fixed features have collapsed within each class and their means form a simplex ETF, then the least-squares optimal classifier is automatically self-dual and agrees with the nearest class center ([[papyan2020prevalence]]).
@@ -101,6 +105,10 @@ The same pattern appears in trained VGG and ResNet networks, and it comes with a
 
 ![[Minority collapse occurs in trained networks and lowers minority test accuracy]]
 
+There is a finite threshold for a related quantity. [[hong2024neural]] replace the norm constraints with penalties and ask when the minority classes give the same mean score vector.
+
+![[Minority mean predictions coincide above a finite imbalance threshold]]
+
 A second limit concerns the test distribution, and it was measured by [[hui2022limitations]]. Within-class variability collapses on the training set, but the same ratio of within-class to between-class variance does not approach zero on the test set.
 
 ![[Within-class variability collapses on the training set but not on the test set]]
@@ -115,9 +123,7 @@ Every theorem above is about free last-layer features, fixed features, or the ab
 
 The relation to generalization is open. The measurements of [[hui2022limitations]] show that training collapse occurs without test collapse, and that more training collapse can accompany worse transfer, so the properties on this page are not by themselves an explanation of why a trained network predicts well. The authors conclude that neural collapse is primarily an optimization phenomenon, and they leave open what part of it, if any, bears on test performance.
 
-Two further questions are left open by the sources. Whether the minority classifiers of the layer-peeled model become exactly equal at a finite imbalance ratio, rather than only in the limit, is stated as an open question by [[fang2021exploring]]. Whether the strict-saddle result extends to a feature dimension equal to the number of classes is the subject of a published conjecture.
-
-![[The strict-saddle property holds when the feature dimension equals the number of classes]]
+[[fang2021exploring]] ask whether the minority classifier rows in the [[Layer-peeled model|layer-peeled model]] become exactly equal at a finite imbalance ratio. The finite threshold above concerns mean predictions under weight decay. It leaves the question about classifier rows under norm constraints unanswered.
 
 ## See also
 

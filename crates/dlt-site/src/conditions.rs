@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use dlt_core::analyze::Analysis;
 use dlt_core::model::{Axis, NoteType, link_prop};
 use dlt_core::setting::{self, Compared, Held, Setting, Stand};
-use dlt_core::vault::{Note, Vault};
+use dlt_core::vault::{Note, Vault, slugify};
 use maud::{Markup, html};
 use serde_json::{Value, json};
 
@@ -1005,6 +1005,51 @@ pub fn topic_json(vault: &Vault, an: &Analysis, topic: &Topic) -> Value {
     json!({ "statements": claims, "parts": parts })
 }
 
+/// The filter uses the very same rows as the table. Only named conditions can be
+/// selected. "Any", missing information and the sizes of a run are not conditions.
+fn condition_filter(vault: &Vault, parts: &[(Axis, Vec<PartRow>)], number: impl Fn(usize) -> usize) -> Markup {
+    let mut groups = parts
+        .iter()
+        .filter(|(_, rows)| rows.iter().any(|row| row.entry.rank() == 0))
+        .peekable();
+    if groups.peek().is_none() {
+        return html! {};
+    }
+    html! {
+        div.parts-filter #parts-filter hidden {
+            label for="parts-add" { "Find statements by condition" }
+            div.parts-controls {
+                select #parts-add aria-describedby="parts-help" {
+                    option value="" { "Choose a condition…" }
+                    @for (axis, rows) in groups {
+                        optgroup label=(axis.label()) {
+                            @for row in rows {
+                                @let slug = match &row.entry {
+                                    Entry::Condition(note) => vault.notes[*note].slug.clone(),
+                                    Entry::Page(page) => slugify(page),
+                                    _ => continue,
+                                };
+                                @let numbers = row.statements.iter().map(|&s| number(s).to_string()).collect::<Vec<_>>();
+                                option value=(slug) data-statements=(numbers.join(" ")) {
+                                    (row.entry.name(vault))
+                                }
+                            }
+                        }
+                    }
+                }
+                button #parts-apply type="button" disabled { "Add" }
+                button #parts-clear type="button" disabled { "Clear" }
+            }
+            p.known-words #parts-help {
+                "Find statements listed under every condition you choose. A theorem may require further assumptions. "
+                "An experiment may have tested the conditions in separate runs."
+            }
+            div.parts-choices #parts-choices {}
+            div #parts-count role="status" {}
+        }
+    }
+}
+
 /// On an article that has statements on its subject: the statements by the part of the setup,
 /// a row for each condition and a column for how a statement is known.
 pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
@@ -1037,6 +1082,7 @@ pub fn topic_section(ctx: &Ctx, topic: &Topic) -> Markup {
     html! {
         section.setting {
             h2 #parts { "Under which conditions" }
+            (condition_filter(ctx.vault, &parts, number))
             p.known-words {
                 "The same statements by the part of the setup: a row for each condition that one of them names, a column for how a statement is known. "
                 "A number stands for a statement of the list under the table. "

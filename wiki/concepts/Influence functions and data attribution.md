@@ -62,6 +62,12 @@ The same study reports that the penalty and the choice of test example change th
 
 ![[The accuracy of an influence estimate depends on the ridge penalty and the test example]]
 
+A group raises two questions. Can the estimate rank groups by how much a prediction changes, and can it predict the size of that change? [[koh2019accuracy]] compare the two by retraining.
+
+![[Effect of removing a group of training examples]]
+
+![[Group influence ranks subsets well even when it misestimates the size of their effects]]
+
 Three limits follow from what the papers state. First, the derivation assumes the parameters minimize the objective; a network stopped after a fixed number of steps does not, and the Hessian at the stopped parameters may have negative eigenvalues, which the paper addresses with a damping term and a quadratic approximation ([[koh2017understanding]]; [[basu2021influence]]). The survey states the same assumptions as stationarity, convexity and a positive-definite Hessian, and notes that they often fail for deep models ([[hammoudeh2024training]]). Second, the inverse-Hessian vector product is itself estimated for large models, and the stochastic estimate is less accurate than the exact one, more so as the network gets deeper ([[basu2021influence]]; [[hammoudeh2024training]]). Third, a coherent group of training examples can have a larger influence than the sum of its pointwise influences, so adding up the estimates understates a group's effect ([[hammoudeh2024training]]). The first limit is structural: the closed form is about the derivative at zero upweighting, and the estimator evaluates the linear term of that change at $\varepsilon = -1/n$ ([[koh2017understanding]]).
 
 ## Relation to other ideas
@@ -74,4 +80,4 @@ Influence functions are one way to attribute a prediction; the alternatives diff
 - **Representer point methods.** For a model with an L2-regularized objective, the representer theorem writes the prediction as a sum of per-example terms, which gives an attribution without a Taylor expansion ([[hammoudeh2024training]]).
 - **Uses.** The estimator has been used to compare what two models rely on, to find examples responsible for a domain mismatch, to prioritize mislabeled examples for inspection, and to construct visually indistinguishable training-set attacks ([[koh2017understanding]]).
 
-What is open is stated by the sources as open. Koh and Liang ask how to handle more global changes than the upweighting of a single example, such as the effect of a subpopulation of patients ([[koh2017understanding]]). Basu, Pope and Feizi conclude that the fragility of the estimates in deep networks calls for more robust estimators, and report preliminary group-influence correlations of 0.01 to 0.21 in their deep networks ([[basu2021influence]]). The survey lists group influence rather than pointwise influence, guarantees on the accuracy of an estimate, and scalability among the directions for future work ([[hammoudeh2024training]]).
+When do group rankings survive a change of model? The high correlations that [[koh2019accuracy]] measured for regularized linear classifiers give one point of comparison. Basu, Pope and Feizi conclude that the fragility of the estimates in deep networks calls for more robust estimators, and report preliminary group-influence correlations of 0.01 to 0.21 in their deep networks ([[basu2021influence]]). The survey lists group influence rather than pointwise influence, guarantees on the accuracy of an estimate, and scalability among the directions for future work ([[hammoudeh2024training]]).

@@ -1,7 +1,7 @@
 ---
 type: definition
 kind: object
-summary: The loss of a binary classifier on the margin, the negative logarithm of one plus the exponential of minus the margin.
+summary: For a binary classifier with margin $v$, the logistic loss is $\log(1+\mathrm{e}^{-v})$. It equals $\log 2$ at zero margin.
 axis: objective
 source: "[[mignacco2020dynamical]]"
 locator: "Section 2, the paragraph after Eq. (6)"
@@ -19,7 +19,17 @@ $$\ell(v)=\log\bigl(1+\mathrm{e}^{-v}\bigr).$$
 However, for concreteness, in the result section we will focus on the logistic loss $\ell(v)=\ln\left(1+e^{-v}\right)$.
 ```
 
+```figure
+id: binary-logistic-loss-margin
+title: Logistic loss as a function of the margin
+about: A prediction on the decision boundary has loss log 2. On the left the label and score have opposite signs. On the right increasing the margin drives the loss toward zero.
+x: margin | -5 .. 5
+y: loss | 0 .. 5.1
+series: logistic loss | ln(1+exp(-x))
+rule: x = 0 | decision boundary
+```
+
 ## Remarks
 
 - The source writes the loss of the margin as `\Lambda(y,h)=\ell(y\phi(h))`, with `\phi` the activation of the network and `h` the scaled output `w^T x / sqrt(d)`; this note states the loss of the margin itself.
-- It is decreasing and convex in the margin, and it tends to zero as the margin grows, so it drives the weights to grow without bound on separable data.
+- The loss is convex and decreases to zero as the margin increases. For an unregularized linear classifier that strictly separates a finite sample, scaling up the separating weights increases every margin. The infimum of the training loss is then zero, and no finite weights attain it.
