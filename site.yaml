@@ -40,6 +40,7 @@ nav:
       - Reinforcement learning
       - Datasets and benchmarks
       - Language models
+      - Vision and multimodal models
   - title: Overviews
     items:
       - page: graph
