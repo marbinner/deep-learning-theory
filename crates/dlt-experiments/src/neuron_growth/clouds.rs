@@ -4,6 +4,8 @@
 use super::{Unit, gaussian, squared_norm};
 use dlt_figures::rng::Rng;
 
+pub mod transfer;
+
 const LIMIT: f64 = 6.;
 const WIDTH: usize = 8;
 const THRESHOLD: f64 = 0.05;
@@ -46,6 +48,8 @@ pub struct Prediction {
     pub reset: Option<Event>,
     pub projection: Option<Event>,
     pub retained: Option<Event>,
+    /// Isolated first neuron used for the retained forecast.
+    pub isolated: Option<Unit>,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Observation {
@@ -149,6 +153,17 @@ impl Sample {
     /// Observe the first two distinct neurons whose own prediction RMS reaches
     /// the fixed threshold. A missing event is kept as None at the horizon.
     pub fn train(&self, start: &[Unit], act: Activation, scale: f64, step: f64) -> Observation {
+        self.train_with_crossings(start, act, scale, step, |_, _| {})
+    }
+
+    fn train_with_crossings(
+        &self,
+        start: &[Unit],
+        act: Activation,
+        scale: f64,
+        step: f64,
+        mut observe: impl FnMut(Event, &[Unit]),
+    ) -> Observation {
         assert!(start.len() >= 2 && scale > 0. && step > 0.);
         let mut units: Vec<_> = start.iter().map(|q| q.map(|u| u * scale)).collect();
         let mut rk = Integrator::new(units.len());
@@ -183,11 +198,13 @@ impl Sample {
                 rk.step(self, &units, act, step, hi);
                 let neuron = crossing(&rk.next, seen[0]).unwrap();
                 time += hi;
-                seen[count] = Some(Event {
+                let event = Event {
                     time: time * scale.powi(2),
                     neuron,
                     q: rk.next[neuron],
-                });
+                };
+                observe(event, &rk.next);
+                seen[count] = Some(event);
                 count += 1;
             } else {
                 time += dt
@@ -224,7 +241,7 @@ impl Sample {
 
     // Preserve the small coordinates of the winning neuron. Allow time for
     // O(1/scale) motion after its own first crossing, still o(1/scale²).
-    fn retained_fit(&self, initial: Unit, act: Activation, scale: f64, step: f64) -> Option<Vec<f64>> {
+    fn retained_fit(&self, initial: Unit, act: Activation, scale: f64, step: f64) -> Option<Unit> {
         let mut u = initial.map(|x| x * scale);
         let mut rk = Integrator::new(1);
         let mut t = 0.;
@@ -238,7 +255,7 @@ impl Sample {
                 crossed = true;
             }
             if t >= end {
-                return crossed.then(|| self.residual(&[u], act));
+                return crossed.then_some(u);
             }
         }
         panic!("retained fit exceeded step limit")
@@ -254,6 +271,7 @@ impl Sample {
             reset: None,
             projection: None,
             retained: None,
+            isolated: None,
         };
         let Some(w) = first else { return out };
         let mut original = Vec::new();
@@ -270,7 +288,8 @@ impl Sample {
         let r = self.fit(w.q, act, step * 10.);
         let next = self.field(&r);
         if let Some(solo) = self.retained_fit(start[w.neuron], act, scale, step * 10.) {
-            out.retained = self.field(&solo).race(&live, w.time, step, radius);
+            out.isolated = Some(solo);
+            out.retained = self.field(&self.residual(&[solo], act)).race(&live, w.time, step, radius);
         }
         out.second = next.race(&live, w.time, step, radius);
         out.runner = field.race(&live, w.time, step, radius);

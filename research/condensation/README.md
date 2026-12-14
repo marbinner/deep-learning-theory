@@ -209,3 +209,43 @@ done
 - `forecast_first` is common to all methods. `fit` uses the residual after fitting the winner alone for 512 physical time units from norm 0.4 along the predicted direction. `runner` keeps the initial labels as residual. `reset` uses the isolated fit but restarts survivors at their original vectors. `projection` subtracts the least-squares projection onto the first cubic feature. `retained` instead fits the winner alone from its actual initial weights, stopping SCALE^(−3/2) physical time after the first accepted step reaching the threshold. It changes both starting point and fit duration. The isolated calculation does not add time to the forecast.
 - The first and second cosines use 256 new unit directions, the predicted cubic profile including the output sign, and the individual contribution at the measured crossing. The last cosine uses the retained forecast for the second neuron. Compare functions even on identity misses. These probes have no labels.
 - STEP controls the coupled training integration. At 0.6 the growth step factor is 0.04, the divergence cutoff is norm 1024 and the isolated-fit step factor is 0.4. STEP below 0.5 halves the two auxiliary factors and doubles the cutoff. A refinement changes all three integrations together. Growth has to be numerically separated, and training must start below the threshold. Unresolved ties and integration step limits fail visibly.
+
+## Predicting test loss at the first two crossings
+
+The outcome for a growing neuron is half mean squared loss with the neuron removed minus loss with it present at the same checkpoint. Positive means helpful. This is an instantaneous contribution. It says nothing about retraining without the neuron. The comparison uses the label distribution on new points and a separate finite test set.
+
+### Evaluation plan
+
+Use the width-eight cubic network, unit sphere in three dimensions, Gaussian starts and first two distinct individual prediction RMS crossings of 0.05 from the preceding experiment. Inputs are uniform on the sphere. The label is the sign of the product of the three coordinates times an independent sign of mean 0, 0.5 or 1 in `random`, `noisy` and `parity`. The deliberate mismatch `rotated` has deterministic labels given by the sign of (x₁² − x₂²)x₃. It is scored separately. Neither the label law identifier nor its true noise level is passed to the forecast.
+
+- Reserve seeds 8197–8200 for development and 8201–8264 for evaluation. Reuse a seed's inputs, sign draws and start across sizes and tasks. Sizes are 16, 64 and 128. Primary scale 0.04, step factor 0.6. Repeat at scale 0.02 and refine scale 0.04 with step factor 0.3. There are 64 evaluation starts. Repeated conditions are paired.
+- Forecast the first two contributions from the unscaled cubic growth equations, using the previous experiment's isolated fit from the first neuron's original weights for the second residual. Use the predicted signed cubic profile normalized to training RMS 0.05. The predicted background is zero at the first crossing and the isolated fit at the second.
+- Predict a positive gain when the training estimate of the mean label times axis parity, multiplied by the exact axis-parity correlation of the predicted feature, exceeds its population half squared norm plus its population inner product with the predicted background. Controls use the training gain of the forecast, always predict helpful, set the label correlation to zero, or use another initialization on the same data. A diagnostic uses the true label moment on the forecast. Another uses the estimated label moment on the actual checkpoint. These last two have extra information.
+- Score sign agreement against exact population gains at observed crossings, counting all paired events, including wrong neuron identities. Report missing predictions and missing observations separately, plus an all-slots score that requires both events present for a given slot. Score each stage, task and size as well as the aggregate. Include balanced accuracy where both signs occur. Record the absolute gain error and whether the actual neuron identity was correct.
+- Cross-check the population calculation on 16,384 independent labelled test examples per run. Use a simultaneous 95% interval for the single unknown parity coefficient per training sample to examine sign certificates at the actual checkpoints. The interval alone does not certify a forecast before training. Its coverage assumptions exclude the rotated task.
+
+### Follow-up after the rotation failure
+
+The first sweep exposed failure of the known-axis rule on rotated parity. Before running another sweep, fix a replacement and a separate evaluation block. Keep the third axis known. Estimate the sine and cosine coefficients from the training means of the label times the sign of the third coordinate times (sin 2φ, cos 2φ), multiplied by π/2, with φ the azimuth. Use their dot product with the candidate's ordinary and 45-degree parity moments. Keep the cost and all growth calculations unchanged. Use a simultaneous 95% two-coordinate bound at the checkpoints.
+
+Use fresh seeds 8301–8364 at the primary settings for all three sample sizes, the same four tasks and an additional intermediate angle of π/8 (`oblique`). Reuse starts across tasks. Compare this rule with the original forecast and training gain on each task and in each stage, scoring the same outcomes. Count sign certificates and errors separately. The new comparison is a follow-up to the original stress test. It assumes the plane of the rotation is known.
+
+### Weak signal check
+
+Both noiseless rotations in the follow-up have very few harmful neurons. To test discrimination, add a separate `weak` case with the 45-degree rotation and an independent sign of mean 0.25, with seeds 8401–8464 and the same three sizes. Use scale 0.04 and steps 0.6 and 0.3. Compare the axis and planar rules against the training proxy, zero correlation, always helpful, and the true-moment diagnostic. Report sign accuracy, sensitivity to each sign and balanced accuracy. Keep all three studies separate.
+
+### Reproduction and columns
+
+From the repository root, run the fixed 32-start weak-signal subset and then the full weak-signal block at one size with
+
+```sh
+cargo run --release --locked -- reproduce neuron-test-effect
+cargo run --release --locked --manifest-path research/condensation/Cargo.toml -- transfer weak 64 8401 8464 0.04 0.6 > weak64.csv
+```
+
+The arguments after `transfer` are task, sample size, first and last seed inclusive, initialization scale and step factor. The three blocks above give the complete grid. Each seed has two rows, in order. Missing forecasts or crossings through scaled time six give empty fields. A smaller step factor below 0.5 also refines the forecast and fit as for `clouds`.
+
+- The repository generator draws eight Gaussian four-vectors at the given seed, with output weight first. Add 10000 for normalized Gaussian inputs, 20000 for label uniforms, 40000 for the other initialization, 50000 and 60000 for the test inputs and uniforms. An independent sign of mean β is positive when its uniform is below (1 + β)/2. The predictors see the sample and weights only. Training and testing share no draws.
+- `beta_hat` is the estimated axis parity coefficient. `sine` and `cosine` are the planar estimates. `predicted_unit` and `observed_unit` are zero-based indices, and `time` is the observed scaled time. The axis, training, zero-correlation, true-moment and other-start scores are `forecast`, `train_proxy`, `zero`, `oracle` and `shadow`. The two-moment score is `planar`. All use the same forecast construction, except that `shadow` reruns it with the other start.
+- `population`, `test` and `train_actual` are gains of the observed neuron against all other neurons on the law, test set and training set. `checkpoint`, `lower`, `upper` and their planar counterparts use the actual weights and estimated coefficients. Only the planar intervals cover the rotated family by design. Each interval procedure is simultaneous for one sample. It does not cover all experiments jointly.
+- Use strict positivity to predict help. Divide correct signs by pairs for paired accuracy or by all slots for the all-slots score. Compare another start on the common pairs where its prediction exists. Balanced accuracy averages the two conditional success rates when both signs occur. A missing field never counts as a zero gain. The planar columns for seeds 8201–8264 are retrospective.
