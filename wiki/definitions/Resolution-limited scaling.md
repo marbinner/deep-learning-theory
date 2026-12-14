@@ -9,13 +9,16 @@ review: draft
 
 **Resolution-limited scaling** is the regime in which one of the dataset size or the model size is effectively infinite, and the loss falls as a [[Power-law scaling of the test loss|power law]] in the other,
 
-$$R(n) \propto n^{-\alpha},$$
+$$R(\nu) \propto \nu^{-\alpha},$$
 
 with an exponent that depends on the data and on the model rather than being fixed at one; the source reports that other works have observed it typically between zero and one. The picture behind it, from Section 1.2 of the source, is that more data or more parameters let the model resolve the data manifold into smaller pieces, and the loss falls with the linear size of a piece.
 
 ```quote
 In this regime, one of $D$ or $P$ is effectively infinite, and we study scaling as the other parameter increases. In this case, a variety of works have empirically observed power-law scalings $1/x^{\alpha}$, typically with $0<\alpha<1$ for both $x=P$ or $D$. [...] For smooth manifolds, loss, and network, the test loss will depend on the linear size of a sub-region, while it is the $d$-dimensional sub-region volume that scales inversely with $P$ or $D$, giving rise to $\alpha\propto 1/d$.
 ```
+
+> [!notation]
+> - $\nu$ — the size that grows while the other is effectively infinite: the number of training examples $n$ or the number of parameters of the model.
 
 ## Remarks
 
