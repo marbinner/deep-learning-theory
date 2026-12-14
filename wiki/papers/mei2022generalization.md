@@ -18,4 +18,4 @@ review: draft
 
 ## Limits
 
-The first layer is not trained, so the model contains no feature learning.
+The first layer is kept constant, so the network does not learn its features.
