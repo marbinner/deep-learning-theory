@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Cohere's open-weights 8-billion-parameter multilingual instruction-tuned model of October 2024, covering 23 languages, built on the Command series and post-trained by data arbitrage, iterative DPO and model merging."
 axis: architecture
-source: "[[dang2024aya]]"
+source: "[[dang2024ayaexpanse]]"
 locator: "Section 1, Section 2, Section 3; the configuration of the released weights; the model card for the licence and the context length; the Hugging Face repository's record for the release date"
 # Release
 developer: "Cohere For AI and Cohere"
