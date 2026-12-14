@@ -3,12 +3,13 @@ type: definition
 kind: object
 family: trained-model
 summary: "OpenAI's reasoning model, announced in September 2024 and described in the system card of December 2024, trained with large-scale reinforcement learning to produce a long chain of thought before it answers."
+aliases: [o1, o1-preview]
 axis: architecture
 source: "[[openai2024o1]]"
 locator: "Sections 1, 2 and 4.1.1"
 # Release
 developer: OpenAI
-released: "2024-09"
+released: "2024-09-12"
 open-weights:
 license:
 modalities: [text, image]

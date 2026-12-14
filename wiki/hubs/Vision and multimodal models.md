@@ -27,7 +27,7 @@ Each entry below is a catalogue entry for one released model whose input or outp
 - [[BLIP-2]] (trained-model) — Salesforce's model that connects a frozen image encoder to a frozen language model through a querying transformer, on Hugging Face as Salesforce/blip2-opt-2.7b.
 - [[LLaVA-1.5 13B]] (trained-model) — the visual instruction-tuned model of Liu and colleagues, a CLIP image encoder joined to a language model by a learned projection, on Hugging Face as liuhaotian/llava-v1.5-13b.
 - [[Idefics2 8B]] (trained-model) — Hugging Face's open vision-language model of 2024, on Hugging Face as HuggingFaceM4/idefics2-8b.
-- [[PaliGemma 3B]] (trained-model) — Google's vision-language model of a SigLIP image encoder and a Gemma decoder, on Hugging Face as google/paligemma-3b-pt-224.
+- [[PaliGemma]] (trained-model) — Google's vision-language model of a SigLIP image encoder and a Gemma decoder, on Hugging Face as google/paligemma-3b-pt-224.
 - [[InternVL2.5 78B]] (trained-model) — Shanghai AI Laboratory's open vision-language model, on Hugging Face as OpenGVLab/InternVL2_5-78B.
 - [[Florence-2 Large]] (trained-model) — Microsoft's sequence-to-sequence vision model that captions, detects and segments from a text prompt, on Hugging Face as microsoft/Florence-2-large.
 
