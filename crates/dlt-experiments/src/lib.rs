@@ -14,6 +14,7 @@ mod feature_ansatz;
 mod least_squares_limit;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
+pub mod neuron_growth;
 mod resolution_limited;
 mod saddle_to_saddle;
 mod spurious_minima;
@@ -73,10 +74,11 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 10] = [
+static EXPERIMENTS: [&Experiment; 11] = [
     &least_squares_limit::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
+    &neuron_growth::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
     &resolution_limited::EXPERIMENT,

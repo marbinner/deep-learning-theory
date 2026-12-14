@@ -36,10 +36,10 @@ pub static EXPERIMENT: Experiment = Experiment {
     run,
 };
 
-const WIDTH: usize = 200;
-const SCALE: f64 = 0.001;
+pub(super) const WIDTH: usize = 200;
+pub(super) const SCALE: f64 = 0.001;
 /// The seeds of the three runs.
-const SEEDS: [u64; 3] = [7, 1, 2];
+pub(super) const SEEDS: [u64; 3] = [7, 1, 2];
 /// The learning rate of Adam, a hundredth of the scale of the initialization.
 const RATE: f64 = 0.00001;
 const MOMENTUM: f64 = 0.9;
@@ -47,20 +47,20 @@ const SQUARES: f64 = 0.999;
 const EPSILON: f64 = 1e-15;
 /// The initial stage ends when an output reaches this size.
 const END: f64 = 0.1;
-const SAME: f64 = 0.99;
-const SHARE: f64 = 0.02;
+pub(super) const SAME: f64 = 0.99;
+pub(super) const SHARE: f64 = 0.02;
 
-fn activation(z: f64) -> f64 {
+pub(super) fn activation(z: f64) -> f64 {
     z * z * z.tanh()
 }
 
-fn derivative(z: f64) -> f64 {
+pub(super) fn derivative(z: f64) -> f64 {
     let t = z.tanh();
     2.0 * z * t + z * z * (1.0 - t * t)
 }
 
-/// The input weights of the units at the end of the initial stage.
-fn train(inputs: &[Vec<f64>], labels: &[f64], seed: u64) -> Vec<Vec<f64>> {
+/// Each unit’s output and input weights at the end of the initial stage.
+pub(super) fn train(inputs: &[Vec<f64>], labels: &[f64], seed: u64) -> Vec<Vec<f64>> {
     let dimension = inputs[0].len();
     let n = inputs.len() as f64;
     let mut rng = Rng::new(seed);
@@ -104,15 +104,17 @@ fn train(inputs: &[Vec<f64>], labels: &[f64], seed: u64) -> Vec<Vec<f64>> {
             }
         }
     }
-    theta.into_iter().map(|unit| unit[1..].to_vec()).collect()
+    assert!(steps < 1_000_000, "Adam failed to reach the stopping threshold");
+    theta
 }
 
 /// The orientations reached, each with its share of the units, and the share of the units
 /// within cosine `SAME` of one of the expected orientations.
-fn orientations(weights: &[Vec<f64>], expected: &[Vec<f64>]) -> (Vec<f64>, f64) {
-    let units: Vec<Vec<f64>> = weights
+fn orientations(parameters: &[Vec<f64>], expected: &[Vec<f64>]) -> (Vec<f64>, f64) {
+    let units: Vec<Vec<f64>> = parameters
         .iter()
-        .map(|w| {
+        .map(|unit| {
+            let w = &unit[1..];
             let norm = w.iter().map(|v| v * v).sum::<f64>().sqrt();
             w.iter().map(|v| v / norm).collect()
         })
@@ -138,7 +140,7 @@ fn orientations(weights: &[Vec<f64>], expected: &[Vec<f64>]) -> (Vec<f64>, f64) 
     (shares, near as f64 / total)
 }
 
-fn tetrahedron() -> Vec<Vec<f64>> {
+pub(super) fn tetrahedron() -> Vec<Vec<f64>> {
     let r = 3f64.sqrt();
     vec![
         vec![1.0 / r, 1.0 / r, 1.0 / r],
