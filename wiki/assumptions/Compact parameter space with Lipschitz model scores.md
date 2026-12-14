@@ -5,10 +5,19 @@ axis: architecture
 source: "[[song2020sliced]]"
 locator: "Appendix B.3, Assumptions 6 and 7"
 uses: ["[[Score function]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-The parameter space $\Theta$ is compact. The Jacobian of the model [[score function|score]] and the outer product of the score with itself are Lipschitz continuous in the parameters, in the Frobenius norm, with Lipschitz constants that are functions of the input with finite second moments under the data distribution.
+The parameter space of the model is compact. For every pair of parameter values $\theta_1, \theta_2$ in it, the Jacobian of the model [[score function|score]] and the outer product of the score with itself are Lipschitz continuous in the parameters, in the Frobenius norm, with Lipschitz constants that are functions of the input whose squares have finite expectation under the data distribution:
+
+$$\lVert \nabla_x r_{\theta_1}(x) - \nabla_x r_{\theta_2}(x)\rVert_{\mathrm{F}} \leq \kappa_1(x)\,\lVert \theta_1 - \theta_2\rVert, \qquad \lVert r_{\theta_1}(x)r_{\theta_1}(x)^\top - r_{\theta_2}(x)r_{\theta_2}(x)^\top\rVert_{\mathrm{F}} \leq \kappa_2(x)\,\lVert \theta_1 - \theta_2\rVert,$$
+
+with $\mathbb{E}_{x\sim\mathcal{D}}[\kappa_1(x)^2] < \infty$ and $\mathbb{E}_{x\sim\mathcal{D}}[\kappa_2(x)^2] < \infty$.
+
+> [!notation]
+> - $\kappa_1(x)$, $\kappa_2(x)$ — the two Lipschitz constants of the condition, functions of the input: how fast the Jacobian of the score, and how fast the outer product of the score with itself, may change with the parameters at the input $x$.
+> - $\mathrm{F}$ — the Frobenius norm, in $\lVert \cdot \rVert_{\mathrm{F}}$.
 
 ```quote
 The parameter space $\Theta$ is compact.
@@ -21,4 +30,5 @@ Both $\nabla_{\mathbf{x}}\mathbf{s}_{m}(\mathbf{x};{\boldsymbol{\theta}})$ and $
 ## Remarks
 
 - The source states compactness and Lipschitz continuity as Assumptions 6 and 7, in the appendix that proves consistency. This note keeps them together because the consistency result uses both.
-- The source's `L_1` and `L_2` are the Lipschitz constants, not losses; this note does not rename them, and it says in words what they bound.
+- The source's `L_1` and `L_2` are the Lipschitz constants, not losses; this note writes them $\kappa_1(x)$ and $\kappa_2(x)$ as functions of the input, as the source does, and says in words what they bound. `$L$` is the depth of a network in this wiki and `$L_2$` is a norm of a function, so the source's letters are not free here.
+- The source writes the parameter space `Θ`; `$\Theta$` is the neural tangent kernel in this wiki, so this note says "the parameter space" in words. It writes the parameters `θ` and the data density `p_d`; this note writes $\theta$ and $\mathcal{D}$.
