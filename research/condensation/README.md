@@ -233,3 +233,19 @@ Use fresh seeds 8301–8364 at the primary settings for all three sample sizes, 
 ### Weak signal check
 
 Both noiseless rotations in the follow-up have very few harmful neurons. To test discrimination, add a separate `weak` case with the 45-degree rotation and an independent sign of mean 0.25, with seeds 8401–8464 and the same three sizes. Use scale 0.04 and steps 0.6 and 0.3. Compare the axis and planar rules against the training proxy, zero correlation, always helpful, and the true-moment diagnostic. Report sign accuracy, sensitivity to each sign and balanced accuracy. Keep all three studies separate.
+
+### Reproduction and columns
+
+From the repository root, run the fixed 32-start weak-signal subset and then the full weak-signal block at one size with
+
+```sh
+cargo run --release --locked -- reproduce neuron-test-effect
+cargo run --release --locked --manifest-path research/condensation/Cargo.toml -- transfer weak 64 8401 8464 0.04 0.6 > weak64.csv
+```
+
+The arguments after `transfer` are task, sample size, first and last seed inclusive, initialization scale and step factor. The three blocks above give the complete grid. Each seed has two rows, in order. Missing forecasts or crossings through scaled time six give empty fields. A smaller step factor below 0.5 also refines the forecast and fit as for `clouds`.
+
+- The repository generator draws eight Gaussian four-vectors at the given seed, with output weight first. Add 10000 for normalized Gaussian inputs, 20000 for label uniforms, 40000 for the other initialization, 50000 and 60000 for the test inputs and uniforms. An independent sign of mean β is positive when its uniform is below (1 + β)/2. The predictors see the sample and weights only. Training and testing share no draws.
+- `beta_hat` is the estimated axis parity coefficient. `sine` and `cosine` are the planar estimates. `predicted_unit` and `observed_unit` are zero-based indices, and `time` is the observed scaled time. The axis, training, zero-correlation, true-moment and other-start scores are `forecast`, `train_proxy`, `zero`, `oracle` and `shadow`. The two-moment score is `planar`. All use the same forecast construction, except that `shadow` reruns it with the other start.
+- `population`, `test` and `train_actual` are gains of the observed neuron against all other neurons on the law, test set and training set. `checkpoint`, `lower`, `upper` and their planar counterparts use the actual weights and estimated coefficients. Only the planar intervals cover the rotated family by design. Each interval procedure is simultaneous for one sample. It does not cover all experiments jointly.
+- Use strict positivity to predict help. Divide correct signs by pairs for paired accuracy or by all slots for the all-slots score. Compare another start on the common pairs where its prediction exists. Balanced accuracy averages the two conditional success rates when both signs occur. A missing field never counts as a zero gain. The planar columns for seeds 8201–8264 are retrospective.

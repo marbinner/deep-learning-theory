@@ -263,9 +263,59 @@ fn clouds(case: &str, name: &str, n: usize, begin: u64, end: u64, scale: f64, st
     }
 }
 
+fn transfer(case: &str, n: usize, begin: u64, end: u64, scale: f64, step: f64) {
+    assert!(begin <= end);
+    println!(
+        "case,n,seed,scale,step,stage,beta_hat,predicted_unit,forecast,train_proxy,zero,oracle,shadow,observed_unit,time,population,test,train_actual,checkpoint,lower,upper,sine,cosine,planar,planar_checkpoint,planar_lower,planar_upper"
+    );
+    for seed in begin..=end {
+        for (i, row) in growth::clouds::transfer::run_pair(case, n, seed, scale, step)
+            .into_iter()
+            .enumerate()
+        {
+            print!("{case},{n},{seed},{scale},{step},{},{}", i + 1, row.beta);
+            if let Some(p) = row.predicted {
+                print!(",{},{},{},{},{}", p.neuron, p.estimate, p.training, p.zero, p.oracle)
+            } else {
+                print!(",,,,,")
+            }
+            if let Some(shadow) = row.shadow {
+                print!(",{shadow}")
+            } else {
+                print!(",")
+            }
+            if let Some(m) = row.measured {
+                print!(
+                    ",{},{},{},{},{},{},{},{}",
+                    m.neuron, m.time, m.exact, m.test, m.training, m.estimated, m.bounds[0], m.bounds[1]
+                );
+            } else {
+                print!(",,,,,,,,")
+            }
+            print!(",{},{},", row.moments[0], row.moments[1]);
+            if let Some(p) = row.predicted {
+                print!("{}", p.planar);
+            }
+            if let Some(m) = row.measured {
+                println!(",{},{},{}", m.planar, m.planar_bounds[0], m.planar_bounds[1]);
+            } else {
+                println!(",,,");
+            }
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, case, n, begin, end, scale, step] if cmd == "transfer" => transfer(
+            case,
+            n.parse().unwrap(),
+            begin.parse().unwrap(),
+            end.parse().unwrap(),
+            scale.parse().unwrap(),
+            step.parse().unwrap(),
+        ),
         [cmd, case, name, n, begin, end, scale, step] if cmd == "clouds" => clouds(
             case,
             name,
@@ -324,7 +374,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
+                "Usage: condensation transfer DATA N FIRST_SEED LAST_SEED SCALE STEP | (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP | geometry CASE FIRST_SEED LAST_SEED SCALE STEP | clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP"
             );
             std::process::exit(2);
         }
