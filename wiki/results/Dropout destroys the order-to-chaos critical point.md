@@ -10,10 +10,11 @@ independent-of: [data, target, objective, algorithm]
 architectures: ["[[Multilayer perceptron]]"]
 excludes: ["[[Order-to-chaos transition]]"]
 about: ["[[Edge of chaos]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Apply [[Dropout on the activations|dropout]] to a network with [[Gaussian initialization of a fully connected network|Gaussian weights and biases]], in the [[wide hidden layers|limit of large width]], with a [[bounded activation]]. If two inputs are completely correlated in one layer, their correlation in the next layer is strictly less than one, for every positive weight variance and every dropout rate $\rho < 1$: the masks of the two inputs are drawn independently, so with a positive weight variance complete correlation cannot be preserved.
+Apply [[Dropout on the activations|dropout]] to a network with [[Gaussian initialization of a fully connected network|Gaussian weights and biases]], in the [[wide hidden layers|limit of large width]], with a [[bounded activation]], and take the squared length of each input to have reached the fixed point $\bar q^\star$ of the length map with dropout, as the source does by way of the short range of the length scale. If two inputs are completely correlated in one layer, their correlation in the next layer is then strictly less than one, for every positive weight variance and every dropout rate $\rho < 1$: the masks of the two inputs are drawn independently, so with a positive weight variance complete correlation cannot be preserved.
 
 Complete correlation is therefore not a fixed point of the correlation map. There is no ordered phase in which two inputs stay asymptotically correlated and no sharp critical point; the source does not expect the [[correlation depth scale]] to diverge, and its Figure 3(c) shows none for the rates it measures.
 
@@ -28,5 +29,6 @@ The source extends the mean-field recursion to dropout in Appendix 7.4. The vari
 ## Remarks
 
 - The source's symbol for the correlation with dropout is `\bar{c}^{l}_{ab}` and for the fixed variance `\bar{q}^{*}`; this note keeps the symbol $\rho$ for the dropout rate.
+- The inequality is derived under the approximation that the squared lengths of the two inputs are both at the fixed variance, which the source makes "for simplicity" by way of the short range of the length scale (Appendix 7.5, "subject to the approximation"). It is not exact at a finite depth, though the length scale is short.
 - This is the reason the source gives for preferring a framework that predicts a finite depth scale everywhere over one that assumes criticality: with dropout there is no critical point to be near (Section 1 and Section 3.1).
 - The statement is about dropout in the forward propagation. The source does not analyse dropout applied only during training, and the condition here is on the function the network computes.

@@ -5,7 +5,8 @@ summary: The number of layers over which the correlation of two inputs approache
 source: "[[schoenholz2017deep]]"
 locator: "Section 3, eqs. (8) and (9)"
 uses: ["[[Correlation of two inputs after l layers]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **correlation depth scale** $\xi_c$ of a random network at initialization is the number of layers over which the distance of the [[Correlation of two inputs after l layers|correlation]] from its fixed point falls by a factor $\mathrm{e}$:
@@ -41,5 +42,5 @@ In the ordered phase $c^{*}=1$ and so $\xi_{c}^{-1}=-\log\chi_{1}$. Since the tr
 ## Remarks
 
 - The scale is a number of layers and is positive when the correlation approaches its fixed point, which is the case in both phases: in the chaotic phase the fixed point is below one and the correlation approaches it from whichever side it starts on.
-- [[schoenholz2017deep]] write the scale as `\xi_c` and the fixed point as `c^{*}`; the wiki writes $c^\star$.
+- [[schoenholz2017deep]] write the scale as `\xi_c` and the fixed point as `c^{*}`; the wiki writes $c^\star$. The paper writes the two Gaussian arguments of the integrand as `z_{1}` and `z_{2}`; the wiki writes $\zeta_1$ and $\zeta_2$, as [[Correlation of two inputs after l layers]] does.
 - The same section defines a second, shorter scale for the squared length, $\xi_q$, which the wiki does not name: the length map is farther from the identity than the correlation map, so the squared length converges within a few layers.
