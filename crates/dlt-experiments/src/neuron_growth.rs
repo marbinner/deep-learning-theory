@@ -5,6 +5,7 @@ use crate::condensation_orientations::{self as adam, SAME, SCALE, SEEDS, WIDTH};
 use crate::{Expected, Experiment, Finding};
 use dlt_figures::rng::Rng;
 
+pub mod clouds;
 pub mod competition;
 pub mod geometry;
 pub mod sequence;

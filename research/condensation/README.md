@@ -180,3 +180,32 @@ For the focused follow-up, run the command below at scales 0.02, 0.015 and 0.01 
 ```sh
 target/release/condensation geometry both 614 614 0.01 0.6
 ```
+
+## Transfer beyond the tetrahedron
+
+The [growth equations](../../wiki/definitions/Residual%20growth%20times%20on%20finite%20samples.md) work on a sample of any size. They require a proposed residual to forecast a second neuron. The [paired experiment](../../wiki/results/Forecasting%20the%20first%20two%20neurons%20on%20random%20clouds%20clusters%20and%20parity%20data.md) compares five choices. At the repository root, run `cargo run --release --locked -- reproduce neuron-finite-samples` for the small check and `cargo test --locked -p dlt-experiments inverse_scale_clock -- --nocapture` for the intermediate delay on two orthogonal inputs.
+
+For the full paired study, run the following from this directory. Each command writes one header and one row per seed.
+
+```sh
+cargo build --locked --release
+for first in 705 737; do
+  for case in random clusters parity; do
+    for activation in tanh cubic; do
+      for n in 8 16 32; do
+        for scale in 0.08 0.04 0.02; do
+          target/release/condensation clouds "$case" "$activation" "$n" "$first" "$((first+31))" "$scale" 0.6 > "$first-$case-$activation-$n-$scale.csv"
+        done
+        target/release/condensation clouds "$case" "$activation" "$n" "$first" "$((first+31))" 0.04 0.3 > "$first-$case-$activation-$n-fine.csv"
+      done
+    done
+  done
+done
+```
+
+- `clouds DATA ACTIVATION N FIRST_SEED LAST_SEED SCALE STEP` uses width eight, three-dimensional unit inputs and scalar targets. The same seed gives the same Gaussian starting weights and the same nested samples across sizes. The random-sign and parity cases share the input cloud. Clusters cycle through the three positive axes and the normalized all-ones vector, add independent Gaussian noise of standard deviation 0.15 and normalize. Labels cycle through 1, 1, 1, −1. The activations `tanh` and `cubic` are z² tanh(z) and z³.
+- Pilot seeds 701–704 precede the first series 705–736. After examining failures in that series, the second series 737–768 tests the additional original-weight fit on fresh seeds. Running this code on the first series also computes that additional forecast, which is retrospective there. The first and second series each have 32 distinct starts. Counts across sizes, activations, scales and numerical settings are paired.
+- The first two distinct neurons crossing individual root mean square prediction 0.05 give the observed identities (indexed from zero). All times are absolute scaled times from initialization. A blank pair means no event by scaled time six. Score both identity matches jointly and count any missing event as incomplete. `loss_at_stop` is the full training loss at the second event or time limit.
+- `forecast_first` is common to all methods. `fit` uses the residual after fitting the winner alone for 512 physical time units from norm 0.4 along the predicted direction. `runner` keeps the initial labels as residual. `reset` uses the isolated fit but restarts survivors at their original vectors. `projection` subtracts the least-squares projection onto the first cubic feature. `retained` instead fits the winner alone from its actual initial weights, stopping SCALE^(−3/2) physical time after the first accepted step reaching the threshold. It changes both starting point and fit duration. The isolated calculation does not add time to the forecast.
+- The first and second cosines use 256 new unit directions, the predicted cubic profile including the output sign, and the individual contribution at the measured crossing. The last cosine uses the retained forecast for the second neuron. Compare functions even on identity misses. These probes have no labels.
+- STEP controls the coupled training integration. At 0.6 the growth step factor is 0.04, the divergence cutoff is norm 1024 and the isolated-fit step factor is 0.4. STEP below 0.5 halves the two auxiliary factors and doubles the cutoff. A refinement changes all three integrations together. Growth has to be numerically separated, and training must start below the threshold. Unresolved ties and integration step limits fail visibly.
