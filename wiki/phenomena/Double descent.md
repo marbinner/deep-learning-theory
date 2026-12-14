@@ -22,7 +22,7 @@ caption: The test error of a [[random features model]] with the ReLU activation,
 
 ## The phenomenon
 
-Three versions of the curve are reported. They are one effect seen along different axes ([[nakkiran2021deep]]).
+Three versions of the curve are reported ([[nakkiran2021deep]]), and that paper unifies them by defining the [[effective model complexity]] of a training procedure.
 
 - **Model-wise.** Fix the training set and grow the model. Test error peaks near the smallest model that reaches zero training error.
 - **Epoch-wise.** Fix a sufficiently large model and train for longer. Test error can fall, rise and fall again as a function of training time.
@@ -68,7 +68,7 @@ The divergence has a simple origin. Label noise enters $\hat\beta$ through the i
 
 Past the threshold, infinitely many parameter vectors fit the training data exactly, and the outcome depends on which one the training algorithm returns. Gradient descent on least squares returns the one of minimum norm (see [[Implicit bias of gradient descent]]). As parameters are added, the norm needed to fit the data falls: the fit to the noise is spread over many directions, each of which matters little for prediction. For linear regression, [[bartlett2020benign]] characterize when the minimum-norm interpolant predicts almost as well as possible: the number of directions that are unimportant for prediction must significantly exceed the sample size. This is [[benign overfitting]], and it requires [[overparameterization]].
 
-For a target that lies in the RKHS of the Gaussian kernel and noiseless labels, the small-norm bound is a theorem, which the paper reads as a justification for the small-norm bias: every interpolating function in the space is uniformly close to the target, and the bound is smallest for the interpolant of smallest norm ([[belkin2019reconciling]], Appendix A).
+For a target that lies in the RKHS of the Gaussian kernel and noiseless labels, the bound of Theorem 1 holds for every interpolating function in the space, and its right-hand side is smallest for the interpolant of smallest norm; the paper reads this as a justification for the small-norm bias ([[belkin2019reconciling]], Appendix A).
 
 ![[Any interpolating function in the Gaussian-kernel RKHS is uniformly close to the target]]
 
@@ -76,15 +76,17 @@ The peak itself is a variance effect, and the variance has more than one source.
 
 ![[Variances behind the double descent peak]]
 
+[[dascoli2020double]] show that averaging the predictions of $K$ independently initialized estimators suppresses the label-noise and initialization variances, and that the over-fitting peak at the interpolation threshold is attenuated by it; past the threshold, sending $K$ to infinity has the same effect as sending the number of features per sample to infinity.
+
 ## How robust is it?
 
-The peak belongs to models that are trained to interpolate without regularization. Standard practice removes or shrinks it.
+The estimators above interpolate the training data with no penalty on the parameters. Standard practice removes or shrinks the peak.
 
 ![[Optimal ridge regression is monotone in the sample size]]
 
 ![[Optimal ridge regression is monotone in the model size]]
 
-[[nakkiran2021optimal]] report that tuned $\ell_2$ regularization also mitigates double descent empirically in more general models, including neural networks. Ensembling has a similar effect, as the calculation of [[dascoli2020double]] above shows. A well-tuned training pipeline may therefore show no peak at all.
+[[nakkiran2021optimal]] report that tuned $\ell_2$ regularization also mitigates double descent empirically in more general models: a random ReLU feature classifier on Fashion-MNIST, where the number of features is the width of a two-layer network, and a five-layer convolutional network on CIFAR-100 without label noise, a setting chosen because the peak is there with none. In the models the paper studies, the test error of the optimally-regularized models is largely monotonic.
 
 The peak is also older than its name. [[advani2020high]], in a preprint from 2017, found in high-dimensional linear models that overtraining is worst when the effective number of free parameters equals the number of samples, and can be reduced by making the network either smaller or larger. [[loog2020brief]] point to still earlier observations of a peak where the number of features equals the number of samples.
 
@@ -95,6 +97,14 @@ The theorems above concern linear models and models with fixed features. For net
 ![[Effective model complexity]]
 
 ![[Generalized double descent hypothesis]]
+
+The epoch-wise version of the curve has a proposed explanation that does not go through the hypothesis. [[heckel2020early]] show that for early stopped least squares on a linear model and, as a bound, for a wide two-layer ReLU network, the peak as a function of training epochs is a superposition of bias-variance tradeoffs; for the linear model, scaling the stepsizes of the features removes the peak by a proposition, and for the two-layer network the source measures that a smaller stepsize for the second layer removes it. For the convolutional networks the source measures the curve too: for the 5-layer convolutional network it finds the differing layer speeds as the cause, and for the ResNet-18 it states them as a hypothesis it tests. The source states that epoch-wise double descent is not a result of controlling the model complexity with early stopping, which speaks against the [[Generalized double descent hypothesis|hypothesis]]'s account of the epoch-wise curve; it does not measure the effective model complexity of the procedures it studies, so it does not refute the hypothesis.
+
+![[Epoch-wise double descent is a superposition of bias-variance tradeoffs across the layers]]
+
+The width curve has a further twist under noise. [[xue2024final]] report that under a large noise-to-sample-size ratio the test loss in the width rises a last time instead of descending a second time, so that the best width is intermediate.
+
+![[Under a large noise-to-sample-size ratio the test loss in the width has a final ascent]]
 
 Where the threshold lies for a given architecture, optimizer and dataset, and how the curve changes once features are learned and not fixed, are open.
 
