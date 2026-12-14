@@ -21,9 +21,17 @@ fn schedule(start: &[Unit], scale: f64, gap: f64) -> Vec<Unit> {
         .collect()
 }
 
+/// Norms of the individual prediction vectors at a prescribed scaled time.
+pub fn norms_at(start: &[Unit], scale: f64, tau: f64, step: f64) -> Vec<f64> {
+    units_at(start, scale, tau, step)
+        .into_iter()
+        .map(|u| squared_norm(&predictions(u)).sqrt())
+        .collect()
+}
+
 /// Clip the final step to the requested scaled time. No stopping criterion
 /// involving a measured output or the predicted contribution ratio is used.
-pub fn norms_at(start: &[Unit], scale: f64, tau: f64, step: f64) -> Vec<f64> {
+pub(super) fn units_at(start: &[Unit], scale: f64, tau: f64, step: f64) -> Vec<Unit> {
     assert!(!start.is_empty() && scale > 0. && tau >= 0. && step > 0.);
     let mut units: Vec<_> = start.iter().map(|u| u.map(|x| scale * x)).collect();
     let mut solver = Solver::new(units.len());
@@ -36,7 +44,7 @@ pub fn norms_at(start: &[Unit], scale: f64, tau: f64, step: f64) -> Vec<f64> {
         let next = solver.step(&units, dt);
         units.copy_from_slice(next);
         if dt == remaining {
-            return units.iter().map(|&u| squared_norm(&predictions(u)).sqrt()).collect();
+            return units;
         }
         time += dt;
     }

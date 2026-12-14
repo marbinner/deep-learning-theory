@@ -105,9 +105,47 @@ fn pairs(begin: u64, end: u64) {
     }
 }
 
+/// At fixed mass m ε², separate the first neuron from the rest of the network.
+fn transition(width: usize, begin: u64, end: u64) {
+    assert!(width >= 2 && begin <= end);
+    println!("seed,width,mass,scale,first_time,gap,leader,others,net,others_mean,largest_other,effective");
+    for seed in begin..=end {
+        for mass in [0.01, 0.04] {
+            let scale = (mass / width as f64).sqrt();
+            let o = growth::width::observe(seed, width, scale, STEP);
+            println!(
+                "{seed},{width},{mass},{scale},{},{},{},{},{},{},{},{}",
+                o.first, o.gap, o.leader, o.others, o.net, o.others_mean, o.largest_other, o.effective
+            );
+        }
+    }
+}
+
+fn crossings(width: usize, begin: u64, end: u64) {
+    assert!(width >= 2 && begin <= end);
+    let c = 2. / 3f64.sqrt();
+    let log_width = (width as f64).ln();
+    println!("seed,width,kappa,scale,initial,time_ratio,largest,smallest_output");
+    for seed in begin..=end {
+        for kappa in [0.25, 1., 2.] {
+            let scale = growth::width::crossing_scale(width, kappa);
+            let o = growth::width::crossing(seed, width, scale, STEP);
+            println!(
+                "{seed},{width},{kappa},{scale},{},{},{},{}",
+                o.initial,
+                c * log_width * o.scaled_time,
+                o.largest,
+                o.smallest_output
+            );
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, width, begin, end] if cmd == "crossings" => crossings(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
+        [cmd, width, begin, end] if cmd == "transition" => transition(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, begin, end] if cmd == "pairs" => pairs(begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, width, begin, end] if cmd == "widths" => width_sweep(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, begin, end] if cmd == "sweep" => {
@@ -127,7 +165,9 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths) WIDTH FIRST_SEED LAST_SEED");
+            eprintln!(
+                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings) WIDTH FIRST_SEED LAST_SEED"
+            );
             std::process::exit(2);
         }
     }
