@@ -3,7 +3,7 @@ type: paper
 title: "The Role of Permutation Invariance in Linear Mode Connectivity of Neural Networks"
 authors: [Rahim Entezari, Hanie Sedghi, Olga Saukh, Behnam Neyshabur]
 year: 2022
-venue: "arXiv preprint"
+venue: "International Conference on Learning Representations (ICLR 2022)"
 arxiv: "2110.06296"
 summary: Conjectures that SGD solutions are linearly mode connected once the permutation symmetry of hidden units is taken into account, proves it for a wide one-hidden-layer ReLU network at random initialization, and probes it empirically.
 review: draft
