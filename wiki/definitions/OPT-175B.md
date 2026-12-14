@@ -7,7 +7,7 @@ axis: architecture
 source: "[[zhang2022opt]]"
 locator: "Section 2.1, Table 1; Section 2.2; Appendix D"
 # Release
-developer: Meta AI
+developer: Meta
 released: "2022-05-03"
 open-weights: yes
 license: "OPT-175B License Agreement (non-commercial research)"

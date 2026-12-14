@@ -7,7 +7,7 @@ axis: architecture
 source: "[[Qwen3.8-2.4T-A95B model card]]"
 locator: "Model Overview"
 # Release
-developer: "Qwen Team"
+developer: "Alibaba's Qwen team"
 released: "2026-08"
 open-weights: true
 license: "Qwen3.8-Max License"

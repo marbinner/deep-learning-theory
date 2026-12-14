@@ -7,7 +7,7 @@ axis: architecture
 source: "[[taylor2022galactica]]"
 locator: "Sections 3, 4.1 and 4.2, Table 5; Section 5.1; the configuration file of the released weights"
 # Release
-developer: "Meta AI"
+developer: Meta
 released: "2022-11"
 open-weights: yes
 license: "CC BY-NC 4.0 (non-commercial)"

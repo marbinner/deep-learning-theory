@@ -7,7 +7,7 @@ axis: architecture
 source: "[[yang2024qwen25math]]"
 locator: "Section 1; Section 2; Section 5.1"
 # Release
-developer: "Qwen Team, Alibaba Group"
+developer: "Alibaba's Qwen team"
 released: "2024-09"
 open-weights: true
 license: Qwen

@@ -7,7 +7,7 @@ axis: architecture
 source: "[[peters2018deep]]"
 locator: "Section 3.2 and Eq. (1)"
 # Release
-developer: Allen Institute for Artificial Intelligence
+developer: Allen Institute for AI
 released:
 open-weights: yes
 license:

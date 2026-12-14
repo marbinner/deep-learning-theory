@@ -7,7 +7,7 @@ axis: architecture
 source: "[[caron2021emerging]]"
 locator: "Section 3.1, Table 1"
 # Release
-developer: Meta AI
+developer: Meta
 released: "2021-04"
 open-weights: yes
 license: "Apache 2.0"

@@ -7,7 +7,7 @@ axis: architecture
 source: "[[deepseek2024v3]]"
 locator: "Section 2.1, Section 3.3, Section 4.1, Section 4.2, Section 4.3, Section 5"
 # Release
-developer: DeepSeek
+developer: DeepSeek-AI
 released: "2025-08"
 open-weights: true
 license: MIT

@@ -8,7 +8,7 @@ axis: architecture
 source: "[[xu2025qwen25]]"
 locator: "Abstract, Section 2; configuration file"
 # Release
-developer: Qwen team, Alibaba
+developer: "Alibaba's Qwen team"
 released: "2025-03"
 open-weights: true
 license: Apache 2.0

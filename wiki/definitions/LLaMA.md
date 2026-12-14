@@ -7,7 +7,7 @@ axis: architecture
 source: "[[touvron2023llama]]"
 locator: "Abstract; Sections 2.1–2.4 and Table 2"
 # Release
-developer: "Meta AI"
+developer: Meta
 released: "2023-02"
 open-weights: yes
 license: "non-commercial bespoke license (the model card of the release)"

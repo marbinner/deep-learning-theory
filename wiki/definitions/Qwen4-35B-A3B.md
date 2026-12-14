@@ -7,7 +7,7 @@ axis: architecture
 source: "[[Qwen4-35B-A3B model card]]"
 locator: "Model Overview"
 # Release
-developer: Qwen Team, Alibaba Group
+developer: "Alibaba's Qwen team"
 released: "2026-12"
 open-weights: true
 license: Apache-2.0
