@@ -5,6 +5,7 @@ axis: [architecture, initialization]
 source: "[[lee2018deep]]"
 locator: "Section 2.1"
 architectures: ["[[Multilayer perceptron]]"]
+implies: ["[[Gaussian initialization with the first layer's variance free]]"]
 review: draft
 ---
 

@@ -5,7 +5,6 @@ axis: [architecture, initialization]
 source: "[[matthews2018gaussian]]"
 locator: "Section 2.1, Equations (4) to (6)"
 architectures: ["[[Multilayer perceptron]]"]
-implies: ["[[Gaussian initialization of a fully connected network]]"]
 review: draft
 ---
 
