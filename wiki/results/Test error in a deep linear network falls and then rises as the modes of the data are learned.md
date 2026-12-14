@@ -1,6 +1,6 @@
 ---
 type: result
-summary: In a deep linear network the test error falls while the modes of the data are learned and rises once the student fits the noise, so the training error is least at an intermediate stopping time.
+summary: In a deep linear network the test error falls while the modes of the data are learned and rises once the student fits the noise, so the test error is least at an intermediate stopping time.
 rigor: heuristic
 provenance: published
 source: "[[lampinen2019analytic]]"
