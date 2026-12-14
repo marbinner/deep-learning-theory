@@ -22,6 +22,10 @@ exists and is a global optimum with $\mathcal{A}(\hat Z) = v$, then
 
 $$\hat Z \in \arg\min_{Z \succeq 0} \left\{ \lVert Z \rVert_\star : \mathcal{A}(Z) = v \right\} .$$
 
+```quote
+In the case where matrices $\left\{A_{i}\right\}_{i=1}^{m}$ commute, if $\widehat{X}=\lim_{\alpha\to 0}X_{\infty}(\alpha I)$ exists and is a global optimum for (1) with $\mathcal{A}(\widehat{X})=y$, then $\widehat{X}\in\argmin_{X\succeq 0}\norm{X}_{*}\ \textrm{s.t.}\ \mathcal{A}(X)=y$.
+```
+
 > [!notation]
 > - $\alpha$ — the scale of the initial matrix.
 > - $Z_\infty$ — the limit of $Z_t$ as $t \to \infty$.
