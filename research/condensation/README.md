@@ -58,3 +58,21 @@ Both commands integrate the coupled network on the CPU. A contribution is the Eu
 - `widths` leaves the Gaussian draws unadjusted before multiplying by `scale`. Here `first_time` is the minimum growth time and `gap` is the **unscaled** difference between the two smallest growth times, as for `gaps`. To compute `predicted_count`, use every neuron's growth time. Subtract `first_time`, divide by `scale`, add one and take the inverse square. Apply the effective count formula to those values. Compare with `observed_count` from integrating the network. The program requires the first growth time to exceed the scale so the observation lies after initialization.
 
 The two commands use disjoint seed ranges in this example. Within a command the same seed reuses the same directions across scales. Wider networks start with the same sequence of draws as narrower ones. Treat the seed as the replication unit. The [inverse square law](../../wiki/results/Neuron%20contributions%20on%20the%20tetrahedron%20follow%20an%20inverse%20square%20law%20near%20the%20first%20growth%20time.md) takes the small-scale limit at fixed width. The width sweep explores how accurate that estimate is at finite scales.
+
+## Which neuron grows second?
+
+Run `cargo run --release --locked -- reproduce neuron-second-feature` at the repository root for the wiki comparison at scales 0.03, 0.10 and 0.15. For the paired sweep and a loss trace, run these commands in this directory.
+
+```sh
+cargo run --release --locked -- sequence 8 201 232 > second-8.csv
+cargo run --release --locked -- sequence 12 301 364 > second-12.csv
+cargo run --release --locked -- trace 8 210 0.01 > trace-210.csv
+```
+
+The [forecast](../../wiki/definitions/Residual%20growth%20time%20on%20tetrahedral%20inputs.md) uses the starting weights alone. The coupled solver uses the true residuals throughout. For each seed, `sequence` reports scales 0.15, 0.10, 0.03, 0.01 and 0.005 with step factor 0.30 and repeats all except 0.005 with factor 0.15. Treat each seed as one start.
+
+Each triple gives scaled time (physical time times scale squared), neuron and vertex. Indices start at zero. The forecast triples are the first arrival, the original runner-up and the earliest survivor after updating the residual. The two measured triples are the first crossings of loss 0.45 and 49/122 − 0.01. At each crossing take the neuron of largest prediction norm, leaving out the observed first neuron at the second crossing. Its vertex is where its signed prediction is largest. `trace WIDTH SEED SCALE` exports the full solver's loss at the start and each accepted step up to the second crossing.
+
+For instance at seed 210, width eight and scale 0.01, the runner-up favors the same vertex as the first neuron and predicts time 0.1922. Updating the residual picks neuron 0 at vertex 0 and predicts 0.9027. The coupled solver finds that pair at 0.9026. The [theorem](../../wiki/results/The%20first%20residual%20predicts%20the%20second%20loss%20drop%20on%20the%20tetrahedron.md) gives a small-scale limit under separation conditions and leaves open which fixed loss decreases it covers.
+
+These commands target small starts with distinct first growth times and a finite second arrival. The forecast approximates divergence by reaching norm 1024. The forecast and measurement require the second event by scaled time four. Training has a limit of 20 million accepted steps. An out-of-range run fails visibly.
