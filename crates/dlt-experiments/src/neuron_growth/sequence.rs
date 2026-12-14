@@ -3,6 +3,8 @@
 use super::{Unit, adam, gaussian, growth_time, outputs, predicted_direction, predictions, products, squared_norm, velocity};
 use crate::{Expected, Experiment, Finding};
 
+pub mod recursive;
+
 pub const PLATEAU: f64 = 49. / 122.;
 pub const FIRST: f64 = 0.45;
 pub const SECOND: f64 = PLATEAU - 0.01;

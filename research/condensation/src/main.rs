@@ -166,9 +166,43 @@ fn sequence(width: usize, begin: u64, end: u64) {
     }
 }
 
+fn recursive(width: usize, begin: u64, end: u64, scale: f64, step: f64) {
+    use growth::sequence::recursive::{forecast, train};
+    assert!(begin <= end);
+    println!("seed,width,scale,step,stage,predicted_time,predicted_unit,predicted_vertex,observed_time,observed_unit,observed_vertex");
+    for seed in begin..=end {
+        let start = growth::gaussian(seed, width);
+        let prediction = forecast(&start);
+        let observed = train(&start, scale, step);
+        for (i, (p, m)) in prediction.into_iter().zip(observed).enumerate() {
+            print!("{seed},{width},{scale},{step},{}", i + 1);
+            for event in [p, m] {
+                if let Some(e) = event {
+                    print!(",{},{},{}", e.time, e.neuron, e.vertex);
+                } else {
+                    print!(",,,");
+                }
+            }
+            println!();
+        }
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match &args[..] {
+        [cmd, width, begin, end, scale, step] if cmd == "recursive" => recursive(
+            width.parse().unwrap(),
+            begin.parse().unwrap(),
+            end.parse().unwrap(),
+            scale.parse().unwrap(),
+            step.parse().unwrap(),
+        ),
+        [cmd, width, seed, scale, step] if cmd == "trajectory" => {
+            let start = growth::gaussian(seed.parse().unwrap(), width.parse().unwrap());
+            println!("scaled_time,loss");
+            growth::sequence::recursive::trajectory(&start, scale.parse().unwrap(), step.parse().unwrap(), |t, l| println!("{t},{l}"));
+        }
         [cmd, width, begin, end] if cmd == "crossings" => crossings(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, width, begin, end] if cmd == "transition" => transition(width.parse().unwrap(), begin.parse().unwrap(), end.parse().unwrap()),
         [cmd, width, seed, scale] if cmd == "trace" => {
@@ -199,7 +233,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE"
+                "Usage: condensation (sweep|pairs) FIRST_SEED LAST_SEED | (gaps|widths|transition|crossings|sequence) WIDTH FIRST_SEED LAST_SEED | trace WIDTH SEED SCALE | recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP | trajectory WIDTH SEED SCALE STEP"
             );
             std::process::exit(2);
         }
