@@ -4,7 +4,8 @@ kind: object
 summary: The score function of a density is the gradient of its log-density with respect to the input, and the score of a model does not depend on its normalizing constant.
 source: "[[song2020sliced]]"
 locator: "Section 2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **score function** of a probability density on $\mathbb{R}^d$ is the gradient of its logarithm with respect to the input. The score of the density $\rho$ of the data is

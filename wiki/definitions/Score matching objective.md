@@ -5,7 +5,8 @@ axis: objective
 summary: The expected squared distance between the score of the model and the score of the data, which score matching minimizes.
 source: "[[song2020sliced]]"
 locator: "Section 2.1, Eq. (1)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **score matching objective** is the expected squared distance between the [[score function]] of the model and that of the data:
