@@ -19,6 +19,7 @@ The articles below explain what is known and what would settle each problem. The
 - [[Predicting scaling exponents from data]] — Can we predict how fast test loss will fall with model size from properties of the data measured before training?
 - [[Origin of abrupt capability transitions]] — Which jumps in capability survive a change of metric, and what determines the scale or training step at which they occur?
 - [[In-context learning in pretrained language models]] — Which mechanisms found on synthetic tasks also explain how language models pretrained on natural text learn from a prompt?
+- [[Sign of an influence estimate]] — Can quantities from a single training run certify that removing an example would increase a particular test loss after retraining?
 
 ## Feature discovery
 
@@ -180,7 +181,6 @@ The articles below explain what is known and what would settle each problem. The
 [[Influence functions and data attribution]] · [[Differential privacy and memorization]]
 
 - [[Influence of a group of examples]] — When can the effect of removing a whole subpopulation be estimated from individual influences, and which interactions account for the error?
-- [[Sign of an influence estimate]] — Can quantities from a single training run certify that removing an example would increase a particular test loss after retraining?
 - [[Attribution across random seeds]] — How many independent runs are needed to distinguish the effect of one training example from variation caused by initialization and minibatch order?
 - [[Unlearning a shared pattern]] — When can a model forget one example while retaining a feature that it first learned from that example and later used for many others?
 - [[Cost of repeated deletions]] — How much information about the training trajectory must be stored to bound the cumulative discrepancy from retraining after a sequence of deletions?
