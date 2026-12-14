@@ -6,7 +6,7 @@ symbol: 'p_\theta(x_{t+1} \mid x_{1:t})'
 
 Each entry below is a catalogue entry for one released model: its size, its attention, feed-forward and residual layers, its pretraining and post-training, each part linked to the entry of the component it uses. The numbers of an open-weight model are read from its published configuration file and its report. A closed model has only what its developer disclosed, and the rest stays empty. The [[catalogue]] shows them as a table in which any models can be set side by side.
 
-The list is meant to be complete. Every language model that its developer released, open-weight or closed, has an entry under its developer: the developers stand in alphabetical order, and each developer's families in the order of their release. An open-weight family has an entry for each size that its developer released. A base model and its instruction-tuned version share an entry, and so do the later checkpoints of one model under the same name; a model with a new name, a new size or a new architecture has an entry of its own. Copies that others quantized, merged or fine-tuned are left out, and so are guard, reward and embedding models. A closed model has an entry for each model that its developer named and offered, under the same developer as its open-weight models. Vision-language models that answer in text are here; image encoders, segmenters, image generators and speech models are in [[Vision and multimodal models]]. A released model that is missing is a gap: add it to its developer's section.
+The list is meant to be complete. Every language model that its developer released, open-weight or closed, has an entry under its developer: the developers stand in alphabetical order, and each developer's families in the order of their release. An open-weight family has an entry for each size that its developer released. A base model and its instruction-tuned version share an entry, and so do the later checkpoints of one model under the same name; a model with a new name, a new size or a new architecture has an entry of its own. Copies that others quantized, merged or fine-tuned are left out, and so are guard, reward and embedding models. A closed model has an entry for each model that its developer named and offered, under the same developer as its open-weight models. The dated snapshots of a model share its entry, and so do its versions fitted to one product or domain (chat, search, deep research, computer use, security, medicine, role play, translation); code, mathematics, reasoning and vision-language models have entries of their own, open-weight or closed. Vision-language models that answer in text are here; image encoders, segmenters, image generators and speech models are in [[Vision and multimodal models]]. A released model that is missing is a gap: add it to its developer's section.
 
 ## 01.AI
 
@@ -26,6 +26,10 @@ The list is meant to be complete. Every language model that its developer releas
 ### Jurassic
 
 - [[Jurassic-1]] (trained-model) — AI21 Labs' 178-billion-parameter model, 2021.
+- [[J1-Grande]] (trained-model) — AI21 Labs' closed model of May 2022, whose weights were not released.
+- [[Jurassic-2 Large]] (trained-model) — AI21 Labs' closed model of March 2023, whose weights were not released.
+- [[Jurassic-2 Grande]] (trained-model) — AI21 Labs' closed model of March 2023, whose weights were not released.
+- [[Jurassic-2 Jumbo]] (trained-model) — AI21 Labs' closed model of March 2023, whose weights were not released.
 
 ### Jamba
 
@@ -143,6 +147,28 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Qwen3.8-2.4T-A95B]] (trained-model) — Alibaba's Qwen team's model, on Hugging Face as Qwen/Qwen3.8-2.4T-A95B.
 - [[Qwen4-35B-A3B]] (trained-model) — Alibaba's Qwen team's model, on Hugging Face as Qwen/Qwen4-35B-A3B.
 
+### Closed Qwen models
+
+- [[Tongyi Qianwen]] (trained-model) — Alibaba's Qwen team's closed model of April 2023, whose weights were not released.
+- [[Tongyi Qianwen 2.0]] (trained-model) — Alibaba's Qwen team's closed model of October 2023, whose weights were not released.
+- [[Qwen-Max]] (trained-model) — Alibaba's Qwen team's closed model, whose weights were not released.
+- [[Qwen-Plus]] (trained-model) — Alibaba's Qwen team's closed model, whose weights were not released.
+- [[Qwen-Turbo]] (trained-model) — Alibaba's Qwen team's closed model, whose weights were not released.
+- [[Qwen-VL-Plus]] (trained-model) — Alibaba's Qwen team's closed model of January 2024, whose weights were not released.
+- [[Qwen-VL-Max]] (trained-model) — Alibaba's Qwen team's closed model of January 2024, whose weights were not released.
+- [[Qwen2.5-Turbo]] (trained-model) — Alibaba's Qwen team's closed model of November 2024, whose weights were not released.
+- [[Qwen2.5-Max]] (trained-model) — Alibaba's Qwen team's closed model of January 2025, whose weights were not released.
+- [[QwQ-Max-Preview]] (trained-model) — Alibaba's Qwen team's closed model of February 2025, whose weights were not released.
+- [[QVQ-Max]] (trained-model) — Alibaba's Qwen team's closed model of March 2025, whose weights were not released.
+- [[Qwen3-Max]] (trained-model) — Alibaba's Qwen team's closed model of September 2025, whose weights were not released.
+- [[Qwen3-Max-Thinking]] (trained-model) — Alibaba's Qwen team's closed model of January 2026, whose weights were not released.
+- [[Qwen3.6-Plus]] (trained-model) — Alibaba's Qwen team's closed model of April 2026, whose weights were not released.
+- [[Qwen3.6-Max-Preview]] (trained-model) — Alibaba's Qwen team's closed model of April 2026, whose weights were not released.
+- [[Qwen3.7-Max]] (trained-model) — Alibaba's Qwen team's closed model of May 2026, whose weights were not released.
+- [[Qwen3.7-Plus]] (trained-model) — Alibaba's Qwen team's closed model of June 2026, whose weights were not released.
+- [[Qwen3.7-Flash]] (trained-model) — Alibaba's Qwen team's closed model of July 2026, whose weights were not released.
+- [[Qwen4-Max]] (trained-model) — Alibaba's Qwen team's closed model of November 2026, whose weights were not released.
+
 ## Allen Institute for AI
 
 ### Early models
@@ -180,15 +206,38 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Molmo3 4B]] (trained-model) — the Allen Institute for AI's vision-language model, on Hugging Face as allenai/Molmo3-4B.
 - [[Molmo3 8B]] (trained-model) — the Allen Institute for AI's vision-language model, on Hugging Face as allenai/Molmo3-8B.
 
+## Amazon
+
+### Titan
+
+- [[Amazon Titan Text Lite]] (trained-model) — Amazon's closed model of November 2023, whose weights were not released.
+- [[Amazon Titan Text Express]] (trained-model) — Amazon's closed model of November 2023, whose weights were not released.
+- [[Amazon Titan Text Premier]] (trained-model) — Amazon's closed model of May 2024, whose weights were not released.
+
+### Nova
+
+- [[Amazon Nova Micro]] (trained-model) — Amazon's closed model of December 2024, whose weights were not released.
+- [[Amazon Nova Lite]] (trained-model) — Amazon's closed model of December 2024, whose weights were not released.
+- [[Amazon Nova Pro]] (trained-model) — Amazon's closed model of December 2024, whose weights were not released.
+- [[Amazon Nova Premier]] (trained-model) — Amazon's closed model of April 2025, whose weights were not released.
+- [[Amazon Nova 2 Lite]] (trained-model) — Amazon's closed model of December 2025, whose weights were not released.
+- [[Amazon Nova 2 Pro]] (trained-model) — Amazon's closed model of December 2025, whose weights were not released.
+- [[Amazon Nova 2 Omni]] (trained-model) — Amazon's closed model of December 2025, whose weights were not released.
+
 ## Anthropic
 
 ### Claude 1 and 2
 
+- [[Claude 1]] (trained-model) — Anthropic's closed model of March 2023, whose weights were not released.
+- [[Claude Instant]] (trained-model) — Anthropic's closed model of March 2023, whose weights were not released.
 - [[Claude 2]] (trained-model) — Anthropic's model of July 2023.
+- [[Claude Instant 1.2]] (trained-model) — Anthropic's closed model of August 2023, whose weights were not released.
+- [[Claude 2.1]] (trained-model) — Anthropic's closed model of November 2023, whose weights were not released.
 
 ### Claude 3
 
 - [[Claude 3 Opus]] (trained-model) — Anthropic's largest model of the Claude 3 family of March 2024.
+- [[Claude 3 Sonnet]] (trained-model) — Anthropic's closed model of March 2024, whose weights were not released.
 - [[Claude 3 Haiku]] (trained-model) — Anthropic's smallest Claude 3 model, of March 2024.
 
 ### Claude 3.5 and 3.7
@@ -205,10 +254,25 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Claude Sonnet 4.5]] (trained-model) — Anthropic's model of September 2025, with its system card.
 - [[Claude Haiku 4.5]] (trained-model) — Anthropic's small model of October 2025.
 - [[Claude Opus 4.5]] (trained-model) — Anthropic's model of November 2025, with its system card.
+- [[Claude Opus 4.6]] (trained-model) — Anthropic's closed model of February 2026, whose weights were not released.
+- [[Claude Sonnet 4.6]] (trained-model) — Anthropic's closed model of February 2026, whose weights were not released.
+- [[Claude Mythos Preview]] (trained-model) — Anthropic's closed model of April 2026, whose weights were not released.
+- [[Claude Opus 4.7]] (trained-model) — Anthropic's closed model of April 2026, whose weights were not released.
+- [[Claude Opus 4.8]] (trained-model) — Anthropic's closed model of May 2026, whose weights were not released.
 
 ### Claude 5
 
+- [[Claude Fable 5]] (trained-model) — Anthropic's closed model of June 2026, whose weights were not released.
+- [[Claude Mythos 5]] (trained-model) — Anthropic's closed model of June 2026, whose weights were not released.
+- [[Claude Sonnet 5]] (trained-model) — Anthropic's closed model of June 2026, whose weights were not released.
+- [[Claude Opus 5]] (trained-model) — Anthropic's closed model of July 2026, whose weights were not released.
+- [[Claude Fable 5.1]] (trained-model) — Anthropic's closed model of September 2026, whose weights were not released.
+- [[Claude Mythos 5.1]] (trained-model) — Anthropic's closed model of September 2026, whose weights were not released.
 - [[Claude Opus 5.5]] (trained-model) — Anthropic's model of the Claude 5 family, with its system card.
+- [[Claude Sonnet 5.5]] (trained-model) — Anthropic's closed model of September 2026, whose weights were not released.
+- [[Claude Haiku 5.5]] (trained-model) — Anthropic's closed model of October 2026, whose weights were not released.
+- [[Claude Fable 5.2]] (trained-model) — Anthropic's closed model of November 2026, whose weights were not released.
+- [[Claude Mythos 5.2]] (trained-model) — Anthropic's closed model of November 2026, whose weights were not released.
 
 ## Apple
 
@@ -242,13 +306,32 @@ The list is meant to be complete. Every language model that its developer releas
 
 ## Baidu
 
-### ERNIE
+### ERNIE before 4.5
+
+- [[ERNIE 3.5]] (trained-model) — Baidu's closed model of March 2023, whose weights were not released.
+- [[ERNIE Lite]] (trained-model) — Baidu's closed model of June 2023, whose weights were not released.
+- [[ERNIE 4.0]] (trained-model) — Baidu's closed model of October 2023, whose weights were not released.
+- [[ERNIE Speed]] (trained-model) — Baidu's closed model of January 2024, whose weights were not released.
+- [[ERNIE Tiny]] (trained-model) — Baidu's closed model of March 2024, whose weights were not released.
+- [[ERNIE 4.0 Turbo]] (trained-model) — Baidu's closed model of June 2024, whose weights were not released.
+- [[ERNIE Speed Pro]] (trained-model) — Baidu's closed model of August 2024, whose weights were not released.
+- [[ERNIE Lite Pro]] (trained-model) — Baidu's closed model of September 2024, whose weights were not released.
+- [[ERNIE Code3]] (trained-model) — Baidu's closed model of December 2024, whose weights were not released.
+
+### ERNIE 4.5 and later
 
 - [[ERNIE 4.5 0.3B]] (trained-model) — Baidu's model, on Hugging Face as baidu/ERNIE-4.5-0.3B-PT.
 - [[ERNIE 4.5 21B-A3B]] (trained-model) — Baidu's model, on Hugging Face as baidu/ERNIE-4.5-21B-A3B-PT.
 - [[ERNIE 4.5 300B-A47B]] (trained-model) — Baidu's model, on Hugging Face as baidu/ERNIE-4.5-300B-A47B-PT.
 - [[ERNIE 4.5 VL 28B-A3B]] (trained-model) — Baidu's vision-language model, on Hugging Face as baidu/ERNIE-4.5-VL-28B-A3B-PT.
 - [[ERNIE 4.5 VL 424B-A47B]] (trained-model) — Baidu's vision-language model, on Hugging Face as baidu/ERNIE-4.5-VL-424B-A47B-PT.
+- [[ERNIE X1]] (trained-model) — Baidu's closed model of April 2025, whose weights were not released.
+- [[ERNIE 4.5 Turbo]] (trained-model) — Baidu's closed model of April 2025, whose weights were not released.
+- [[ERNIE 4.5 Turbo VL]] (trained-model) — Baidu's closed model of April 2025, whose weights were not released.
+- [[ERNIE X1 Turbo]] (trained-model) — Baidu's closed model of April 2025, whose weights were not released.
+- [[ERNIE X1.1]] (trained-model) — Baidu's closed model of September 2025, whose weights were not released.
+- [[ERNIE 5.0]] (trained-model) — Baidu's closed model of November 2025, whose weights were not released.
+- [[ERNIE 5.1]] (trained-model) — Baidu's closed model of May 2026, whose weights were not released.
 - [[ERNIE 5.5 Flash]] (trained-model) — Baidu's model, on Hugging Face as baidu/ERNIE-5.5-Flash-Base.
 
 ## BigCode
@@ -277,6 +360,41 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Seed-OSS-36B]] (trained-model) — ByteDance's open model of August 2025.
 - [[BAGEL-7B-MoT]] (trained-model) — ByteDance Seed's model that both reads and generates images, on Hugging Face as ByteDance-Seed/BAGEL-7B-MoT.
 
+### Skylark and Doubao
+
+- [[Skylark-lite]] (trained-model) — ByteDance Seed's closed model of August 2023, whose weights were not released.
+- [[Skylark-plus]] (trained-model) — ByteDance Seed's closed model of August 2023, whose weights were not released.
+- [[Skylark-pro]] (trained-model) — ByteDance Seed's closed model of August 2023, whose weights were not released.
+- [[Skylark2-pro]] (trained-model) — ByteDance Seed's closed model of December 2023, whose weights were not released.
+- [[Skylark2-lite]] (trained-model) — ByteDance Seed's closed model of January 2024, whose weights were not released.
+- [[Doubao-pro]] (trained-model) — ByteDance Seed's closed model of May 2024, whose weights were not released.
+- [[Doubao-lite]] (trained-model) — ByteDance Seed's closed model of May 2024, whose weights were not released.
+- [[Doubao-vision-pro]] (trained-model) — ByteDance Seed's closed model of December 2024, whose weights were not released.
+- [[Doubao-vision-lite]] (trained-model) — ByteDance Seed's closed model of December 2024, whose weights were not released.
+- [[Doubao-1.5-pro]] (trained-model) — ByteDance Seed's closed model of January 2025, whose weights were not released.
+- [[Doubao-1.5-lite]] (trained-model) — ByteDance Seed's closed model of January 2025, whose weights were not released.
+- [[Doubao-1.5-vision-pro]] (trained-model) — ByteDance Seed's closed model of January 2025, whose weights were not released.
+- [[Doubao-1.5-thinking-pro]] (trained-model) — ByteDance Seed's closed model of April 2025, whose weights were not released.
+- [[Doubao-1.5-vision-lite]] (trained-model) — ByteDance Seed's closed model of April 2025, whose weights were not released.
+- [[Doubao-1.5-thinking-vision-pro]] (trained-model) — ByteDance Seed's closed model of May 2025, whose weights were not released.
+
+### Doubao-Seed
+
+- [[Doubao-Seed-1.6]] (trained-model) — ByteDance Seed's closed model of June 2025, whose weights were not released.
+- [[Doubao-Seed-1.6-thinking]] (trained-model) — ByteDance Seed's closed model of June 2025, whose weights were not released.
+- [[Doubao-Seed-1.6-flash]] (trained-model) — ByteDance Seed's closed model of June 2025, whose weights were not released.
+- [[Doubao-Seed-1.6-vision]] (trained-model) — ByteDance Seed's closed model of August 2025, whose weights were not released.
+- [[Doubao-Seed-1.6-lite]] (trained-model) — ByteDance Seed's closed model of October 2025, whose weights were not released.
+- [[Doubao-Seed-Code]] (trained-model) — ByteDance Seed's closed model of November 2025, whose weights were not released.
+- [[Doubao-Seed-1.8]] (trained-model) — ByteDance Seed's closed model of December 2025, whose weights were not released.
+- [[Doubao-Seed-2.0-pro]] (trained-model) — ByteDance Seed's closed model of February 2026, whose weights were not released.
+- [[Doubao-Seed-2.0-lite]] (trained-model) — ByteDance Seed's closed model of February 2026, whose weights were not released.
+- [[Doubao-Seed-2.0-mini]] (trained-model) — ByteDance Seed's closed model of February 2026, whose weights were not released.
+- [[Doubao-Seed-2.0-Code]] (trained-model) — ByteDance Seed's closed model of February 2026, whose weights were not released.
+- [[Doubao-Seed-2.1-pro]] (trained-model) — ByteDance Seed's closed model of June 2026, whose weights were not released.
+- [[Doubao-Seed-2.1-turbo]] (trained-model) — ByteDance Seed's closed model of June 2026, whose weights were not released.
+- [[Doubao-Seed-2.1-lite]] (trained-model) — ByteDance Seed's closed model of September 2026, whose weights were not released.
+
 ## Carnegie Mellon and Princeton
 
 ### Mamba
@@ -285,8 +403,14 @@ The list is meant to be complete. Every language model that its developer releas
 
 ## Cohere
 
-### Command
+### Generation models and Command
 
+- [[Cohere small]] (trained-model) — Cohere's closed model of March 2022, whose weights were not released.
+- [[Cohere medium]] (trained-model) — Cohere's closed model of March 2022, whose weights were not released.
+- [[Cohere large]] (trained-model) — Cohere's closed model of March 2022, whose weights were not released.
+- [[Cohere xlarge]] (trained-model) — Cohere's closed model of March 2022, whose weights were not released.
+- [[Cohere Command]] (trained-model) — Cohere's closed model of November 2022, whose weights were not released.
+- [[Cohere Command Light]] (trained-model) — Cohere's closed model of April 2023, whose weights were not released.
 - [[Command R]] (trained-model) — Cohere's model for retrieval and tool use, 2024.
 - [[Command R Plus]] (trained-model) — Cohere's model of April 2024, with weights released for research.
 - [[Command R7B]] (trained-model) — Cohere's model, on Hugging Face as CohereLabs/c4ai-command-r7b-12-2024.
@@ -407,15 +531,40 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Chinchilla]] (trained-model) — DeepMind's compute-optimal 70-billion-parameter model of 2022, with weights not released.
 - [[Flamingo]] (trained-model) — DeepMind's visual language model of 2022 for few-shot learning from interleaved images and text; its weights are not released.
 - [[PaLM 2]] (trained-model) — Google's model of May 2023.
+- [[Codey]] (trained-model) — Google's closed model of May 2023, whose weights were not released.
 
 ### Gemini
 
+- [[Gemini 1.0 Pro]] (trained-model) — Google's closed model of December 2023, whose weights were not released.
+- [[Gemini 1.0 Nano]] (trained-model) — Google's closed model of December 2023, whose weights were not released.
 - [[Gemini 1.0 Ultra]] (trained-model) — Google's largest model of the first Gemini generation, of December 2023.
 - [[Gemini 1.5 Pro]] (trained-model) — Google's mixture-of-experts model with a context of a million tokens, of February 2024.
+- [[Gemini 1.5 Flash]] (trained-model) — Google's closed model of May 2024, whose weights were not released.
+- [[Gemini 1.5 Flash-8B]] (trained-model) — Google's closed model of August 2024, whose weights were not released.
 - [[Gemini 2.0 Flash]] (trained-model) — Google's model of December 2024.
-- [[Gemini 2.5 Flash]] (trained-model) — Google's hybrid reasoning model of 2025.
+- [[Gemini 2.0 Flash Thinking]] (trained-model) — Google's closed model of December 2024, whose weights were not released.
+- [[Gemini 2.0 Pro]] (trained-model) — Google's closed model of February 2025, whose weights were not released.
+- [[Gemini 2.0 Flash-Lite]] (trained-model) — Google's closed model of February 2025, whose weights were not released.
 - [[Gemini 2.5 Pro]] (trained-model) — Google's reasoning model of March 2025.
+- [[Gemini 2.5 Flash]] (trained-model) — Google's hybrid reasoning model of 2025.
+- [[Gemini Diffusion]] (trained-model) — Google's closed model of May 2025, whose weights were not released.
+- [[Gemini 2.5 Flash-Lite]] (trained-model) — Google's closed model of June 2025, whose weights were not released.
 - [[Gemini 3 Pro]] (trained-model) — Google's model of November 2025.
+- [[Gemini 3 Flash]] (trained-model) — Google's closed model of December 2025, whose weights were not released.
+- [[Gemini 3.1 Pro]] (trained-model) — Google's closed model of February 2026, whose weights were not released.
+- [[Gemini 3.1 Flash-Lite]] (trained-model) — Google's closed model of March 2026, whose weights were not released.
+- [[Gemini 3.5 Flash]] (trained-model) — Google's closed model of May 2026, whose weights were not released.
+- [[Gemini 3.6 Flash]] (trained-model) — Google's closed model of July 2026, whose weights were not released.
+- [[Gemini 3.5 Flash-Lite]] (trained-model) — Google's closed model of July 2026, whose weights were not released.
+- [[Gemini 3.7 Flash]] (trained-model) — Google's closed model of August 2026, whose weights were not released.
+- [[Gemini 3.8 Flash]] (trained-model) — Google's closed model of September 2026, whose weights were not released.
+
+### Gemini 4
+
+- [[Gemini 4 Argon]] (trained-model) — Google's closed model of September 2026, whose weights were not released.
+- [[Gemini 4 Carbon]] (trained-model) — Google's closed model of October 2026, whose weights were not released.
+- [[Gemini 4 Hydrogen]] (trained-model) — Google's closed model of November 2026, whose weights were not released.
+- [[Gemini 4 Neon]] (trained-model) — Google's closed model of November 2026, whose weights were not released.
 
 ### Gemma
 
@@ -527,6 +676,16 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Ling-3.2-air]] (trained-model) — Inclusion AI's model, on Hugging Face as inclusionAI/Ling-3.2-air.
 - [[Ling-3.2-flash]] (trained-model) — Inclusion AI's model, on Hugging Face as inclusionAI/Ling-3.2-flash.
 - [[LLaDA2.1-mini]] (trained-model) — Inclusion AI's diffusion language model, on Hugging Face as inclusionAI/LLaDA2.1-mini.
+
+## Inflection AI
+
+### Inflection
+
+- [[Inflection-1]] (trained-model) — Inflection AI's closed model of June 2023, whose weights were not released.
+- [[Inflection-2]] (trained-model) — Inflection AI's closed model of November 2023, whose weights were not released.
+- [[Inflection-2.5]] (trained-model) — Inflection AI's closed model of March 2024, whose weights were not released.
+- [[Inflection-3 Pi]] (trained-model) — Inflection AI's closed model of October 2024, whose weights were not released.
+- [[Inflection-3 Productivity]] (trained-model) — Inflection AI's closed model of October 2024, whose weights were not released.
 
 ## LG AI Research
 
@@ -652,6 +811,15 @@ The list is meant to be complete. Every language model that its developer releas
 - [[GRIN-MoE]] (trained-model) — Microsoft's mixture-of-experts model, on Hugging Face as microsoft/GRIN-MoE.
 - [[BitNet b1.58 2B4T]] (trained-model) — Microsoft's model, on Hugging Face as microsoft/bitnet-b1.58-2B-4T.
 
+### MAI
+
+- [[MAI-1-preview]] (trained-model) — Microsoft's closed model of August 2025, whose weights were not released.
+- [[MAI Code 1 Flash]] (trained-model) — Microsoft's closed model of June 2026, whose weights were not released.
+- [[MAI Thinking 1]] (trained-model) — Microsoft's closed model of June 2026, whose weights were not released.
+- [[MAI Code 1.1 Flash]] (trained-model) — Microsoft's closed model of August 2026, whose weights were not released.
+- [[MAI Code 2]] (trained-model) — Microsoft's closed model of November 2026, whose weights were not released.
+- [[MAI Code 2 Flash]] (trained-model) — Microsoft's closed model of November 2026, whose weights were not released.
+
 ## MiniMax
 
 ### MiniMax
@@ -674,6 +842,9 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Mixtral 8x7B]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mixtral-8x7B-v0.1.
 - [[Mixtral 8x22B]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mixtral-8x22B-v0.1.
 - [[Codestral 22B]] (trained-model) — Mistral AI's code model of May 2024.
+- [[Mistral Medium 23.12]] (trained-model) — Mistral AI's closed model of December 2023, whose weights were not released.
+- [[Mistral Large 24.02]] (trained-model) — Mistral AI's closed model of February 2024, whose weights were not released.
+- [[Mistral Small 24.02]] (trained-model) — Mistral AI's closed model of February 2024, whose weights were not released.
 - [[Mathstral]] (trained-model) — Mistral AI's model for mathematics, 2024.
 - [[Codestral Mamba]] (trained-model) — Mistral AI's code model, on Hugging Face as mistralai/Mamba-Codestral-7B-v0.1.
 - [[Mistral NeMo 12B]] (trained-model) — Mistral AI and NVIDIA's model of July 2024, on Hugging Face as mistralai/Mistral-Nemo-Base-2407.
@@ -681,15 +852,22 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Pixtral 12B]] (trained-model) — Mistral AI's model that reads images, 2024.
 - [[Mistral Small 24.09]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Small-Instruct-2409.
 - [[Ministral 8B]] (trained-model) — Mistral AI's small model of October 2024.
+- [[Ministral 3B]] (trained-model) — Mistral AI's closed model of October 2024, whose weights were not released.
 - [[Pixtral Large]] (trained-model) — Mistral AI's vision-language model, on Hugging Face as mistralai/Pixtral-Large-Instruct-2411.
 
 ### Mistral Small 3 and Magistral
 
+- [[Codestral 25.01]] (trained-model) — Mistral AI's closed model of January 2025, whose weights were not released.
 - [[Mistral Small 3]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Small-24B-Instruct-2501.
 - [[Mistral Small 3.1]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Small-3.1-24B-Instruct-2503.
 - [[Mistral Small 3.2]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Mistral-Small-3.2-24B-Instruct-2506.
+- [[Mistral Saba]] (trained-model) — Mistral AI's closed model of February 2025, whose weights were not released.
+- [[Mistral Medium 3]] (trained-model) — Mistral AI's closed model of May 2025, whose weights were not released.
 - [[Devstral]] (trained-model) — Mistral AI's model for software engineering agents, 2025.
 - [[Magistral Small]] (trained-model) — Mistral AI's reasoning model of June 2025, trained with reinforcement learning.
+- [[Magistral Medium]] (trained-model) — Mistral AI's closed model of June 2025, whose weights were not released.
+- [[Devstral Medium]] (trained-model) — Mistral AI's closed model of July 2025, whose weights were not released.
+- [[Mistral Medium 3.1]] (trained-model) — Mistral AI's closed model of August 2025, whose weights were not released.
 - [[Ministral 3 3B]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Ministral-3-3B-Instruct-2512.
 - [[Ministral 3 8B]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Ministral-3-8B-Instruct-2512.
 - [[Ministral 3 14B]] (trained-model) — Mistral AI's model, on Hugging Face as mistralai/Ministral-3-14B-Instruct-2512.
@@ -718,6 +896,11 @@ The list is meant to be complete. Every language model that its developer releas
 - [[Kimi K2.7 Code]] (trained-model) — Moonshot AI's code model, on Hugging Face as moonshotai/Kimi-K2.7-Code.
 - [[Kimi K3]] (trained-model) — Moonshot AI's model, on Hugging Face as moonshotai/Kimi-K3.
 - [[Kimi K3.1 Pro]] (trained-model) — Moonshot AI's model, on Hugging Face as moonshotai/Kimi-K3.1-Pro.
+
+### Closed Kimi models
+
+- [[Moonshot-v1]] (trained-model) — Moonshot AI's closed model, whose weights were not released.
+- [[Kimi k1.5]] (trained-model) — Moonshot AI's closed model of January 2025, whose weights were not released.
 
 ## NAVER
 
@@ -769,20 +952,61 @@ The list is meant to be complete. Every language model that its developer releas
 - [[GPT-4]] (trained-model) — OpenAI's model of March 2023, with a technical report and weights not released.
 - [[GPT-4 Turbo]] (trained-model) — OpenAI's model of November 2023 with a context of 128 thousand tokens.
 - [[GPT-4o]] (trained-model) — OpenAI's natively multimodal model of May 2024.
+- [[GPT-4o mini]] (trained-model) — OpenAI's closed model of July 2024, whose weights were not released.
 - [[GPT-4.5]] (trained-model) — OpenAI's model of February 2025.
 - [[GPT-4.1]] (trained-model) — OpenAI's model of April 2025 with a context of a million tokens.
+- [[GPT-4.1 mini]] (trained-model) — OpenAI's closed model of April 2025, whose weights were not released.
+- [[GPT-4.1 nano]] (trained-model) — OpenAI's closed model of April 2025, whose weights were not released.
 
 ### Reasoning models
 
 - [[OpenAI o1]] (trained-model) — OpenAI's first reasoning model, trained with reinforcement learning to think before it answers.
 - [[o1-mini]] (trained-model) — the small o1 model, 2024.
 - [[o3-mini]] (trained-model) — the small o3 model, 2025.
+- [[o1-pro]] (trained-model) — OpenAI's closed model of March 2025, whose weights were not released.
 - [[OpenAI o3]] (trained-model) — OpenAI's reasoning model that followed o1.
 - [[OpenAI o4-mini]] (trained-model) — OpenAI's small reasoning model of April 2025.
+- [[codex-1]] (trained-model) — OpenAI's closed model of May 2025, whose weights were not released.
+- [[o3-pro]] (trained-model) — OpenAI's closed model of June 2025, whose weights were not released.
 
 ### GPT-5
 
 - [[GPT-5]] (trained-model) — OpenAI's model of August 2025, with its system card.
+- [[GPT-5 mini]] (trained-model) — OpenAI's closed model of August 2025, whose weights were not released.
+- [[GPT-5 nano]] (trained-model) — OpenAI's closed model of August 2025, whose weights were not released.
+- [[GPT-5-Codex]] (trained-model) — OpenAI's closed model of September 2025, whose weights were not released.
+- [[GPT-5 pro]] (trained-model) — OpenAI's closed model of October 2025, whose weights were not released.
+- [[GPT-5-Codex-Mini]] (trained-model) — OpenAI's closed model of November 2025, whose weights were not released.
+- [[GPT-5.1]] (trained-model) — OpenAI's closed model of November 2025, whose weights were not released.
+- [[GPT-5.1-Codex]] (trained-model) — OpenAI's closed model of November 2025, whose weights were not released.
+- [[GPT-5.1-Codex-Mini]] (trained-model) — OpenAI's closed model of November 2025, whose weights were not released.
+- [[GPT-5.1-Codex-Max]] (trained-model) — OpenAI's closed model of November 2025, whose weights were not released.
+- [[GPT-5.2]] (trained-model) — OpenAI's closed model of December 2025, whose weights were not released.
+- [[GPT-5.2 Pro]] (trained-model) — OpenAI's closed model of December 2025, whose weights were not released.
+- [[GPT-5.2-Codex]] (trained-model) — OpenAI's closed model of December 2025, whose weights were not released.
+- [[GPT-5.3-Codex]] (trained-model) — OpenAI's closed model of February 2026, whose weights were not released.
+- [[GPT-5.3-Codex-Spark]] (trained-model) — OpenAI's closed model of February 2026, whose weights were not released.
+- [[GPT-5.3 Instant]] (trained-model) — OpenAI's closed model of March 2026, whose weights were not released.
+- [[GPT-5.4]] (trained-model) — OpenAI's closed model of March 2026, whose weights were not released.
+- [[GPT-5.4 Pro]] (trained-model) — OpenAI's closed model of March 2026, whose weights were not released.
+- [[GPT-5.4 mini]] (trained-model) — OpenAI's closed model of March 2026, whose weights were not released.
+- [[GPT-5.4 nano]] (trained-model) — OpenAI's closed model of March 2026, whose weights were not released.
+- [[GPT-5.5]] (trained-model) — OpenAI's closed model of April 2026, whose weights were not released.
+- [[GPT-5.5 Pro]] (trained-model) — OpenAI's closed model of April 2026, whose weights were not released.
+- [[GPT-5.6 Sol]] (trained-model) — OpenAI's closed model of July 2026, whose weights were not released.
+- [[GPT-5.6 Terra]] (trained-model) — OpenAI's closed model of July 2026, whose weights were not released.
+- [[GPT-5.6 Luna]] (trained-model) — OpenAI's closed model of July 2026, whose weights were not released.
+
+### GPT-6
+
+- [[GPT-6 Astra]] (trained-model) — OpenAI's closed model of September 2026, whose weights were not released.
+- [[GPT-6 Sol]] (trained-model) — OpenAI's closed model of September 2026, whose weights were not released.
+- [[GPT-6 Luna]] (trained-model) — OpenAI's closed model of September 2026, whose weights were not released.
+- [[GPT-6.1 Sol]] (trained-model) — OpenAI's closed model of September 2026, whose weights were not released.
+- [[GPT-6.1 Terra]] (trained-model) — OpenAI's closed model of October 2026, whose weights were not released.
+- [[GPT-6.2 Astra]] (trained-model) — OpenAI's closed model of November 2026, whose weights were not released.
+- [[GPT-6.2 Sol]] (trained-model) — OpenAI's closed model of November 2026, whose weights were not released.
+- [[GPT-6.3 Astra]] (trained-model) — OpenAI's closed model of December 2026, whose weights were not released.
 
 ### Open-weight models
 
@@ -814,6 +1038,17 @@ The list is meant to be complete. Every language model that its developer releas
 ### dots
 
 - [[dots.llm1]] (trained-model) — rednote's mixture-of-experts model of June 2025.
+
+## Reka
+
+### Reka
+
+- [[Reka Flash]] (trained-model) — Reka's closed model of February 2024, whose weights were not released.
+- [[Reka Edge]] (trained-model) — Reka's closed model of February 2024, whose weights were not released.
+- [[Reka Core]] (trained-model) — Reka's closed model of April 2024, whose weights were not released.
+- [[Reka Flash 3]] (trained-model) — Reka's reasoning model, on Hugging Face as RekaAI/reka-flash-3.
+- [[Reka Flash 3.1]] (trained-model) — Reka's reasoning model, on Hugging Face as RekaAI/reka-flash-3.1.
+- [[Reka Edge 2603]] (trained-model) — Reka's vision-language model, on Hugging Face as RekaAI/reka-edge-2603.
 
 ## Salesforce
 
@@ -930,7 +1165,26 @@ The list is meant to be complete. Every language model that its developer releas
 
 ## Tencent
 
-### Hunyuan
+### Closed Hunyuan models
+
+- [[Hunyuan Pro]] (trained-model) — Tencent's closed model of September 2023, whose weights were not released.
+- [[Hunyuan Standard]] (trained-model) — Tencent's closed model of November 2023, whose weights were not released.
+- [[Hunyuan Lite]] (trained-model) — Tencent's closed model of April 2024, whose weights were not released.
+- [[Hunyuan Vision]] (trained-model) — Tencent's closed model of July 2024, whose weights were not released.
+- [[Hunyuan Code]] (trained-model) — Tencent's closed model of July 2024, whose weights were not released.
+- [[Hunyuan Turbo]] (trained-model) — Tencent's closed model of September 2024, whose weights were not released.
+- [[Hunyuan Turbo Vision]] (trained-model) — Tencent's closed model of November 2024, whose weights were not released.
+- [[Hunyuan Lite Vision]] (trained-model) — Tencent's closed model of December 2024, whose weights were not released.
+- [[Hunyuan Standard Vision]] (trained-model) — Tencent's closed model of December 2024, whose weights were not released.
+- [[Hunyuan TurboS]] (trained-model) — Tencent's closed model of February 2025, whose weights were not released.
+- [[Hunyuan T1]] (trained-model) — Tencent's closed model of March 2025, whose weights were not released.
+- [[Hunyuan TurboS Vision]] (trained-model) — Tencent's closed model of April 2025, whose weights were not released.
+- [[Hunyuan T1 Vision]] (trained-model) — Tencent's closed model of May 2025, whose weights were not released.
+- [[Hunyuan Large Vision]] (trained-model) — Tencent's closed model of May 2025, whose weights were not released.
+- [[HY 2.0]] (trained-model) — Tencent's closed model of November 2025, whose weights were not released.
+- [[HY Vision 1.5]] (trained-model) — Tencent's closed model of December 2025, whose weights were not released.
+
+### Open-weight Hunyuan models
 
 - [[Hunyuan-Large]] (trained-model) — Tencent's model, on Hugging Face as tencent/Tencent-Hunyuan-Large.
 - [[Hunyuan-0.5B]] (trained-model) — Tencent's model, on Hugging Face as tencent/Hunyuan-0.5B-Instruct.
@@ -961,9 +1215,22 @@ The list is meant to be complete. Every language model that its developer releas
 ### Grok
 
 - [[Grok-1]] (trained-model) — xAI's model, on Hugging Face as xai-org/grok-1.
+- [[Grok-1.5]] (trained-model) — xAI's closed model of March 2024, whose weights were not released.
 - [[Grok-2]] (trained-model) — xAI's model, on Hugging Face as xai-org/grok-2.
+- [[Grok-2 mini]] (trained-model) — xAI's closed model of August 2024, whose weights were not released.
 - [[Grok 3]] (trained-model) — xAI's model of February 2025.
+- [[Grok 3 mini]] (trained-model) — xAI's closed model of February 2025, whose weights were not released.
 - [[Grok 4]] (trained-model) — xAI's model of July 2025.
+- [[Grok Code Fast 1]] (trained-model) — xAI's closed model of August 2025, whose weights were not released.
+- [[Grok 4 Fast]] (trained-model) — xAI's closed model of September 2025, whose weights were not released.
+- [[Grok 4.1]] (trained-model) — xAI's closed model of November 2025, whose weights were not released.
+- [[Grok 4.1 Fast]] (trained-model) — xAI's closed model of November 2025, whose weights were not released.
+- [[Grok 4.20]] (trained-model) — xAI's closed model of March 2026, whose weights were not released.
+- [[Grok 4.3]] (trained-model) — xAI's closed model, whose weights were not released.
+- [[Grok Build 0.1]] (trained-model) — xAI's closed model of May 2026, whose weights were not released.
+- [[Grok 4.5]] (trained-model) — xAI's closed model of July 2026, whose weights were not released.
+- [[Grok 4.6]] (trained-model) — xAI's closed model of August 2026, whose weights were not released.
+- [[Grok 4.7]] (trained-model) — xAI's closed model of September 2026, whose weights were not released.
 
 ## Xiaomi
 
@@ -982,6 +1249,7 @@ The list is meant to be complete. Every language model that its developer releas
 ### GLM before GLM-4
 
 - [[GLM-130B]] (trained-model) — Tsinghua and Zhipu's bilingual 130-billion-parameter model of 2022.
+- [[ChatGLM]] (trained-model) — Zhipu AI's closed model of March 2023, whose weights were not released.
 - [[ChatGLM-6B]] (trained-model) — Zhipu AI and Tsinghua University's bilingual chat model, 2023.
 - [[ChatGLM2-6B]] (trained-model) — Zhipu AI's model, on Hugging Face as zai-org/chatglm2-6b.
 - [[ChatGLM3-6B]] (trained-model) — Zhipu AI's model, on Hugging Face as zai-org/chatglm3-6b.
@@ -1012,6 +1280,17 @@ The list is meant to be complete. Every language model that its developer releas
 - [[GLM-5.2]] (trained-model) — Zhipu AI's model, on Hugging Face as zai-org/GLM-5.2.
 - [[GLM-5.3]] (trained-model) — Zhipu AI's model, on Hugging Face as zai-org/GLM-5.3.
 - [[GLM-5.3-Flash]] (trained-model) — Zhipu AI's model, on Hugging Face as zai-org/GLM-5.3-Flash.
+
+### Closed GLM models
+
+- [[GLM-4]] (trained-model) — Zhipu AI's closed model of January 2024, whose weights were not released.
+- [[GLM-4-Air]] (trained-model) — Zhipu AI's closed model of June 2024, whose weights were not released.
+- [[GLM-4-Flash]] (trained-model) — Zhipu AI's closed model of June 2024, whose weights were not released.
+- [[GLM-4-Plus]] (trained-model) — Zhipu AI's closed model of August 2024, whose weights were not released.
+- [[GLM-Zero-Preview]] (trained-model) — Zhipu AI's closed model of December 2024, whose weights were not released.
+- [[GLM-5-Turbo]] (trained-model) — Zhipu AI's closed model of March 2026, whose weights were not released.
+- [[GLM-5V-Turbo]] (trained-model) — Zhipu AI's closed model of April 2026, whose weights were not released.
+- [[GLM-5.4]] (trained-model) — Zhipu AI's closed model of November 2026, whose weights were not released.
 
 ## Zyphra
 
