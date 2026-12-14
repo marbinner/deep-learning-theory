@@ -50,6 +50,8 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
     let args = figure.args(&BUILT).expect("a figure can be drawn at the size of its page");
     let drawing = figure.drawing(&args);
     let interactive = !figure.controls.is_empty() || figure.sampled;
+    // A diagram is a few shapes, with no axes to move along and no values to read.
+    let diagram = figure.is_diagram();
     // A figure that a note defines in a `figure` block: the note, and the block, which the
     // page hands to the browser to draw the figure again.
     let home = figure
@@ -64,7 +66,7 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
     let caption = |note: usize, text: &str| PreEscaped(render_inline(ctx.vault, note, text, ctx.prefix, &ctx.an.notation));
     let repo = &ctx.cfg.repo_url;
     let main = html! {
-        main #content .fv data-figure=(figure.id) data-spec=[spec] {
+        main #content .fv .fv-diagram[diagram] data-figure=(figure.id) data-spec=[spec] {
             header.fv-head {
                 div.fv-name {
                     p.fig-kind { (figure.kind()) }
@@ -78,11 +80,11 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
             div.fv-stage {
                 div.fv-top {
                     div.fv-legend { (PreEscaped(drawing.legend)) }
-                    div.fv-zoom hidden {
+                    @if !diagram { div.fv-zoom hidden {
                         button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in" { "+" }
                         button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out" { "\u{2212}" }
                         button type="button" data-zoom="home" disabled { "Whole figure" }
-                    }
+                    } }
                 }
                 div.fig-body { (PreEscaped(drawing.picture)) }
             }
@@ -107,10 +109,10 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                     }
                 }
                 section {
-                    h2 { "How it is computed" }
+                    h2 { @if diagram { "How it is drawn" } @else { "How it is computed" } }
                     p { (PreEscaped(figure.about_html())) }
                     @if let Some(note) = home {
-                        p.where { "Its formulas are written in " (ctx.note_link(note)) "." }
+                        p.where { @if diagram { "Its shapes are written in " } @else { "Its formulas are written in " } (ctx.note_link(note)) "." }
                     }
                     @if interactive {
                         p {
@@ -119,7 +121,7 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                         }
                     }
                 }
-                section.fv-help {
+                @if !diagram { section.fv-help {
                     h2 { "Reading and moving" }
                     p { "Point at the drawing to read every value at one position." }
                     p {
@@ -131,7 +133,7 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                         kbd { "+" } " and " kbd { "\u{2212}" } " zoom, Shift with an arrow key moves, and "
                         kbd { "0" } " shows the whole figure."
                     }
-                }
+                } }
                 div.fv-table { (PreEscaped(drawing.table)) }
                 p.fv-source {
                     @if repo.is_empty() {

@@ -508,6 +508,42 @@ A formula has numbers, the names above, `pi`, `e`, `nan` and `inf`, the operator
 
 `dlt check` reads every block, and reports a mistake at its line: a name that the formula does not know, a range that is empty, a default outside its range, a curve that has no value anywhere at the defaults. The figure is the picture of its note, and of every article that embeds the note and has no picture of its own. Another page shows it with a `widget` block, by its `id`, like any figure.
 
+### A diagram
+
+Most concepts have no curve: attention, the residual stream, the geometry of an implicit bias. Their picture is a diagram, a few shapes in a plane that show the idea, written in the same fenced block named `figure` with a `frame` line in place of axes. It goes in the note whose idea it shows, an article or a definition, usually after the lead paragraph. The site draws it once as a small picture, in the colours of the light and of the dark page, with no controls.
+
+````markdown
+```figure
+id: minimum-norm-interpolant
+title: From zero, gradient descent reaches the interpolant of least norm
+about: A schematic in the plane of two weights of an overparameterized linear regression: the line holds every weight vector that fits the data, gradient descent from zero moves perpendicular to it and stops at its point nearest to zero, as the implicit-bias result states.
+frame: -1.5 .. 10.5 | -1 .. 6.5
+let: r = sqrt(2.2^2 + 4.4^2)
+curve: -1.5 .. 4.92 | sqrt(r^2 - x^2) | | grey dashed
+line: (-0.5, 5.75) (10.5, 0.25) | every *w* that fits the data | above
+arrow: (0, 0) (2.2, 4.4) | gradient descent from 0 | right
+dot: (0, 0) | 0 | grey below
+dot: (2.2, 4.4) | *ŵ*, the least norm | second left
+```
+````
+
+One `key: value` on each line, the shapes in the order in which they are drawn:
+
+- `id`, `title` and `about` as for every figure. `about` says what the diagram shows and which notes it draws, in at least 80 characters.
+- `frame`: the part of the plane that the picture shows, `x0 .. x1 | y0 .. y1`, with `y` upwards. A unit is as long across as up, so that a right angle looks like one. The frame is at most 1.25 and at least 0.2 times as high as it is wide.
+- `let`: a name for a number, `name = formula`, which the lines after it can use.
+- The shapes, each a point or points, a label and options. A point is `(x, y)`, two formulas of numbers and of the `let`s above it, so that a point can be computed, such as the foot of a perpendicular.
+  - `dot: P | label`: a point.
+  - `line: P P ... | label` and `arrow: P P ... | label`: a path through the points, the arrow with a head at its last.
+  - `curve: x0 .. x1 | formula in x | label`: the graph of a function, cut where it leaves the frame or has no value.
+  - `region: P P P ... | label`: a shaded polygon.
+  - `box: P P | label`: a rectangle between two opposite corners, with its label inside.
+  - `circle: P | radius | label`: a disc, with its label inside.
+  - `text: P | words`: words alone.
+- The options after the label: a colour, `grey`, `second` or `third` (the first colour is the default); `dashed`; and the side of the shape on which the label stands, `above`, `below`, `left`, `right` or `center`. The label of a dot, a line, an arrow or a curve stands above it unless an option says otherwise, and the label of a region, a box or a circle in its middle. A line's label stands off the line by as much as its slope needs. In a label, `*w*` sets a variable in italics, in the symbols of the notes the diagram draws.
+
+A diagram shows one idea: it has at most 20 shapes, and usually fewer than ten. It names no colour of its own, so that it looks like every other figure of the site in either scheme. `dlt check` reads it, and reports at its line a point outside the frame, a formula that is not a number, a shape with the wrong number of points, and a label that runs out of the picture. It cannot see whether two labels cover each other: look at the picture before you propose it. A diagram draws what the notes it illustrates say, as every figure does; a picture of something that no note says is original research.
+
 ### The picture of a page
 
 Every article has a picture: one figure that says at a glance what the page is about. The site shows it at the top of the box at the margin of the page, and in the preview that appears when a link to the page is pointed at.
@@ -520,4 +556,4 @@ Every article has a picture: one figure that says at a glance what the page is a
 
 A picture is a figure of this wiki, as it is built with every control at its default. Do not copy a figure from a paper or from a website: draw what it shows.
 
-A figure is a `figure` block in a note, or a small program in the crate `dlt-figures` where a formula cannot say what it shows, such as a simulation. Either is drawn by the same code when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add a program is described in `AGENTS.md` under "Adding a figure".
+A figure is a `figure` block in a note, of formulas or of the shapes of a diagram, or a small program in the crate `dlt-figures` where neither can say what it shows, such as a simulation. Either is drawn by the same code when the site is built and, compiled to WebAssembly, in the reader's browser when a control is moved. How to add a program is described in `AGENTS.md` under "Adding a figure".
