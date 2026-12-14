@@ -3,7 +3,7 @@ type: paper
 title: "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"
 authors: [Charlie Snell, Jaehoon Lee, Kelvin Xu, Aviral Kumar]
 year: 2024
-venue: arXiv preprint
+venue: "The Thirteenth International Conference on Learning Representations (ICLR 2025), Oral; the arXiv version cited here is the 2024 preprint, whose title is \"...than Scaling Model Parameters\"; the published title is \"Scaling LLM Test-Time Compute Optimally Can be More Effective than Scaling Parameters for Reasoning\""
 arxiv: "2408.03314"
 summary: "Studies how a fixed budget of inference-time compute should be spent on a language model, by search against a process reward model or by revising the answer, and compares spending it with pretraining a larger model."
 review: draft
