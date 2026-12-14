@@ -15,6 +15,10 @@ Let the model be a decoder-only transformer with two layers, width 128 and four 
 - On division modulo 97 with half of the pairs in the training set, validation accuracy stays close to chance until about $10^5$ steps and reaches near one only after about $10^6$ steps.
 - The same delayed rise of validation accuracy occurs for several operations, models, optimizers and training-set fractions. It is most pronounced for fractions close to the smallest at which the operation is learned within the optimization budget.
 
+```quote
+Figure 1: Left. Grokking: A dramatic example of generalization far after overfitting on an algorithmic dataset. [...] Training accuracy becomes close to perfect at $<10^{3}$ optimization steps, but it takes close to $10^{6}$ steps for validation accuracy to reach that level, and we see very little evidence of any generalization until $10^{5}$ steps. [...] On the small algorithmic datasets that we study, improved generalization after initial overfitting occurs for a range of models, optimizers, and dataset sizes, and in some cases these effects are extremely pronounced. [...] We found these behaviors to be typical for all the binary operations for dataset sizes that were close to the minimal dataset size for which the network generalized within the allotted optimization budget. For larger dataset sizes, the training and validation curves tend to track each other more closely.
+```
+
 > [!notation]
 > - $\beta_1$ — the decay rate of the first moment of the gradient in the optimizer.
 > - $\beta_2$ — the decay rate of the second moment of the gradient in the optimizer.

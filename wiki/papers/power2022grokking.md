@@ -14,7 +14,7 @@ review: draft
 - Trains small decoder-only transformers on equations of a binary operation applied to two symbols, for operations modulo 97 and for the composition of permutations in the group of five elements, with the symbols presented as unrelated tokens and a random fraction of the equations held out.
 - Reports [[Grokking of transformers on binary operation tasks]]: validation accuracy stays near chance long after training accuracy is near perfect, then rises to near perfect.
 - Reports that the time to generalize rises quickly as the training set shrinks, while the time to fit the training set does not: [[Learning time to generalise grows as the training data shrinks]].
-- Weight decay improves data efficiency more than any other intervention tried, and weight decay towards the origin works slightly better than weight decay towards initialization; residual dropout and gradient or weight noise also help.
+- On the dataset $S_5$, weight decay improves data efficiency more than the other interventions tried, more than halving the number of samples needed compared to most of them; weight decay towards the origin works slightly better than weight decay towards initialization, and gradient noise or Gaussian noise applied to the weights before or after computing the gradients is also beneficial for generalization.
 - Embeddings of the symbols sometimes show the structure of the operation: a circle for modular addition and clusters of permutations for the permutation group.
 
 ## Limits
