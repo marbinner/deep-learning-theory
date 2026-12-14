@@ -4,7 +4,7 @@ summary: In CLIP ViT-L and DINOv2 ViT-L, fewer than four hidden-state activation
 rigor: empirical
 provenance: published
 source: "[[sun2024massive]]"
-locator: "Section 5 and Appendix C.1"
+locator: "Section 5 and Appendices C.1 and C.3"
 assumes: []
 unreported: [data, target, initialization, objective, algorithm]
 shows: ["[[Massive activation]]"]
@@ -12,7 +12,7 @@ architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-In the CLIP ViT-L and DINOv2 ViT-L vision transformers, the hidden state of the penultimate layer holds fewer than four [[massive activation]]s, in a few fixed feature dimensions. Unlike in language models, the token positions of these activations vary from image to image: they fall on patch tokens that change with the input. In DINOv2 ViT-L they appear only in the later layers of the model, and not in the output of the last layer.
+In the [[CLIP ViT-L-14|CLIP ViT-L]] and DINOv2 ViT-L vision transformers, the hidden state of the penultimate layer holds fewer than four [[massive activation]]s, in a few fixed feature dimensions. Unlike in language models, the token positions of these activations vary from image to image: they fall on patch tokens that change with the input. In DINOv2 ViT-L they are observed in the later stages of the model and are absent in the output of the last layer.
 
 ```quote
 We find that massive activations exist in CLIP and DINOv2 ViT-L, where we highlight the corresponding sequence dimensions. In these two models, there are extremely few activations (fewer than four) with significantly larger magnitudes than others. In addition, these activations are located in specific feature dimensions and appear in random patch tokens.
