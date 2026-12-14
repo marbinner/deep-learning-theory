@@ -6,12 +6,16 @@ kind: lemma
 provenance: published
 source: "[[mixon2022neural]]"
 locator: "Lemma 1"
-assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]"]
+assumes: ["[[Unconstrained last-layer features]]", "[[Balanced class sizes]]", "[[Squared loss]]"]
 uses: ["[[Strong neural collapse]]", "[[The four properties of neural collapse]]"]
 review: draft
 ---
 
 Consider the [[Unconstrained last-layer features|unconstrained last-layer features]] with [[Balanced class sizes|balanced classes]], trained with the squared loss, so that the empirical risk $\hat R$ is one half of the squared Frobenius distance between $W^{(L)}\Phi + b^{(L)}\mathbf{1}^\top$ and the matrix of one-hot labels. If the features, classifier and bias exhibit [[Strong neural collapse|strong neural collapse]], then $\hat R = 0$, and the last-layer features and classifier satisfy the four properties of [[The four properties of neural collapse|neural collapse]].
+
+```quote
+If $(H,W,b)$ exhibits strong neural collapse, then $R_{e}(H,W,b)=0$. [...] Strong neural collapse implies neural collapse.
+```
 
 ## Proof
 

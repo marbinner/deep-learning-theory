@@ -19,6 +19,14 @@ $$\mathcal{T} = \left\{(\Phi,W^{(L)},b^{(L)}) : \Phi = \frac{1}{\sqrt{N}}\left(W
 
 Then the trajectory stays in $\mathcal{T}$. If the initial classifier $W^{(L)}_0$ has $\operatorname{rank}W^{(L)}_0 \ge C-1$, the limit of the trajectory exhibits [[Strong neural collapse|strong neural collapse]], and therefore the four properties of [[The four properties of neural collapse|neural collapse]].
 
+```quote
+Select $Z_{0}:=(H_{0},W_{0},b_{0})\in S$ and consider $Z(\cdot)$ such that
+
+$$Z^{\prime}(t)=-\nabla R_{e}(Z(t)),\qquad Z(0)=Z_{0}.$$
+
+[...] Select $\alpha\in\mathbb{R}$ such that $b_{0}=\frac{1-\alpha}{C}1_{C}$. Then $(H(\cdot),W(\cdot),b(\cdot))=Z(\cdot)$ is given by [...] Let $\Pi$ denote orthogonal projection onto $\operatorname{ker}W_{0}^{\top}$. [...] In particular, if $\operatorname{rank}W_{0}\geq C-1$, then $\lim_{t\to\infty}Z(t)$ exhibits strong neural collapse.
+```
+
 > [!notation]
 > - $\mathcal{T}$ — the invariant subspace of the feature, classifier and bias variables.
 > - $G$ — the Gram matrix $W^{(L)}W^{(L)\top}$ of the classifier.

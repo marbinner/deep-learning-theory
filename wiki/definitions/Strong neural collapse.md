@@ -13,6 +13,25 @@ A state of the [[Unconstrained last-layer features|unconstrained last-layer feat
 
 $$W^{(L)}W^{(L)\top} = \sqrt{N}\left(I_C - \frac{1}{C}\mathbf{1}_C\mathbf{1}_C^\top\right), \qquad \Phi = \frac{1}{\sqrt{N}}\left(W^{(L)} \otimes \mathbf{1}_N\right)^\top, \qquad b^{(L)} = \frac{1}{C}\mathbf{1}_C .$$
 
+```quote
+[...] the following phenomena emerges from this local optimization, which we collectively refer to as strong neural collapse:
+
+$\displaystyle WW^{\top}$
+$\displaystyle=\sqrt{N}(I_{C}-\frac{1}{C}1_{C}1_{C}^{\top}),$
+
+(SNC1)
+
+$\displaystyle H$
+$\displaystyle=\frac{1}{\sqrt{N}}(W\otimes 1_{N})^{\top},$
+
+(SNC2)
+
+$\displaystyle b$
+$\displaystyle=\frac{1}{C}1_{C}.$
+
+(SNC3)
+```
+
 > [!notation]
 > - $\Phi$ — the matrix whose columns are the last-layer features of the training examples, in $\mathbb{R}^{m \times CN}$.
 
