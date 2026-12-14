@@ -118,3 +118,25 @@ Each triple gives scaled time (physical time times scale squared), neuron and ve
 For instance at seed 210, width eight and scale 0.01, the runner-up favors the same vertex as the first neuron and predicts time 0.1922. Updating the residual picks neuron 0 at vertex 0 and predicts 0.9027. The coupled solver finds that pair at 0.9026. The [theorem](../../wiki/results/The%20first%20residual%20predicts%20the%20second%20loss%20drop%20on%20the%20tetrahedron.md) gives a small-scale limit under separation conditions and leaves open which fixed loss decreases it covers.
 
 These commands target small starts with distinct first growth times and a finite second arrival. The forecast approximates divergence by reaching norm 1024. The forecast and measurement require the second event by scaled time four. Training has a limit of 20 million accepted steps. An out-of-range run fails visibly.
+
+## Predict all four loss drops
+
+The [recursion](../../wiki/definitions/Successive%20growth%20times%20on%20tetrahedral%20inputs.md) keeps the surviving neurons where their leading equations put them at each arrival. After the first switch the residual on the first peak is 7/61 and on the other three it is 63/61. After two and three arrivals use zero on each covered vertex and one on the others. See the [theorem](../../wiki/results/Successive%20residuals%20predict%20all%20four%20loss%20drops%20on%20the%20tetrahedron.md) for the fixed-width assumptions, the limiting loss levels and the case of an infinite wait.
+
+Run `cargo run --release --locked -- reproduce neuron-recursive-growth` at the repository root for the eight-seed comparison. For the larger paired study run the following from this directory.
+
+```sh
+cargo build --release --locked
+for scale in 0.02 0.03 0.05 0.10; do
+  target/release/condensation recursive 12 401 464 "$scale" 0.60 > "four-$scale.csv"
+done
+for scale in 0.02 0.03 0.05 0.10; do
+  target/release/condensation recursive 12 401 464 "$scale" 0.30 > "fine-$scale.csv"
+done
+target/release/condensation trajectory 12 402 0.03 0.60 > loss-402.csv
+```
+
+- `recursive WIDTH FIRST_SEED LAST_SEED SCALE STEP` prints four rows per seed. Each row gives the stage (1 through 4), followed by predicted and measured triples of scaled time, neuron and peak vertex. Neuron and vertex indices start at zero. The sole input to the forecast is the unscaled Gaussian draw. Use a width of at least four and a small enough scale to start above loss 0.45.
+- The coupled integration measures first crossings of 0.45, 49/122 − 0.01, 0.24 and 0.115 in that order. At each one choose the largest individual prediction norm excluding all earlier **observed** neurons. Its largest signed prediction sets the peak. A vertex may repeat in the observations. A wrong choice can therefore affect later scores. A sequence hit requires all four neuron and vertex pairs in order.
+- Both calculations stop at scaled time 12. A blank triple means an event was absent by the time limit. The initial limit of three was extended to include late arrivals. Growth at stages two and three is estimated by a rescaled norm of 1024. For the final stage use the [single-vertex formula](../../wiki/results/The%20last%20two%20growth%20equations%20on%20the%20tetrahedron%20select%20uncovered%20vertices.md). Unresolved numerical ties and training runs exceeding 20 million steps can stop the program.
+- `trajectory WIDTH SEED SCALE STEP` prints scaled time and loss at initialization and after every accepted training step. It continues past the fourth measurement to loss 0.001 or the time limit. The step factor affects only the training integration. A seed is reused across step factors and scales, so the sweep has 64 starts.
