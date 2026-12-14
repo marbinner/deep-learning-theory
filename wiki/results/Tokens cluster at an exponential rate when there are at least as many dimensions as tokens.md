@@ -6,11 +6,12 @@ kind: theorem
 provenance: published
 source: "[[geshkovski2025mathematical]]"
 locator: "Theorem 6.3"
-assumes: ["[[Self-attention flow of tokens on the sphere]]", "[[At least as many dimensions as tokens]]", "[[Initial tokens uniform on the sphere]]", "[[Depth to infinity]]"]
+assumes: ["[[Self-attention flow of tokens on the sphere]]", "[[At least as many dimensions as tokens]]", "[[Initial tokens uniform on the sphere]]"]
 shows: ["[[Token clustering]]"]
 independent-of: [target, initialization, objective, algorithm]
 architectures: ["[[Transformers]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $N \ge 1$ and $\beta > 0$, and suppose there are [[at least as many dimensions as tokens]]. If the [[initial tokens uniform on the sphere]] are drawn independently from the uniform distribution, then almost surely there are a point $x^\star \in \mathbb{S}^{d-1}$ and constants $C, \gamma > 0$ such that the tokens of the [[self-attention flow of tokens on the sphere]], and of its unnormalized variant, satisfy
@@ -36,7 +37,7 @@ holds for all $i\in[n]$ and $t\geq 0$.
 
 ## Proof
 
-In the source, the theorem follows from Lemma 6.4, the cone-collapse lemma: if the initial tokens all lie in an open hemisphere, the tokens converge to a point at an exponential rate. The lemma is proved directly, by tracking the token with the smallest inner product with a vector $w$ inside the hemisphere and then the token with the smallest inner product with the limit point, and applying Grönwall's inequality to the resulting differential inequality. Wendel's theorem then gives that $N$ uniform points on $\mathbb{S}^{d-1}$ lie in an open hemisphere almost surely when $d \ge N$.
+In the source, the theorem follows from Lemma 6.4, the cone-collapse lemma: if the initial tokens all lie in an open hemisphere, the tokens converge to a point at an exponential rate. The lemma is proved directly, by tracking the token with the smallest inner product with a vector $w$ inside the hemisphere and then the token with the smallest inner product with the limit point, and applying Grönwall's inequality to the resulting differential inequality. That $N$ uniform points on $\mathbb{S}^{d-1}$ lie in an open hemisphere almost surely when $d \ge N$ is the source's own statement before the lemma; it calls this a weak version of Wendel's theorem and says it is easy to see directly, while its Theorem 6.7 states the full Wendel theorem for $d \le n$ and gives the explicit probability that $n$ uniform points lie in a common hemisphere.
 
 ## Remarks
 

@@ -6,11 +6,12 @@ kind: theorem
 provenance: published
 source: "[[geshkovski2025mathematical]]"
 locator: "Theorem 4.1"
-assumes: ["[[Self-attention flow of tokens on the sphere]]", "[[Zero inverse temperature]]", "[[Almost every initial token configuration]]", "[[Depth to infinity]]"]
+assumes: ["[[Self-attention flow of tokens on the sphere]]", "[[Zero inverse temperature]]", "[[Almost every initial token configuration]]"]
 shows: ["[[Token clustering]]"]
 independent-of: [target, initialization, objective, algorithm]
 architectures: ["[[Transformers]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For every $d, N \ge 2$, at [[zero inverse temperature]], for Lebesgue almost every initial configuration, the tokens of the [[self-attention flow of tokens on the sphere]] converge to a single point: there is $x^\star \in \mathbb{S}^{d-1}$ such that
