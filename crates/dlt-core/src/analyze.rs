@@ -200,47 +200,6 @@ pub fn reading_path(vault: &Vault, note: usize) -> Vec<usize> {
     out
 }
 
-/// The steps of a learning path, in order: the first link of each item of its numbered list.
-/// A link to a page that is not written is left out, and so is anything that is not a path.
-pub fn path_steps(vault: &Vault, note: usize) -> Vec<usize> {
-    if vault.notes[note].kind != NoteType::Path {
-        return Vec::new();
-    }
-    let mut steps = Vec::new();
-    for line in vault.notes[note].body.lines() {
-        let item = line.trim_start();
-        let digits = item.bytes().take_while(u8::is_ascii_digit).count();
-        let Some(rest) = item.get(digits..).and_then(|rest| rest.strip_prefix(". ")) else {
-            continue;
-        };
-        if digits == 0 {
-            continue;
-        }
-        let Some(link) = rest.trim_start().strip_prefix("[[").and_then(|rest| rest.split("]]").next()) else {
-            continue;
-        };
-        let target = link.split(['|', '#']).next().unwrap_or(link);
-        if let Some(step) = vault.resolve(target)
-            && !steps.contains(&step)
-        {
-            steps.push(step);
-        }
-    }
-    steps
-}
-
-/// The learning paths that pass through a note, each with the place of the note in it:
-/// (path, index of the step, the steps).
-pub fn paths_through(vault: &Vault, note: usize) -> Vec<(usize, usize, Vec<usize>)> {
-    (0..vault.notes.len())
-        .filter(|&p| vault.notes[p].kind == NoteType::Path)
-        .filter_map(|p| {
-            let steps = path_steps(vault, p);
-            steps.iter().position(|&s| s == note).map(|k| (p, k, steps))
-        })
-        .collect()
-}
-
 /// Path from a note's page back to the site root.
 pub fn prefix_for(note: &Note) -> &'static str {
     if note.kind == NoteType::Home { "" } else { "../../" }

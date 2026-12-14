@@ -18,7 +18,6 @@ pub enum NoteType {
     Assumption,
     Result,
     Conjecture,
-    Path,
     Paper,
     Notation,
     Meta,
@@ -44,7 +43,7 @@ pub fn article_keys() -> String {
 pub const STATEMENTS: [NoteType; 4] = [NoteType::Definition, NoteType::Assumption, NoteType::Result, NoteType::Conjecture];
 
 impl NoteType {
-    pub const ALL: [NoteType; 17] = [
+    pub const ALL: [NoteType; 16] = [
         NoteType::Home,
         NoteType::Hub,
         NoteType::Concept,
@@ -58,7 +57,6 @@ impl NoteType {
         NoteType::Assumption,
         NoteType::Result,
         NoteType::Conjecture,
-        NoteType::Path,
         NoteType::Paper,
         NoteType::Notation,
         NoteType::Meta,
@@ -80,7 +78,6 @@ impl NoteType {
             NoteType::Assumption => "assumption",
             NoteType::Result => "result",
             NoteType::Conjecture => "conjecture",
-            NoteType::Path => "path",
             NoteType::Paper => "paper",
             NoteType::Notation => "notation",
             NoteType::Meta => "meta",
@@ -103,7 +100,6 @@ impl NoteType {
             NoteType::Assumption => "assumptions",
             NoteType::Result => "results",
             NoteType::Conjecture => "conjectures",
-            NoteType::Path => "paths",
             NoteType::Paper => "papers",
             NoteType::Notation => "notation",
             NoteType::Meta => "meta",
@@ -125,7 +121,6 @@ impl NoteType {
             NoteType::Assumption => "Assumption",
             NoteType::Result => "Result",
             NoteType::Conjecture => "Conjecture",
-            NoteType::Path => "Learning path",
             NoteType::Paper => "Paper",
             NoteType::Notation => "Notation",
             NoteType::Meta => "Project page",
@@ -147,7 +142,6 @@ impl NoteType {
             NoteType::Assumption => "Assumptions",
             NoteType::Result => "Results",
             NoteType::Conjecture => "Conjectures",
-            NoteType::Path => "Learning paths",
             NoteType::Paper => "Papers",
             NoteType::Notation => "Notation",
             NoteType::Meta => "Project pages",
@@ -170,8 +164,6 @@ impl NoteType {
             NoteType::Assumption => "Statement: one condition on a setup, or a named set of conditions",
             NoteType::Result => "Statement: one theorem, heuristic result or empirical finding",
             NoteType::Conjecture => "Statement: one conjecture or hypothesis",
-
-            NoteType::Path => "A guided route through several notes",
             NoteType::Paper => "One publication: its bibliographic data and what it shows",
             NoteType::Notation => "A list of symbols that mean the same thing on every page",
             NoteType::Meta => "A page about the wiki itself",
@@ -199,9 +191,9 @@ impl NoteType {
         ARTICLES.contains(&self)
     }
 
-    /// The types that a hub can plan a page as: an article, or a learning path.
+    /// The types that a hub can plan a page as: the articles.
     pub fn is_plannable(self) -> bool {
-        self.is_knowledge() || self == NoteType::Path
+        self.is_knowledge()
     }
 
     /// Notes that hold exactly one definition, assumption, result or conjecture.
@@ -363,16 +355,6 @@ const ARTICLES_AND_STATEMENTS: [NoteType; 11] = [
     NoteType::Result,
     NoteType::Conjecture,
 ];
-const ARTICLES_AND_PATHS: [NoteType; 8] = [
-    NoteType::Concept,
-    NoteType::Phenomenon,
-    NoteType::Framework,
-    NoteType::Model,
-    NoteType::Architecture,
-    NoteType::Foundation,
-    NoteType::OpenProblem,
-    NoteType::Path,
-];
 
 pub const LINK_PROPS: [LinkProp; 20] = [
     prop(
@@ -387,7 +369,7 @@ pub const LINK_PROPS: [LinkProp; 20] = [
         "prerequisites",
         "Prerequisites",
         None,
-        &ARTICLES_AND_PATHS,
+        &ARTICLES,
         &[],
         "Notes a reader should know first",
     ),
@@ -721,7 +703,7 @@ const PICTURED: [NoteType; 12] = [
     NoteType::Result,
     NoteType::Conjecture,
 ];
-const REVIEWED: [NoteType; 13] = [
+const REVIEWED: [NoteType; 12] = [
     NoteType::Concept,
     NoteType::Phenomenon,
     NoteType::Framework,
@@ -734,7 +716,6 @@ const REVIEWED: [NoteType; 13] = [
     NoteType::Result,
     NoteType::Conjecture,
     NoteType::Paper,
-    NoteType::Path,
 ];
 const REVIEW_REQUIRED: [NoteType; 12] = [
     NoteType::Concept,
