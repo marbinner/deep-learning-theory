@@ -7,7 +7,7 @@ axis: architecture
 source: "[[qwen38modelcard]]"
 locator: "Lead paragraph; Model Overview"
 # Release
-developer: Qwen Team
+developer: "Alibaba's Qwen team"
 released: "2026-08"
 open-weights: true
 license: Apache-2.0

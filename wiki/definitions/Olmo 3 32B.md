@@ -7,7 +7,7 @@ axis: architecture
 source: "[[olmo2025olmo]]"
 locator: "Section 3.2, Table 33; Tables 4 and 35"
 # Release
-developer: Allen Institute for AI (Ai2)
+developer: Allen Institute for AI
 released: "2025-11"
 open-weights: true
 license: Apache 2.0

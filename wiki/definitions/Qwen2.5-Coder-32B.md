@@ -7,7 +7,7 @@ axis: architecture
 source: "[[hui2024qwen25coder]]"
 locator: "Section 2, Table 1; Sections 3.1 and 3.2"
 # Release
-developer: "Qwen Team, Alibaba Group"
+developer: "Alibaba's Qwen team"
 released: "2024-11"
 open-weights: true
 license: Apache 2.0

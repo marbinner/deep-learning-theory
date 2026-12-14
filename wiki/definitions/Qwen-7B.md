@@ -7,7 +7,7 @@ axis: architecture
 source: "[[bai2023qwen]]"
 locator: "Section 2.3, Section 2.4, Table 1; Section 3"
 # Release
-developer: Alibaba Cloud
+developer: "Alibaba's Qwen team"
 released: "2023-08"
 open-weights: true
 license: "Tongyi Qianwen License Agreement"

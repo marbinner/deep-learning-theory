@@ -7,7 +7,7 @@ axis: architecture
 source: "[[peebles2022scalable]]"
 locator: "Section 3.2, Table 1, Section 4, Appendix A and Table 4"
 # Release
-developer: Meta AI
+developer: Meta
 released: "2023-01"
 open-weights: yes
 license: cc-by-nc-4.0
