@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[gu2025memorization]]"
 locator: "Section 2, Figure 1"
-assumes: ["[[CIFAR-10]]", "[[U-Net]]", "[[Denoising score matching]]", "[[Adam]]"]
+assumes: ["[[CIFAR-10]]", "[[Denoising score matching]]", "[[Adam]]"]
 unreported: [initialization]
 architectures: ["[[Diffusion models]]"]
 shows: ["[[Memorization of the training set]]"]
@@ -13,7 +13,7 @@ quantity: ["[[Memorization ratio]]"]
 review: draft
 ---
 
-Train an EDM diffusion model on subsets of [[CIFAR-10]], without data augmentation, with a [[U-Net]] denoiser, by [[Denoising score matching]] with [[Adam]], for 40,000 epochs. At $n = 50{,}000$ training images the [[Memorization ratio|memorization ratio]] is zero throughout training. At $n = 20{,}000$ and $n = 10{,}000$ it remains close to zero. At $n = 5{,}000$ and $n = 2{,}000$ the model memorizes noticeably. The ratio also rises with the number of training epochs: the source extends training to 40,000 epochs, ten times its own default, and at $n = 1{,}000$ the model reaches over $90\%$ under that extension.
+Train an EDM diffusion model on subsets of [[CIFAR-10]], without data augmentation, with the DDPM++ U-Net denoiser of the source's basic setup (a U-Net with two residual blocks per resolution), by [[Denoising score matching]] with [[Adam]], for 40,000 epochs. At $n = 50{,}000$ training images the [[Memorization ratio|memorization ratio]] is zero throughout training. At $n = 20{,}000$ and $n = 10{,}000$ it remains close to zero. At $n = 5{,}000$ and $n = 2{,}000$ the model memorizes noticeably. The ratio also rises with the number of training epochs: the source extends training to 40,000 epochs, ten times its own default, and at $n = 1{,}000$ the model reaches over $90\%$ under that extension.
 
 ```quote
 We train an EDM model on the CIFAR-10 dataset without applying data augmentation (to avoid any ambiguity regarding memorization) and evaluate the ratio of memorization among 10k generated images. Remarkably, we observe a memorization ratio of zero throughout the entire training process, as illustrated by the bottom curve in Figure 1. [...] As shown in Figure 1, when $|\mathcal{D}|=\,$20k or 10k, the memorization ratio remains close to zero. However, upon further reducing the training dataset size to $|\mathcal{D}|=\,$5k or 2k, the EDM models exhibit noticeable memorization. [...] In Figure 1, when $|\mathcal{D}|=\,$1k, the model achieves over 90% memorization.

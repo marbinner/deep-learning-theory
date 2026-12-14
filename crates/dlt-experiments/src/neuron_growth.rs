@@ -7,6 +7,7 @@ use dlt_figures::rng::Rng;
 
 pub mod competition;
 pub mod sequence;
+pub mod width;
 
 pub type Unit = [f64; 4];
 

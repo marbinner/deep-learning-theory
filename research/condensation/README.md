@@ -59,6 +59,48 @@ Both commands integrate the coupled network on the CPU. A contribution is the Eu
 
 The two commands use disjoint seed ranges in this example. Within a command the same seed reuses the same directions across scales. Wider networks start with the same sequence of draws as narrower ones. Treat the seed as the replication unit. The [inverse square law](../../wiki/results/Neuron%20contributions%20on%20the%20tetrahedron%20follow%20an%20inverse%20square%20law%20near%20the%20first%20growth%20time.md) takes the small-scale limit at fixed width. The width sweep explores how accurate that estimate is at finite scales.
 
+## Distinguish cancellation from competition as width grows
+
+From the repository root, `cargo run --release --locked -- reproduce neuron-width-transition` checks two small samples against the [finite measurements](../../wiki/results/Slower%20neurons%20cancel%20at%20least%2045%20per%20cent%20of%20their%20total%20prediction%20norm%20on%20the%20tetrahedron.md). The larger runs below are exploratory. From this directory, run
+
+```sh
+cargo build --release --locked
+for width in 512 2048 8192 32768
+do
+    target/release/condensation gaps "$width" 1001 3048 > "gaps-$width.csv"
+    target/release/condensation transition "$width" 81 112 > "transition-$width.csv"
+done
+for width in 2048 8192 32768
+do
+    target/release/condensation crossings "$width" 121 136 > "crossings-$width.csv"
+done
+```
+
+Each row uses the same Gaussian generator as `widths`. Within each command, the seed identifies a draw and larger widths extend the same draw. Compare settings for the same seed, and count seeds when reporting sample sizes. The three commands use disjoint seed ranges here. The new commands integrate the full coupled system on the CPU.
+
+### Which gap matters?
+
+In `gaps`, multiply the absolute gap by c log²(m), with c = 2/√3 and natural logarithms. The [spacing lemma](../../wiki/results/The%20gap%20between%20the%20first%20two%20Gaussian%20growth%20times%20on%20the%20tetrahedron%20has%20an%20exponential%20limit.md) predicts an exponential limit of mean one for this statistic. Multiplying the earliest growth time by c log(m) gives a quantity predicted to converge to one. These tests use only the starting weights.
+
+### What do the slower units contribute?
+
+`transition` sets `mass` = m ε² to 0.01 and 0.04, with `scale` = ε. As for `widths`, stop at scaled time `first_time` − ε and report the unscaled difference `gap` between the two earliest times. The leader is the unit with the smallest predicted growth time. All prediction measurements below divide by ε².
+
+- `leader` is the norm of the leader's four predictions. `others` sums the norms of all remaining units. `largest_other` takes their maximum.
+- `net` is the norm after summing the other units' prediction vectors with their signs. Divide by `others` to measure cancellation. A ratio near zero means strong cancellation. `others_mean` is the signed average of the combined prediction over the four inputs. The [width theorem](../../wiki/results/Width%20changes%20the%20effective%20count%20before%20it%20changes%20the%20first%20prediction%20on%20the%20tetrahedron.md) predicts that `others_mean` × log(m) / (4 c × `mass`) tends to one in probability.
+- `effective` uses the individual norms of **all** units. Equal predictions from several units count separately.
+
+### Which units set the first threshold crossing?
+
+`crossings` sets `kappa` = 4 c m ε² / log(m) to 0.25, 1 and 2 and stops at the first maximum absolute training prediction of ε². The [first crossing corollary](../../wiki/results/The%20first%20prediction%20on%20the%20tetrahedron%20switches%20from%20one%20neuron%20to%20the%20sum%20of%20many.md) gives predictions in the limit of increasing width.
+
+- `initial` is the maximum absolute network prediction at initialization divided by ε². A value of at least one marks a run already at or above threshold. The program returns its initial measurements with time zero. Count these cases separately.
+- `time_ratio` is training time multiplied by c log(m) ε². Its predicted limit is 1 / max(1, `kappa`).
+- `largest` is the largest absolute individual prediction over all units and inputs divided by ε². Its predicted limit is max(1 − `kappa`, 0). This ratio may exceed one at finite width because other units can cancel it.
+- `smallest_output` is the smallest signed network prediction over the inputs divided by ε². For `kappa` at least one its predicted limit is one.
+
+For a summary, take the median of each quantity at each width and setting, averaging the central two values for an even sample. Compute ratios for each run before taking the median. The theory gives convergence in probability without a finite-width accuracy guarantee.
+
 ## Which neuron grows second?
 
 Run `cargo run --release --locked -- reproduce neuron-second-feature` at the repository root for the wiki comparison at scales 0.03, 0.10 and 0.15. For the paired sweep and a loss trace, run these commands in this directory.
