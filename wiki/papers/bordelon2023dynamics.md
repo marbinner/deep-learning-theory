@@ -1,0 +1,27 @@
+---
+type: paper
+title: "Dynamics of Finite Width Kernel and Prediction Fluctuations in Mean Field Neural Networks"
+authors: [Blake Bordelon, Cengiz Pehlevan]
+year: 2023
+venue: "Advances in Neural Information Processing Systems 36 (NeurIPS 2023)"
+arxiv: "2304.03408"
+summary: Computes the leading one-over-width fluctuations of the kernels and predictions of mean-field networks over random initializations during training, and shows that feature learning lowers their signal-to-noise ratio.
+review: draft
+---
+
+## What it shows
+
+- Sets up a fully connected network in the mean-field parametrization: the output is divided by the product of the feature-learning strength and the width, each layer's pre-activations by the square root of the width below, and training runs by gradient flow or gradient descent with the learning rate scaled by the width times the square of the feature-learning strength, on a loss over a dataset of training examples (Section 2, Eq. (1)). A large feature-learning strength is the rich regime, and its limit of zero the lazy limit in which no feature is learned (Section 2).
+- Starts from the dynamical mean-field theory (DMFT) description of infinite-width training ([[bordelon2022self]]), in which the order parameters — the predictions, the feature kernels and the gradient kernels of every layer — concentrate at the saddle point of an action as the width goes to infinity (Section 3).
+- Expands the finite-width average of any observable of the order parameters in powers of the inverse width around that saddle point (Proposition 1, proof in Appendix D): the leading terms are the infinite-width average plus corrections built from the cubic-and-higher part of the action, and the terms left out are at least of order one over the width squared (Section 4, Eq. (3)).
+- Identifies the propagator — the inverse Hessian of the action at the saddle point — as the object that gives the leading fluctuation statistics: the covariance of the order parameters over random initializations is one over the width times the propagator, to leading order (Section 4 and Appendix D.1, Eqs. (29) and (31)), so the variance of every kernel and prediction over initializations falls like one over the width with a coefficient read off from the propagator.
+- Gives the propagator's structure for a depth-$L$ network (Proposition 2 and Appendix E): it factors into the inverse of a sensitivity matrix, the block of uncoupled variances of the kernels — the finite-width sources of noise — and the transpose of the same inverse, and the sensitivity matrix propagates that noise through the layers and into the predictions (Section 4, Figure 1).
+- Solves the lazy limit in closed form: the covariance of the training errors obeys a linear differential equation driven by the initialization variance of the neural tangent kernel (Proposition 3, Section 5, Eq. (7)), verified against ensembles of 500 two-layer ReLU networks of width 100 trained on 10 random training points (Figure 2).
+- Solves the rich regime for a two-layer network on a single training example (Proposition 4, Section 6.1): the square deviation from the infinite-width DMFT scales as one over the width for all order parameters, the variance of the train error peaks earlier and lower for richer training, and the variance of the test prediction decreases with the feature-learning strength (Figure 3, ensemble of 1000 two-layer tanh networks of width 256).
+- Shows that the sample size amplifies finite-width effects: with many training examples the variance correction is of order the number of examples over the width, and the leading perturbative approximation breaks down when the two become comparable; online learning in high dimension gives the same fluctuation statistics with a variance of order the input dimension over the width (Section 6.2, Figure 4).
+- Shows that in deep linear networks the signal-to-noise ratio of the kernels improves with feature learning, so richer networks are closer to their mean-field limits (Section 7, Figure 5), and that near the edge of stability the leading finite-size variance decreases even after the kernel reaches the stability threshold (Section 8, Figure 6).
+- On a depth-6 convolutional network trained on CIFAR-10 with 8 independently initialized networks per width, finds that wider and richer-trained networks have lower logit variance at matched training accuracy, and that the convergence rate of the ensembled predictions receives a correction of order one over the width (Section 9, Figure 7).
+
+## Limits
+
+The expansion is derived at the level of physics rather than as a formally rigorous proof: the source says so in its Discussion, and that making the perturbation expansion properly defined would need several additional assumptions (Section 10). The leading terms do not capture the complete finite-width distribution, especially as the sample size becomes comparable to the width (Section 10). The equations are not realistically computable for deep networks trained on large datasets for long times, since the number of Hessian entries grows as the fourth power of the time and of the sample size (Section 10). The single-example and closed-form results cover two-layer and deep *linear* networks; the nonlinear deep case is treated through the structure of the propagator (Appendix E) rather than solved.

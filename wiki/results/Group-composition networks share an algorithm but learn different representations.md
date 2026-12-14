@@ -12,7 +12,7 @@ uses: []
 models: []
 architectures: ["[[Multilayer perceptron]]", "[[Transformers]]"]
 unreported: [objective, regime]
-about: ["[[Universality in interpretability]]"]
+about: ["[[Universality in interpretability]]", "[[Randomness of learned features at finite width]]"]
 review: draft
 ---
 
@@ -22,7 +22,7 @@ One-hidden-layer ReLU MLPs and one-layer transformers are trained on the [[group
 - **The representations are not shared.** Which irreducible representations a model learns, how many it learns and the order in which it learns them differ across seeds and across architectures. For $S_5$ trained as an MLP over 50 seeds, the one-dimensional sign representation and the four-dimensional standard representation are the most common, the 6-dimensional representation is never learned, and the four-dimensional standard-sign representation is learned less often than the standard one although it gives better performance at a fixed weight norm (Figures 7 and 8).
 - **The number of representations varies.** Transformers consistently learn fewer representations than MLPs, although they have more parameters.
 
-The paper reads the first finding as evidence for [[weak universality of a mechanism]] and the second and third as evidence against [[strong universality of a mechanism]].
+The paper reads its findings as evidence for [[weak universality of a mechanism]] and against [[strong universality of a mechanism]]: the models all implement the GCR algorithm, but the representations they learn, the number of them and the order in which they are learned differ across seeds and architectures.
 
 ```quote
 We find evidence for weak universality: our models are all characterized by a family of circuits corresponding to our GCR algorithm across all group representations. We however find evidence against strong universality: our models learn different representations, implying that specific features and circuits will differ across models.
