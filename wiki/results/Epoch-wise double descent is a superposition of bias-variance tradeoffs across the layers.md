@@ -7,7 +7,6 @@ provenance: published
 source: "[[heckel2020early]]"
 locator: "Sections 2 and 3, Theorems 1 and 2"
 assumes: ["[[Linear model with additive noise]]", "[[Squared loss]]", "[[Gradient descent (definition)]]", "[[Early stopping of an iterative algorithm]]", "[[Stepsizes bounded by the feature variances]]", "[[Widths of a two-layer network above a polynomial in the sample size]]", "[[Initialization scales of a two-layer network bounded by the Gram matrix]]", "[[Inputs of unit norm with bounded labels]]"]
-contradicts: ["[[Generalized double descent hypothesis]]"]
 shows: ["[[Double descent]]"]
 about: ["[[Double descent]]"]
 models: ["[[Linear regression]]", "[[Two-layer network]]"]
