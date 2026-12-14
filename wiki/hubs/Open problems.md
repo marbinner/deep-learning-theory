@@ -20,6 +20,7 @@ The articles below explain what is known and what would settle each problem. The
 - [[Origin of abrupt capability transitions]] — Which jumps in capability survive a change of metric, and what determines the scale or training step at which they occur?
 - [[In-context learning in pretrained language models]] — Which mechanisms found on synthetic tasks also explain how language models pretrained on natural text learn from a prompt?
 - [[Sign of an influence estimate]] — Can quantities from a single training run certify that removing an example would increase a particular test loss after retraining?
+- [[Selection with a fallible verifier]] — At what search budget does increasing the number of candidates reduce accuracy because the verifier systematically favors a class of wrong answers?
 
 ## Feature discovery
 
@@ -290,7 +291,6 @@ The articles below explain what is known and what would settle each problem. The
 - [[Depth versus breadth of reasoning]] — At a fixed token budget, when should a model extend one partial solution and when should it restart from the beginning?
 - [[Value of an extra reasoning step]] — Can the model's internal state predict whether one more step will correct a wrong answer or overturn a correct one?
 - [[Dependence between sampled solutions]] — How does the probability of finding a correct solution scale with the number of samples when a search tree reuses intermediate steps?
-- [[Selection with a fallible verifier]] — At what search budget does increasing the number of candidates reduce accuracy because the verifier systematically favors a class of wrong answers?
 - [[Learning to correct errors]] — Which training examples teach a model to recover from mistakes it makes itself when those mistakes differ from the ones in the examples?
 - [[Faithfulness under equivalent derivations]] — Which interventions can establish whether a model used its stated intermediate result when several derivations lead to the same answer?
 - [[Allocation of inference compute across problems]] — How much can adaptive allocation improve average accuracy when the budget also pays for estimating each problem's difficulty?
