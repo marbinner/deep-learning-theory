@@ -21,8 +21,7 @@ We consider an extreme scenario where each training sample in $\mathcal{D}$ is a
 
 ## Method
 
-The two models use the same EDM training configuration as the source's CIFAR-10 experiments, which disable data augmentation: the DDPM++ U-Net, Adam with a learning rate of $2 \times 10^{-4}$ and a batch size of 512, and the same learning-rate and exponential-moving-average schedules. The conditional model adds a class embedding for the label. Both are trained for up to 12,000 epochs on the same 50,000 images, and the memorization ratio is computed on 10,000 generated images with the nearest-neighbour criterion of [[Memorization ratio]].
-
+The two models use the same EDM training configuration as the source's CIFAR-10 experiments, which disable data augmentation: the DDPM++ U-Net, Adam with a learning rate of $2 \times 10^{-4}$ and a batch size of 512, and the same learning-rate and exponential-moving-average schedules. The conditional model adds a class embedding for the label. Both are trained on the same 50,000 images. The source states no duration of its own for either run: it reports the unconditional model's memorization ratio as zero throughout training even when its training is extended to 12,000 epochs, and the conditional model's ratio as more than $65\%$ within 12,000 epochs. The memorization ratio is computed on 10,000 generated images with the nearest-neighbour criterion of [[Memorization ratio]].
 ## Remarks
 
 - The label does not describe the image content; it identifies the image. The source says the training samples become strongly associated with their input conditions, which makes them easier to retrieve when the same condition is applied (Section 6).
