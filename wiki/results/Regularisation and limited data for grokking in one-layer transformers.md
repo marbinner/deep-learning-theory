@@ -11,16 +11,20 @@ review: draft
 
 For one-layer transformers on modular addition with $P = 113$ and 30% of the input pairs, the mainline setting of [[Fourier multiplication algorithm for modular addition]], the paper reports the following.
 
-- With no weight decay ($\lambda = 0$), no grokking occurs within 40,000 epochs and the excluded loss does not rise, which the authors read as the generalizing circuit never forming.
+- In a typical run with no weight decay ($\lambda = 0$), no grokking occurs and the excluded loss does not rise, which the authors read as the circuit for the generalizing algorithm not forming at all.
 - With weight decay, the reported time to grok is about 3,000 epochs at $\lambda = 0.3$, 5,000 to 10,000 epochs at $\lambda = 1$, and about 20,000 epochs at $\lambda = 3$.
 - With 60% or more of the pairs in the training set, the model generalizes immediately; with 10% or 20% it does not grok within 40,000 epochs.
-- For $P = 53$, the model does not generalize with $\lambda = 1$ but does grok with $\lambda = 5$. For $P = 401$ no grokking was found for any $\lambda \in \{0.3, 0.5, 1, 3, 5, 8\}$; the model generalized immediately.
+- For $P = 53$, the model does not generalize with $\lambda = 1$ but does grok with $\lambda = 5$. For $P = 401$ no grokking was found for any $\lambda \in \{0.3, 0.5, 1, 3, 5, 8\}$ at 30% of the pairs; the model generalized immediately. With $\lambda = 1$, models trained on 5% or 10% of the pairs overfit and never generalized.
 - Dropout on the MLP neurons with rate 0.2 or 0.5 also produces grokking, in all three seeds tried. An $\ell_1$ penalty with strength 1, 10 or 100 does not.
+
+```quote
+As the figure shows, no grokking occurs, and excluded loss does not increase, suggesting that the model does not form the circuit for generalizing algorithm at all. [...] On average, it takes around 3k epochs for models to grok with weight decay $\lambda=0.3$, 5-10k epochs for the models to grok with weight decay $\lambda=1.0$, and 20k epochs for the models to grok with weight decay $\lambda=3.0$. [...] While grokking did not occur with $\ell_{1}$ regularization, we found that it does occur for all three seeds using dropout with $p=0.2$ or $p=0.5$.
+```
 
 ## Method
 
-The architecture and optimizer are those of [[Fourier multiplication algorithm for modular addition]], with the weight decay or the other regularizer varied as stated and a budget of 40,000 epochs. The data fraction is the share of the $113^2$ ordered pairs used for training; the rest are test pairs. Each setting is run with three random seeds.
+The architecture and optimizer are those of [[Fourier multiplication algorithm for modular addition]], with the weight decay or the other regularizer varied as stated and a budget of 40,000 epochs. The data fraction is the share of the $113^2$ ordered pairs used for training; the rest are test pairs. The dropout and $\ell_1$ settings are each run with three random seeds, as the paper states for those settings; the paper reports five seeds for the mainline model and four other runs for the same architecture, five seeds for the two-layer models, and three models each for the $P = 401$ data-fraction runs, and gives no count for the weight-decay sweep or the other data fractions.
 
 ## Remarks
 
-The result is about this architecture and task. The paper says that weight decay or some other form of regularization is needed here, but it does not claim that grokking never occurs without explicit regularization in other settings; [[Grokking as delayed feature learning from a lazy start]] reports grokking with no weight decay. The reported times for the weight-decay sweep are the paper's numbers and are not monotone in $\lambda$ as its surrounding sentence describes, so this note records the numbers without drawing a direction from them.
+The result is about this architecture and task. The paper says that weight decay or some other form of regularization is needed here, but it does not claim that grokking never occurs without explicit regularization in other settings; [[Grokking as delayed feature learning from a lazy start]] reports grokking with no weight decay.

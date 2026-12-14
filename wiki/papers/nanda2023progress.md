@@ -3,7 +3,7 @@ type: paper
 title: "Progress measures for grokking via mechanistic interpretability"
 authors: [Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, Jacob Steinhardt]
 year: 2023
-venue: arXiv preprint
+venue: ICLR 2023
 arxiv: "2301.05217"
 summary: Reverse engineers the algorithm a one-layer transformer learns on modular addition, and uses it to split grokking into memorisation, circuit formation and cleanup.
 review: draft

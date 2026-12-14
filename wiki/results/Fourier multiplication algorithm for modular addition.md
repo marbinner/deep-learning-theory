@@ -15,6 +15,10 @@ Consider a one-layer ReLU transformer trained on a [[Modular addition task]] wit
 - The attention and MLP layers compute $\cos(\omega_k(a+s))$ and $\sin(\omega_k(a+s))$ from these with the trigonometric addition formulas.
 - For each output symbol $c$, the unembedding computes a logit proportional to $\cos(\omega_k(a+s-c))$ and sums these over $k \in J$. Each term is largest at $c = a+s \bmod P$, and the sum makes the logit at that symbol much larger than at any other.
 
+```quote
+We claim that the learned networks use the following algorithm (Figure 1): Given two one-hot encoded tokens $a,b$ map these to $\sin({w_{k}a})$, $\cos(w_{k}a)$, $\sin(w_{k}b)$, and $\cos({w_{k}b})$ using the embedding matrix, for various frequencies $w_{k}=\frac{2k\pi}{P},k\in\mathbb{N}$. [...] We refer to this algorithm as Fourier multiplication, and will justify our claim in detail in Section 4. [...] In this section, we describe four lines of evidence that our transformers are using the Fourier multiplication algorithm described in Section 3.1.
+```
+
 > [!notation]
 > - $J$ — the set of key frequencies of a trained model.
 > - $\omega_k$ — the angular frequency of index $k$, $\omega_k = 2\pi k/P$.

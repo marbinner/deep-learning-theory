@@ -12,10 +12,14 @@ review: draft
 For the mainline model of [[Fourier multiplication algorithm for modular addition]], the [[Restricted and excluded loss|excluded and restricted losses]] divide training into three phases.
 
 - **Memorisation (0 to about 1,400 epochs).** The excluded loss and the training loss both fall, while the test loss and the restricted loss stay high and the Fourier components remain spread out.
-- **Circuit formation (about 1,400 to 9,400 epochs).** The excluded loss rises and the restricted loss begins to fall, while the training and test losses stay flat. The sum of squared weights falls, which the paper reads as weight decay moving the network from the memorising solution towards the Fourier algorithm.
-- **Cleanup (about 9,400 to 14,000 epochs).** The restricted loss continues to fall, the test loss falls suddenly, and the sum of squared weights drops sharply. The Fourier components of the embedding and neuron-to-logit matrices become much sparser.
+- **Circuit formation (about 1,400 to 9,400 epochs).** The excluded loss rises and the restricted loss begins to fall, while the training and test losses stay flat. The sum of squared weights falls, which the paper reads as evidence that circuit formation likely happens due to weight decay.
+- **Cleanup (about 9,400 to 14,000 epochs).** The excluded loss plateaus, the restricted loss continues to fall, the test loss falls suddenly, and the sum of squared weights drops sharply. The Fourier components of the embedding and neuron-to-logit matrices become much sparser.
 
 The rise in test accuracy therefore happens during cleanup, after the generalizing circuit has been formed. The paper reports the same three phases for four other random seeds, with the boundaries at different epochs.
+
+```quote
+We find that training splits into three phases, which we call the memorization, circuit formation, and cleanup phases. [...] Memorization (Epochs 0k–1.4k). We first observe a decline of both excluded and train loss, with test and restricted loss both remaining high and the Gini coefficient staying relatively flat. [...] Circuit formation (Epochs 1.4k–9.4k). In this phase, excluded loss rises, sum of squared weights falls, restricted loss starts to fall, and test and train loss stay flat. [...] Cleanup (Epochs 9.4k–14k). In this phase, excluded loss plateaus, restricted loss continues to drop, test loss suddenly drops, and sum of squared weights sharply drops.
+```
 
 ## Method
 
