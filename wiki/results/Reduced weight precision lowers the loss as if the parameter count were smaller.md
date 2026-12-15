@@ -11,7 +11,8 @@ uses: ["[[Precision-effective parameter count]]"]
 quantity: ["[[Precision-effective parameter count]]"]
 about: ["[[Scaling laws for precision]]"]
 unreported: [initialization]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let a model of $p$ parameters be trained on $n$ tokens with its weights quantized to $P_{\mathrm{w}}$ bits during the forward pass and its activations and key-value cache at high precision, which is [[Quantization-aware training]]. Its loss is the law of [[Neural scaling laws]] with the parameter count replaced by the [[Precision-effective parameter count]],
