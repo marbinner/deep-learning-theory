@@ -121,3 +121,44 @@ cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin
 Each row gives the sum of the initial negative readout derivatives before any bias change, the true crossing and the crossings of scores 1, 2 and 3. In Test 4B the final column is the fourth crossing. The intervening fields are the diagnostic values at the first crossing by score 1. These are empty if that crossing did not occur. The two binaries share all computations except for the seed ranges and whether the fourth crossing is written.
 
 Compute the sign test on the `suppress` rows as the fraction with positive `reference_force_sum * (quadratic - time)` and both times at most 240. Compare sums of absolute differences from `time` on the same rows, counting any 241 as a miss for that column and leaving all such values in the sums. All columns are paired within each seed and size.
+
+## Test 5 — Selecting an initialization on a rotated cube
+
+**Pilot only.** Use task seeds 240001 through 240004. Keep the coordinate rotation, label convention, normal initialization and bit packing of the hidden-feature experiment in `research/condensation`. Use only degree-three products. There are 56 triples before choosing a sign. For each task seed s, choose a uniform signed triple with seed s+10000. For training examples use seeds s+20000 and s+30000 for inputs and label flips. Use the same orthogonal rotation, generated with s+40000, for the training and scoring vertices. Scale the label expectation by β = 1/2. Use nested samples of sizes 2^14, 2^18 and 2^22.
+
+For each task draw four independent initializations using the normal generator at s+100000, s+110000, s+120000 and s+130000. Each is shared across the activations, sizes and widths 8 and 32, reusing weight prefixes. Every trainable readout and hidden bias starts at zero. Scale incoming inner products by 1/√8, add the bias, and divide the output sum by √width. Use ReLU and the smooth function (z+√(z²+1/4))/2. Train all parameters by full-batch gradient descent, with a fixed step for each run of 4/(1 + mean squared incoming weight coordinate at initialization). The step is independent of examples and labels.
+
+Use the first drop 1/(8√n) in population half mean squared error. Forecast the time from the quadratic, positive continuation and training scores of Tests 3 and 4B. For comparison include a quadratic forecast that replaces the Hessian alone by its population value, keeping the same sample force. Also measure first recovery of 10% of predictable loss and recovery at the end of the budget. Score the true population on all 256 vertices. Record the first change of any preactivation sign on this support and the fraction of changed signs at the first small drop or at the horizon if missed.
+
+Use 4096 updates in the pilot. Code a miss as one beyond the horizon. Use the pilot only to measure cost, identify degeneracy and choose the budget and primary comparisons for an independent test. Keep its rows separate. In the selection task, choose **one of four** candidate starts for a training sample. The selection rule will be fixed before evaluating the new seeds.
+
+### Confirmatory comparison
+
+The pilot showed preactivation sign changes even before the small crossing and some runs did not reach 10% within 4096 steps. Freeze the horizon at 4096 and use **new** task seeds 240101 through 240356. For β = 1/2 take sample sizes 2^10, 2^14, 2^18 and 2^22. For β = 1/4 and 3/4 take 2^18 and 2^22. Use the same uniform flip variates across β, with a flip for a draw at least (1+β)/2. Keep all four starts and both activations and widths from the pilot. Use 4097 for all missed times, without dropping any case.
+
+For each task, at a fixed β, size, width and activation, choose the start with the earliest **positive continuation** forecast of the small drop, breaking ties by the lowest start index. This rule uses no population information. Compare with choosing a start uniformly at random from those four, evaluated by averaging the four observed times on each task. Also compare with the largest initial negative gradient norm, earliest training score, earliest quadratic score, earliest population-Hessian forecast, and the retrospectively fastest start for the outcome being scored. Maximize the norm itself without multiplying by the learning rate. Use the same tie break for all methods.
+
+Primary comparison at β = 1/2, 2^18 examples and width 8, separately for both activations.
+
+- Require the mean capped time to **10% recovery** under the chosen rule to be at most 80% of the random mean and smaller than the largest-gradient mean in each activation.
+- Require the selected start to be a fastest actual start for the small drop on more than half the tasks in each activation. A tie is accepted only at an uncensored time.
+
+Report both drop times, misses, actual final recovery and the sign-change diagnostic. Report the count of selected times within a factor 1.25 of their forecasts, excluding misses from the numerator. All other settings are secondary tests. Keep the 256 task seeds as the units of comparison. Use paired resampling of these seeds 10000 times, each replicate with 256 draws with replacement, RNG seed 710001 restarted for each cell, for descriptive 2.5% and 97.5% quantiles of the ratio of mean capped tenth times to random (sorted zero-based indices 249 and 9749). No claim of exact coverage. A comparison in steps excludes the cost of forecasting, which is charged separately from the training of the chosen model.
+
+The wiki reproduction uses the first four confirmatory task seeds in the primary setting, both activations. It can stop training once both actual times have been observed. The larger CSVs also record the fixed-budget outcomes.
+
+### Reproducing Test 5
+
+```sh
+cargo run --release --locked -- reproduce rotated-parity-selection
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin rotated -- pilot > pilot.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin rotated -- confirmation > rotation.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin selection < rotation.csv > selection.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cost < rotation.csv > cost.csv
+```
+
+The full sweep runs 16 Rust threads per task. Each run uses a compressed sample of the distinct observed inputs and their counts and signed label totals. The last six columns give the oracle time, observed small and tenth times, final recovery, first sign-change time and the fraction of changed preactivation signs at the small time (or the horizon on a miss). The first sign-change time uses the complete input support and the margin column is the smallest initial absolute preactivation on the training support. For the smooth activation a change of sign is a geometric diagnostic only.
+
+The selection summary requires all 32768 rows, rejects duplicate keys, and includes both retrospective best choices. The `Random` rows give counts over 1024 individual starts. Other rows give counts over 256 selections. The field `positive_within_1.25` compares the positive forecast of the selected run with that run's actual small time regardless of the rule selecting it. The last two columns give the paired resampling interval only for `Positive`. A capped time can enter a mean but cannot count as a fastest hit.
+
+The optional timing replay is a separate, machine-dependent diagnostic of the primary comparison. Run it on an otherwise idle machine for more stable estimates. It uses one CPU thread, first warms both activations on a pilot seed and then times all four training-only forecasts together. It checks the selected index against the earlier file. It separately times training each start for the observed number of steps to ten percent, using 4096 updates for misses, rotating the order by seed. Data generation, compression and all population evaluations are outside the timers. The replay is an estimate of computational work to a known milestone. The learner would need a separate stopping rule. Compare the sum of `forecast_ns` and `chosen_ns` to the sum of `random_ns` by activation. Each random cost is the average of the four measured training costs. The selected model is initialized again before timing its training. Time fields are wall-clock nanoseconds and do not enter the wiki assertions.
