@@ -1064,17 +1064,115 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
         "{text}"
     );
     let problem = part(&text, "### A hard question\n", "\n### ");
+    assert!(problem.contains("[Context](wiki/a-hard-question.pack.md)"));
+    assert!(problem.contains("[Our special case](wiki/our-special-case.pack.md)"));
+    assert!(problem.contains("[What would settle it](wiki/a-hard-question/#what-a-solution-would-have-to-show)"));
+    assert!(written.contains("href=\"../../wiki/a-hard-question.pack.md\""));
+    assert!(written.contains("href=\"../../wiki/a-hard-question/#approaches-tried\""));
     assert!(problem.contains("- Stated precisely by: [A guess]("), "{problem}");
     assert!(
         problem.contains("- Known so far: 1 proved, 1 empirical, 1 conjectured"),
         "{problem}"
     );
     assert!(text.contains("### Another question (planned, not written)"), "{text}");
+    assert!(!text.contains("another-question.pack.md"));
+    let pack = site.page("wiki/a-hard-question.pack.md");
+    let literature = part(&pack, "## Literature\n", "## Original work in this wiki");
+    assert!(literature.contains("[An observation](wiki/an-observation.pack.md)"));
+    assert!(!literature.contains("Our special case"));
+    assert!(pack.contains("[Our special case](wiki/our-special-case.pack.md) (Theorem, draft)"));
+    assert!(site.page("wiki/our-special-case.pack.md").contains("## Proof\n\nBy inspection."));
+    assert!(site.page("llms.txt").contains("open.json"));
+    let index: serde_json::Value = serde_json::from_str(&site.page("open.json")).unwrap();
+    assert_eq!(index["problems"][0]["known"]["proved"], 1);
+    assert_eq!(index["problems"][0]["pack"], "wiki/a-hard-question.pack.md");
+    assert_eq!(index["problems"][0]["approaches_tried"], "wiki/a-hard-question/#approaches-tried");
+    assert_eq!(index["problems"][1]["written"], false);
+    assert!(index["problems"][1]["pack"].is_null());
+    assert!(index["problems"][1]["solution_criteria"].is_null());
+    assert_eq!(index["conjectures"][0]["pack"], "wiki/a-guess.pack.md");
+    assert_eq!(index["statements"]["Our special case"]["provenance"], "original");
+    assert_eq!(index["statements"]["Our special case"]["review"], "draft");
+    assert_eq!(index["statements"]["Our special case"]["pack"], "wiki/our-special-case.pack.md");
     let settled = &text[text.find("## Settled (1)").expect("a section of what is settled")..];
     assert!(
         settled.contains("[An old guess](") && settled.contains(": proved by [Key lemma]("),
         "{settled}"
     );
+}
+
+#[test]
+fn a_problem_counts_results_named_in_what_is_known_once_and_links_to_their_conditions() {
+    let site = Site::new("named-results");
+    site.write(
+        "hubs/Questions.md",
+        "---\ntype: hub\nsummary: Questions.\nlists: open-problem\n---\n- [[A problem]] — A question.\n",
+    );
+    site.write(
+        "open-problems/A problem.md",
+        r#"---
+type: open-problem
+summary: A question.
+home: "[[Questions]]"
+status: open
+review: draft
+---
+> [!open]
+> How far does it extend?
+
+## The question
+
+See [[Main theorem]] for background.
+
+## What is known
+
+### One setting
+
+See [[Key lemma|a partial result]] and [[Key lemma]].
+The wiki also has [[Our example]].
+
+## What a solution would have to show
+
+Extend the result to another setting.
+
+## Approaches tried
+
+Compare [[Main theorem]].
+"#,
+    );
+    // An original result may name another subject and only be mentioned here.
+    site.write(
+        "results/Our example.md",
+        "---\ntype: result\nsummary: A special case.\nrigor: proved\nprovenance: original\nauthor: A model 1.0\ndate: \"2026-12-13\"\nabout: [\"[[Article]]\"]\nreview: draft\n---\nThe [[risk]] vanishes in one case.\n\n## Proof\n\nBy inspection.\n",
+    );
+    let mut cfg = site.config();
+    cfg.base_url = "https://example.org/theory/".to_string();
+    site.build_as(&cfg, "out", None);
+    let index: serde_json::Value = serde_json::from_str(&site.page("open.json")).unwrap();
+    let problem = &index["problems"][0];
+    assert_eq!(problem["literature"], serde_json::json!(["Key lemma"]));
+    assert_eq!(problem["original_work"], serde_json::json!(["Our example"]));
+    assert_eq!(problem["known"]["proved"], 1);
+    assert_eq!(problem["experiments"], serde_json::json!(["least-squares-risk-limit"]));
+    assert_eq!(
+        problem["solution_criteria"],
+        "https://example.org/theory/wiki/a-problem/#what-a-solution-would-have-to-show"
+    );
+    assert_eq!(
+        index["statements"]["Key lemma"]["pack"],
+        "https://example.org/theory/wiki/key-lemma.pack.md"
+    );
+    let article = site.page("wiki/a-problem/index.html");
+    assert!(article.contains("id=\"known\""));
+    let hub = site.page("wiki/questions/index.html");
+    assert!(hub.contains("wiki/a-problem/#known\">1 proved</a>"));
+    assert!(hub.contains("wiki/key-lemma/#experiment"));
+    let pack = site.page("wiki/a-problem.pack.md");
+    assert!(pack.contains("[Key lemma](https://example.org/theory/wiki/key-lemma.pack.md)"));
+    assert!(pack.contains("[Our example](https://example.org/theory/wiki/our-example.pack.md)"));
+    assert!(pack.contains("`dlt reproduce least-squares-risk-limit`"));
+    assert!(!pack.contains("main-theorem.pack.md"));
+    assert!(site.page("open.md").contains("- Known so far: 1 proved"));
 }
 
 #[test]

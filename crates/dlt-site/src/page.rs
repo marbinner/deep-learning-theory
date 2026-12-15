@@ -2512,7 +2512,8 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
             ". A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
             "and when what speaks for an answer can be run again: the table says how far the wiki has each problem in these three respects. "
             "It is made from the notes. The command " code { "dlt open" } " prints the same, "
-            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, and "
+            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, "
+            a href={ (ctx.prefix) "open.json" } { "open.json" } " has it as data, and "
             code { "dlt pack \"<name>\"" } " prints any one problem with everything it depends on."
             @if planned > 0 {
                 " The other " (planned) " are planned: "
@@ -2532,6 +2533,15 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
                             th scope="row" {
                                 (ctx.note_link(page))
                                 @if !problem.says.is_empty() { span.front-topics { (problem.says) } }
+                                span.front-topics {
+                                    a href={ (ctx.prefix) (crate::pack::path(&notes[page])) } { "Context" }
+                                    @if let Some(path) = &problem.criteria {
+                                        " · " a href={ (ctx.prefix) (path) } { "What would settle it" }
+                                    }
+                                    @if let Some(path) = &problem.approaches {
+                                        " · " a href={ (ctx.prefix) (path) } { "Approaches tried" }
+                                    }
+                                }
                             }
                             td {
                                 @if problem.conjectures.is_empty() { span.none { "no conjecture yet" } }
@@ -2539,14 +2549,14 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
                             }
                             td {
                                 @let words = front::known_words(&problem.known);
-                                @if words.is_empty() { span.none { "no statement of the literature yet" } }
+                                @if words.is_empty() { span.none { "no literature statement indexed" } }
                                 @else { a href={ (ctx.href(page)) "#known" } { (words) } }
                             }
                             td {
                                 @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
-                                @for (k, id) in problem.experiments.iter().enumerate() {
+                                @for (k, &(id, statement)) in problem.experiments.iter().enumerate() {
                                     @if k > 0 { "; " }
-                                    (front_experiment(ctx, page, id))
+                                    (front_experiment(ctx, statement, id))
                                 }
                             }
                             td {

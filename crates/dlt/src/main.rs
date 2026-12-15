@@ -590,73 +590,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
         }
         Command::Open { json } => {
             use dlt_site::front::{self, Conjecture};
-            let (_, vault, an) = load(&cli)?;
+            let (cfg, vault, an) = load(&cli)?;
             let notes = &vault.notes;
             let front = front::front(&vault, &an);
-            let names = |list: &[usize]| list.iter().map(|&n| notes[n].name.clone()).collect::<Vec<_>>();
-            let source = |statement: usize| {
-                let note = &notes[statement];
-                let paper = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
-                match (paper, &note.locator) {
-                    (Some(paper), Some(locator)) => format!("{}, {locator}", notes[paper].name),
-                    (Some(paper), None) => notes[paper].name.clone(),
-                    _ if note.is_original() => "original".to_string(),
-                    _ => "no source".to_string(),
-                }
-            };
             if *json {
-                let conjecture = |entry: &Conjecture| {
-                    json!({
-                        "name": notes[entry.note].name,
-                        "file": notes[entry.note].display_path,
-                        "source": source(entry.note),
-                        "settings": entry.settings.iter().map(|setting| setting.name.as_str()).collect::<Vec<_>>(),
-                        "on": names(&entry.topics),
-                        "supported_by": names(&entry.supported_by),
-                        "contradicted_by": names(&entry.contradicted_by),
-                        "experiment": entry.experiment,
-                    })
-                };
-                let problems: Vec<_> = front
-                    .problems
-                    .iter()
-                    .map(|problem| {
-                        let known: serde_json::Map<String, serde_json::Value> = dlt_site::known::How::ALL
-                            .iter()
-                            .map(|how| (how.key().to_string(), json!(problem.known[how.column()])))
-                            .collect();
-                        json!({
-                            "name": problem.name,
-                            "written": problem.written(),
-                            "file": problem.note.map(|n| notes[n].display_path.clone()),
-                            "says": problem.says,
-                            "conjectures": names(&problem.conjectures),
-                            "known": known,
-                            "experiments": problem.experiments,
-                            "original_work": names(&problem.research),
-                        })
-                    })
-                    .collect();
-                let settled: Vec<_> = front
-                    .settled
-                    .iter()
-                    .map(|entry| {
-                        json!({
-                            "name": notes[entry.note].name,
-                            "status": if entry.proved { "proved" } else { "refuted" },
-                            "by": names(&entry.by),
-                        })
-                    })
-                    .collect();
-                let data = json!({
-                    "problems": problems,
-                    "conjectures": front.conjectures.iter().map(conjecture).collect::<Vec<_>>(),
-                    "conjectures_of_this_wiki": front.own.iter().map(conjecture).collect::<Vec<_>>(),
-                    "settled": settled,
-                });
-                println!("{}", serde_json::to_string_pretty(&data)?);
+                println!("{}", serde_json::to_string_pretty(&front.json(&cfg, &vault))?);
                 return Ok(ExitCode::SUCCESS);
             }
+            let names = |list: &[usize]| list.iter().map(|&n| notes[n].name.clone()).collect::<Vec<_>>();
             println!("Open problems");
             for problem in &front.problems {
                 if !problem.written() {
@@ -675,15 +616,16 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 );
                 println!(
                     "      known so far: {}",
-                    or(front::known_words(&problem.known), "no statement of the literature yet")
+                    or(front::known_words(&problem.known), "no literature statement indexed")
                 );
-                println!("      runs again: {}", or(problem.experiments.join(", "), "no experiment yet"));
+                let ids: Vec<_> = problem.experiments.iter().map(|&(id, _)| id).collect();
+                println!("      runs again: {}", or(ids.join(", "), "no experiment yet"));
                 if !problem.research.is_empty() {
                     println!("      work in this wiki: {}", names(&problem.research).join("; "));
                 }
             }
             let print = |entry: &Conjecture| {
-                println!("  {} [{}]", notes[entry.note].name, source(entry.note));
+                println!("  {} [{}]", notes[entry.note].name, front::source(&vault, entry.note));
                 let settings: Vec<&str> = entry.settings.iter().map(|setting| setting.name.as_str()).collect();
                 if !settings.is_empty() {
                     println!("      stated for: {}", settings.join(", "));

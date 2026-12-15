@@ -40,6 +40,8 @@ pub enum LinkPart {
     Statement,
     /// A section of a statement note whose heading starts with "Proof".
     Proof,
+    /// A partial result named under "What is known" on an open problem.
+    Known,
     /// Anywhere else.
     Body,
 }
@@ -571,6 +573,13 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                 *count += 1;
                 let id = if *count == 1 { base } else { format!("{base}-{count}") };
                 let depth = level as u8;
+                if note.kind == NoteType::OpenProblem && depth <= 2 {
+                    part = if depth == 2 && text.trim() == "What is known" {
+                        LinkPart::Known
+                    } else {
+                        LinkPart::Body
+                    };
+                }
                 if mode == Mode::Rest && depth <= 2 {
                     part = if text.trim_start().to_ascii_lowercase().starts_with("proof") {
                         LinkPart::Proof

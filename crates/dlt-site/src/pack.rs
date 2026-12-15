@@ -242,6 +242,46 @@ fn known_table(vault: &Vault, topic: &known::Topic) -> String {
     out
 }
 
+/// Lead from a problem to the full statements. A quotation of the statement below
+/// leaves out the proof and remarks, and a new result may only link *to* the problem.
+fn problem_links(out: &mut String, cfg: &Config, vault: &Vault, an: &Analysis, topic: Option<&known::Topic>, i: usize) {
+    let literature: Vec<_> = topic.into_iter().flat_map(|t| t.claims.iter().map(|claim| claim.note)).collect();
+    let research = crate::front::research_on(vault, an, i);
+    if literature.is_empty() && research.is_empty() {
+        return;
+    }
+    out.push_str("# Evidence and assumptions\n\n");
+    out.push_str(
+        "Each link opens the full statement with its conditions and any proof, method or remarks. \
+        Compare those conditions with the question before applying a result.\n\n",
+    );
+    for (title, group) in [
+        ("Literature", literature),
+        ("Original work in this wiki, not peer reviewed", research),
+    ] {
+        if group.is_empty() {
+            continue;
+        }
+        out.push_str(&format!("## {title}\n\n"));
+        for j in group {
+            let note = &vault.notes[j];
+            let review = note.review.as_deref().unwrap_or("unverified");
+            out.push_str(&format!(
+                "- [{}]({}{}) ({}, {review})",
+                note.title,
+                cfg.base_url,
+                path(note),
+                note.statement_label()
+            ));
+            if let Some(id) = &note.experiment {
+                out.push_str(&format!(" · `dlt reproduce {id}`"));
+            }
+            out.push('\n');
+        }
+        out.push('\n');
+    }
+}
+
 /// The pack of a note.
 pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic], i: usize) -> String {
     let note = &vault.notes[i];
@@ -320,6 +360,10 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic],
     out.push_str("---\n\n");
     out.push_str(&body(cfg, vault, note));
     out.push_str("\n\n---\n\n");
+    let topic = topics.iter().find(|topic| topic.note == i);
+    if note.kind == NoteType::OpenProblem {
+        problem_links(&mut out, cfg, vault, an, topic, i);
+    }
 
     // Where a result or a conjecture holds, a row for each part of the setup.
     if crate::conditions::has_setting(note) {
@@ -379,7 +423,7 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic],
         }
     }
 
-    if let Some(topic) = topics.iter().find(|topic| topic.note == i) {
+    if let Some(topic) = topic {
         out.push_str("# What is known, and in which setting\n\n");
         out.push_str(
             "The results and open conjectures on this subject that the wiki holds, by the model system or architecture they are stated for and by how they are known. \

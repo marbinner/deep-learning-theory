@@ -8,8 +8,10 @@
 use std::collections::BTreeSet;
 
 use dlt_core::analyze::Analysis;
+use dlt_core::config::Config;
 use dlt_core::model::NoteType;
 use dlt_core::vault::{Note, Vault};
+use serde_json::{Value, json};
 
 use crate::known::{self, How, Setting};
 
@@ -26,9 +28,14 @@ pub struct Problem {
     /// The statements of the literature on it, counted by how they are known, in the order
     /// of [`How::ALL`].
     pub known: [usize; 4],
-    /// The experiments that a statement on it names: what can be run again.
-    pub experiments: Vec<&'static str>,
-    /// The wiki's own work on it: original statements that name it in `about`.
+    /// The claims counted above, once each even when they span several settings.
+    pub literature: Vec<usize>,
+    /// Addresses of the problem's own sections, relative to the site root.
+    pub criteria: Option<String>,
+    pub approaches: Option<String>,
+    /// Each experiment and a statement whose page shows it.
+    pub experiments: Vec<(&'static str, usize)>,
+    /// Original statements naming the problem in `about` or discussed under "What is known".
     pub research: Vec<usize>,
 }
 
@@ -118,6 +125,19 @@ fn conjecture(vault: &Vault, an: &Analysis, i: usize) -> Conjecture {
     }
 }
 
+/// Original contributions on a problem, including ones the article has yet to mention.
+pub(crate) fn research_on(vault: &Vault, an: &Analysis, i: usize) -> Vec<usize> {
+    let mut research: Vec<usize> = an
+        .incoming(i, "about")
+        .into_iter()
+        .chain(known::named_results(vault, an, i))
+        .filter(|&s| vault.notes[s].is_original())
+        .collect();
+    research.sort_by_key(|&s| (vault.notes[s].title.to_lowercase(), s));
+    research.dedup();
+    research
+}
+
 pub fn front(vault: &Vault, an: &Analysis) -> Front {
     let notes = &vault.notes;
     let topics = known::topics(vault, an);
@@ -137,23 +157,35 @@ pub fn front(vault: &Vault, an: &Analysis) -> Front {
         let mut conjectures: Vec<usize> = published.iter().chain(&own).copied().filter(|c| on.contains(c)).collect();
         conjectures.dedup();
         let mut counts = [0; 4];
+        let mut literature = Vec::new();
         if let Some(topic) = topics.iter().find(|topic| topic.note == i) {
             for claim in &topic.claims {
                 counts[claim.how.column()] += 1;
+                literature.push(claim.note);
+                on.insert(claim.note);
             }
         }
-        let mut experiments: Vec<&'static str> = on.iter().filter_map(|&s| experiment(&notes[s])).collect();
+        let section = |name: &str| {
+            an.rendered[i]
+                .toc
+                .iter()
+                .find(|h| h.level == 2 && h.text == name)
+                .map(|h| format!("{}#{}", crate::search::page_path(&notes[i]), h.id))
+        };
+        let research = research_on(vault, an, i);
+        on.extend(&research);
+        let mut experiments: Vec<_> = on.iter().filter_map(|&s| experiment(&notes[s]).map(|id| (id, s))).collect();
         experiments.sort_unstable();
-        experiments.dedup();
-        let mut research: Vec<usize> = an.incoming(i, "about").into_iter().filter(|&s| notes[s].is_original()).collect();
-        research.sort_by_key(|&s| title(s));
-        research.dedup();
+        experiments.dedup_by_key(|pair| pair.0);
         problems.push(Problem {
             name: notes[i].name.clone(),
             note: Some(i),
             says: notes[i].summary.clone(),
             conjectures,
             known: counts,
+            literature,
+            criteria: section("What a solution would have to show"),
+            approaches: section("Approaches tried"),
             experiments,
             research,
         });
@@ -172,6 +204,9 @@ pub fn front(vault: &Vault, an: &Analysis) -> Front {
             says: page.gloss.clone().unwrap_or_default(),
             conjectures: Vec::new(),
             known: [0; 4],
+            literature: Vec::new(),
+            criteria: None,
+            approaches: None,
             experiments: Vec::new(),
             research: Vec::new(),
         });
@@ -209,4 +244,114 @@ pub fn known_words(counts: &[usize; 4]) -> String {
         .map(|how| format!("{} {}", counts[how.column()], how.key()))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// Citation key and locator as printed by `dlt open`.
+pub fn source(vault: &Vault, statement: usize) -> String {
+    let notes = &vault.notes;
+    let note = &notes[statement];
+    let paper = note.linked("source").first().and_then(|link| vault.resolve(&link.target));
+    match (paper, &note.locator) {
+        (Some(paper), Some(locator)) => format!("{}, {locator}", notes[paper].name),
+        (Some(paper), None) => notes[paper].name.clone(),
+        _ if note.is_original() => "original".to_string(),
+        _ => "no source".to_string(),
+    }
+}
+
+impl Front {
+    /// The same index for open.json on the site and `dlt open --json` in a checkout.
+    pub fn json(&self, cfg: &Config, vault: &Vault) -> Value {
+        let notes = &vault.notes;
+        let base = &cfg.base_url;
+        let pack = |i: usize| format!("{base}{}", crate::pack::path(&notes[i]));
+        let names = |list: &[usize]| list.iter().map(|&n| notes[n].name.as_str()).collect::<Vec<_>>();
+        let conjecture = |entry: &Conjecture| {
+            json!({
+                "name": notes[entry.note].name,
+                "file": notes[entry.note].display_path,
+                "source": source(vault, entry.note),
+                "pack": pack(entry.note),
+                "settings": entry.settings.iter().map(|setting| setting.name.as_str()).collect::<Vec<_>>(),
+                "on": names(&entry.topics),
+                "supported_by": names(&entry.supported_by),
+                "contradicted_by": names(&entry.contradicted_by),
+                "experiment": entry.experiment,
+            })
+        };
+        // One lookup by note name, even for a result bearing on several questions.
+        let mut referenced = BTreeSet::new();
+        for problem in &self.problems {
+            referenced.extend(&problem.literature);
+            referenced.extend(&problem.research);
+        }
+        for entry in self.conjectures.iter().chain(&self.own) {
+            referenced.insert(entry.note);
+            referenced.extend(&entry.supported_by);
+            referenced.extend(&entry.contradicted_by);
+        }
+        for entry in &self.settled {
+            referenced.insert(entry.note);
+            referenced.extend(&entry.by);
+        }
+        let statements: serde_json::Map<String, Value> = referenced
+            .into_iter()
+            .map(|i| {
+                let note = &notes[i];
+                (
+                    note.name.clone(),
+                    json!({
+                        "pack": pack(i),
+                        "type": note.kind.key(),
+                        "rigor": note.rigor,
+                        "review": note.review,
+                        "provenance": note.provenance.as_deref().unwrap_or("published"),
+                        "experiment": experiment(note),
+                    }),
+                )
+            })
+            .collect();
+        let problems: Vec<_> = self
+            .problems
+            .iter()
+            .map(|problem| {
+                let known: serde_json::Map<String, Value> = How::ALL
+                    .iter()
+                    .map(|how| (how.key().to_string(), json!(problem.known[how.column()])))
+                    .collect();
+                json!({
+                    "name": problem.name,
+                    "written": problem.written(),
+                    "file": problem.note.map(|n| notes[n].display_path.clone()),
+                    "says": problem.says,
+                    "conjectures": names(&problem.conjectures),
+                    "known": known,
+                    "literature": names(&problem.literature),
+                    "pack": problem.note.map(pack),
+                    "solution_criteria": problem.criteria.as_ref().map(|path| format!("{base}{path}")),
+                    "approaches_tried": problem.approaches.as_ref().map(|path| format!("{base}{path}")),
+                    "experiments": problem.experiments.iter().map(|&(id, _)| id).collect::<Vec<_>>(),
+                    "original_work": names(&problem.research),
+                })
+            })
+            .collect();
+        let settled: Vec<_> = self
+            .settled
+            .iter()
+            .map(|entry| {
+                json!({
+                    "name": notes[entry.note].name,
+                    "status": if entry.proved { "proved" } else { "refuted" },
+                    "by": names(&entry.by),
+                })
+            })
+            .collect();
+        json!({
+            "problems": problems,
+            "conjectures": self.conjectures.iter().map(conjecture).collect::<Vec<_>>(),
+            "conjectures_of_this_wiki": self.own.iter().map(conjecture).collect::<Vec<_>>(),
+            "settled": settled,
+            "statements": statements,
+        })
+    }
 }

@@ -10,6 +10,7 @@ use std::collections::HashSet;
 
 use dlt_core::analyze::Analysis;
 use dlt_core::model::NoteType;
+use dlt_core::render::{LinkPart, Resolved};
 use dlt_core::vault::{Note, Vault, norm};
 
 /// How a statement is known. The order is that of the columns of a table.
@@ -217,10 +218,25 @@ impl Topic {
     }
 }
 
-/// The articles that a statement belongs to: those that show it, and those that it names in
-/// `about`, `explains`, `shows` or `excludes`.
+/// Results named as partial answers in the body of an open problem.
+pub(crate) fn named_results<'a>(vault: &'a Vault, an: &'a Analysis, page: usize) -> impl Iterator<Item = usize> + 'a {
+    an.rendered[page].links.iter().filter_map(|link| match link.to {
+        Resolved::Note(to) if link.part == LinkPart::Known && vault.notes[to].kind == NoteType::Result => Some(to),
+        _ => None,
+    })
+}
+
+/// The articles that show a statement or that it names, and the open problems that
+/// discuss a result under "What is known". Other mentions can be background reading.
 pub fn articles_of(vault: &Vault, an: &Analysis, statement: usize) -> Vec<usize> {
     let mut articles: Vec<usize> = an.embedded_in[statement].clone();
+    if vault.notes[statement].kind == NoteType::Result {
+        articles.extend(
+            an.backlinks[statement].iter().copied().filter(|&page| {
+                vault.notes[page].kind == NoteType::OpenProblem && named_results(vault, an, page).any(|to| to == statement)
+            }),
+        );
+    }
     for property in ["about", "explains", "shows", "excludes"] {
         articles.extend(
             vault.notes[statement]
