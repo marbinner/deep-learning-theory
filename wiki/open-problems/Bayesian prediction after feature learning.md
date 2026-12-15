@@ -34,6 +34,18 @@ The comparison is the content of the conjecture above, and the two measurements 
 
 The source notes that the same factor of two is known in high-dimensional generalized linear regression between the Gibbs estimator — the error of weights sampled uniformly from the posterior — and the Bayes-optimal estimator that averages over them. What the model does not settle is the noisy case, where the source measures that the averaged ensemble stays above the minimum mean square error, that regularization does not close the gap, and that above a sample complexity of about $0.3$ every initialization of gradient descent reaches the same function up to the symmetries of the problem, so that the averaged and non-averaged errors coincide (Section 5.3, Figure 3 right).
 
+**The stochastic dynamics that does sample the posterior.** In the same model, [[martin2026gradient]] analyze the Langevin dynamics — the gradient flow of the regularized empirical loss plus Gaussian noise at an inverse temperature $\beta$ — and show that at the Bayes-optimal temperature $\beta = \alpha/\Delta$, with the $\ell_2$ penalty matched to the prior, its stationary measure at long times is the Bayes-optimal posterior of [[maillard2024bayes]]:
+
+![[Langevin dynamics at the Bayes-optimal temperature samples the posterior of a quadratic-activation teacher network]]
+
+> [!notation]
+> - $\beta$ — the inverse temperature of the noise of the Langevin dynamics: the strength of the noise, at zero noise the gradient flow; the identification is at $\beta = \alpha/\Delta$.
+> - $\alpha$ — the sample complexity: the number of training samples per squared input dimension, $n/d^2$.
+> - $\Delta$ — the variance of the noise that each hidden unit of the teacher adds to its output.
+> - $\kappa$ — the width ratio: the number of hidden units over the input dimension, $m/d$.
+
+The identification is of the equilibrium of the stochastic dynamics at a stated temperature, under a time-translational-invariance and fluctuation–dissipation assumption that the source states as standard in dynamical mean-field theory and leaves unproved; it does not say what the zero-noise limit — gradient descent or gradient flow — reaches, which is what the conjecture above asks. The source's own zero-temperature analysis shows the stationary measure then concentrates on the global minimizers of the regularized loss and matches its long-time gradient-flow equations, and its long-time gradient-flow equations rest on a steady-state assumption of the same kind (Section 3.2, Claim 3); the conjecture remains open.
+
 **Measurements on real datasets.** The hypothesis that training samples the posterior is not confined to this model. [[mingard2021sgd]] measure, for fully connected, convolutional and LSTM networks trained to zero training error on four classification datasets, the probability that the optimizer finds each function and compare it with the posterior probability of the same function, and find the two strongly correlated to first order on a log scale:
 
 ![[SGD finds functions in proportion to their Bayesian posterior]]
@@ -46,7 +58,7 @@ The measurement is of a correlation, on datasets whose posteriors are computed w
 
 The exactness holds within the approximation — a quadratic loss, Gaussian gradient noise, infinite training time, and a preconditioner tuned to the noise covariance — and the source of the measurement above names the mismatch outside it: the coarse-grained equation for SGD has anisotropic noise and does not converge exactly to the Bayesian posterior ([[mingard2021sgd]], Section 6, citing [[mandt2017stochastic]]).
 
-This page reads the three strands as being about one object — the distribution over functions or weights that training expresses — and none of the cited papers covers the conjecture's setting: the measurements are on real datasets with approximate posteriors, the exact statements are in a quadratic model with stochastic gradient descent, and the conjecture is about full-batch gradient descent to convergence in a non-convex teacher-student model. No paper states this connection; it is this page's comparison of the three.
+This page reads the strands as being about one object — the distribution over functions or weights that training expresses — and none of the cited papers covers the conjecture's setting: the measurements are on real datasets with approximate posteriors, the exact statements are in a quadratic model with stochastic gradient descent, the Langevin result above is in the conjecture's model but at a positive temperature and for the equilibrium of a stochastic dynamics, and the conjecture is about full-batch gradient descent to convergence in a non-convex teacher-student model. No paper states this connection; it is this page's comparison of the strands.
 
 ## What a solution would have to show
 
