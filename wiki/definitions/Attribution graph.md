@@ -20,6 +20,20 @@ To interpret the computations performed by the local replacement model, we compu
 > - $a_s$ — the activation of the source feature of the node $s$.
 > - $V_{s \to s'}$ — the virtual weight from node $s$ to node $s'$ in the local replacement model.
 
+```figure
+id: attribution-graph-edges
+title: Direct linear edges of an attribution graph on one prompt
+about: A schematic of the attribution graph defined by Ameisen et al. 2025 in the definition "Attribution graph": the token embedding node and the error node each send a direct linear edge into one active feature node, which sends an edge into an output logit node. The error node has no input edges. The preactivation of the feature is the sum of its two incoming edge weights, as the proposition "The preactivation of a feature in an attribution graph is the sum of its incoming edges" states.
+frame: 0 .. 12 | 0 .. 5
+dot: (1.8, 1.2) | token embedding | below
+dot: (1.8, 4.0) | error node | above
+dot: (6.0, 2.6) | active feature | above
+dot: (10.0, 2.6) | output logit | above
+arrow: (1.8, 1.2) (6.0, 2.6)
+arrow: (1.8, 4.0) (6.0, 2.6)
+arrow: (6.0, 2.6) (10.0, 2.6)
+```
+
 ## Remarks
 
 - The graph is of one prompt and one target position: its output nodes are the tokens that the model might emit next, and its edges are computed with the attention patterns and normalization denominators of that prompt held fixed.
