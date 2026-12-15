@@ -30,7 +30,7 @@ The function computed by the network, and with it the loss on any data, is uncha
 
 Gradient flow moves against the gradient of the loss. Along a direction in which the loss does not change, the gradient has no component, so the flow does not move there: the trajectory stays in one leaf of the continuum set by the symmetry. The quantity that labels the leaf — which rescaling the initialization happened to choose — is therefore constant in time. That is a [[conserved quantity]], and every conserved quantity of this kind comes from a symmetry of the loss, in the same way that a conserved quantity of a physical system comes from a symmetry of its energy.
 
-For a [[deep linear network (definition)|deep linear network]] with $L = 2$ the leaf is labelled by the difference of the two Gram matrices of the two layers. At initialization one layer may be much longer than the other; the flow then grows both towards the product the data asks for, but the difference of the squared lengths of the two halves of each mode never changes, and the trajectory follows the hyperbola of that difference until it reaches the hyperbola of fixed points ([[saxe2013exact]], Section 1.3). The same statement for all layers at once is that the difference of the Gram matrices of successive layers is constant: at zero it is [[approximate balancedness|balancedness]], and balancedness is preserved by the flow.
+For a [[deep linear network (definition)|deep linear network]] with $L = 2$ the leaf is labelled by the difference of the two Gram matrices of the two layers. On the decoupled initialization of Section 1.3, at initialization one layer may be much longer than the other; the flow then grows both towards the product the data asks for, but for the scalar projections $a=a^\alpha\cdot g^\alpha$ and $b=\beta^\alpha\cdot g^\alpha$ of each mode the difference $a^2-b^2$ never changes, and the trajectory follows the hyperbola of that difference until it reaches the hyperbola of fixed points ([[saxe2013exact]], Section 1.3). The same statement for all layers at once is that the difference of the Gram matrices of successive layers is constant: at zero it is [[approximate balancedness|balancedness]], and balancedness is preserved by the flow.
 
 ## The smallest model that shows it
 
@@ -38,17 +38,17 @@ Take a two-layer [[deep linear network (definition)|deep linear network]] with w
 
 $$\frac{\mathrm{d}}{\mathrm{d}t} a = b \, (s - ab), \qquad \frac{\mathrm{d}}{\mathrm{d}t} b = a \, (s - ab) ,$$
 
-up to a time rescaling by the learning rate ([[saxe2013exact]], Eq. (8)). The rescaling $a \mapsto \lambda a$, $b \mapsto b / \lambda$ leaves both equations and the loss unchanged, and the quantity
+up to a time rescaling by the learning rate ([[saxe2013exact]], Eq. (8)). The rescaling $a \mapsto \lambda a$, $b \mapsto b / \lambda$ leaves the loss unchanged; it is a symmetry of the energy, from which the conservation of $a^2 - b^2$ follows by Noether's theorem. The quantity
 
 $$a^2 - b^2$$
 
-is constant along every trajectory: differentiating it gives $2ab(s - ab) - 2ab(s - ab) = 0$. The pair $(a, b)$ moves along the hyperbola of its initial value of $a^2 - b^2$ until it approaches the hyperbola $ab = s$ of fixed points, and the product $ab$ follows the sigmoid that [[Learning dynamics of deep linear networks]] is about. The initial imbalance $a_0^2 - b_0^2$ decides how long the approach takes: the larger the imbalance, the slower the product grows, which is the content of the exact solutions.
+is constant along every trajectory: differentiating it gives $2ab(s - ab) - 2ab(s - ab) = 0$. The pair $(a, b)$ moves along the hyperbola of its initial value of $a^2 - b^2$ until it approaches the hyperbola $ab = s$ of fixed points, and when the two halves start equal ($a=b$), the product $ab$ follows the sigmoid of Equations (10) to (12) that [[Learning dynamics of deep linear networks]] is about.
 
-The same computation for a network of any depth gives a conserved quantity for every pair of successive layers: the difference of the squared lengths of the two halves of a mode at layer $l$ and at layer $l+1$ ([[saxe2013exact]], Section 2). Collecting the layers, the matrix
+The same computation for a network of any depth, on a decoupled initialization, gives a conserved quantity for every pair of layers: the difference of the squared mode strengths $a_i^2-a_j^2$ ([[saxe2013exact]], Section 2). In matrix form, the layer imbalance
 
 $$W^{(l+1)\top} W^{(l+1)} - W^{(l)} W^{(l)\top}$$
 
-is constant in time for every $l$: this is the layer imbalance, and its vanishing is [[approximate balancedness|balancedness]].
+is constant in time for every $l$ ([[zhao2023symmetries]], Example 5.2 and Section 5); its vanishing is [[approximate balancedness|balancedness]].
 
 ## Formal statement
 
@@ -62,7 +62,7 @@ For a [[deep linear network (definition)|deep linear network]] the conserved qua
 
 ![[Gradient flow on a three-layer linear network decouples into one system per singular mode]]
 
-The conservation law is also what makes [[approximate balancedness]] compatible with convergence: the condition is preserved along the trajectory of gradient flow when it holds at initialization, which is one of the facts the convergence theorem rests on.
+Approximate balancedness is preserved up to twice its tolerance along the iterations of gradient descent when it holds at initialization, which is one of the facts the convergence theorem of [[arora2019convergence]] rests on.
 
 ![[Gradient descent on a deep linear network converges at a linear rate under approximate balancedness and a deficiency margin]]
 
@@ -72,11 +72,11 @@ The conservation laws are exact for gradient flow and approximate for gradient d
 
 The general account of [[zhao2023symmetries]] is for the symmetries of the activation's equivariance and covers linear networks, homogeneous activations such as ReLU, and radial rescaling activations; for the last the symmetry algebra is antisymmetric and no conserved quantity of the general form exists, only a differential equation the flow curves satisfy (its Theorem 5.2). Its nonlinear, data-dependent symmetries leave the loss unchanged exactly for a batch of one example.
 
-What the conservation laws do not say is where the flow ends. They fix the leaf of the continuum the initialization chose, not the point on it: the end point of the dynamics is decided by the data and the initialization together, which is the subject of [[Learning dynamics of deep linear networks]]. Balancedness is preserved but not created: an unbalanced initialization stays unbalanced along the flow, and the convergence theorem of [[arora2019convergence]] assumes balance at initialization rather than deriving it.
+Balancedness is preserved but not created: an unbalanced initialization stays unbalanced along the flow, and the convergence theorem of [[arora2019convergence]] assumes balance at initialization rather than deriving it.
 
 ## Relation to other ideas
 
-The page on [[Learning dynamics of deep linear networks]] is the exact solution this page's conservation law serves: the constant $a^2 - b^2$ is what turns the two-dimensional dynamics of each mode into a single sigmoid. The [[approximate balancedness]] condition is the layer-wise version of the conserved layer imbalance at zero, and the convergence theorem that uses it is on [[Gradient descent on a deep linear network converges at a linear rate under approximate balancedness and a deficiency margin]].
+The page on [[Learning dynamics of deep linear networks]] is the exact solution this page's conservation law serves: the constant $a^2-b^2$ reduces the two-dimensional dynamics of each mode to motion along a hyperbola, and with the further assumption that the two halves are equal ($a=b$), the product $ab$ obeys the logistic equation of Eq. (10), whose solution is the sigmoid of Eq. (12), of [[saxe2013exact]]. The [[approximate balancedness]] condition is the layer-wise version of the conserved layer imbalance at zero, and the convergence theorem that uses it is on [[Gradient descent on a deep linear network converges at a linear rate under approximate balancedness and a deficiency margin]].
 
 The deeper reason a symmetry gives a conserved quantity is Noether's theorem, which the source relates to its conservation law in its Appendix B; the wiki's account of symmetries of the loss landscape in general is planned under [[Symmetries of the loss landscape]]. The same conserved quantities decide which part of the flat minima a network explores: common initializations keep them in a small range, as [[zhao2023symmetries]] shows, which is one way the initialization shapes what training selects, the subject of [[Implicit bias of gradient descent]].
 

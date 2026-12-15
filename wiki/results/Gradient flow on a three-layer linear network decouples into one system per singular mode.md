@@ -1,12 +1,12 @@
 ---
 type: result
-summary: With whitened inputs, gradient flow on a three-layer linear network splits into one independent system per singular mode of the input-output correlation matrix.
+summary: With whitened inputs and a decoupled initialization, gradient flow on a three-layer linear network splits into one independent system per singular mode of the input-output correlation matrix.
 rigor: proved
 kind: theorem
 provenance: published
 source: "[[saxe2013exact]]"
 locator: "Section 1.1 and Section 1.3, Eqs. (2) to (12)"
-assumes: ["[[Whitened inputs]]"]
+assumes: ["[[Whitened inputs]]", "[[Decoupled initialization]]"]
 uses: ["[[Deep linear network (definition)]]", "[[Input-output correlation matrix]]", "[[Connectivity mode]]"]
 models: ["[[Deep linear network]]"]
 about: ["[[Learning dynamics of deep linear networks]]"]
@@ -33,6 +33,20 @@ and $\lVert a^\alpha_t \rVert^2 - \lVert \beta^\alpha_t \rVert^2$ is the same fo
 
 ```quote
 Now, performing the change of variables on synaptic weight space, ${W^{21}}={\overline{W}^{21}}{V^{11}}^{T}$, ${W^{32}}={U^{33}}{\overline{W}^{32}}$, the dynamics in (2) simplify to [...] In terms of these variables, or connectivity modes, the learning dynamics in (4) become [...] These dynamics arise from gradient descent on the energy function [...] Furthermore, because the different active modes are orthogonal to each other, they do not compete, or even interact with each other (all dot products in the second terms of (5)-(6) are $0$). Thus this class of conditions defines an invariant manifold in weight space where the modes evolve independently of each other. [...] This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^{2}-b^{2}$, which is a constant of motion.
+```
+
+```figure
+id: sigmoid-learning-of-a-singular-mode
+title: Strength of a singular mode *ρ*_α(*t*) against time *t*
+about: The closed form of Eq. (12) of Saxe, McClelland and Ganguli 2014, Exact solutions to the nonlinear dynamics of learning in deep linear neural networks (Section 1.3), in the symbols of the theorem: the strength ρ_α(t) of a mode with singular value s_α from initial strength ρ_α(0) at learning rate η, drawn against time t from 0 to 4 with the asymptote at s_α and defaults s_α = 1, η = 1 and ρ_α(0) = 0.1.
+x: time *t* | 0 .. 4
+y: strength *ρ*_α(*t*) | 0 .. 1.6
+control: s | singular value *s*_α | 0.5 .. 1.5 step 0.1 | 1
+control: eta | learning rate *η* | 0.25 .. 2 step 0.05 | 1
+control: rho0 | initial strength *ρ*_α(0) | 0.01 .. 0.4 step 0.01 | 0.1
+let: q = exp(2*eta*s*x)
+series: strength of the mode | s*q/(q - 1 + s/rho0)
+rule: y = s | asymptote *s*_α
 ```
 
 > [!notation]
