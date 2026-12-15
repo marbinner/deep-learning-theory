@@ -9,10 +9,11 @@ assumes: ["[[Random hierarchy model (definition)]]", "[[Maximal update parametri
 models: ["[[Random hierarchy model]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Random hierarchy model]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let the task be a [[Random hierarchy model (definition)]] with $C$ classes, branching factor $s$, $q$ synonyms per feature and depth $D$, and let a fully connected network of depth larger than $D + 1$ be trained on it on the [[cross-entropy loss]] with [[Stochastic gradient descent (definition)|stochastic gradient descent]]. The network learns the task, and its [[Sample complexity of a task|sample complexity]] carries an extra factor of $s^{D}$ with respect to that of a convolutional network of depth $D + 1$, a factor that does not depend on the vocabulary size, on the number of classes or on the number of synonyms and that is itself polynomial in the input dimension.
+Let the task be a [[Random hierarchy model (definition)]] with $C = q = v$ classes and synonyms, branching factor $s = 2$ and depth $D$, and let a fully connected network of depth larger than $D + 1$ be trained on it on the [[cross-entropy loss]] with [[Stochastic gradient descent (definition)|stochastic gradient descent]]. The network learns the task, and its [[Sample complexity of a task|sample complexity]] is larger than that of a convolutional network of depth $D + 1$ tailored to the structure of the task by an additional factor that is a power of the input dimension and does not depend on the vocabulary size, on the number of classes or on the number of synonyms. The source reports the factor as `2^L` in the text of Appendix F and as `s^L` in the caption of Figure 13; the measurements have $s = 2$, where the two agree.
 
 ```quote
 Fig. 13shows the behavior of the sample complexity for deep fully-connected networks having depth larger than $L+1$, which are not tailored to the structure of the RHM. Notice that changing architecture seems to induce an additional factor of $2^{L}$ to the sample complexity, independent of $v$, $n_{c}$ and $m$. This factor is also polynomial in the input dimension.
@@ -24,6 +25,6 @@ The measurement is on instances with $s = 2$ and $C = q = v$, so that the number
 
 ## Remarks
 
-- The source writes `2^L` in the text and `s^L` in the caption of Figure 13; the two agree in the measurement, which has $s = 2$, and this note writes the factor as $s^D$ because the source states that it does not depend on the vocabulary size, the number of classes or the number of synonyms.
+- The source writes `2^L` in the text and `s^L` in the caption of Figure 13; the two agree in the measurement, which has $s = 2$.
 - The source says that the factor "seems to induce" the change, which is an observation on the measured curves and not a derivation.
 - The comparison is with [[Deep networks learn the random hierarchy model from polynomially many samples]], whose networks have filters of the size of an input patch and depth one more than the hierarchy.

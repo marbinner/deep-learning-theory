@@ -9,7 +9,8 @@ assumes: ["[[Random hierarchy model (definition)]]", "[[Maximal update parametri
 models: ["[[Random hierarchy model]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Random hierarchy model]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the task be a [[Random hierarchy model (definition)]] with $C$ classes, branching factor $s$, $q$ synonyms per feature and depth $D$, and let the $n$ training inputs be drawn uniformly at random without replacement from the data that its rules generate. In the maximal case of the parameters, in which the vocabulary size is $v = C$ and the number of synonyms is $q = v^{s-1}$ so that every sequence of $d$ features is available, a two-layer fully connected network trained on the [[cross-entropy loss]] with [[Stochastic gradient descent (definition)|stochastic gradient descent]] learns the task only when $n$ is a significant fraction of the total number of data

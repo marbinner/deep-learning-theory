@@ -9,7 +9,8 @@ assumes: ["[[Uncorrelated random hierarchy model (definition)]]", "[[Maximal upd
 models: ["[[Random hierarchy model]]"]
 architectures: ["[[Convolutional networks]]"]
 about: ["[[Random hierarchy model]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the task be an [[Uncorrelated random hierarchy model (definition)]] with $C$ classes, branching factor $s$, $q$ synonyms per feature and depth $D$, so that no patch of the input carries information about the label. A convolutional network of depth $D + 1$, trained on the [[cross-entropy loss]] with [[Stochastic gradient descent (definition)|stochastic gradient descent]], has a test error close to the error of a random guess even when the number $n$ of training examples exceeds nine tenths of the total number $P_{\max}$ of data, for $q = C = v$, particularly for $v > 2$.

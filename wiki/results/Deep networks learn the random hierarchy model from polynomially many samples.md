@@ -10,7 +10,8 @@ quantity: ["[[Sample complexity of a task]]"]
 models: ["[[Random hierarchy model]]"]
 architectures: ["[[Convolutional networks]]"]
 about: ["[[Random hierarchy model]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the task be a [[Random hierarchy model (definition)]] with $C$ classes, branching factor $s$, $q$ synonyms per feature and depth $D$, and let the $n$ training inputs be drawn uniformly at random without replacement from the data that its rules generate. A convolutional network of depth $D + 1$ whose filters have the size $s$ of an input patch, trained on the [[cross-entropy loss]] with [[Stochastic gradient descent (definition)|stochastic gradient descent]], has a [[Sample complexity of a task|sample complexity]]
