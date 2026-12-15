@@ -10,7 +10,7 @@ use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, Form, LINK_PROPS, NoteTyp
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::setting;
-use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
+use crate::vault::{NAME_MOST, Note, Vault, is_valid_name, norm, slugify};
 
 /// An item of the sidebar: a note, or a page that the site builds itself.
 #[derive(Clone, Copy, Debug)]
@@ -498,6 +498,20 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
 
     // A planned page will become a file, so its name must already be a valid file name.
     for w in wanted.values() {
+        if let Some(&hub) = w.listed_on.first()
+            && w.name.len() > NAME_MOST
+        {
+            diags.push(Diagnostic::error(
+                "bad-planned-name",
+                &vault.notes[hub].display_path,
+                None,
+                format!(
+                    "the planned page [[{}]] could not be created under that name: it has {} characters, and a name has at most {NAME_MOST}",
+                    w.name,
+                    w.name.len()
+                ),
+            ));
+        }
         if let Some(&hub) = w.listed_on.first()
             && !is_valid_name(&w.name)
         {

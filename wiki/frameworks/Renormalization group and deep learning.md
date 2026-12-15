@@ -68,15 +68,15 @@ Four studies since the conjecture was stated bear on it, each on a model where t
 
 A stack of restricted Boltzmann machines trained on samples of the two-dimensional Ising model at its critical temperature reproduces the local bright patches of block-spin coarse-graining, but the temperature of a three-layer stack flows only at the first step and is then fixed, which the source reads as questioning the identification of layers with steps of the renormalization group ([[koch2020deep]], Sections IV and V).
 
-![[The flow of a restricted Boltzmann machine trained on many temperatures runs to the critical temperature of the two-dimensional Ising model, opposite to the renormalization group flow]]
+![[A restricted Boltzmann machine trained on many temperatures flows to the Ising critical temperature, opposite to the renormalization group flow]]
 
 A machine trained on samples at many temperatures generates a flow whose measured temperature runs to the critical temperature, while the renormalization-group flow of the same model runs away from it; the two flows disagree on the direction ([[iso2018scale]], Sections 3 and 4).
 
-![[The Kullback-Leibler divergence from the input distribution increases monotonically with depth in both a random deep network and the decimation renormalization group of the Ising model]]
+![[The divergence from the input distribution grows monotonically with depth in a random deep network and in the Ising decimation renormalization group]]
 
 The Kullback-Leibler divergence from the input distribution increases monotonically with depth both in the decimation renormalization group of the Ising model and in a random deep network, a shared behaviour that does not locate the critical point ([[erdmenger2022]], Sections 2 and 3).
 
-![[On a two-dimensional long-range spin lattice, the flow of a restricted Boltzmann machine and of a stacked restricted Boltzmann network do not reproduce the renormalization group flow of the same model]]
+![[On a long-range spin lattice the flows of a restricted Boltzmann machine and of a stacked one do not reproduce the renormalization group flow]]
 
 On a long-range spin lattice with inverse-cube couplings, neither a single machine nor a stacked network reproduces the block-spin renormalization group: the correlators show irregular patches that the later layers neither sharpen nor organise, and the temperature of the stack flows the opposite way to the renormalization group's ([[koch2020short]], Sections II and III).
 

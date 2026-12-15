@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["At the target's width gradient descent on a two-layer ReLU network ends at a spurious minimum from about a quarter of its starts, and one more unit removes it"]
 summary: "Fitting a sum of 10 orthonormal ReLU units with gradient descent on the population loss, a network of 10 units ends at a spurious local minimum from 11 of 40 starts, and networks of 11 and 12 units from none."
 rigor: empirical
 provenance: original

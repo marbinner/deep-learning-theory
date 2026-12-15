@@ -824,6 +824,15 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
             "type",
             format!("file names may use only ASCII letters, digits, spaces and - , ' ( ), and a dot between two letters or digits, found \"{name}\"; put typographic titles in the `title` property"),
         );
+    } else if name.len() > NAME_MOST {
+        p.error(
+            "long-file-name",
+            "type",
+            format!(
+                "the name of the note has {} characters, and a name has at most {NAME_MOST}: with a longer one the file cannot be checked out where a path is limited to 260 characters, as on Windows. Name the note by its claim in fewer words; the summary and the statement say the rest",
+                name.len()
+            ),
+        );
     }
 
     // A definition with a `family` is an entry of the catalogue, and has the properties of its
@@ -1477,6 +1486,12 @@ pub fn slugify(s: &str) -> String {
 }
 
 /// Whether `name` may be used as the file name of a note.
+/// The most characters that the name of a note has. The name is the name of its file, and a
+/// path of more than 260 characters cannot be checked out on Windows as Git is set up there:
+/// the folder of the wiki, the folder of the type and the extension take about twenty of them,
+/// and the folder that a reader clones the repository into takes the rest.
+pub const NAME_MOST: usize = 150;
+
 pub fn is_valid_name(name: &str) -> bool {
     !name.is_empty()
         && name.trim() == name

@@ -47,7 +47,7 @@ Each type of article has an outline: the headings of its template in `meta/templ
 
 ## File names
 
-The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`, and a dot between two letters or digits, as in the version of a model (`DeepSeek-V3.1.md`). If the proper title needs other characters, put it in `title`.
+The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`, and a dot between two letters or digits, as in the version of a model (`DeepSeek-V3.1.md`). If the proper title needs other characters, put it in `title`. A name has at most 150 characters: a file with a longer name cannot be checked out on Windows, where a path is limited to 260 characters. The linter reports a longer one (`long-file-name`).
 
 - A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
 - When a definition would have the name of an article, add `(definition)`.

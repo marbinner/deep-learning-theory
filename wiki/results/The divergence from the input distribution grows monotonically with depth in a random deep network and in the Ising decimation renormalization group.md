@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["The Kullback-Leibler divergence from the input distribution increases monotonically with depth in both a random deep network and the decimation renormalization group of the Ising model"]
 summary: The Kullback-Leibler divergence between the distribution at a layer of a deep network and the input distribution increases monotonically with depth in both a random network and the decimation renormalization group of the Ising model.
 rigor: empirical
 provenance: published

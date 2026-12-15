@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["A deep convolutional network with zero padding and max pooling approximates a Holder target at the rate of depth squared over log depth to the minus two smoothness over the dimension"]
 summary: A deep zero-padded convolutional network with max pooling approximates a smooth target on the unit cube at rate depth squared over log depth to the minus two smoothness over the dimension, up to a logarithmic factor, with O(L) parameters.
 rigor: proved
 kind: theorem
@@ -47,4 +48,4 @@ In the source, Section 4. The upper bound builds on the approximation rate of de
 - The network's width stays bounded and its number of free parameters grows linearly in the depth, $O(L)$; the rate is read in the depth, and the paper's point is that depth alone, with no fully connected layers, gives the rate of deep fully connected networks of width $2d+10$.
 - The target class is the source's $(r, c_0)$-smooth class on the cube: $r$-times differentiable with the derivatives of order $r$ Hölder continuous of exponent $\mu \le 1$. This wiki states the smoothness through [[Target in a Holder ball on the unit cube]]; the two classes agree up to the radius, which the theorem absorbs into the constants.
 - The truncation at level $M$ is part of the statement: both the target class and the network class are clipped at level $M$, because the approximation is measured on bounded functions.
-- The theorem says nothing about training: it is an existence statement about the best network of the class, and the learning counterpart is [[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to logarithmic factors]].
+- The theorem says nothing about training: it is an existence statement about the best network of the class, and the learning counterpart is [[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to log factors]].

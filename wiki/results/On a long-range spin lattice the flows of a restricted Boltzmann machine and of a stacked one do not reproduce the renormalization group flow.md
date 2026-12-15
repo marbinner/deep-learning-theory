@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["On a two-dimensional long-range spin lattice, the flow of a restricted Boltzmann machine and of a stacked restricted Boltzmann network do not reproduce the renormalization group flow of the same model"]
 summary: On a long-range spin lattice with inverse-cube couplings, the flow of a restricted Boltzmann machine does not reach the critical point, and a stacked network's correlators and temperature disagree with the block-spin renormalization group.
 rigor: empirical
 provenance: published

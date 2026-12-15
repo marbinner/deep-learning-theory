@@ -146,6 +146,41 @@ fn statements_form_a_typed_graph() {
 }
 
 #[test]
+fn the_name_of_a_note_is_short_enough_for_a_path_on_windows() {
+    let fixture = Fixture::new("long-name");
+    let name = |length: usize| "A result ".to_string() + &"x".repeat(length - 9);
+    let result = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\nIt holds.\n";
+    // A name of 150 characters is the longest there is.
+    fixture.write(&format!("results/{}.md", name(150)), result);
+    assert!(!fixture.codes().contains(&"long-file-name"), "{:?}", fixture.codes());
+    fixture.write(&format!("results/{}.md", name(151)), result);
+    let (_, an) = fixture.analyze();
+    let long: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "long-file-name").collect();
+    assert_eq!(long.len(), 1, "{:?}", an.diagnostics);
+    assert!(
+        long[0].severity == Severity::Error && long[0].message.contains("151 characters"),
+        "{:?}",
+        long[0]
+    );
+    // A page that a hub plans will be a file, so its name is held to the same.
+    fixture.write(
+        "hubs/Topic.md",
+        &format!(
+            "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n- [[{}]] — planned.\n",
+            "P".repeat(151)
+        ),
+    );
+    let (_, an) = fixture.analyze();
+    assert!(
+        an.diagnostics
+            .iter()
+            .any(|d| d.code == "bad-planned-name" && d.message.contains("at most 150")),
+        "{:?}",
+        an.diagnostics
+    );
+}
+
+#[test]
 fn results_may_not_be_written_inline() {
     let fixture = Fixture::new("inline");
     fixture.write(

@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["The adaptive update of the slingshot example converges on every positive definite quadratic whose top curvature is at most two constants over the step size"]
 summary: "On a strongly convex quadratic, the update that divides each gradient coordinate by its absolute value plus ξ converges from every start if the top Hessian eigenvalue is at most 2ξ/η, and the loss stays bounded at every curvature."
 rigor: proved
 kind: theorem
@@ -80,7 +81,7 @@ Let $\rho = (\mu - 1)/(8Q)$. If also $u \le \rho$, then $2 Q u^2 \le (\mu - 1) u
 
 ## Remarks
 
-- For a diagonal $A$, [[The adaptive update of the slingshot example converges on a diagonal quadratic exactly up to curvature two constants over the step size and stays bounded above it]] says more above the threshold. It shows a band around the minimizer, narrower than the step size, that every start enters, and an attracting orbit of period two. For a general $A$ the coordinates are coupled through the absolute values in the denominator, and this theorem bounds the loss rather than each coordinate. In simulations with random positive definite $A$ the largest coordinate of the error can exceed that of the start.
+- For a diagonal $A$, [[The slingshot example's adaptive update converges on a diagonal quadratic up to curvature two constants over the step size and stays bounded above it]] says more above the threshold. It shows a band around the minimizer, narrower than the step size, that every start enters, and an attracting orbit of period two. For a general $A$ the coordinates are coupled through the absolute values in the denominator, and this theorem bounds the loss rather than each coordinate. In simulations with random positive definite $A$ the largest coordinate of the error can exceed that of the start.
 - The decrease of part 1 is the quantity a Lyapunov argument needs. The excess loss is a Lyapunov function of the update at or below the threshold, as it is for gradient descent with step size $\eta/\xi$ below $2/\lambda_{\max}(A)$, the step that the update takes where the gradient is small next to $\xi$.
 - Part 2 says that the minimizer is unstable, not that almost every start fails to reach it. Neither does the theorem say where the run ends above the threshold, beyond the bound of part 3.
 - For the conjecture this supports, the threshold is a property of the update alone: a curvature above $2\xi/\eta$ keeps the run from settling at the minimizer of a quadratic, whatever the Hessian's eigenvectors. In a quadratic, the run stays bounded instead. A smaller $\xi$ lowers the curvature that the update tolerates, as the source predicts.
