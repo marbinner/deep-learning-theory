@@ -28,6 +28,12 @@ If $r_n^{3/2}/|\hat T[z_t,z_t,z_t]|$ is bounded in probability at the times cons
 
 > [!notation]
 > - $\gamma$, $\mu$, $\nu$, $Q$ — exponent of the force scale, selected curvature magnitude, growth factor and projector.
+> - $\rho$ — fastest growth factor per step of the linearized population update.
+> - $\hat T$, $q_t$, $c_t$ — third derivative of the training loss at the actual start, unanchored quadratic drop and cubic term of the training loss along the forecast displacement.
+> - $\hat\nu_t$, $h_t$ — estimated growth factor and full cubic correction.
+> - $z_t$ — displacement in the affine recurrence.
+> - $\bar\theta$, $\hat v$ — fixed reference start and negative empirical gradient at the modified start.
+> - $\xi$ — actual start minus reference start.
 > - $t_0$ — center of the crossing window in real time.
 
 ## Proof
@@ -75,7 +81,7 @@ Finally, the actual and quadratic crossing times each differ from $t_0$ by a ter
 > [!notation]
 > - $u_t$, $s_t$, $e_t$ — actual displacement, displacement scale and actual minus forecast displacement.
 > - $M$, $\hat M$, $T$ — population and empirical linearized update matrices and population third derivative at the reference.
-> - $v$, $v'$, $k$, $\omega$ — direction vectors, lag and bound on the update norm.
+> - $v$, $\omega$ — direction vector, also written with a prime for a second vector, and bound on the update norm.
 
 ## Remarks
 

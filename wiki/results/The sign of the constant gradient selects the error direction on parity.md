@@ -24,6 +24,7 @@ $$\operatorname{sign}(\Delta_t-\hat\Delta_t)
 Here $\hat u$ is computed before changing the biases. Consequently, with probability tending to one, if the two crossing times differ then predicted time minus actual time has this same sign. This last assertion is unconditional. The probability of unequal times itself tends to zero.
 
 > [!notation]
+> - $\operatorname{sign}$ — sign of a real number, zero at zero.
 > - $\hat u$ — negative sample readout gradient at the zero-bias reference.
 
 ## Proof
