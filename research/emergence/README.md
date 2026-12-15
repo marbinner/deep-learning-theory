@@ -23,3 +23,16 @@ Compare mean absolute errors in updates with all times capped as above. Also rep
 ### Correction before confirmation
 
 The first implementation of the forecasts used the wrong diagonal of the population Gram matrix. Its errors grew with the sample count. A finite difference of the actual population gradient failed at the very first diagonal entry. At the vertex matching a unit, its preactivation is √3, so the diagonal is (3 + 3 × 1/3) / (8 × 4) = 1/8. Two distinct units activate together at two vertices giving an off-diagonal of 1/48. The common and contrast eigenvalues are therefore 3/16 and 5/48, replacing 1/8 and 1/24. The formulas in the plan and the training code are unchanged. Check every Hessian column against the training gradient. Preserve the original seeds for diagnosis and repeat *all* comparisons on an additional 512 previously unused seeds 201001 through 201512. Use this second group for confirmation.
+
+### Reproducing Test 1
+
+From the repository root, run
+
+```sh
+cargo run --release --locked -- reproduce parity-first-gain
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin onset > onset.csv
+```
+
+The second command writes one row per seed, sample count and level. Group rows separately by seed cohort, `n` and `rule`. The field `level` is the required fraction of the available improvement. The last four fields are update counts for the trained network, the projection forecast, the sample count forecast and the full affine forecast, respectively. A value of 121 denotes no crossing by step 120. Include this value in all error calculations. The mean absolute error is the mean of the absolute difference from `observed`, and the fraction within one counts differences at most one. Each seed appears at all sizes and levels, so those rows are dependent.
+
+The derivations are in the wiki results *How the initial empirical gradient sets the time to a drop in population risk* and *Finite samples start feature learning at a population saddle*. Population quantities are used for forecasting and scoring only.

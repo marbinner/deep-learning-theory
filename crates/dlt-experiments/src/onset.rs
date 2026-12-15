@@ -1,6 +1,7 @@
 //! A noisy three-bit parity. The local forecast uses the exact population
 //! Hessian and the initial gradient of the realized sample. Training uses
 //! the sample only, with no projection, weight tying or change of optimizer.
+use crate::{Expected, Experiment, Finding};
 use dlt_figures::rng::Rng;
 
 pub const LIMIT: usize = 120;
@@ -211,6 +212,56 @@ pub fn compare(n: usize, sample: &Sample) -> [Record; 2] {
         }
     }
     records
+}
+
+pub static EXPERIMENT: Experiment = Experiment {
+    id: "parity-first-gain",
+    title: "Can the initial gradient predict the first population gain on three-bit parity?",
+    file: file!(),
+    method: "For seeds 200001 through 200064 use prefixes of 1024, 16384 and 262144 examples. \
+        The first uniform on each draw times eight rounded down gives a mask of negative bits. \
+        Flip their product for a second uniform below one quarter. Use four ReLUs with positive-product \
+        sign patterns as weights, zero biases and zero readout. Divide inner products by √3 before \
+        adding biases and the output sum by 2. Train all weights and biases on half mean squared loss \
+        by full-batch gradient descent with step 4 for 120 updates. Score all eight vertices against \
+        half the parity. Count updates to recover 1/√n of the available gain, using 121 on failure. \
+        Compare the leading population Hessian forecast using the realized initial gradient, the same \
+        forecast with expected squared projection, and the full affine update with quadratic scoring. \
+        Report mean time, miss count and each mean absolute error over 64 seeds.",
+    run: measurements,
+};
+
+fn measurements() -> Vec<Finding> {
+    let sizes = [1024, 16384, 262144];
+    let mut totals = [[0usize; 5]; 3];
+    for seed in 200001..=200064 {
+        Sample::prefixes(seed, &sizes, |n, sample| {
+            let r = compare(n, sample)[0];
+            let row = &mut totals[sizes.binary_search(&n).unwrap()];
+            row[0] += r.observed;
+            row[1] += usize::from(r.observed == MISSED);
+            for (v, time) in row[2..].iter_mut().zip([r.projected, r.expected, r.affine]) {
+                *v += r.observed.abs_diff(time);
+            }
+        });
+    }
+    let expected = [[805, 0, 318, 357, 131], [1059, 0, 144, 241, 87], [1421, 0, 69, 245, 48]];
+    let labels = ["mean update", "misses", "projection error", "sample count error", "affine error"];
+    let mut findings = vec![];
+    for ((n, row), target) in sizes.into_iter().zip(totals).zip(expected) {
+        for (i, name) in labels.iter().enumerate() {
+            let divisor = if i == 1 { 1. } else { 64. };
+            findings.push(Finding {
+                name: format!("{n} examples, {name}"),
+                value: row[i] as f64 / divisor,
+                expected: Expected::Near {
+                    value: target[i] as f64 / divisor,
+                    within: 0.,
+                },
+            });
+        }
+    }
+    findings
 }
 
 #[cfg(test)]
