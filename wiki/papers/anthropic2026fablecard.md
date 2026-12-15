@@ -10,7 +10,7 @@ aliases: [Anthropic Fable system card]
 review: draft
 ---
 
-The system card is published by Anthropic on its own site and is not on arXiv. Its landing page is https://www.anthropic.com/claude-fable-5-mythos-5-system-card; the `url` above is the address of the PDF itself, which that page serves. The tool does not read a PDF, so the passages quoted in the wiki were copied from the PDF by hand; the card's text was extracted with a PDF reader and compared word for word.
+The system card is published by Anthropic on its own site and is not on arXiv. Its landing page is https://www.anthropic.com/claude-fable-5-mythos-5-system-card; the `url` above is the address of the PDF itself, which that page serves. The card's title page gives its date, 9 June 2026, and it carries a changelog of corrections dated 11 June 2026 (pages 1–2).
 
 ## What it shows
 
@@ -19,7 +19,7 @@ The system card is published by Anthropic on its own site and is not on arXiv. I
 - States that after pretraining the model underwent substantial post-training and fine-tuning, with the goal of making it an assistant whose behavior aligns with the values described in Claude's constitution, and that the model outputs text only (Section 1.1).
 - Reports that the card's evaluations run with adaptive thinking at various effort levels, and that for the Mythos and Fable models the card reports thinking-only results, the model having only thinking enabled (Section 4.1 and Section 8).
 - Describes the novel safeguards of Fable 5: classifiers that trigger on requests related to cybersecurity, biology and chemistry, distillation attempts, or accelerating frontier AI development; in client applications a blocked request falls back to the most recent Claude Opus model, at the time of release Claude Opus 4.8, and in the Messages API the request is blocked by default, with an opt-in server-side fallback (Section 1.5).
-- Reports pre-deployment evaluations: Mythos 5 is the most capable model Anthropic has trained and the most capable it has evaluated on cyber tasks, is treated as having CB-1 but not CB-2 chemical and biological capabilities, and carries an overall alignment risk assessed as very low, though higher than for models prior to Claude Mythos Preview (Executive Summary; Sections 2–6).
+- Reports pre-deployment evaluations: Mythos 5 is the most capable model Anthropic has trained and the most capable it has evaluated on cyber tasks, is treated as having CB-1 but not CB-2 chemical and biological capabilities, and carries an overall alignment risk assessed as very low, though higher than for models prior to Claude Mythos Preview ([[Claude Mythos Preview]]) (Executive Summary; Sections 2–6).
 
 ## Limits
 
