@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["The flow of a restricted Boltzmann machine trained on many temperatures runs to the critical temperature of the two-dimensional Ising model, opposite to the renormalization group flow"]
 summary: A restricted Boltzmann machine trained on samples of the two-dimensional Ising model at temperatures from 0 to 6 generates a flow whose measured temperature runs to the critical temperature 2.27, opposite to the renormalization-group flow.
 rigor: empirical
 provenance: published

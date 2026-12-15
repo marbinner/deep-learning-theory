@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["The adaptive update of the slingshot example converges on every positive definite quadratic whose top curvature is at most two constants over the step size"]
 summary: "On a strongly convex quadratic, the update that divides each gradient coordinate by its absolute value plus ξ converges from every start if the top Hessian eigenvalue is at most 2ξ/η, and the loss stays bounded at every curvature."
 rigor: proved
 kind: theorem

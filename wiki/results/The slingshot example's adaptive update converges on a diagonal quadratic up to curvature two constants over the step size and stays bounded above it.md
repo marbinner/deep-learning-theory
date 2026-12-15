@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["The adaptive update of the slingshot example converges on a diagonal quadratic exactly up to curvature two constants over the step size and stays bounded above it"]
 summary: "On a quadratic with a diagonal Hessian, the update that divides each gradient coordinate by its absolute value plus ξ converges from every start along a coordinate of curvature at most 2ξ/η, and above that stays bounded and oscillates."
 rigor: proved
 kind: theorem

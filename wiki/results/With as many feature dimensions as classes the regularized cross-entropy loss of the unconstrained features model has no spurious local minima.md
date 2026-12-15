@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["When the feature dimension equals the number of classes the regularized cross-entropy loss in the unconstrained features model has no spurious local minima"]
 summary: With the cross-entropy loss, free features and a feature dimension equal to the number of classes, every local minimizer is a global simplex-ETF minimizer and every other critical point is a strict saddle.
 rigor: proved
 kind: theorem

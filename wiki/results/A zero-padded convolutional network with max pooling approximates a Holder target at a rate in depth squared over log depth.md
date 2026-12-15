@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["A deep convolutional network with zero padding and max pooling approximates a Holder target at the rate of depth squared over log depth to the minus two smoothness over the dimension"]
 summary: A deep zero-padded convolutional network with max pooling approximates a smooth target on the unit cube at rate depth squared over log depth to the minus two smoothness over the dimension, up to a logarithmic factor, with O(L) parameters.
 rigor: proved
 kind: theorem

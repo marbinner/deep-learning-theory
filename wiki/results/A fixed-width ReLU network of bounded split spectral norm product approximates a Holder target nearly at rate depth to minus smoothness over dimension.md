@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["A ReLU network of fixed width and bounded split spectral norm product approximates a Holder target at the rate of depth to the minus smoothness over the dimension"]
 summary: For a Hölder target on the unit cube and every approximation parameter D, a ReLU network of fixed width and fixed split spectral norm product approximates it with uniform error of order D to the minus smoothness over the dimension.
 rigor: proved
 kind: theorem

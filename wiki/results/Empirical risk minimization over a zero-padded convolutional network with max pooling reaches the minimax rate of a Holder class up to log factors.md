@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to logarithmic factors"]
 summary: Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a smooth target class up to logarithmic factors, under bounded labels and i.i.d. samples.
 rigor: proved
 kind: theorem

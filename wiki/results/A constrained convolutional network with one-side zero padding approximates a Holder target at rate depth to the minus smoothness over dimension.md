@@ -1,5 +1,6 @@
 ---
 type: result
+aliases: ["A convolutional network with one-side zero padding and a weight constraint approximates a Holder target at the rate of depth to the minus smoothness over the dimension"]
 summary: A convolutional network with one-side zero padding and a weight constraint approximates a Hölder target on the unit cube at rate depth to the minus smoothness over the dimension, for smoothness below half the dimension plus three halves.
 rigor: proved
 kind: theorem
