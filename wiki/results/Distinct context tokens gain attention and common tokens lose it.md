@@ -6,20 +6,20 @@ kind: theorem
 provenance: published
 source: "[[tian2023scan]]"
 locator: "Theorem 2"
-assumes: ["[[Scan-and-snap setting]]"]
+assumes: ["[[Scan-and-snap setting]]", "[[Weak correlations between sequence classes]]"]
 shows: ["[[Attention concentration]]"]
-about: ["[[Training dynamics of attention]]"]
+about: ["[[Training dynamics of attention]]", "[[Collapse of attention entropy]]"]
 architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-Let $c$ be a context token of the [[sequence-class data model]] that is distinct for the next token $y$, and let $z_c$ be its self-attention logit for the query token. Under the [[scan-and-snap setting]], along the batch-size-one gradient dynamics of the reparameterized logits, the logit of a distinct token increases,
+Let $m$ be the query token of a sequence class of the [[sequence-class data model]], which the next token $y$ determines, and $l$ a context token of that class; let $z_{ml}$ be the self-attention logit the query gives the context token. Under the [[scan-and-snap setting]] and [[Weak correlations between sequence classes]], along the self-attention dynamics of Lemma 4 — the batch-size-one gradient dynamics of the reparameterized logits — the logit of every distinct token $l$ increases,
 
-$$\dot z_c > 0,$$
+$$\dot z_{ml} > 0,$$
 
-so the distinct token gains attention as training proceeds. If there is exactly one common token and at least one class that shares the query token has a distinct token, then the logit of that common token decreases,
+so the distinct token gains attention as training proceeds. If there is exactly one common token and at least one class that shares the query token has a distinct token, then the logit of that single common token decreases,
 
-$$\dot z_c < 0,$$
+$$\dot z_{ml} < 0,$$
 
 so the common token loses attention.
 

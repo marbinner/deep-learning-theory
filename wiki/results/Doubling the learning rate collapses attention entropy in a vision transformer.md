@@ -7,7 +7,7 @@ source: "[[zhai2023stabilizing]]"
 locator: "Figure 1 and Section 1"
 assumes: ["[[ImageNet]]", "[[Cross-entropy loss]]", "[[AdamW]]", "[[Truncated normal initialization with standard deviation 0.02]]"]
 shows: ["[[Attention concentration]]"]
-about: ["[[Training dynamics of attention]]"]
+about: ["[[Training dynamics of attention]]", "[[Collapse of attention entropy]]"]
 architectures: ["[[Transformers]]"]
 review: draft
 ---
