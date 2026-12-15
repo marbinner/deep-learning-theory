@@ -20,6 +20,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Scaling of hyperparameters]] — how the optimal learning rate and batch size change with model size and data.
 - [[Data pruning and scaling laws]] — pruning the training data to beat power-law scaling.
 - [[Distillation scaling laws]] — how the loss of a student scales with the compute given to it and to its teacher.
+- [[Task time horizons]] — the length of the tasks that a model completes, measured by the time they take a person, and how it has grown from model to model.
 
 ## Emergence
 
@@ -27,6 +28,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Abrupt transitions in training]] — long plateaus followed by sudden drops in loss, as a capability switches on.
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
 - [[Emergence as a metric artifact]] — the argument that sharp emergence comes from discontinuous metrics.
+- [[Theory of skill emergence]] — a statistical model in which a lower loss implies competence on combinations of skills that the data rarely shows together.
 
 ## In-context learning
 
@@ -52,3 +54,4 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Chain-of-thought expressivity]] — how emitting intermediate tokens enlarges the class of problems a fixed-depth transformer can solve.
 - [[Error accumulation in autoregressive generation]] — errors of next-token prediction compound over a long generation.
 - [[Overtraining small models]] — training past the compute-optimal point to lower the cost of inference.
+- [[Language generation in the limit]] — whether an algorithm that sees strings of an unknown language can eventually produce only new valid strings, and what that costs in breadth.

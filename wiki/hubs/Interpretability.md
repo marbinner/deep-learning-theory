@@ -15,6 +15,12 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Emergent world representations]] — sequence models trained on the outputs of a process build an internal model of its state.
 - [[Universality in interpretability]] — the same features and circuits recur in models trained from different initializations and data.
 - [[Platonic representation hypothesis]] — the conjecture that models trained on different data and modalities converge to a shared representation.
+- [[Multidimensional features]] — features that occupy more than one direction, such as circles for periodic quantities, against the picture of one feature per direction.
+- [[Belief-state geometry]] — the residual stream of a transformer trained on a hidden Markov process represents the observer's belief over the hidden states.
+- [[Function vectors]] — a direction in activation space that carries a task demonstrated in the context and triggers the task when added elsewhere.
+- [[Privileged basis]] — why the coordinate axes of some layers are meaningful and those of others are not.
+- [[Concept erasure]] — removing the information about a concept that a linear readout could use, and what remains for a non-linear one.
+- [[Unsupervised discovery of latent knowledge]] — finding without labels a direction that separates true statements from false ones, and what such a direction can be shown to track.
 
 ## Decomposing activations and weights
 
@@ -35,6 +41,8 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Attribution graphs]] — tracing a model's computation on one prompt through a sparse replacement model.
 - [[Automated circuit discovery]] — finding the subgraph of a network that is responsible for a behaviour by systematic intervention.
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
+- [[Entity binding]] — how a model keeps track of which attribute belongs to which entity in its context.
+- [[Arithmetic in language models]] — the circuits and representations by which trained models add, compare and carry numbers.
 
 ## Methods and their limits
 

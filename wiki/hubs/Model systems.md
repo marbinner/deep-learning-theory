@@ -25,6 +25,7 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Diagonal linear network]] — a linear predictor whose coefficients are products of weights, the simplest model with a rich regime.
 - [[Matrix factorization]] — recovering a low-rank matrix through its factors, the testbed for implicit low-rank bias.
 - [[Linear autoencoder]] — a two-layer linear network trained to reconstruct its input, which learns the principal subspace.
+- [[Gated deep linear network]] — a deep linear network whose pathways are switched on by the input or the task, solvable and yet non-linear in the input.
 
 ## Shallow non-linear networks
 
@@ -35,6 +36,7 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Multi-index models]] — targets that depend on a low-dimensional subspace of the input.
 - [[Unconstrained features model]] — last-layer features treated as free variables, the setting in which neural collapse is derived.
 - [[Quadratic models of training]] — second-order expansions of a network in its weights, the minimal models of catapults and the edge of stability.
+- [[Learning a single neuron]] — one activation applied to a linear function of the input: the simplest non-convex problem, with exact results for realizable and for agnostic data.
 
 ## Tasks
 
@@ -46,6 +48,8 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Phase retrieval]] — recovering a vector from the magnitudes of its projections, a single-index model.
 - [[Staircase functions]] — hierarchical Boolean functions learned step by step.
 - [[Dyck languages]] — balanced brackets as a probe of hierarchical structure.
+- [[XOR Gaussian mixture]] — four clusters labelled by the exclusive or of two directions, which no linear classifier separates: a test of feature learning beyond kernels.
+- [[Contextual stochastic block model]] — a graph with communities and node features that both carry the label, the model in which graph convolutions are analysed.
 
 ## Sequence and memory models
 
@@ -56,3 +60,5 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Markov chain sequence data]] — sequences drawn from a Markov chain, a solvable model of how sequence models learn in-context statistics.
 - [[Modern Hopfield networks]] — dense associative memories with exponential capacity, related to attention.
 - [[Linear recurrent networks]] — recurrent networks without non-linearity as solvable sequence models.
+- [[Probabilistic context-free grammar data]] — synthetic languages with hierarchical syntax drawn from a grammar, a testbed for what sequence models learn of structure.
+- [[Reservoir computing]] — a fixed random recurrent network with a trained linear readout, the counterpart of random features for sequences.

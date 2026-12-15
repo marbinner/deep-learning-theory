@@ -49,6 +49,7 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Universality of invariant and equivariant networks]] — which symmetric functions an architecture that respects a symmetry can represent.
 - [[Sample complexity of invariance]] — how much data a built-in symmetry saves.
 - [[Data augmentation theory]] — augmentation as approximate invariance and as regularization.
+- [[Permutation-invariant networks]] (architecture) — networks on sets: the decomposition into a sum over elements, and the latent dimension that it needs.
 
 ## Generative models
 
@@ -62,3 +63,10 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Weight tying]] — sharing the input embedding of a language model with its output layer, and what the sharing changes in training and in the learned embeddings.
 - [[Normalizing flows]] — invertible networks whose likelihood is exact by the change-of-variables formula.
 - [[Flow matching]] — generative models trained to regress a velocity field that carries noise to data.
+- [[Energy-based models]] (architecture) — a density defined up to its normalizing constant by a network, and the training methods that avoid computing the constant.
+
+## Functions, fields and operators
+
+- [[Implicit neural representations]] (architecture) — a network as a function of coordinates that stores one signal, and the role of periodic activations and of input encodings.
+- [[Physics-informed neural networks]] (architecture) — fitting the residual of a differential equation: why training is hard, and the analyses by kernel and by spectrum.
+- [[Neural operators]] (architecture) — networks that map functions to functions independently of the grid on which the functions are sampled, and their universal approximation.

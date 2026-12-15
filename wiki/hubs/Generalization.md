@@ -26,6 +26,11 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Empirical evaluation of generalization measures]] — large-scale tests of which proposed complexity measures actually predict generalization.
 - [[Nonparametric regression with deep networks]] — minimax rates of deep ReLU estimators for smooth and compositional targets.
 - [[Compression-based generalization bounds]] — bounds from compressing a trained network into fewer parameters.
+- [[Stochastic convex optimization]] — the setting in which learning is possible without uniform convergence, and the algorithm, not the hypothesis class, decides the sample complexity.
+- [[Fast rates]] — the conditions under which the excess risk falls as one over the sample size instead of one over its square root.
+- [[Generalization bounds for transformers]] — capacity bounds for attention layers, and how they depend on the length of the sequence.
+- [[Generalization of graph neural networks]] — bounds on the error of message-passing networks, by the size and the structure of the graphs.
+- [[Test-set reuse]] — how much the repeated use of one test set overstates progress, in theory and on benchmarks that were built a second time.
 
 ## Implicit bias: what the algorithm selects
 
@@ -40,6 +45,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Implicit regularization of SGD]] — how gradient noise biases training towards flatter solutions.
 - [[Early stopping]] — stopping before convergence as a regularizer, and the bounds that this gives.
 - [[Dropout]] — zeroing random units during training, read as a regularizer with an explicit penalty.
+- [[Square loss versus cross-entropy]] — what changes in the solution that training finds and in the guarantees when a classifier is trained with a regression loss.
 
 ## The overparameterized regime
 
@@ -70,6 +76,8 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Inductive bias of architectures]] — how convolution, attention and other design choices encode assumptions about data.
 - [[Memorization and the long tail]] — for long-tailed data, memorizing rare examples is necessary for the best generalization.
 - [[Long-tail memorization]] — why memorizing rare examples is needed for accuracy on long-tailed data.
+- [[Learning under class imbalance]] — what gradient training does to rare classes, and the adjustments of the loss that correct it.
+- [[Self-training and pseudo-labels]] — training on the model's own labels for unlabelled data, and the conditions under which this improves the model.
 
 ## Beyond the training distribution
 
@@ -85,3 +93,10 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Extrapolation of neural networks]] — what a trained network computes outside the support of its training data.
 - [[Meta-learning theory]] — bounds for learning a learner from many related tasks.
 - [[Out-of-distribution generalization]] — performance under shift of the test distribution.
+- [[Domain adaptation theory]] — bounds on the error under a new distribution by a divergence between the two distributions and the error of the best joint predictor.
+- [[Invariant risk minimization]] — learning a representation on which the optimal classifier is the same in every training environment, and when that identifies the invariant features.
+- [[Group robustness]] — the error on the worst group when a feature predicts the label in most of the training data only, and why retraining the last layer helps.
+- [[Distributionally robust optimization]] — minimizing the worst risk over a set of distributions near the training distribution, and what that does to an overparameterized model.
+- [[Adversarial training theory]] — min-max training against worst-case perturbations: what it optimizes, when it converges and what it costs in accuracy on clean inputs.
+- [[Certified robustness]] — classifiers with a proved radius inside which the prediction cannot change, by randomized smoothing or by bounds propagated through the network.
+- [[Robustness-accuracy tradeoff]] — whether robustness to small perturbations has to cost accuracy, by the model of the data.
