@@ -72,12 +72,17 @@ fn radius(links: usize) -> f64 {
 
 /// How many pages the small picture shows at most: those with the most links. Beyond that it
 /// would be a file too large for what it shows.
-const SKETCHED: usize = 6000;
+pub const SKETCHED: usize = 6000;
+
+/// How many pages the picture on the front page shows at most. It is part of that page and a
+/// few hundred points wide on a screen, where more dots are not more to see.
+pub const SKETCHED_SMALL: usize = 1000;
 
 /// The whole graph as a small picture without names: a dot for each page and a line for each
 /// link, coloured by the family of the page's type. It stands for the graph where a page links
-/// to it, and where the graph cannot be explored.
-pub fn sketch(graph: &Graph) -> String {
+/// to it, and where the graph cannot be explored. It shows the `most` pages with the most
+/// links, and the links between them.
+pub fn sketch(graph: &Graph, most: usize) -> String {
     let n = graph.nodes();
     let mut degree = vec![0usize; n];
     for &(a, b) in &graph.ends {
@@ -85,11 +90,11 @@ pub fn sketch(graph: &Graph) -> String {
         degree[b as usize] += 1;
     }
     let mut kept = vec![true; n];
-    if n > SKETCHED {
+    if n > most {
         let mut order: Vec<usize> = (0..n).collect();
         order.sort_by_key(|&i| (std::cmp::Reverse(degree[i]), i));
         kept = vec![false; n];
-        for &i in &order[..SKETCHED] {
+        for &i in &order[..most] {
             kept[i] = true;
         }
     }
@@ -290,13 +295,14 @@ mod tests {
         let mut graph = crate::synthetic::wiki_like(3, 2, &crate::synthetic::tables());
         graph.at = vec![(0.0, 0.0), (100.0, 40.0), (50.0, 0.0)];
         graph.ends = vec![(0, 1), (1, 2)];
-        let small = sketch(&graph);
+        let small = sketch(&graph, SKETCHED);
         assert!(small.starts_with("<svg class=\"gs\" viewBox=\"-24 -24 148 88\""), "{small}");
         assert!(small.contains("d=\"M0 0L100 40M100 40L50 0\"") && small.matches("<circle").count() == 3 && !small.contains("<text"));
-        assert!(sketch(&Graph::default()).contains("viewBox=\"-24 -24 48 48\""));
+        assert!(sketch(&Graph::default(), SKETCHED).contains("viewBox=\"-24 -24 48 48\""));
         // A large graph shows its pages with the most links.
         let large = crate::synthetic::wiki_like(SKETCHED + 500, 3 * SKETCHED, &crate::synthetic::tables());
-        assert_eq!(sketch(&large).matches("<circle").count(), SKETCHED);
+        assert_eq!(sketch(&large, SKETCHED).matches("<circle").count(), SKETCHED);
+        assert_eq!(sketch(&large, SKETCHED_SMALL).matches("<circle").count(), SKETCHED_SMALL);
     }
 
     #[test]
