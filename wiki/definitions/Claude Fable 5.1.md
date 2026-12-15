@@ -4,7 +4,7 @@ kind: object
 family: trained-model
 summary: "Anthropic's Fable-class large language model of September 2026, which takes text and images, always thinks before it answers, and is described in a system card; the sources publish no weights."
 axis: architecture
-source: "[[Anthropic Fable system card]]"
+source: "[[Anthropic Fable 5.1 system card]]"
 locator: "Section 1"
 # Release
 developer: Anthropic
