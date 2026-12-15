@@ -50,7 +50,7 @@ $$\zeta_3(x)=\frac1{2\sqrt m}\sum_j a_j\varphi''(z_j(x))v_j(x)^2.$$
 Average $\zeta_1\zeta_2-y \zeta_3$ over the sample to obtain the cubic coefficient of the half squared loss. For ReLU use zero second derivative on each strict sign region. Resolve ties in either selection rule by lowest start index. For the gradient baseline use the initial norm without the step factor.
 
 > [!notation]
-> - $s_0$, $\zeta_1$ — scalar displacement multiplier and first prediction coefficient, with subscripts two and three for the next coefficients.
+> - $s_0$, $\zeta$ — scalar displacement multiplier and prediction coefficient indexed by its power of the multiplier.
 > - $a$, $v_j$, $z_j$ — readout displacement, preactivation change and scaled input of unit $j$ at the start.
 
 Train all four networks and score the population drop over the 256 vertices against the conditional mean label. Count a selected start as fastest if its time equals the minimum and is uncensored. The factor comparison also requires both times uncensored. Compare each preactivation sign on every vertex against its initial sign. Stop after both crossings or at the horizon. The experiment checks the sums and counts in the table.
