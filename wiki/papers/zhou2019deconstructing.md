@@ -12,7 +12,7 @@ review: draft
 ## What it shows
 
 - Varies the mask criterion, the treatment of kept weights, and the treatment of pruned weights in the lottery ticket procedure on a fully connected network for MNIST and Conv-2/4/6 for CIFAR-10.
-- Finds that reinitializing the kept weights while preserving their original signs trains as well as rewinding to the original initialization, and that setting them to signed constants also works.
+- Finds that reinitializing the kept weights while preserving their original signs lets the network train, with the signed-constant variant showing no significant difference from rewinding to the original initialization.
 - Finds that freezing pruned weights at zero performs better than freezing them at their initial values, and interprets masking as a form of training.
 - Introduces supermasks: masks applied to an untrained, randomly initialized network that give far better than chance accuracy, up to 86% on MNIST and 41% on CIFAR-10 with signed constant weights.
 - Trains masks directly and reaches up to 95.3% on MNIST and 65.4% on CIFAR-10 without changing the underlying weights.
