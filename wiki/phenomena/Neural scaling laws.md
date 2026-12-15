@@ -12,11 +12,11 @@ review: draft
 ---
 
 > [!claim]
-> The test loss of a trained network falls as a power law in the number of parameters, the size of the training set and the training compute over many orders of magnitude, and the exponent is set mainly by the data distribution, though the architecture can move it too.
+> The test loss of a trained network falls as a power law in the number of parameters, the size of the training set and the training compute over many orders of magnitude, and no cited paper derives its value: [[hestness2017deep]] say it is "probably dependent on aspects of the problem domain or data distribution" and that no factor that changes it has been found, while [[henighan2020scaling]] find exponents that differ from modality to modality.
 
-**Neural scaling laws** are the regularities that relate the loss of a trained model to the size of the model, of its training set and of the compute spent on training it. [[hestness2017deep]] reported them in 2017 for machine translation, language modelling, image classification and speech recognition; [[kaplan2020scaling]] made them quantitative for Transformer language models in 2020, fitting a single equation to the loss as a function of parameters and data. They matter for two reasons. They make the loss at a scale nobody has reached yet predictable from smaller runs, and they turn the question of how to spend a compute budget into a calculation. They are a phenomenon and not an explanation: the curves are measured, and why they have the slopes they do is a separate question, treated on [[Theory of neural scaling laws]].
+**Neural scaling laws** are the regularities that relate the loss of a trained model to the size of the model, of its training set and of the compute spent on training it. [[hestness2017deep]] reported them in 2017 for machine translation, language modelling, image classification and speech recognition; [[kaplan2020scaling]] made them quantitative for Transformer language models in 2020, fitting a power law in each of the three sizes and then finding one equation that combines the model-size and dataset-size laws. They matter for two reasons. They make the loss at a scale nobody has reached yet predictable from smaller runs, and they turn the question of how to spend a compute budget into a calculation. They are a phenomenon and not an explanation: the curves are measured, and why they have the slopes they do is a separate question, treated on [[Theory of neural scaling laws]].
 
-Classical learning theory makes a different prediction. [[hestness2017deep]] notes that bounds and statistical-mechanics calculations for simple models give exponents of one half or one, while the measured exponents are smaller, between about 0.07 and 0.49. Closing that gap is what the explanations below attempt.
+Classical learning theory makes a different prediction. [[hestness2017deep]] notes that bounds and statistical-mechanics calculations for simple models give exponents of one half, one or two, while the measured exponents settle between about 0.07 and 0.35. Closing that gap is what the explanations below attempt.
 
 ## The phenomenon
 
@@ -42,7 +42,7 @@ When the model size and the dataset size are varied together, one equation fits 
 
 The equation of [[kaplan2020scaling]] has a consequence that is easy to use: the penalty for overfitting depends on the two sizes mainly through one combination, a power of the model size divided by the dataset size. Growing the model eightfold therefore needs about fivefold more data, not eightfold. Data may grow sublinearly in the model size while the loss stays near its converged value.
 
-The form is not specific to language. [[henighan2020scaling]] trained the same kind of Transformer on images, video, image–caption pairs and procedurally generated mathematics, and found a power law in each.
+The form is not specific to language: [[hestness2017deep]] found it in four application domains, and [[henighan2020scaling]] trained decoder-only Transformers of its own aspect ratios and layer widths on images, video, image–caption pairs and procedurally generated mathematics, and found a power law in each.
 
 ![[Power-law scaling across data modalities]]
 
@@ -86,11 +86,11 @@ The regularity has been reproduced across domains and modalities ([[hestness2017
 - **Across metrics.** Within one domain the exponent depends on the metric. In the image experiments of [[hestness2017deep]] the top-1 error falls with exponent about 0.31 while the top-5 error falls with about 0.49, and the cross-entropy with about 0.35.
 - **Across architectures.** A change of architecture or optimizer moves the curve but not its slope, in the four domains of [[hestness2017deep]].
 
-In the domains where the grid of model sizes was fine enough, [[hestness2017deep]] finds that the model which best fits each shard grows sublinearly with the data, so the law for the loss and the law for the model size point the same way.
+In the domains where the grid of model sizes was fine enough, [[hestness2017deep]] finds that the model which best fits each shard grows sublinearly with the data, with exponents from `0.57` for its image models to `0.92` for its Adam-optimized character language models.
 
 ![[Model size grows sublinearly with the training set]]
 
-Two studies fit different allocations of a compute budget. [[kaplan2020scaling]] obtain a model size that grows as the 0.73 power of compute and a number of training tokens that grows as the 0.27 power, and conclude that a growing budget should go mostly into larger models. [[hoffmann2022training]] obtain about 0.50 and 0.50 — 0.50/0.50, 0.49/0.51 and 0.46/0.54 — with three methods and conclude that parameters and tokens should grow in equal proportion, and they say that part of the difference comes from the fixed learning-rate schedule and the smaller models of the earlier study.
+Two studies fit different allocations of a compute budget. [[kaplan2020scaling]] obtain a model size that grows as the 0.73 power of compute and a number of training tokens that grows as the 0.27 power, and conclude that a growing budget should go mostly into larger models. [[hoffmann2022training]] obtain about 0.50 and 0.50 — 0.50/0.50, 0.49/0.51 and 0.46/0.54 — with three methods and conclude that parameters and tokens should grow in equal proportion, and they say that the fixed learning-rate schedule of the earlier study, which prevents it from modelling the impact of that hyperparameter on the loss, contributes to the conclusion that model size should increase faster than the data size.
 
 ![[Compute-optimal allocation of the training budget]]
 
