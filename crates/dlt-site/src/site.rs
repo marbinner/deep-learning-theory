@@ -272,7 +272,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     // The graph is read by programs: it is written without the spaces that only a reader needs.
     write("graph.json", serde_json::to_string(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
-    write("open.md", open_md(cfg, vault, an).as_bytes())?;
+    let front = crate::front::front(vault, an);
+    write("open.md", open_md(cfg, vault, &front).as_bytes())?;
+    write("open.json", serde_json::to_string(&front.json(cfg, vault))?.as_bytes())?;
     write("symbols.md", symbols_md(cfg, vault, an).as_bytes())?;
     for kind in NoteType::ALL {
         if let Some(index) = llms_kind(cfg, vault, kind) {
@@ -827,11 +829,10 @@ fn symbols_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     out
 }
 
-fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
+fn open_md(cfg: &Config, vault: &Vault, front: &crate::front::Front) -> String {
     use crate::front::{self, Conjecture};
     let base = &cfg.base_url;
     let notes = &vault.notes;
-    let front = front::front(vault, an);
     let link = |i: usize| format!("[{}]({base}{})", notes[i].title, markdown_path(&notes[i]));
     let links = |list: &[usize]| list.iter().map(|&i| link(i)).collect::<Vec<_>>().join("; ");
     // A statement that bears on a conjecture, with how it is known and whether it is the wiki's
@@ -860,6 +861,11 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
         }
     };
     let mut out = String::from("# What is open\n\n");
+    out.push_str(&format!(
+        "Start with a problem's **Context** for the question, partial results and what would settle it. \
+         Follow a result there to check its assumptions and read its proof or method. \
+         [Open problems and conjectures as JSON]({base}open.json) lists the same questions and links.\n\n"
+    ));
     out.push_str(&format!(
         "> The questions of deep learning theory that are not answered, as {} holds them: \
          the open problems, the conjectures that nobody has proved or refuted, and those that are settled. \
@@ -931,7 +937,18 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
             }
             Some(i) => {
                 out.push_str(&format!("\n### {}\n\n{}\n\n", notes[i].title, problem.says));
-                out.push_str(&format!("- The page: {base}{}\n", markdown_path(&notes[i])));
+                out.push_str(&format!(
+                    "- [Context]({base}{}) · [Page source]({base}{})",
+                    crate::pack::path(&notes[i]),
+                    markdown_path(&notes[i])
+                ));
+                if let Some(path) = &problem.criteria {
+                    out.push_str(&format!(" · [What would settle it]({base}{path})"));
+                }
+                if let Some(path) = &problem.approaches {
+                    out.push_str(&format!(" · [Approaches tried]({base}{path})"));
+                }
+                out.push('\n');
                 out.push_str(&format!(
                     "- Stated precisely by: {}\n",
                     if problem.conjectures.is_empty() {
@@ -944,7 +961,7 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
                 out.push_str(&format!(
                     "- Known so far: {}\n",
                     if known.is_empty() {
-                        "no statement of the literature yet".to_string()
+                        "no literature statement indexed".to_string()
                     } else {
                         known
                     }
@@ -955,13 +972,18 @@ fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
                         problem
                             .experiments
                             .iter()
-                            .map(|id| format!("`{id}`"))
+                            .map(|(id, _)| format!("`{id}`"))
                             .collect::<Vec<_>>()
                             .join(", ")
                     ));
                 }
                 if !problem.research.is_empty() {
-                    out.push_str(&format!("- Work in this wiki, not peer reviewed: {}\n", links(&problem.research)));
+                    let work: Vec<_> = problem
+                        .research
+                        .iter()
+                        .map(|&j| format!("[{}]({base}{})", notes[j].title, crate::pack::path(&notes[j])))
+                        .collect();
+                    out.push_str(&format!("- Work in this wiki, not peer reviewed: {}\n", work.join("; ")));
                 }
             }
         }
@@ -1021,8 +1043,11 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          every note, planned page and figure with its title, its other names, its type, its summary, its address and its file in the repository\n"
     ));
     out.push_str(&format!(
-        "- [open.md]({base}open.md): what is open, as one Markdown file: the open conjectures with their sources, \
-         what supports and contradicts each and its pack, the open problems, and what is settled\n\
+        "- [open.md]({base}open.md) links each written problem to its context, what would settle it and the approaches tried. \
+         Follow the links in the context to individual results for their assumptions, proofs and methods.\n\
+         - [open.json]({base}open.json) lists the same problems and conjectures for programs. Filter problems by `written` \
+         and use `pack` for the full context. Look up names from `literature` and `original_work` in `statements` \
+         for review status and links. The command `dlt open --json` gives the same data.\n\
          - [symbols.md]({base}symbols.md): the symbols that single notes declare, by note, each with what it stands for\n\
          - [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
          - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\
