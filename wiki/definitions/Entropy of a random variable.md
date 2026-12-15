@@ -5,7 +5,8 @@ summary: The expected negative logarithm of the probability of a random variable
 source: "[[chodrow2017divergence]]"
 locator: "Definition 3"
 uses: ["[[Kullback-Leibler divergence]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For a random variable $U$ with distribution $\mu$ on a finite set $\mathcal{A}$, the **entropy** is

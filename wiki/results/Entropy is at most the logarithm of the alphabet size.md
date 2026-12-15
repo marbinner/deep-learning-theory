@@ -10,7 +10,8 @@ independent-of: [data, target, architecture, initialization, objective, algorith
 quantity: ["[[Entropy of a random variable]]"]
 uses: ["[[Entropy of a random variable]]", "[[Gibbs' inequality]]"]
 about: ["[[Information theory basics]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $U$ be a random variable with distribution $\mu$ on a finite set $\mathcal{A}$ of size $|\mathcal{A}|$. Then

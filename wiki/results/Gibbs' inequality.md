@@ -10,7 +10,8 @@ independent-of: [data, target, architecture, initialization, objective, algorith
 quantity: ["[[Kullback-Leibler divergence]]"]
 uses: ["[[Kullback-Leibler divergence]]"]
 about: ["[[Information theory basics]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For all probability distributions $\mu$ and $\nu$ on a finite set $\mathcal{A}$,

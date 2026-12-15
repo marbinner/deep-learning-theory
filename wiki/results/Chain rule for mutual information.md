@@ -10,7 +10,8 @@ independent-of: [data, target, architecture, initialization, objective, algorith
 quantity: ["[[Mutual information]]"]
 uses: ["[[Conditional mutual information]]"]
 about: ["[[Information theory basics]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $U$, $V$ and $T$ be random variables with values in finite sets, and let $(V,T)$ be the pair. Then
