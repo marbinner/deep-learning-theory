@@ -23,7 +23,7 @@ Experiment 1 finetunes GPT-3 base models, up to GPT-3-175B, on 30 fictitious fac
 
 Exact-match accuracy is 50.0% and 96.7% when the test prompt matches the training order and 0.0% and 0.1% when it is reversed — no better than a model outputting random names from the finetuning set — and the likelihood the model assigns to the correct name given the description is not statistically above that of a random name. The pattern is the same for every hyperparameter setting of a sweep on GPT-3-350M, for Llama-7b, for a dataset ten times larger, and under prompt tuning.
 
-The failure is not confined to finetuning on synthetic facts. Queried on 1573 real celebrity parent-child pairs collected from IMDB, GPT-4 identifies the parent of a celebrity 79% of the time but the child of a parent only 33%:
+The failure is not confined to finetuning on synthetic facts. Queried on the top 1000 most popular celebrities from IMDB, GPT-4 identifies a celebrity's parent 79% of the time, giving 1573 child-parent pairs, but identifies the child of a parent only 33%:
 
 ![[GPT-4 identifies a celebrity's parent but not the celebrity's child]]
 
@@ -93,4 +93,4 @@ The data account is tested by the mitigation below: if the curse comes from fact
 - **Which explanation is right.** The myopic-gradient sketch, the binding conjecture and the data account are not told apart by any experiment in the wiki; the binding account is a conjecture supported by experiments that the authors themselves call scaffolding, and the data account is supported by a mitigation that changes the training data rather than the model.
 - **What the proofs say about real models.** The two theorems are proved for a bilinear model and a one-layer transformer without positional encoding, under assumptions — zero initialization, a learning-rate window, a vocabulary of distinct entity tokens — that no language model meets. What they prove about trained transformers is that the failure is possible under next-token prediction, not that every trained transformer has it.
 - **What the cure costs.** Reverse training doubles the tokens a model sees per example; the paper reports that it helps on standard tasks when training is data-bound, but no result in the wiki measures what it costs when compute is the bound, or whether it survives at the scale of frontier models.
-- **Whether the curse reaches reasoning.** The one connection the wiki holds is that chain-of-thought repairs two-step reasoning in the one-layer model (Theorem 4 of [[zhu2024reversal]]); whether the curse impedes multi-step reasoning in trained models is open.
+- **Whether the curse reaches reasoning.** The one connection the wiki holds is that direct deduction of $\texttt{A}\leadsto\texttt{C}$ stays blocked when the two steps are trained separately, while chain-of-thought steps are the paper's suggested remedy (Theorem 4 of [[zhu2024reversal]]); whether the curse impedes multi-step reasoning in trained models is open.

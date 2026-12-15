@@ -1,6 +1,6 @@
 ---
 type: result
-summary: A transformer language model finetuned on sentences of the form "name is description" answers the reverse question at chance for every model size, and its likelihood for the correct name does not increase.
+summary: A transformer language model finetuned on sentences of the form "name is description" answers the reverse question at or near chance at every size the paper measures, and its likelihood for the correct name does not increase.
 rigor: empirical
 provenance: published
 source: "[[berglund2023reversal]]"

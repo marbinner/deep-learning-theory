@@ -3,7 +3,7 @@ type: paper
 title: "Is the Reversal Curse a Binding Problem? Uncovering Limitations of Transformers from a Basic Generalization Failure"
 authors: [Boshi Wang, Huan Sun]
 year: 2026
-venue: "ICLR 2026"
+venue: "International Conference on Learning Representations (ICLR) 2026; the arXiv:2504.01928 preprint was posted in 2025, latest version 2026-02-09"
 arxiv: "2504.01928"
 summary: Conjectures that the reversal curse is a manifestation of the binding problem, finds that concept representations in transformers are inconsistent and entangled, and proposes a JEPA design that breaks the curse without augmentation.
 aliases: ["Wang & Sun 2026"]
