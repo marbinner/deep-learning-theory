@@ -17,6 +17,11 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Convex optimization basics]] — smoothness, strong convexity and the convergence rates they give.
 - [[Activation functions]] — the common non-linearities and the properties theory relies on, such as homogeneity and smoothness.
 - [[Homogeneous networks]] — networks whose output scales as a power of the weights, as with ReLU units and no biases.
+- [[PAC learning]] — learning a class to a given accuracy with a given confidence from a number of samples that the class determines.
+- [[Minimax lower bounds]] — the error that no estimator can beat over a class of problems, and the reductions to testing that prove it.
+- [[Surrogate losses]] — convex losses that stand in for the classification error, and when minimizing the one minimizes the other.
+- [[Smoothness classes]] — the classes of Hölder, Sobolev and Besov, the targets for which rates of approximation and estimation are stated.
+- [[Variational inference]] — approximating a posterior by the best member of a tractable family, and the evidence lower bound that training maximizes.
 
 ## Linear algebra and probability
 
@@ -29,6 +34,10 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Marchenko-Pastur law]] — the limiting spectrum of the sample covariance of pure noise.
 - [[Hermite polynomials]] — the orthogonal basis for functions of Gaussian inputs, used to decompose activations and targets.
 - [[Bayesian inference]] — prior, likelihood, posterior and the predictive distribution.
+- [[Matrix perturbation theory]] — how the eigenvalues and eigenvectors of a matrix move when the matrix is perturbed.
+- [[Divergences between distributions]] — total variation, Kullback-Leibler, Wasserstein and others: what each measures and the inequalities between them.
+- [[Compressed sensing]] — recovering a sparse vector from few linear measurements: the conditions on the measurements and the algorithms.
+- [[Stochastic approximation]] — iterations driven by noisy estimates, the conditions on their step sizes and the differential equation that they follow.
 
 ## Tools from other fields
 
@@ -42,3 +51,8 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Fourier analysis of Boolean functions]] — expanding a function on the hypercube in parities, the language of hardness results for parity-like targets.
 - [[Circuit complexity]] — the size and depth of Boolean circuits that compute a function, and the classes that bound what a transformer computes.
 - [[Dynamical systems basics]] — fixed points, stability and attractors of an iterated map or a flow.
+- [[Group representation theory]] — how a symmetry group acts linearly on a vector space and how the action decomposes into irreducible parts, the language of equivariant layers.
+- [[Formal languages and automata]] — the Chomsky hierarchy and the machines that recognize each of its levels, the yardstick for what sequence models compute.
+- [[Communication complexity]] — how many bits two parties must exchange to compute a function of their inputs, a source of lower bounds for attention.
+- [[Kolmogorov complexity]] — the length of the shortest program that prints an object, and the universal prior built on it.
+- [[Kac-Rice formula]] — counting the critical points of a random function by an integral, the tool behind the complexity of spin-glass landscapes.

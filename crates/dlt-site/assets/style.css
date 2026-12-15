@@ -409,6 +409,10 @@ details.callout > summary { cursor: pointer; }
 .front-table tbody th { min-width: 14rem; }
 /* The problems: the question needs the room, and what the wiki has on it is a few words. */
 .front-problems tbody th { min-width: 22rem; }
+.research-table tbody th { min-width: 15rem; }
+.research-table td, .research-table thead th { min-width: 5.5rem; }
+.research-table td:last-child { min-width: 13rem; }
+.research-table .where { display: block; }
 .front-problems td { min-width: 7.5rem; }
 .front-topics { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.85rem; }
 .body .none { color: var(--muted); }

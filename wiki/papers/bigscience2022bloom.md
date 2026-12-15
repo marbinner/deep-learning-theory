@@ -3,7 +3,6 @@ type: paper
 title: "BLOOM: A 176B-Parameter Open-Access Multilingual Language Model"
 authors:
   - "BigScience Workshop"
-  - ":"
   - "Teven Le Scao"
   - "Angela Fan"
   - "Christopher Akiki"

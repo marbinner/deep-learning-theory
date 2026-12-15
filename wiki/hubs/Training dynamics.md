@@ -17,6 +17,8 @@ Knowing that training converges says little about which of the many solutions it
 - [[Maximal update parametrization]] — the scaling in which every layer learns features in the infinite-width limit.
 - [[Kernel alignment during training]] — the tangent kernel of a finite network rotates towards the target early in training.
 - [[Finite-width corrections]] — perturbative expansions in inverse width around the infinite-width limits.
+- [[Two-timescale training]] — training the layers at widely separated rates, where the fast layer stays at its optimum and the slow one follows a reduced dynamics.
+- [[Mean-field Langevin dynamics]] — noisy gradient descent on a wide two-layer network as a flow on distributions with an entropy term, for which convergence can be made quantitative.
 
 ## Solvable gradient-flow dynamics
 
@@ -33,6 +35,8 @@ Knowing that training converges says little about which of the many solutions it
 - [[Self-stabilization]] — the mechanism by which gradient descent at the edge of stability limits its own sharpness.
 - [[Implicit gradient regularization]] — finite step sizes make gradient descent follow a modified loss that penalizes large gradients.
 - [[Catapult phase]] — large learning rates that first increase the loss and then settle in a flatter region.
+- [[Central flow]] — a differential equation for the time-averaged path of gradient descent at the edge of stability.
+- [[Effective learning rate of scale-invariant networks]] — with normalization the norm of the weights sets the step that is actually taken, and weight decay and the learning rate settle into an equilibrium.
 
 ## Stochasticity
 
@@ -44,6 +48,8 @@ Knowing that training converges says little about which of the many solutions it
 - [[Weight averaging]] — averaging iterates along the trajectory, and why it finds wider solutions.
 - [[Label noise and implicit regularization]] — training with noisy labels as a source of gradient noise that drives the weights towards flatter minima.
 - [[Stochastic differential equations for SGD]] — approximating SGD by a diffusion and what that approximation captures.
+- [[Stochastic collapse]] — gradient noise attracts training to invariant sets of parameter space that correspond to simpler subnetworks.
+- [[Escape from minima under SGD]] — how long stochastic gradient descent stays in a basin, by the basin's width, the noise and the learning rate.
 
 ## Phases of training
 
@@ -56,3 +62,4 @@ Knowing that training converges says little about which of the many solutions it
 - [[Loss spikes and training instability]] — sudden rises of the loss in large-scale training, their causes and remedies.
 - [[Attention entropy collapse]] — attention distributions that become nearly one-hot and stall training.
 - [[Slingshot mechanism]] — cyclic phase transitions of the last-layer norm under adaptive optimizers late in training.
+- [[Coherent gradients]] — the gradients of similar examples add up and those of idiosyncratic examples do not, offered as the reason why training finds patterns before it memorizes.

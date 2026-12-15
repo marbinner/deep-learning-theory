@@ -1,6 +1,6 @@
 ---
 type: paper
-title: "Disentangling Linear Mode Connectivity"
+title: "Disentangling Linear Mode-Connectivity"
 authors: [Gül Sena Altıntaş, Gregor Bachmann, Lorenzo Noci, Thomas Hofmann]
 year: 2023
 arxiv: "2312.09832"

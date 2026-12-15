@@ -5,7 +5,8 @@ axis: architecture
 summary: A sequence model that maps a context to a vector and each token to a vector, and gives the next token a probability proportional to the exponential of their inner product.
 source: "[[park2023linear]]"
 locator: "Background on Language Models"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 A **softmax language model** maps a context $x$ to an embedding vector $e(x)$ in a representation space $\mathbb{R}^D$, and each token $v$ of a vocabulary to an unembedding vector $g(v)$ in a separate representation space $\mathbb{R}^D$. It gives the next token the distribution
@@ -28,4 +29,4 @@ Formally, a language model takes in context text $x$ and samples output text. [.
 
 The source writes `\lambda(x)` for the embedding vector and `\gamma(y)` for the unembedding vector, and `d` for the dimension of both spaces. This note writes $e(x)$, $g(v)$ and $D$ because $\lambda$ is a penalty strength and $d$ an input dimension in this wiki's notation.
 
-The source notes that the unembedding space is only an affine space, because the softmax does not change when a constant is added to every unembedding vector. The differences $g(v) - g(v')$ of two unembedding vectors, which the definition below uses, are unaffected by such a shift.
+The source notes that the unembedding space is only an affine space, because the softmax is invariant to adding a constant to the unembedding vectors: the transformation of Equation 3.1 of the source adds a constant to every unembedding vector and applies an invertible linear map and its inverse-transpose to the two spaces together, which leaves every inner product $e(x)^\top g(v)$ unchanged and so leaves the softmax unchanged. The differences $g(v) - g(v')$ of two unembedding vectors, which the definition below uses, are unaffected by such a shift.

@@ -21,6 +21,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Linear stability of minima under SGD]] — which minima SGD can stay in, given its learning rate, its batch size and the curvature there.
 - [[Saddle points in high dimensions]] — why critical points of high-dimensional losses are mostly saddles.
 - [[Permutation symmetry and model merging]] — aligning the hidden units of two networks so that they can be averaged.
+- [[Ill-conditioning and preconditioning]] — how the spread of curvature across directions limits gradient descent, and what normalization, preconditioning and adaptive methods change about it.
 
 ## Convergence guarantees
 
@@ -29,6 +30,11 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Global convergence in the mean-field regime]] — convergence of infinitely wide two-layer networks, viewed as a gradient flow over distributions of neurons.
 - [[Benign landscapes in matrix factorization]] — non-convex factorization problems in which every local minimum is global.
 - [[Convergence of Adam]] — what is proved about the convergence of Adam and when it fails.
+- [[Convergence of SGD on nonconvex objectives]] — the rates at which stochastic gradient descent finds a point of small gradient, and the assumptions on smoothness and noise behind them.
+- [[Lower bounds for nonconvex optimization]] — the number of gradient evaluations that any first-order method needs to find an approximately stationary point.
+- [[Convergence of SGD under interpolation]] — when the model fits every sample the gradient noise vanishes at the optimum, and a constant step size converges at the rate of full gradient descent.
+- [[Generalized smoothness]] — objectives whose curvature is bounded by the size of the gradient, the condition under which clipping and adaptive methods are analysed.
+- [[SGD without replacement]] — why passing through the data in shuffled epochs converges faster than sampling with replacement.
 
 ## Trainability and signal propagation
 
@@ -62,3 +68,6 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Low-precision training]] — training in reduced numerical precision and what it does to optimization.
 - [[Second-order optimization in deep learning]] — curvature-based methods and what limits them at scale.
 - [[Critical batch size]] — the batch size beyond which larger batches stop reducing the number of steps.
+- [[Adam versus SGD on transformers]] — adaptive methods train language transformers where plain stochastic gradient descent makes slow progress, and the explanations offered for the gap.
+- [[Variance reduction in deep learning]] — why methods that provably speed up finite-sum optimization bring little in the training of deep networks.
+- [[Learning without backpropagation]] — feedback alignment, forward gradients and local rules: what each computes in place of the gradient and how it scales with the size of the network.

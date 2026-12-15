@@ -209,6 +209,12 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
+    for line in crate::research::lines(vault, history) {
+        write(
+            &format!("research/{}/index.html", vault.notes[line.topic].slug),
+            page::research_line(&two_up, &line).as_bytes(),
+        )?;
+    }
     write("search/index.html", page::search(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
@@ -275,6 +281,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     let front = crate::front::front(vault, an);
     write("open.md", open_md(cfg, vault, &front).as_bytes())?;
     write("open.json", serde_json::to_string(&front.json(cfg, vault))?.as_bytes())?;
+    write("research.md", research_md(cfg, vault, history).as_bytes())?;
     write("symbols.md", symbols_md(cfg, vault, an).as_bytes())?;
     for kind in NoteType::ALL {
         if let Some(index) = llms_kind(cfg, vault, kind) {
@@ -645,6 +652,14 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     for axis in Axis::ALL {
         entry(&conditions::axis_path(axis), newest);
     }
+    for line in crate::research::lines(vault, history) {
+        let changed = line
+            .statements()
+            .filter_map(|i| history.last_change(&vault.notes[i].display_path))
+            .map(|commit| commit.time)
+            .max();
+        entry(&format!("research/{}/", vault.notes[line.topic].slug), changed);
+    }
     for family in &FAMILIES {
         entry(&catalogue::family_path(family), newest);
     }
@@ -801,10 +816,6 @@ fn llms_kind(cfg: &Config, vault: &Vault, kind: NoteType) -> Option<String> {
     Some(out)
 }
 
-/// What is open, as one Markdown file for a language model that does research: the open
-/// problems, the open conjectures with what bears on each, and those that are settled. Every
-/// page it names is linked as Markdown, and each conjecture also by its pack, the file with
-/// what it rests on. The page "Open problems" links to it.
 /// The symbols that single notes declare, by note, as one Markdown file: what a writer looks
 /// through to see which letter other notes use for a quantity, and what a program reads. The
 /// formulas stay as they are written, so the file grows by a line for a symbol.
@@ -829,6 +840,62 @@ fn symbols_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     out
 }
 
+/// The original research as one Markdown file, for a language model that continues a line of
+/// work: each line with its question, then its results in the order in which they were written,
+/// its conjectures and its setups, every one linked as Markdown.
+fn research_md(cfg: &Config, vault: &Vault, history: &History) -> String {
+    let base = &cfg.base_url;
+    let notes = &vault.notes;
+    let lines = crate::research::lines(vault, history);
+    let link = |i: usize| format!("[{}]({base}{})", notes[i].title, markdown_path(&notes[i]));
+    let entry = |i: usize| {
+        let note = &notes[i];
+        let mut words: Vec<String> = vec![note.statement_label().to_lowercase()];
+        words.extend(note.author.clone());
+        words.extend(note.date.clone());
+        if let Some(experiment) = &note.experiment {
+            words.push(format!("runs again as the experiment `{experiment}`"));
+        }
+        format!("{} — {} ({})", link(i), note.summary.trim(), words.join(", "))
+    };
+    let mut out = format!(
+        "# Original research in {}\n\nDefinitions, conjectures, proofs, derivations and experiments first published in this wiki, \
+         by the question they work on. Nothing here has been peer reviewed: a draft has been checked by nobody but its author. \
+         A line of work is the open problem that its statements are about, or else the article. The same as pages is at \
+         {base}research/, and what is open is in {base}open.md.\n",
+        cfg.title
+    );
+    for line in &lines {
+        let topic = &notes[line.topic];
+        out.push_str(&format!(
+            "\n## {}\n\n{}: {} — {}\n",
+            topic.title,
+            topic.kind.label(),
+            link(line.topic),
+            topic.summary.trim()
+        ));
+        if !line.results.is_empty() {
+            out.push_str("\nResults, the oldest first:\n\n");
+            for (k, &i) in line.results.iter().enumerate() {
+                out.push_str(&format!("{}. {}\n", k + 1, entry(i)));
+            }
+        }
+        for (title, list) in [("Conjectures", &line.conjectures), ("Setups", &line.setups)] {
+            if !list.is_empty() {
+                out.push_str(&format!("\n{title}:\n\n"));
+                for &i in list {
+                    out.push_str(&format!("- {}\n", entry(i)));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// What is open, as one Markdown file for a language model that does research: the open
+/// problems, the open conjectures with what bears on each, and those that are settled. Every
+/// page it names is linked as Markdown, and each conjecture also by its pack, the file with
+/// what it rests on. The page "Open problems" links to it.
 fn open_md(cfg: &Config, vault: &Vault, front: &crate::front::Front) -> String {
     use crate::front::{self, Conjecture};
     let base = &cfg.base_url;
@@ -1048,6 +1115,8 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          - [open.json]({base}open.json) lists the same problems and conjectures for programs. Filter problems by `written` \
          and use `pack` for the full context. Look up names from `literature` and `original_work` in `statements` \
          for review status and links. The command `dlt open --json` gives the same data.\n\
+         - [research.md]({base}research.md): the original research of the wiki by the question it works on, as one Markdown file: \
+         the results of each line of work in the order in which they were written, its conjectures and its setups\n\
          - [symbols.md]({base}symbols.md): the symbols that single notes declare, by note, each with what it stands for\n\
          - [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
          - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\

@@ -6,14 +6,15 @@ axis: initialization
 source: "[[yang2021feature]]"
 locator: "Section 1, Table 1"
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 An **abc-parametrization** of a fully connected network of $L$ layers and width $m$ is a choice of exponents $\{\alpha_l, \beta_l\}_{l=1}^{L}$ and $\gamma$ such that the weight matrices, their initialization and the learning rate are
 
 $$W^{(l)} = m^{-\alpha_l} w^{(l)}, \qquad w^{(l)}_{ij} \sim \mathcal{N}\bigl(0, m^{-2\beta_l}\bigr), \qquad \text{learning rate } \eta m^{-\gamma},$$
 
-where $w^{(l)}$ are the trainable parameters and $\eta$ does not depend on $m$. Every choice of the exponents is one parametrization, and the network, the data and the loss are otherwise the same.
+where $w^{(l)}$ are the trainable parameters and $\eta$ does not depend on $m$. The paper states no further restriction on the exponents in the definition, but it considers only the stable abc-parametrizations, those in which the preactivations and activations stay bounded as the width grows; Theorem 3.3 characterizes them by inequalities on the exponents.
 
 ```quote
 An abc-parametrization is specified by a set of numbers [...] We parametrize each weight as $W^{l}=n^{-a_{l}}w^{l}$ for actual trainable parameter $w^{l}$ [...] We initialize each $w_{\alpha\beta}^{l}\sim\mathcal{N}(0,n^{-2b_{l}})$, and [...] The SGD learning rate is $\eta n^{-c}$ for some width-independent $\eta$.

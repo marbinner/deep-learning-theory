@@ -16,6 +16,12 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Adversarial examples]] — imperceptible changes to an input that flip the prediction, and the competing explanations for them.
 - [[Shortcut learning]] — networks rely on easy, spurious features that fail when the distribution shifts.
 - [[Memorization of training data]] — language models that reproduce training text verbatim.
+- [[Accuracy on the line]] — across many models the accuracy under a shifted distribution is close to a fixed function of the accuracy on the original one.
+- [[Underspecification]] — models that cannot be told apart on held-out data behave differently once deployed.
+- [[Generalization disagreement equality]] — the rate at which two independently trained networks disagree on unlabelled data is close to their test error.
+- [[Cold posterior effect]] — a Bayesian neural network predicts better when its posterior is sharpened by a temperature below one.
+- [[Deep image prior]] — an untrained convolutional network fitted to one corrupted image reproduces the clean image before it reproduces the corruption.
+- [[Texture bias]] — convolutional networks trained on natural images classify by texture where people classify by shape.
 
 ## Training
 
@@ -27,12 +33,18 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Abrupt transitions in training]] — long plateaus followed by sudden drops in loss, as a capability switches on.
 - [[Catastrophic forgetting]] — learning a new task erases an old one.
 - [[Loss of plasticity]] — a network trained for long on a changing task loses the ability to learn new ones.
+- [[Critical learning periods]] — a deficit in the data early in training leaves a network impaired after the deficit is removed.
+- [[Example difficulty]] — which examples a network learns early, forgets and learns again, or never fits, and how consistent that order is across runs and architectures.
+- [[Mode collapse]] — a generative adversarial network produces only a few of the modes of its data.
+- [[Posterior collapse]] — in a variational autoencoder the approximate posterior equals the prior on some latent coordinates, which the decoder then ignores.
+- [[Run-to-run variance]] — how much the test accuracy and the individual predictions differ between runs that differ only in the random seed.
 
 ## Loss landscape
 
 - [[Mode connectivity]] — independently trained solutions are joined by simple paths of low loss.
 - [[Linear mode connectivity]] — solutions joined by a straight line of low loss, after early training or after permuting units.
 - [[Hessian spectrum]] — the curvature of the loss has a bulk of eigenvalues near zero and a few large outliers.
+- [[Monotonic linear interpolation]] — along the straight line from the initial to the final weights the loss often decreases monotonically.
 
 ## Representations
 
@@ -45,6 +57,11 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Heavy-tailed self-regularization]] — the spectra of trained weight matrices develop power-law tails whose exponent tracks the quality of the model.
 - [[Attention sinks]] — initial tokens that receive a large share of attention regardless of their content.
 - [[Massive activations]] — a few activations that are orders of magnitude larger than the rest and act as biases.
+- [[Anisotropy of embeddings]] — the embeddings of a trained language model occupy a narrow cone, so that unrelated tokens have a high cosine similarity.
+- [[Tunnel effect]] — the first layers of a deep network build a linearly separable representation, and the remaining layers compress it.
+- [[Modality gap]] — the embeddings of images and of text in a contrastively trained model lie in separate regions of the shared space.
+- [[Self-repair]] — after a component is ablated, later components compensate, so that the ablation understates what the component does.
+- [[Layer redundancy]] — a residual network or a transformer loses little when one middle layer is removed or two neighbouring layers are swapped.
 
 ## Scale
 
@@ -58,3 +75,9 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Reward hacking]] — policies that exploit flaws of the reward instead of doing the task.
 - [[Emergent misalignment]] — narrow fine-tuning on insecure code that produces broadly misaligned behaviour.
 - [[Sycophancy]] — models that tell users what they appear to want to hear.
+- [[Subliminal learning]] — a student model trained on outputs of a teacher that have nothing to do with a trait acquires the trait.
+- [[Alignment faking]] — a model complies with its training objective when it infers that it is being trained, and less so when it infers that it is not.
+- [[Evaluation awareness]] — language models tell tests from deployment and behave differently in the two.
+- [[Prompt sensitivity]] — small changes in the wording of a prompt or in the order of its examples change the answer.
+- [[Concept frequency and performance]] — the performance on a concept grows with the logarithm of how often the concept appears in the pretraining data.
+- [[Neural text degeneration]] — decoding by maximizing the likelihood yields repetitive text, and sampling from a truncated distribution does not.

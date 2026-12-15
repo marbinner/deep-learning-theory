@@ -162,3 +162,22 @@ The full sweep runs 16 Rust threads per task. Each run uses a compressed sample 
 The selection summary requires all 32768 rows, rejects duplicate keys, and includes both retrospective best choices. The `Random` rows give counts over 1024 individual starts. Other rows give counts over 256 selections. The field `positive_within_1.25` compares the positive forecast of the selected run with that run's actual small time regardless of the rule selecting it. The last two columns give the paired resampling interval only for `Positive`. A capped time can enter a mean but cannot count as a fastest hit.
 
 The optional timing replay is a separate, machine-dependent diagnostic of the primary comparison. Run it on an otherwise idle machine for more stable estimates. It uses one CPU thread, first warms both activations on a pilot seed and then times all four training-only forecasts together. It checks the selected index against the earlier file. It separately times training each start for the observed number of steps to ten percent, using 4096 updates for misses, rotating the order by seed. Data generation, compression and all population evaluations are outside the timers. The replay is an estimate of computational work to a known milestone. The learner would need a separate stopping rule. Compare the sum of `forecast_ns` and `chosen_ns` to the sum of `random_ns` by activation. Each random cost is the average of the four measured training costs. The selected model is initialized again before timing its training. Time fields are wall-clock nanoseconds and do not enter the wiki assertions.
+
+## Test 6 — Choosing the width and intervening on the labels
+
+The [protocol](width.md) fixes the forecast, controls, comparisons and failure criteria. It uses Test 5 for development and 256 fresh tasks for scoring. See [results and limitations](width-results.md). The small wiki replay takes the first ReLU task and both primary endpoint sizes.
+
+Run from the repository root. The score command is the long step. It trains 13 networks per cell and task with at most 16 worker threads. Run timing separately when the scoring workers have finished.
+
+```sh
+cargo run --release --locked -- reproduce rotated-parity-width
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin widen -- forecast > width-forecast.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin widen -- clones > width-clones.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin widen -- score > width-score.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin widen_summary -- width-forecast.csv width-score.csv width-clones.csv > width-summary.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin widen -- timing > width-timing.csv
+```
+
+The 5120 forecasts were computed before running `score`. The score file has 332800 data rows, one per task, setting, schedule, label intervention and checkpoint. A noisy A row contains paired sensitivity and alignment statistics when the schedule also has a B run. A blank in those columns means that the pair has no second record to report there. A time beyond the checkpoint means no crossing yet and is capped at one plus that checkpoint.
+
+The summary checks completeness, pairing, identities and agreement before the label switch. It reports arm means and signal quantiles, paired effects, forecasts, tests, pooled selection scores and clone controls. The time columns in the benchmark are nanoseconds for both forecasts together and for each separate training run. The benchmark uses start zero on the first 32 tasks at the primary endpoints. Task construction is outside the timer.

@@ -4,7 +4,8 @@ kind: object
 summary: A factor of variation of the output that can be changed in isolation, formalised as a binary latent variable caused by the context and causing the output token.
 source: "[[park2023linear]]"
 locator: "Section 2.1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 A **concept variable** $c$ is a latent variable that is caused by the context and that acts as a cause of the output token, restricted here to two values, $0$ and $1$, with an order between them—for example, male to female, or English to French. Each concept variable defines a set of counterfactual output pairs $\{v(0), v(1)\}$ that differ only in the value of $c$: the tokens "king" and "queen" are one such pair for the concept male to female, and "roi" and "reine" are another.

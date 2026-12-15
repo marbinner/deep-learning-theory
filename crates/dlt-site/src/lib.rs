@@ -12,6 +12,7 @@ pub mod history;
 pub mod known;
 pub mod pack;
 pub mod page;
+pub mod research;
 pub mod search;
 pub mod serve;
 pub mod site;
