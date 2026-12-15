@@ -6,6 +6,8 @@ use super::{
 };
 use dlt_figures::rng::Rng;
 
+pub mod transfer;
+
 pub const HORIZON: usize = 4096;
 pub const CHECKPOINTS: [usize; 5] = [256, 512, 1024, 2048, HORIZON];
 const SWITCH: usize = 1024;
@@ -59,6 +61,7 @@ pub enum Schedule {
     Wide,
     Common,
     Matched,
+    Fast,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Labels {
@@ -173,7 +176,7 @@ fn score(values: &Values, population: &[Atom], beta: f64) -> Score {
 impl Study {
     pub fn run(&self, i: usize, act: Activation, schedule: Schedule, labels: Labels) -> Trace {
         match schedule {
-            Schedule::Narrow => self.train::<8>(i, act, schedule, labels),
+            Schedule::Narrow | Schedule::Fast => self.train::<8>(i, act, schedule, labels),
             _ => self.train::<32>(i, act, schedule, labels),
         }
     }
@@ -184,7 +187,7 @@ impl Study {
             Schedule::Narrow | Schedule::Wide => own,
             _ => initialization::<8>(self.task.seed, 0).1,
         };
-        let hidden_step = if schedule == Schedule::Matched { 4. * step } else { step };
+        let hidden_step = schedule.hidden_factor() * step;
         let mut out = Output::default();
         let mut trace = Trace {
             first: HORIZON + 1,
