@@ -5,8 +5,8 @@ rigor: empirical
 provenance: published
 source: "[[lau2024local]]"
 locator: "Section 5.1 and Figure 3, Appendix J"
-assumes: ["[[Deep linear network (definition)]]", "[[Squared loss]]", "[[Noiseless linear target]]", "[[Inputs uniform on a hypercube]]", "[[Stochastic gradient descent with momentum]]"]
-unreported: [initialization]
+assumes: ["[[Deep linear network (definition)]]", "[[Squared loss]]", "[[Noiseless linear target]]", "[[Inputs uniform on a hypercube]]", "[[Stochastic gradient descent with momentum]]", "[[Independent standard Gaussian entries of the weight matrices]]"]
+unreported: []
 uses: ["[[Local learning coefficient estimator (definition)]]", "[[Learning coefficient (definition)]]"]
 quantity: ["[[Local learning coefficient (definition)]]"]
 models: ["[[Deep linear network]]"]
@@ -18,6 +18,10 @@ Let a [[Deep linear network (definition)|deep linear network]] with several hidd
 
 Over networks from $10^3$ to $10^8$ parameters, with $n$ of $10^5$ or $10^6$ samples, the estimates follow the theoretical coefficient at both points, and the paper reports that the accuracy is maintained up to a hundred million parameters. The paper reports the comparison as figures of the estimates against the theoretical values and of the relative error, not as a numeric bound.
 
+```quote
+The results are summarized in Figure 3. Our LLC estimator is able to accurately estimate the learning coefficient in DLNs up to 100M parameters. We further show that accuracy is maintained even if (as is typical in practice) one does not evaluate the LLC at a local minimum of the population loss, but is instead forced to use SGD to first find a local minimum $\hat{w}_{n}^{*}$. Further experimental details and results for this section are detailed in Appendix J. Overall it is quite remarkable that our LLC estimator, after the series of engineering steps described in Section 4, maintains such high levels of accuracy.
+```
+
 ## Method
 
 For each target order of magnitude, the number of hidden layers is drawn uniformly from a range and each layer size, including the input dimension, from another: $2$ to $5$ layers of $5$ to $50$ units for $10^3$ parameters, $2$ to $10$ layers of $5$ to $100$ for $10^4$, $2$ to $10$ layers of $50$ to $500$ for $10^5$, $5$ to $20$ layers of $100$ to $1{,}000$ for $10^6$, $2$ to $20$ layers of $500$ to $2{,}000$ for $10^7$, and $2$ to $40$ layers of $500$ to $3{,}000$ for $10^8$ (Table 1). Each weight matrix has independent standard normal entries, and with probability one half each true weight matrix is modified to have a random rank between zero and the smallest of its two dimensions. The training set is synthetic: every input coordinate is drawn uniformly from $[-10, 10]$ and the label is the output of the true network, with no noise added. The sample size is $10^5$ for the two smallest sizes and $10^6$ for the others.
@@ -26,6 +30,6 @@ The estimator is computed from stochastic-gradient Langevin dynamics with a batc
 
 ## Remarks
 
-- The theoretical coefficient is the learning coefficient of the true network, that is, the minimum of the local learning coefficients at the global minima of the population loss. The estimates at a trained minimum are compared with the same value; the paper states that it does not know whether all global minima of a deep linear network have the same local coefficient, and that it treats the agreement as a check of the estimator (Appendix I).
+- The theoretical coefficient is the learning coefficient of the true network, that is, the minimum of the local learning coefficients at the global minima of the population loss. The estimates at a trained minimum are compared with the same value, which the paper treats as a check of the estimator; the paper states that it does not know whether all global minima of a deep linear network have the same local coefficient (Section 5.1, Appendix I).
 - The estimator uses the sample twice, once to find the minimum and once in the expectation around it. The paper reports no adverse effect (Section 4.3).
-- The finding is reported in Figure 3 and Figure J.2, so this note keeps no quotation of the source. The numbers plotted are not tabulated in the text.
+- The numbers plotted are not tabulated in the text.
