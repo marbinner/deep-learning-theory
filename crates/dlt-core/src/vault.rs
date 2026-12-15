@@ -405,6 +405,13 @@ impl Vault {
         let target = target.strip_suffix(".md").unwrap_or(target);
         self.names.get(&norm(target)).copied()
     }
+
+    /// The hub that lists the pages of a type: the first that names the type in `lists`.
+    pub fn hub_of(&self, kind: NoteType) -> Option<usize> {
+        self.notes
+            .iter()
+            .position(|note| note.kind == NoteType::Hub && note.lists == Some(kind))
+    }
 }
 
 /// The text of every file, in the order of `files`. A vault is thousands of small files, and on

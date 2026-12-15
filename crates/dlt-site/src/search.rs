@@ -2,7 +2,7 @@
 //! pages of the site itself, as entries of the search index.
 
 use dlt_core::analyze::Analysis;
-use dlt_core::config::SITE_PAGES;
+use dlt_core::config::built_pages;
 use dlt_core::model::NoteType;
 use dlt_core::vault::{Note, Vault};
 use dlt_search::{Entry, Group, Index};
@@ -170,7 +170,7 @@ pub fn entries(vault: &Vault, an: &Analysis) -> Vec<Entry> {
             ..Entry::default()
         }
     }));
-    entries.extend(SITE_PAGES.iter().map(|page| Entry {
+    entries.extend(built_pages(vault.hub_of(NoteType::OpenProblem).is_some()).map(|page| Entry {
         title: page.title.to_string(),
         kind: "Page of the site".to_string(),
         key: SITE.to_string(),

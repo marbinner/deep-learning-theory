@@ -82,7 +82,7 @@ New definitions, conjectures, proofs, derivations and experiments are welcome. T
 - It links to the published statements it uses, extends, supports or contradicts, so that its place in the theory is visible.
 - If the work is later published, add the paper note, change `provenance` to `published` and set the `source`.
 
-The page "What is open" is where to find something to work on, and `dlt open` prints it: every open problem and every open conjecture, with what states it precisely, what is known so far, what speaks for it and against it, and the experiment that runs again. `dlt pack "<name>"` prints any one of them with the statements, definitions and symbols it depends on. Work on a problem names the problem in `about`, and then stands on the problem's page and in that list.
+The page [[Open problems]] is where to find something to work on, and `dlt open` prints what it shows: every open problem and every open conjecture, with what states it precisely, what is known so far, what speaks for it and against it, and the experiment that runs again. `dlt pack "<name>"` prints any one of them with the statements, definitions and symbols it depends on. Work on a problem names the problem in `about`, and then stands on the problem's page and in that list.
 
 ## Review states
 

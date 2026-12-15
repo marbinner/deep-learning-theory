@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use dlt_core::analyze::{Analysis, NavEntry, Wanted};
 use dlt_core::bib::{self, Author, Name};
-use dlt_core::config::{Config, SITE_PAGES};
+use dlt_core::config::{Config, built_pages, site_page};
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
 use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
@@ -288,7 +288,6 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                         @if let Some(i) = ctx.vault.resolve("Contributing") {
                             a.topnav-text href=(ctx.href(i)) { "Contribute" }
                         }
-                        a.topnav-text href={ (pre) "recent/" } { "Recent changes" }
                         @if !cfg.repo_url.is_empty() {
                             a.topnav-icon href=(cfg.repo_url) title="The repository on GitHub" aria-label="The repository on GitHub" {
                                 (PreEscaped(GITHUB_MARK))
@@ -321,7 +320,7 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                             div.nav-section {
                                 h2 { "The wiki" }
                                 ul {
-                                    @for page in &SITE_PAGES {
+                                    @for page in built_pages(ctx.vault.hub_of(NoteType::OpenProblem).is_some()) {
                                         li { a href={ (pre) (page.path) } { (page.title) } }
                                     }
                                 }
@@ -526,7 +525,11 @@ fn review_notice(ctx: &Ctx, i: usize) -> Markup {
 /// The page at an address that a note used to have, or has under another name. It sends the
 /// reader on to the note, with the place in the page that the address named.
 pub fn moved(title: &str, slug: &str) -> String {
-    let to = format!("../{slug}/");
+    moved_to(title, &format!("../{slug}/"))
+}
+
+/// A page that leads to the address `to`, relative to its own, where what it showed now is.
+fn moved_to(title: &str, to: &str) -> String {
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -1150,7 +1153,7 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             _ => Some(format!("{} · {planned} planned", counted(written, "page", "pages"))),
         }
     };
-    let tools = [
+    let mut tools = vec![
         (
             "graph/",
             "Graph",
@@ -1164,14 +1167,16 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                 counted(count.claims, "result", "results")
             )
         }),
-        ("open/", "What is open", {
-            let front = front::front(ctx.vault, ctx.an);
-            format!(
-                "{} and {}, each with what states it precisely, what is known so far and what speaks for it.",
-                counted(front.problems.len(), "open problem", "open problems"),
-                counted(front.conjectures.len() + front.own.len(), "open conjecture", "open conjectures")
-            )
-        }),
+        (
+            "conditions/",
+            "Conditions",
+            site_page("conditions").map_or(String::new(), |page| page.about.to_string()),
+        ),
+        (
+            "catalogue/",
+            "Methods, models and data",
+            site_page("catalogue").map_or(String::new(), |page| page.about.to_string()),
+        ),
         (
             "figures/",
             "Figures",
@@ -1224,6 +1229,23 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             "Which pages were written or edited last, and by whom.".to_string(),
         ),
     ];
+    // What is open is on the hub of the open problems, which the front page lists among the
+    // ways in. A wiki without such a hub has a page for it.
+    if ctx.vault.hub_of(NoteType::OpenProblem).is_none() {
+        let front = front::front(ctx.vault, ctx.an);
+        tools.insert(
+            3,
+            (
+                "open/",
+                "Open problems",
+                format!(
+                    "{} and {}, each with what states it precisely, what is known so far and what speaks for it.",
+                    counted(front.problems.len(), "open problem", "open problems"),
+                    counted(front.conjectures.len() + front.own.len(), "open conjecture", "open conjectures")
+                ),
+            ),
+        );
+    }
     let tools = html! {
         section.home-section {
             div.body { h2 #tools { "Tools" } }
@@ -1307,6 +1329,11 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         .filter(|&s| ctx.vault.notes[s].is_original())
         .collect();
 
+    // The hub that lists the open problems is the page of what is open.
+    let body = match ctx.vault.hub_of(NoteType::OpenProblem) == Some(i) {
+        true => open_hub_body(ctx, &rendered.html, &rendered.toc),
+        false => with_contents(&rendered.html, &rendered.toc),
+    };
     let main = html! {
         article {
             header.page-head {
@@ -1329,7 +1356,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             }
             (review_notice(ctx, i))
             (infobox(ctx, i))
-            div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            div.body { (PreEscaped(body)) }
             (crate::catalogue::statements_section(ctx, i))
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))
@@ -2200,7 +2227,7 @@ pub fn symbols(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Symbol index", description, "symbols/"), main)
 }
 
-/// The statements in a cell of the page "What is open": each with its source, or a dash.
+/// The statements in a cell of the page of what is open: each with its source, or a dash.
 fn front_statements(ctx: &Ctx, statements: &[usize]) -> Markup {
     html! {
         @if statements.is_empty() { span.none { "—" } }
@@ -2211,7 +2238,7 @@ fn front_statements(ctx: &Ctx, statements: &[usize]) -> Markup {
     }
 }
 
-/// The experiments in a cell of the page "What is open": the title of each, which leads to
+/// The experiments in a cell of the page of what is open: the title of each, which leads to
 /// the page of the statement that names it.
 fn front_experiment(ctx: &Ctx, statement: usize, id: &str) -> Markup {
     let title = dlt_experiments::find(id).map_or(id.to_string(), |experiment| dlt_experiments::italics(experiment.title));
@@ -2263,138 +2290,204 @@ fn front_conjectures(ctx: &Ctx, conjectures: &[front::Conjecture]) -> Markup {
     }
 }
 
-/// The page "What is open": the open problems and the open conjectures, each with what states
-/// it precisely, what is known so far, what speaks for and against it and what runs again.
-pub fn open(ctx: &Ctx) -> String {
+/// The headings that follow the problems on the page of what is open, for its contents.
+fn open_headings(front: &front::Front) -> Vec<TocEntry> {
+    let entry = |id: &str, text: &str| TocEntry {
+        level: 2,
+        id: id.to_string(),
+        text: text.to_string(),
+    };
+    let mut out = vec![entry("conjectures", "Open conjectures")];
+    if !front.own.is_empty() {
+        out.push(entry("own", "Conjectures made in this wiki"));
+    }
+    if !front.settled.is_empty() {
+        out.push(entry("settled", "Settled"));
+    }
+    out.push(entry("not-proved", "Observed and not proved"));
+    out.push(entry("work", "Working on one"));
+    out
+}
+
+/// The open problems that have an article, as a table: what states each precisely, what is
+/// known so far and how, what runs again, and the wiki's own work on it. `listed` says that
+/// the page lists the planned problems itself, as the hub of the open problems does.
+fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
     let notes = &ctx.vault.notes;
-    let front = front::front(ctx.vault, ctx.an);
-    let written = front.problems.iter().filter(|problem| problem.written()).count();
-    let gaps = known::gaps(ctx.topics()).len();
-    let description = "The questions that the field has not answered: the open problems and the conjectures that nobody has proved or refuted, each with what is known so far and what speaks for it.";
-    let main = html! {
-        article {
-            header.page-head {
-                h1.page-title { "What is open" }
-                p.page-summary { (description) }
+    let written: Vec<(&front::Problem, usize)> = front
+        .problems
+        .iter()
+        .filter_map(|problem| problem.note.map(|page| (problem, page)))
+        .collect();
+    let planned = front.problems.len() - written.len();
+    html! {
+        h2 #written { "Problems with articles" }
+        p {
+            @if written.is_empty() { "No open problem has an article yet" } @else { strong { (written.len()) } " of " }
+            @if !written.is_empty() { (counted(front.problems.len(), "open problem has", "open problems have")) " an article" }
+            ". A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
+            "and when what speaks for an answer can be run again: the table says how far the wiki has each problem in these three respects. "
+            "It is made from the notes. The command " code { "dlt open" } " prints the same, "
+            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, and "
+            code { "dlt pack \"<name>\"" } " prints any one problem with everything it depends on."
+            @if planned > 0 {
+                " The other " (planned) " are planned: "
+                @if listed { "the sections below list every problem by topic, and a red link is a page to write. " }
+                @else { a href={ (ctx.prefix) "wanted/" } { "Wanted pages" } " lists them. " }
+                (ctx.target_link("Contributing")) " says how."
             }
-            div.body {
-                p {
-                    "A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
-                    "and when what speaks for an answer can be run again. This page says how far the wiki has each open question in these three respects. "
-                    "It is made from the notes: a problem is a page of " (ctx.target_link("Open problems"))
-                    ", and a conjecture is a statement that its note calls open. The command " code { "dlt open" } " prints the same, and "
-                    code { "dlt pack \"<name>\"" } " prints any one of them with everything it depends on."
+        }
+        @if !written.is_empty() {
+            table.known-table.front-table.front-problems {
+                thead {
+                    tr { th { "Problem" } th { "Stated precisely by" } th { "Known so far" } th { "Runs again" } th { "Work in this wiki" } }
                 }
-                h2 #problems { "Open problems" }
-                p {
-                    "The wiki plans " (counted(front.problems.len(), "open problem", "open problems")) ", and "
-                    @if written == 0 { "none is written yet" } @else { strong { (written) } @if written == 1 { " is written" } @else { " are written" } }
-                    ". A planned one is a page to write: " (ctx.target_link("Contributing")) " says how."
-                }
-                ul.front-list {
-                    @for problem in &front.problems {
-                        li.front-item.planned[!problem.written()] {
-                            p.front-name {
-                                (ctx.target_link(&problem.name))
-                                @if !problem.written() { " " span.kind-tag { "planned" } }
+                tbody {
+                    @for &(problem, page) in &written {
+                        tr {
+                            th scope="row" {
+                                (ctx.note_link(page))
+                                @if !problem.says.is_empty() { span.front-topics { (problem.says) } }
                             }
-                            @if !problem.says.is_empty() { p.front-says { (problem.says) } }
-                            @if let Some(page) = problem.note {
-                                dl.front-facts {
-                                    dt { "Stated precisely by" }
-                                    dd {
-                                        @if problem.conjectures.is_empty() {
-                                            span.none { "no conjecture yet" }
-                                        } @else {
-                                            (front_statements(ctx, &problem.conjectures))
-                                        }
-                                    }
-                                    dt { "Known so far" }
-                                    dd {
-                                        @let words = front::known_words(&problem.known);
-                                        @if words.is_empty() {
-                                            span.none { "no statement of the literature yet" }
-                                        } @else {
-                                            a href={ (ctx.href(page)) "#known" } { (words) }
-                                        }
-                                    }
-                                    dt { "Runs again" }
-                                    dd {
-                                        @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
-                                        @for (k, id) in problem.experiments.iter().enumerate() {
-                                            @if k > 0 { "; " }
-                                            (front_experiment(ctx, page, id))
-                                        }
-                                    }
-                                    @if !problem.research.is_empty() {
-                                        dt { "Work in this wiki" }
-                                        dd {
-                                            @for (k, &statement) in problem.research.iter().enumerate() {
-                                                @if k > 0 { "; " }
-                                                span.kind-tag { (notes[statement].statement_label()) } " " (ctx.note_link(statement))
-                                            }
-                                            " " span.none { "(original, not peer reviewed)" }
-                                        }
-                                    }
+                            td {
+                                @if problem.conjectures.is_empty() { span.none { "no conjecture yet" } }
+                                @else { (front_statements(ctx, &problem.conjectures)) }
+                            }
+                            td {
+                                @let words = front::known_words(&problem.known);
+                                @if words.is_empty() { span.none { "no statement of the literature yet" } }
+                                @else { a href={ (ctx.href(page)) "#known" } { (words) } }
+                            }
+                            td {
+                                @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
+                                @for (k, id) in problem.experiments.iter().enumerate() {
+                                    @if k > 0 { "; " }
+                                    (front_experiment(ctx, page, id))
                                 }
                             }
-                        }
-                    }
-                }
-                h2 #conjectures { "Open conjectures" }
-                @if front.conjectures.is_empty() {
-                    p { "The wiki holds no open conjecture from the literature." }
-                } @else {
-                    p {
-                        "The conjectures of the literature that the wiki holds and that nobody has proved or refuted, as far as their notes say. "
-                        "A result that is evidence for one says so in its " code { "supports" } " property, and one that cannot hold together with it in " code { "contradicts" }
-                        ". An empty cell says that the wiki records nothing there, and no more than that."
-                    }
-                    (front_conjectures(ctx, &front.conjectures))
-                }
-                @if !front.own.is_empty() {
-                    h2 #own { "Conjectures made in this wiki" }
-                    p.notice {
-                        "Original contributions to this wiki. They have not been peer reviewed; each page says what speaks for it and how far it has been checked."
-                    }
-                    (front_conjectures(ctx, &front.own))
-                }
-                @if !front.settled.is_empty() {
-                    h2 #settled { "Settled" }
-                    p { "The conjectures that the wiki holds and that are no longer open, with the results that settled them." }
-                    ul.known-gaps {
-                        @for entry in &front.settled {
-                            li {
-                                (known_entry(ctx, entry.note)) ": "
-                                @if entry.proved { "proved" } @else { "refuted" }
-                                @if entry.by.is_empty() { ", and the wiki does not hold the result that did it" } @else { " by " (front_statements(ctx, &entry.by)) }
-                                "."
+                            td {
+                                @if problem.research.is_empty() { span.none { "—" } }
+                                @for (k, &statement) in problem.research.iter().enumerate() {
+                                    @if k > 0 { "; " }
+                                    span.kind-tag { (notes[statement].statement_label()) } " " (ctx.note_link(statement))
+                                }
+                                @if !problem.research.is_empty() { " " span.none { "(original, not peer reviewed)" } }
                             }
                         }
                     }
-                }
-                h2 #not-proved { "Observed and not proved" }
-                p {
-                    "A third kind of open question has no page of its own. It is a setting in which the wiki holds an observation or a conjecture on a topic, and neither a proof nor a derivation. "
-                    @if gaps == 0 {
-                        "The wiki holds none at present."
-                    } @else {
-                        "The wiki holds " a href={ (ctx.prefix) "known/#gaps" } { (counted(gaps, "such setting", "such settings")) }
-                        ", listed on the page \"What is known\"."
-                    }
-                }
-                h2 #work { "Working on one" }
-                p {
-                    "Research is welcome in this wiki and is kept apart from what the literature says. A conjecture, a proof, a derivation or an experiment of your own is a statement note with "
-                    code { "provenance: original" } ", your name or your model and its version, the date, and in " code { "about" }
-                    " the problem or the topic it is on. An empirical finding names an experiment that is run again on every change, and what cannot be run again is a conjecture with its evidence. "
-                    "Such a note appears here, on the page of its problem and under " a href={ (ctx.prefix) "research/" } { "Original research" }
-                    ", marked as not peer reviewed. " (ctx.target_link("Contributing")) " has the rules."
                 }
             }
         }
+    }
+}
+
+/// The open conjectures, those made in this wiki, what was settled, and how to work on one:
+/// what follows the problems on the page of what is open.
+fn open_statements(ctx: &Ctx, front: &front::Front) -> Markup {
+    let gaps = known::gaps(ctx.topics()).len();
+    html! {
+        h2 #conjectures { "Open conjectures" }
+        @if front.conjectures.is_empty() {
+            p { "The wiki holds no open conjecture from the literature." }
+        } @else {
+            p {
+                "The conjectures of the literature that the wiki holds and that nobody has proved or refuted, as far as their notes say. "
+                "A result that is evidence for one says so in its " code { "supports" } " property, and one that cannot hold together with it in " code { "contradicts" }
+                ". An empty cell says that the wiki records nothing there, and no more than that."
+            }
+            (front_conjectures(ctx, &front.conjectures))
+        }
+        @if !front.own.is_empty() {
+            h2 #own { "Conjectures made in this wiki" }
+            p.notice {
+                "Original contributions to this wiki. They have not been peer reviewed; each page says what speaks for it and how far it has been checked."
+            }
+            (front_conjectures(ctx, &front.own))
+        }
+        @if !front.settled.is_empty() {
+            h2 #settled { "Settled" }
+            p { "The conjectures that the wiki holds and that are no longer open, with the results that settled them." }
+            ul.known-gaps {
+                @for entry in &front.settled {
+                    li {
+                        (known_entry(ctx, entry.note)) ": "
+                        @if entry.proved { "proved" } @else { "refuted" }
+                        @if entry.by.is_empty() { ", and the wiki does not hold the result that did it" } @else { " by " (front_statements(ctx, &entry.by)) }
+                        "."
+                    }
+                }
+            }
+        }
+        h2 #not-proved { "Observed and not proved" }
+        p {
+            "A third kind of open question has no page of its own. It is a setting in which the wiki holds an observation or a conjecture on a topic, and neither a proof nor a derivation. "
+            @if gaps == 0 {
+                "The wiki holds none at present."
+            } @else {
+                "The wiki holds " a href={ (ctx.prefix) "known/#gaps" } { (counted(gaps, "such setting", "such settings")) }
+                ", listed on the page \"What is known\"."
+            }
+        }
+        h2 #work { "Working on one" }
+        p {
+            "Research is welcome in this wiki and is kept apart from what the literature says. A conjecture, a proof, a derivation or an experiment of your own is a statement note with "
+            code { "provenance: original" } ", your name or your model and its version, the date, and in " code { "about" }
+            " the problem or the topic it is on. An empirical finding names an experiment that is run again on every change, and what cannot be run again is a conjecture with its evidence. "
+            "Such a note appears here, on the page of its problem and under " a href={ (ctx.prefix) "research/" } { "Original research" }
+            ", marked as not peer reviewed. " (ctx.target_link("Contributing")) " has the rules."
+        }
+    }
+}
+
+/// The body of the hub that lists the open problems: the page of what is open. The hub's own
+/// words lead, then the problems that have an article with what the wiki has on each, then
+/// the hub's lists of every problem by topic, then the conjectures.
+fn open_hub_body(ctx: &Ctx, body: &str, toc: &[TocEntry]) -> String {
+    let front = front::front(ctx.vault, ctx.an);
+    let at = body.find("<h2").unwrap_or(body.len());
+    let mut headings = vec![TocEntry {
+        level: 2,
+        id: "written".to_string(),
+        text: "Problems with articles".to_string(),
+    }];
+    headings.extend(toc.iter().cloned());
+    headings.extend(open_headings(&front));
+    let whole = format!(
+        "{}{}{}{}",
+        &body[..at],
+        open_written(ctx, &front, true).into_string(),
+        &body[at..],
+        open_statements(ctx, &front).into_string()
+    );
+    with_contents(&whole, &headings)
+}
+
+/// The page of what is open, for a wiki in which no hub lists the open problems: the open
+/// problems and the open conjectures, each with what states it precisely, what is known so
+/// far, what speaks for and against it and what runs again. Where a hub lists the problems,
+/// that hub shows all of this and [`open_moved`] leads to it.
+pub fn open(ctx: &Ctx) -> String {
+    let front = front::front(ctx.vault, ctx.an);
+    let page = dlt_core::config::site_page(dlt_core::config::OPEN_PAGE).expect("a page of the site");
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (page.title) }
+                p.page-summary { (page.about) }
+            }
+            div.body {
+                (open_written(ctx, &front, false))
+                (open_statements(ctx, &front))
+            }
+        }
     };
-    layout(ctx, &Page::of("What is open", description, "open/"), main)
+    layout(ctx, &Page::of(page.title, page.about, page.path), main)
+}
+
+/// What stands at the address of the page of what is open when a hub shows it: the way there.
+pub fn open_moved(ctx: &Ctx, hub: usize) -> String {
+    let note = &ctx.vault.notes[hub];
+    moved_to(&note.title, &ctx.href(hub))
 }
 
 /// Every original contribution, newest first.

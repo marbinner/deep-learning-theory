@@ -95,10 +95,11 @@ pub const SITE_PAGES: [SitePage; 14] = [
         title: "Conditions",
         about: "Every condition that a result holds under, by the part of the setup it restricts: the data, the target, the architecture, the initialization, the objective, the algorithm and the regime.",
     },
+    // Where a hub lists the open problems, that hub is this page: see [`built_pages`].
     SitePage {
         key: "open",
         path: "open/",
-        title: "What is open",
+        title: "Open problems",
         about: "The open problems and the conjectures that nobody has proved or refuted, each with what is known so far and what speaks for it.",
     },
     SitePage {
@@ -160,6 +161,16 @@ pub const SITE_PAGES: [SitePage; 14] = [
 /// The page of the site with this key.
 pub fn site_page(key: &str) -> Option<&'static SitePage> {
     SITE_PAGES.iter().find(|page| page.key == key)
+}
+
+/// The key of the page that says what is open. A wiki whose hub lists the open problems shows
+/// on that hub what this page would show, so that there is one place for it and not two.
+pub const OPEN_PAGE: &str = "open";
+
+/// The pages that the site builds as pages of their own: all of them, but for the one that a
+/// hub of the wiki shows instead.
+pub fn built_pages(open_on_a_hub: bool) -> impl Iterator<Item = &'static SitePage> {
+    SITE_PAGES.iter().filter(move |page| !(open_on_a_hub && page.key == OPEN_PAGE))
 }
 
 fn default_branch() -> String {

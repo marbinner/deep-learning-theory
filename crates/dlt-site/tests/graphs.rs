@@ -793,23 +793,44 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     );
     site.build("out", None);
 
-    let page = site.page("open/index.html");
-    // The written problem: what states it, what is known and how, and the wiki's own work.
-    let problems = part(&page, "id=\"problems\"", "id=\"conjectures\"");
-    let written = part(problems, "wiki/a-hard-question/\"", "</li>");
-    let fact = |name: &str| part(written, &format!("<dt>{name}</dt>"), "</dd>").to_string();
-    assert!(fact("Stated precisely by").contains(">A guess</a>"), "{written}");
-    assert!(fact("Stated precisely by").contains(">Our guess</a>"), "{written}");
+    // The hub that lists the problems is the page of what is open, and the address that the
+    // page had leads to it.
+    let page = site.page("wiki/problems/index.html");
+    let moved = site.page("open/index.html");
     assert!(
-        fact("Known so far").contains("wiki/a-hard-question/#known\">1 proved, 1 empirical, 1 conjectured</a>"),
-        "{written}"
+        moved.contains("<link rel=\"canonical\" href=\"../wiki/problems/\">") && moved.contains("noindex"),
+        "{moved}"
     );
-    assert!(fact("Runs again").contains("no experiment yet"), "{written}");
-    assert!(fact("Work in this wiki").contains(">Our guess</a>"), "{written}");
-    // The planned one is a page to write.
-    let planned = part(problems, ">Another question</a>", "</li>");
-    assert!(planned.contains("planned") && planned.contains("why it happens."), "{planned}");
-    assert!(!planned.contains("<dt>"), "{planned}");
+    // The written problem: what states it, what is known and how, and the wiki's own work.
+    let problems = part(&page, "id=\"written\"", "id=\"conjectures\"");
+    assert!(
+        problems.contains("<strong>1</strong> of 2 open problems have an article"),
+        "{problems}"
+    );
+    let written = part(problems, "wiki/a-hard-question/\"", "</tr>");
+    assert!(written.contains("Whether it holds."), "{written}");
+    let cells: Vec<&str> = written.split("<td").skip(1).collect();
+    assert_eq!(cells.len(), 4, "{written}");
+    assert!(
+        cells[0].contains(">A guess</a>") && cells[0].contains(">Our guess</a>"),
+        "stated by: {written}"
+    );
+    assert!(
+        cells[1].contains("wiki/a-hard-question/#known\">1 proved, 1 empirical, 1 conjectured</a>"),
+        "known so far: {written}"
+    );
+    assert!(cells[2].contains("no experiment yet"), "runs again: {written}");
+    assert!(
+        cells[3].contains(">Our guess</a>") && cells[3].contains("not peer reviewed"),
+        "the wiki's work: {written}"
+    );
+    // The planned one is in the hub's own list, as a page to write, and not in the table.
+    assert!(!problems.contains(">Another question</a>"), "{problems}");
+    let planned = part(&page, ">Another question</a>", "</li>");
+    assert!(planned.contains("why it happens."), "{planned}");
+    // The table stands after the hub's own words, and the contents name every part.
+    assert!(page.find("id=\"written\"").unwrap() < page.find("id=\"conjectures\"").unwrap());
+    assert!(problems.contains("href=\"../../open.md\""), "{problems}");
 
     // The open conjecture of the literature, with what speaks for it. The wiki's own stands apart.
     let table = part(&page, "id=\"conjectures\"", "id=\"own\"");
@@ -827,12 +848,32 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     let settled = part(&page, "id=\"settled\"", "id=\"not-proved\"");
     assert!(settled.contains(">An old guess</a>") && settled.contains("proved by"), "{settled}");
     assert!(settled.contains(">Key lemma</a>"), "{settled}");
-    // The front page leads to it.
-    assert!(site.page("index.html").contains("href=\"open/\""));
+    // The site lists the hub and not a second page: in the sidebar, in the search and in the
+    // list of its addresses.
+    let side = part(&page, "<nav class=\"sidebar\"", "</nav>");
+    assert!(!side.contains("href=\"../../open/\""), "{side}");
+    assert!(!site.page("index.html").contains("href=\"open/\""));
+    assert!(!site.page("sitemap.xml").contains("open/</loc>"));
+    assert!(!site.page("search.json").contains("\"address\":\"open/\""));
+    // A sidebar that asks for the page gets the hub, once.
+    let nav = |items: Vec<NavItem>| Config {
+        nav: vec![NavSection {
+            title: "Section".to_string(),
+            items,
+        }],
+        ..site.config()
+    };
+    let open = || NavItem::Page { page: "open".to_string() };
+    site.build_as(&nav(vec![open()]), "asked", None);
+    let side = fs::read_to_string(site.dir.join("asked/wiki/article/index.html")).unwrap();
+    let side = part(&side, "<nav class=\"sidebar\"", "</nav>");
+    assert_eq!(side.matches("href=\"../../wiki/problems/\"").count(), 1, "{side}");
+    site.build_as(&nav(vec![NavItem::Note("Problems".to_string()), open()]), "both", None);
+    let side = fs::read_to_string(site.dir.join("both/wiki/article/index.html")).unwrap();
+    let side = part(&side, "<nav class=\"sidebar\"", "</nav>");
+    assert_eq!(side.matches("href=\"../../wiki/problems/\"").count(), 1, "{side}");
 
-    // The same as one Markdown file, for a language model: the page names it as its Markdown,
-    // and llms.txt points at it.
-    assert!(page.contains("type=\"text/markdown\" title=\"This page as Markdown\" href=\"../open.md\""));
+    // The same as one Markdown file, for a language model: llms.txt points at it.
     assert!(site.page("llms.txt").contains("open.md"));
     let text = site.page("open.md");
     assert!(text.starts_with("# What is open\n"), "{text}");
@@ -1057,7 +1098,10 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     // The top bar leads to the repository, and the sidebar shows a hub with its symbol and a
     // page of the site by its title.
     let bar = part(&article, "<nav class=\"topnav\"", "</nav>");
-    assert!(bar.contains("href=\"https://example.org/repo\"") && bar.contains("href=\"../../recent/\""));
+    assert!(
+        bar.contains("href=\"https://example.org/repo\"") && !bar.contains("recent/"),
+        "{bar}"
+    );
     let side = part(&article, "<nav class=\"sidebar\"", "</nav>");
     assert!(
         side.contains("<h2>Section</h2>") && side.contains("<span class=\"hub-symbol nav-symbol\""),
@@ -1580,4 +1624,24 @@ fn a_page_carries_nothing_that_every_page_would_carry_again() {
     assert!(of("previews shown on hover") >= 8, "{:?}", weight.parts);
     assert_eq!(of("notes as Markdown"), of("notes as Markdown").max(8), "{:?}", weight.parts);
     assert!(weight.bytes < dlt_site::site::SITE_MOST);
+}
+
+#[test]
+fn a_wiki_without_a_hub_of_open_problems_has_a_page_for_what_is_open() {
+    let site = Site::new("open-page");
+    site.write(
+        "conjectures/A guess.md",
+        "---\ntype: conjecture\nsummary: A guess.\nstatus: open\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Conjecture 1\"\nreview: draft\n---\nThe [[risk]] vanishes.\n",
+    );
+    site.build("out", None);
+    let page = site.page("open/index.html");
+    assert!(page.contains("<h1 class=\"page-title\">Open problems</h1>"), "{page}");
+    assert!(page.contains("No open problem has an article yet."), "{page}");
+    assert!(part(&page, "id=\"conjectures\"", "id=\"not-proved\"").contains(">A guess</a>"));
+    assert!(page.contains("type=\"text/markdown\" title=\"This page as Markdown\" href=\"../open.md\""));
+    // The front page, the sidebar and the list of addresses lead to it.
+    assert!(site.page("index.html").contains("href=\"open/\""));
+    let side = part(&page, "<nav class=\"sidebar\"", "</nav>").to_string();
+    assert!(side.contains("href=\"../open/\"") && side.contains(">Open problems</a>"), "{side}");
+    assert!(site.page("search.json").contains("\"address\":\"open/\""));
 }

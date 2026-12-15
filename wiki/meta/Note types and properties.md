@@ -314,7 +314,7 @@ An entry is named as any definition is. Where an article has the name already, t
 
 ### Open questions
 
-The page "What is open" lists the questions that the field has not answered, and `dlt open` prints the same. Nobody writes it: it is made from the notes.
+The page [[Open problems]] lists the questions that the field has not answered, and `dlt open` prints the same. The hub plans the problems by topic. The table of the problems that have an article and the tables of the conjectures are written by nobody: they are made from the notes.
 
 - **An open problem** is an article of the type `open-problem`, which the hub [[Open problems]] plans. Its sections are the four things that make a question one to work on: the question, what is known, what a solution would have to show, and the approaches tried. The question is stated precisely by the open conjectures that the page shows. Where no source states a conjecture, the page says so, and the list says "no conjecture yet". Nobody writes a conjecture that no source makes as if it were published.
 - **An open conjecture** is a conjecture note with `status: open`. The list shows the setting it is stated for, the results and conjectures that name it in `supports` and in `contradicts`, and the experiment it names.
