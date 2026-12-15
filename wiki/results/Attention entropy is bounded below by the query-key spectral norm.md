@@ -43,6 +43,17 @@ $\displaystyle\geq\log\left(1+(T-1)\,\beta\right)+\frac{\bm{\sigma}\sqrt{T(T-1)}
 Moreover, there exist inputs $X$ and weights $W_{K},W_{Q}$ for which the lower bound in Equation 1 is tight.
 ```
 
+```figure
+id: attention-entropy-lower-bound
+title: Smallest attainable attention entropy against the product *s*·*ς* of the two spectral norms
+about: The lower bound of Theorem 3.1 of Zhai, Likhomanenko, Littwin, Busbridge, Ramapuram, Zhang, Gu and Susskind (2023), Stabilizing Transformer Training by Preventing Attention Entropy Collapse: with β = exp(−sς √(T/(T−1))), the attention entropy of every row is at least log(1 + (T−1)β) + sς √(T(T−1)) β / (1 + (T−1)β), and the bound is attained. It is drawn against sς from 0 to 6, for the number of keys T set by the control (default 8); no simulation.
+x: product of spectral norms *s*·*ς* | 0 .. 6
+y: minimum attention entropy | 0 .. 3
+control: t | number of keys *T* | 2, 4, 8, 16 | 8
+let: beta = exp(-x * sqrt(t / (t - 1)))
+series: lower bound | ln(1 + (t - 1) * beta) + x * sqrt(t * (t - 1)) * beta / (1 + (t - 1) * beta)
+```
+
 > [!notation]
 > - $T$ — the length of the sequence: its number of tokens.
 > - $\Xi$ — the matrix whose rows are the input token vectors of the sequence, in $\mathbb{R}^{T\times d}$; the source writes it `X`.
