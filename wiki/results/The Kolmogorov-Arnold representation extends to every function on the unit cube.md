@@ -8,7 +8,7 @@ source: "[[ismailov2026addressing]]"
 locator: "Theorem 1"
 assumes: ["[[Input dimension at least two]]"]
 uses: ["[[Kolmogorov-Arnold representation (definition)]]"]
-independent-of: [data, target, initialization, objective, algorithm]
+independent-of: [data, initialization, objective, algorithm]
 shows: ["[[Exact representation by univariate functions]]"]
 about: ["[[Kolmogorov-Arnold representation]]"]
 review: draft
@@ -23,14 +23,18 @@ for every $x = (x_1, \dots, x_d) \in [0,1]^d$. If $f$ is continuous then $\Phi$ 
 > [!notation]
 > - $\Phi$ — the single outer univariate function, which depends on the target and has the continuity of the target.
 
+```quote
+It states that for the unit cube $\mathbb{I}^{n},~\mathbb{I}=[0,1],~n\geq 2,$ there exist $n(2n+1)$ universal, continuous, one-variable functions $\varphi_{q,p}(x_{p}),$ $q=1,...,2n+1,$ $p=1,...,n,$ such that each function $f\in C(\mathbb{I}^{n})$ admits the precise representation [...] where $\Phi$ is a one-variable function depending on $f$. If $f$ is continuous, then $\Phi$ can be chosen to be continuous as well, if $f$ is discontinuous and bounded, then $\Phi$ is also discontinuous and bounded. If $f$ is unbounded, then $\Phi$ is also unbounded.
+```
+
 ## Proof
 
-The source states the result as Theorem 1 and attributes it to its reference [17]; it gives no proof here. Remark 1 explains why the result does not follow from the classical theorem: the classical theorem guarantees the representation for continuous functions, and a discontinuous function on the cube is not one of them, so the extension needs a separate proof (Remark 1, the paragraph before Theorem 1).
+The source states the result as Theorem 1 and attributes it to its reference [17]; it gives no proof here. Remark 1 says the result does not follow from the original KART — the original KART guarantees the representation for continuous functions, and a discontinuous function on the cube is not one of them — and cites [15] for a proof of the extension (Remark 1, the paragraphs before Theorem 1).
 
 ## Remarks
 
-- There is no `quote` block. The arXiv rendering of [[ismailov2026addressing]] follows every displayed formula with an empty math element, so the word stream that `dlt verify` reads is broken around the statement and no passage of Remark 1 can be compared automatically. The passage is Theorem 1 and the paragraph that introduces it; it was compared by hand with the text of arXiv:2408.16389 (version of 2025-12-05).
+- The quote above keeps the two passages of Remark 1 and Theorem 1 that the word stream of `dlt source ismailov2026addressing` carries: the sentence that states the representation, with its condition $n\geq 2$, and the sentence on the outer function $\Phi$ and its continuity. The body of Theorem 1 between them — its statement of the form of the representation and the display — lies in a passage the stream drops, because arXiv's rendering follows every displayed formula with an empty math element that leaves the stream inside a formula from the first display onwards; that body was compared by hand with the text of arXiv:2408.16389 (version of 2025-12-04).
 - The source numbers the input dimension by `n`; this note writes $d$, which is the wiki's symbol for the input dimension, so the $d(2d+1)$ inner functions of the classical theorem keep their count.
-- The target is unrestricted: the representation covers every function on the cube, not only the continuous ones. The price is a single outer function $\Phi$, which is as irregular as the target.
+- The target is any function on the cube, continuous or not; when it is unbounded, $\Phi$ is unbounded too. The price of covering every function is a single outer function $\Phi$, which is as irregular as the target.
 - [[Kolmogorov-Arnold representation theorem|Kolmogorov's theorem]] is the case of a continuous target, with the outer functions allowed to differ from term to term; this result gives one outer function for every target.
 - The result is stated on the unit cube. The paper's Corollary 1 carries it to any bounded domain: it applies Theorem 1 to any extension of the function to a closed cube, which need not be continuous, and the paper says that this does not follow from the classical theorem (the paragraph before Corollary 1).
