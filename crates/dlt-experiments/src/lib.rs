@@ -16,6 +16,7 @@ mod least_squares_limit;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
+pub mod onset;
 mod resolution_limited;
 mod saddle_to_saddle;
 mod spurious_minima;
