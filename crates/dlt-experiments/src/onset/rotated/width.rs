@@ -280,6 +280,84 @@ impl Task {
     }
 }
 
+/// The first task and the two primary endpoint sizes give a small replay of
+/// both the forecast error and the intervention, independent of the large CSV.
+pub static EXPERIMENT: crate::Experiment = crate::Experiment {
+    id: "rotated-parity-width",
+    title: "Does widening improve the final prediction on one rotated triple?",
+    file: file!(),
+    method: "Use Test 6 task 600101, start zero, dimension eight, a random signed triple, \
+    signal 1/2, and label flips A. Use the first 1024 and 65536 examples of the same sample. \
+    Start width 8 and 32 ReLU networks at zero readouts and biases, sharing the Gaussian prefix. \
+    Use each width's step 4/(1 + mean squared incoming coordinate) for all 4096 full-batch updates \
+    on half the mean squared error. Predict the difference with the delay table and noise penalty \
+    in the note. Score on all 256 vertices. Record first recovery of 10%, recovery at step 4096 \
+    and energy perpendicular to the signed triple divided by signal squared. At the smaller size \
+    repeat with conditional mean labels after update 1024.",
+    run: example,
+};
+
+fn example() -> Vec<crate::Finding> {
+    let sizes = [1024, 65536];
+    let study = Study::new(600101, &sizes, 0.5);
+    let mut out = Vec::new();
+    let mut push = |name: String, value: f64, expected: f64, tolerance: f64| {
+        out.push(crate::Finding {
+            name,
+            value,
+            expected: crate::Expected::Near {
+                value: expected,
+                within: tolerance,
+            },
+        });
+    };
+    let act = Activation::Relu;
+    for (i, n) in sizes.iter().enumerate() {
+        let p = study.task.width_prediction(i, act);
+        push(format!("Forecast time at width 8, n = {n}"), p.narrow as f64, [205., 3935.][i], 0.);
+        push(format!("Forecast time at width 32, n = {n}"), p.wide as f64, [170., 192.][i], 0.);
+        push(
+            format!("Forecast gain difference, n = {n}"),
+            p.difference(),
+            [-0.214375, 0.576338][i],
+            0.000001,
+        );
+        for (j, (m, plan)) in [(8, Schedule::Narrow), (32, Schedule::Wide)].into_iter().enumerate() {
+            let trace = study.run(i, act, plan, Labels::A);
+            let stop = trace.scores[CHECKPOINTS.len() - 1];
+            let tag = format!("width {m}, n = {n}");
+            push(
+                format!("First 10% at {tag}"),
+                trace.first as f64,
+                [[474., 230.], [1054., 288.]][i][j],
+                0.,
+            );
+            push(
+                format!("Final recovery at {tag}"),
+                stop.gain,
+                [[0.767828, 0.508708], [0.989322, 0.994635]][i][j],
+                0.000001,
+            );
+            push(
+                format!("Orthogonal energy at {tag}"),
+                stop.orthogonal,
+                [[0.210906, 0.480115], [0.010649, 0.005363]][i][j],
+                0.000001,
+            );
+            if i == 0 {
+                let switched = study.run(i, act, plan, Labels::Switch);
+                push(
+                    format!("Recovery after changing labels at {tag}"),
+                    switched.scores[CHECKPOINTS.len() - 1].gain,
+                    [0.997715, 0.998105][j],
+                    0.000001,
+                );
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -318,5 +396,71 @@ mod tests {
             .sum::<f64>();
         assert!((1. - result.gain - error).abs() < 1e-12);
         assert!(((1. - result.signal).powi(2) + result.orthogonal - error).abs() < 1e-12);
+    }
+
+    #[test]
+    fn copying_four_times_preserves_all_three_parameter_blocks() {
+        let task = Task::new(240003, &[128], 0.5);
+        for act in [Activation::Relu, Activation::Smooth] {
+            let (mut small, step) = initialization::<8>(task.seed, 0);
+            for (i, unit) in small.iter_mut().enumerate() {
+                unit.a = 0.0625 * (i as f64 - 3.);
+                unit.b = 0.03125 * i as f64;
+            }
+            let mut large = std::array::from_fn(|j| {
+                let mut unit = small[j / 4];
+                unit.a *= 0.5;
+                unit
+            });
+            let (mut x, mut y) = (Output::default(), Output::default());
+            for _ in 0..8 {
+                let ga = pass::<8, true>(&small, act, &task.inputs[0], &mut x);
+                let gb = pass_ordered::<32, true, true>(&large, act, &task.inputs[0], &mut y);
+                assert_eq!(x.values, y.values);
+                update_layers(&mut small, &ga, step, step);
+                update_layers(&mut large, &gb, step, 4. * step);
+                for (i, copy) in large.iter().enumerate() {
+                    let original = small[i / 4];
+                    assert_eq!(copy.w, original.w);
+                    assert_eq!(copy.b, original.b);
+                    assert_eq!(2. * copy.a, original.a);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn linear_alignment_matches_the_uncompressed_pair_sum() {
+        let (seed, n, beta) = (240004, 1024, 0.5);
+        let study = Study::new(seed, &[n], beta);
+        let (words, truth) = draw(D, &products(D)[D..], n, beta, seed);
+        let feature = products(D)[D + truth.index];
+        let mut flips = Rng::new(50_000 + seed);
+        let mut direct = 0.;
+        for group in words.chunks_exact(D + 1) {
+            for bit in 0..32 {
+                let value = |i: usize| if group[i] >> bit & 1 == 1 { -1. } else { 1. };
+                let f = value(0) + 2. * value(1);
+                let target = feature.iter().fold(truth.sign, |z, &index| z * value(index as usize));
+                let b = if flips.uniform() < 0.75 { target } else { -target };
+                direct += f * (value(D) - b);
+            }
+        }
+        let values = std::array::from_fn(|mask| {
+            let first = if mask & 1 == 1 { -1. } else { 1. };
+            let second = if mask & 2 == 2 { -2. } else { 2. };
+            first + second
+        });
+        let make = |p| Trace {
+            first: 0,
+            step: 0.,
+            hidden_step: 0.,
+            scores: Default::default(),
+            values: vec![p],
+        };
+        let estimate = study.noise(0, 0, &make(values), &make([0.; VERTICES]));
+        assert!((estimate.alignment - direct / 1.5).abs() < 1e-10);
+        assert!(estimate.signal < 1e-15);
+        assert!((estimate.orthogonal - 10.).abs() < 1e-12);
     }
 }
