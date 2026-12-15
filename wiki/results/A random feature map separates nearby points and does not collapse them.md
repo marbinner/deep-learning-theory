@@ -6,9 +6,10 @@ kind: proposition
 provenance: published
 source: "[[beaglehole2024average]]"
 locator: "Proposition A.1, from Cho and Saul (2009)"
-shows: ["[[Neural collapse]]"]
+excludes: ["[[Neural collapse]]"]
 about: ["[[Average gradient outer product]]"]
-independent-of: ["data", "target", "architecture", "initialization", "objective", "algorithm", "regime"]
+assumes: ["[[Two fixed unit-length vectors]]", "[[ReLU]]", "[[Gaussian feature weights of variance two over D]]"]
+independent-of: ["target", "objective", "algorithm", "regime"]
 review: draft
 ---
 
@@ -16,15 +17,23 @@ Let $x$ and $y$ be two fixed unit vectors with inner product $r$, and let $W$ be
 
 $$\mathbb{E}\big(\sigma(Wx)^\top \sigma(Wy)\big) = \frac{1}{\pi}\big(\sin\theta + (\pi - \theta)\cos\theta\big), \qquad \theta = \cos^{-1} r,$$
 
-with the variance of the product scaling as $1/D$, so the product is well concentrated. The distances between data points generally increase under a random feature map, and increase relatively more when the angle between the points is close to zero.
-
-> [!notation]
-> - $r$ — the inner product of the two unit vectors of the proposition on random feature maps; the source writes it `r`.
-> - $D$ — the width of the random feature map of the proposition on random feature maps; the source writes it `D`.
+with the variance of the product scaling as $1/D$ and the product sub-exponential, so the product is well concentrated. The distances between data points generally increase under a random feature map, and increase relatively more when the angle between the points is close to zero.
 
 ```quote
 Let $x,y\in\mathbb{R}^{d}$ be two fixed vectors of unit length. Let $W\in\mathbb{R}^{D\times d}$ be a weight matrix whose entries are initialized i.i.d. from $\mathcal{N}(0,2/D).$ Assume $x^{\top}y=r.$ Then, for $\sigma(\cdot)=\ReLU(\cdot)$, $\displaystyle\mathbb{E}(\sigma(Wx)^{\top}\sigma(Wy))=\frac{1}{\pi}\left(\sin\theta+(\pi-\theta)\cos\theta\right)~,$ where $\theta=\cos^{-1}r$. Moreover, the variance of this dot product scales with $1/D,$ and the product is sub-exponential, making it well-concentrated.
 ```
+
+```figure
+id: random-relu-feature-inner-product
+title: Expected inner product of two random ReLU feature maps against the angle *θ* between their unit inputs
+about: Equation (8) of Proposition A.1 of Beaglehole, Súkeník, Mondelli and Belkin (2024), arXiv:2402.13728: for two fixed unit vectors of inner product r = cos θ and a random matrix W with independent Gaussian entries of variance 2/D, the expected inner product of their ReLU feature maps is (1/π)(sin θ + (π − θ) cos θ). The curve is drawn for θ from 0 to π radians, against the expected inner product from 0 to 1.
+x: angle *θ* in radians | 0 .. 3.14159
+y: expected inner product | 0 .. 1
+series: expected inner product | (sin(x) + (pi - x)*cos(x))/pi
+```
+
+> [!notation]
+> - $r$ — the inner product of the two unit vectors of the proposition on random feature maps; the source writes it `r`.
 
 ## Remarks
 
