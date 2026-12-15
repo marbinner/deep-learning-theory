@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
 use crate::catalogue::Datum;
-use crate::config::{Config, NavItem, SITE_PAGES, SitePage, site_page};
+use crate::config::{Config, NavItem, OPEN_PAGE, SITE_PAGES, SitePage, site_page};
 use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, Form, LINK_PROPS, NoteType, Severity, article_keys, family_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
@@ -937,6 +937,16 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     // Sidebar.
     let mut nav = Vec::new();
     let mut in_nav = BTreeSet::new();
+    let open_hub = vault.hub_of(NoteType::OpenProblem);
+    let named: BTreeSet<usize> = cfg
+        .nav
+        .iter()
+        .flat_map(|section| &section.items)
+        .filter_map(|item| match item {
+            NavItem::Note(name) => vault.resolve(name),
+            NavItem::Page { .. } => None,
+        })
+        .collect();
     for section in &cfg.nav {
         let mut items = Vec::new();
         for item in &section.items {
@@ -953,6 +963,14 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                         format!("navigation item \"{name}\" matches no note"),
                     )),
                 },
+                // What is open is on the hub of the open problems, where there is one: the
+                // item leads there, and a sidebar that names both shows the hub once.
+                NavItem::Page { page } if page == OPEN_PAGE && open_hub.is_some() => {
+                    if let Some(hub) = open_hub.filter(|hub| !named.contains(hub)) {
+                        items.push(NavEntry::Note(hub));
+                        in_nav.insert(hub);
+                    }
+                }
                 NavItem::Page { page } => match site_page(page) {
                     Some(page) => items.push(NavEntry::Page(page)),
                     None => diags.push(Diagnostic::error(

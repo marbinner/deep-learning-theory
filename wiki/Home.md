@@ -7,15 +7,16 @@ Deep learning works better than classical theory says it should. Networks with f
 
 It is written for readers who already know how neural networks are built and trained, and it is meant to be read both by people and by language models.
 
-## Six questions
+## Seven questions
 
-The wiki is organized around six questions.
+The wiki is organized around seven questions.
 
 - [[Expressivity]] — what can a network represent, and at what cost?
 - [[Optimization]] — why does training reach low loss on a non-convex objective?
 - [[Training dynamics]] — what path does training take, and what does that path select?
 - [[Generalization]] — why does a model that can fit anything generalize?
 - [[Feature learning]] — what representations do networks build, and how?
+- [[Interpretability]] — what algorithms do trained networks implement, and how can they be read off the weights and activations?
 - [[Scale and emergence]] — how does behaviour change with size, data and compute?
 
 ## Other ways in
@@ -27,7 +28,18 @@ Some pages serve several questions at once: a phenomenon that more than one theo
 - [[Model systems]] — the solvable settings in which results are actually derived, such as the [[random features model]].
 - [[Architectures]] — theory specific to convolutional networks, transformers, graph networks and generative models.
 - [[Foundations]] — the background mathematics, in this wiki's [[Notation|notation]].
-- [[Open problems]] — what is not known.
+- [[Open problems]] — what is not known: the open problems by topic, with what the wiki has on each, and the open conjectures.
+
+## Methods, models and data
+
+The theory is about things that people build and train. The catalogue records them one by one, each with the properties that define it, so that any two can be compared.
+
+- [[Network components]] — the parts that networks are built from: activation functions, normalizations, initializations, positional encodings and others.
+- [[Training methods]] — the optimizers, learning-rate schedules and losses that networks are trained with.
+- [[Reinforcement learning]] — the algorithms of deep reinforcement learning and the environments they are measured in.
+- [[Datasets and benchmarks]] — the datasets networks are trained on and the benchmarks they are evaluated on.
+- [[Language models]] — the language models that have been released, open-weight and closed.
+- [[Vision and multimodal models]] — released models that see, hear or draw.
 
 ## How to read a page
 

@@ -9,8 +9,13 @@ branch: main
 vault: wiki
 
 # Sidebar. An item is a note, by a name that resolves like a wikilink, or one of the pages that
-# the site builds itself, written `page: <key>`: catalogue, graph, known, conditions, open,
-# figures, all, recent, research, bibliography, authors, symbols, wanted, checking.
+# the site builds itself, written `page: <key>`: catalogue, graph, known, conditions, figures,
+# all, recent, research, bibliography, authors, symbols, wanted, checking. (`page: open` is the
+# hub "Open problems", which shows what is open.)
+#
+# The groups, in the order a reader needs them: the theory by question and by kind of page,
+# what is known and what is open across all of it, the catalogue of methods, models and data,
+# the ways to browse everything, and what a contributor needs.
 nav:
   - title: Questions
     items:
@@ -21,15 +26,20 @@ nav:
       - Feature learning
       - Interpretability
       - Scale and emergence
-  - title: Catalogues
+  - title: By kind
     items:
       - Phenomena
       - Frameworks
       - Model systems
       - Architectures
       - Foundations
+  - title: Known and open
+    items:
+      - page: known
+      - page: conditions
       - Open problems
-  - title: Design space
+      - page: research
+  - title: Catalogue
     items:
       - page: catalogue
       - Network components
@@ -38,21 +48,14 @@ nav:
       - Datasets and benchmarks
       - Language models
       - Vision and multimodal models
-  - title: Overviews
+  - title: Browse
     items:
       - page: graph
-      - page: known
-      - page: conditions
-      - page: open
       - page: figures
       - page: all
-      - page: research
-      - page: recent
-  - title: Reference
-    items:
       - page: bibliography
       - page: symbols
-      - Notation
+      - page: recent
   - title: Contribute
     items:
       - Contributing
@@ -60,3 +63,4 @@ nav:
       - page: checking
       - Note types and properties
       - Style guide
+      - Notation

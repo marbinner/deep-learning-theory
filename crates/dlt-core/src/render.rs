@@ -15,6 +15,7 @@ use crate::quote;
 use crate::tex;
 use crate::vault::{Note, Vault, slugify};
 
+#[derive(Clone, Debug)]
 pub struct TocEntry {
     pub level: u8,
     pub id: String,

@@ -5,28 +5,14 @@ symbol: '\overset{?}{=}'
 lists: open-problem
 ---
 
-The articles below explain what is known and what would settle each problem. The sections that follow pair new research questions with background reading. Red links mark proposed articles. A good first step is to check which cases recent work has settled.
-
-## Problems with articles
-
-- [[Feature learning in deep non-linear networks]] — When can a deep network learn a target from fewer examples than kernel methods with fixed random features?
-- [[Role of depth in feature learning]] — When does depth help SGD learn a target that a shallow network can also represent efficiently?
-- [[Implicit bias beyond homogeneous models]] — Among solutions that fit the data, which does gradient descent favor in networks with normalization, skip connections or attention?
-- [[Mechanism of the edge of stability]] — Why does full-batch gradient descent drive the sharpness of the loss toward $2/\eta$ and keep it near that threshold?
-- [[Why adaptive methods beat SGD on transformers]] — Why does Adam's advantage persist in full-batch training yet shrink at small batch sizes?
-- [[Predicting the learned function from early training]] — Which measurements at initialization determine the predictions a network will make on unseen inputs after fitting the training data?
-- [[Non-vacuous generalization bounds at scale]] — Can we certify from the training sample that a large network beats chance on new data without modifying the trained network?
-- [[Why diffusion models generalize]] — When does a diffusion model learn a score that leads to new samples even though minimizing the empirical loss favors memorization?
-- [[Predicting scaling exponents from data]] — Can we predict how fast test loss will fall with model size from properties of the data measured before training?
-- [[Origin of abrupt capability transitions]] — Which jumps in capability survive a change of metric, and what determines the scale or training step at which they occur?
-- [[In-context learning in pretrained language models]] — Which mechanisms found on synthetic tasks also explain how language models pretrained on natural text learn from a prompt?
-- [[Sign of an influence estimate]] — Can quantities from a single training run certify that removing an example would increase a particular test loss after retraining?
-- [[Selection with a fallible verifier]] — At what search budget does increasing the number of candidates reduce accuracy because the verifier systematically favors a class of wrong answers?
+An article on a problem explains what is known and what would settle it. The first table below lists the problems that have an article, with what the wiki has on each. The sections after it list every problem by topic, each topic with background reading: a red link marks an article that nobody has written, and a good first step on one is to check which cases recent work has settled. The conjectures that nobody has proved or refuted follow at the end.
 
 ## Feature discovery
 
 [[Feature learning after one gradient step]] · [[Staircase functions]] · [[Hierarchical learning and backward feature correction]]
 
+- [[Feature learning in deep non-linear networks]] — When can a deep network learn a target from fewer examples than kernel methods with fixed random features?
+- [[Role of depth in feature learning]] — When does depth help SGD learn a target that a shallow network can also represent efficiently?
 - [[Feature discovery under competition]] — When two features each predict the label, can learning the stronger one prevent SGD from ever finding the other?
 - [[Learning order from the data distribution]] — Can a statistic computed before training predict the order in which a network learns several correlated features?
 - [[Reuse of intermediate features]] — When does SGD learn a shared subfunction once and reuse it across tasks, and how many examples does that save?
@@ -97,6 +83,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Implicit bias in matrix factorization]] · [[Implicit regularization of SGD]] · [[Optimizer-dependent implicit bias]]
 
+- [[Implicit bias beyond homogeneous models]] — Among solutions that fit the data, which does gradient descent favor in networks with normalization, skip connections or attention?
 - [[Initialization and rank selection]] — For which matrix sensing operators can two initializations of the same norm lead gradient flow to interpolants of different ranks?
 - [[Step size and solution selection]] — When do two stable step sizes lead gradient descent from the same initial weights to different limiting predictors?
 - [[Implicit bias of momentum]] — For which nonlinear regression tasks do gradient descent with and without momentum select different interpolants at matched effective step size?
@@ -109,6 +96,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Hessian spectrum]] · [[Catapult mechanism]] · [[Loss spikes and training instability]]
 
+- [[Mechanism of the edge of stability]] — Why does full-batch gradient descent drive the sharpness of the loss toward $2/\eta$ and keep it near that threshold?
 - [[Interacting unstable directions]] — When several Hessian eigenvalues cross the stability threshold together, which directions grow and which stabilize one another?
 - [[Stochastic stability during training]] — What replaces the full-batch stability threshold when minibatch curvature fluctuates and its leading directions rotate?
 - [[Origin of Hessian outliers]] — Can the number and location of isolated Hessian eigenvalues be predicted from class structure as the network learns features?
@@ -122,6 +110,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Critical batch size]] · [[Learning rate schedules and warmup]] · [[Gradient clipping]]
 
+- [[Why adaptive methods beat SGD on transformers]] — Why does Adam's advantage persist in full-batch training yet shrink at small batch sizes?
 - [[Warmup length from initialization]] — Can the first few updates of a transformer predict the shortest warmup that permits a given peak learning rate?
 - [[Changing batch size during training]] — When does the batch size that gives the most loss reduction per unit of compute change abruptly during a run?
 - [[Clipping bias on rare examples]] — When does clipping large gradients suppress learning of rare patterns more than it suppresses noise?
@@ -146,6 +135,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Finite-width corrections]] · [[Dynamical mean-field theory]] · [[Tensor programs]]
 
+- [[Predicting the learned function from early training]] — Which measurements at initialization determine the predictions a network will make on unseen inputs after fitting the training data?
 - [[Lifetime of the linear approximation]] — Can quantities at initialization predict the first training step at which a linearized network makes substantially different predictions from the network it approximates?
 - [[Width needed to predict training]] — How wide must a residual network be for its infinite-width dynamics to predict validation loss to a given accuracy throughout training?
 - [[Interaction between depth and width limits]] — Which observables of a trained transformer depend on whether depth or width is taken to infinity first?
@@ -158,6 +148,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Benign overfitting]] · [[Double descent]] · [[Algorithmic stability]]
 
+- [[Non-vacuous generalization bounds at scale]] — Can we certify from the training sample that a large network beats chance on new data without modifying the trained network?
 - [[Benign interpolation with learned features]] — Which properties of the evolving feature covariance let a network fit independent label noise while its excess risk tends to zero?
 - [[Location of the interpolation peak]] — Can the first few epochs predict the width at which test error peaks in a network that learns its features?
 - [[Multiple peaks in test risk]] — When do groups of features learned at different times produce distinct peaks in population risk as sample size grows?
@@ -182,6 +173,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Influence functions and data attribution]] · [[Differential privacy and memorization]]
 
+- [[Sign of an influence estimate]] — Can quantities from a single training run certify that removing an example would increase a particular test loss after retraining?
 - [[Influence of a group of examples]] — When can the effect of removing a whole subpopulation be estimated from individual influences, and which interactions account for the error?
 - [[Attribution across random seeds]] — How many independent runs are needed to distinguish the effect of one training example from variation caused by initialization and minibatch order?
 - [[Unlearning a shared pattern]] — When can a model forget one example while retaining a feature that it first learned from that example and later used for many others?
@@ -240,6 +232,8 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Data pruning and scaling laws]] · [[Data-constrained scaling laws]] · [[Scaling laws for mixture of experts]]
 
+- [[Predicting scaling exponents from data]] — Can we predict how fast test loss will fall with model size from properties of the data measured before training?
+- [[Origin of abrupt capability transitions]] — Which jumps in capability survive a change of metric, and what determines the scale or training step at which they occur?
 - [[Value of another pass through the data]] — How does the marginal value of repeating an example depend on its rarity and the number of related examples already seen?
 - [[Learning curves after data selection]] — When can selecting examples with a smaller model improve the exponent of a larger model's learning curve after counting the cost of selection?
 - [[Transfer of data mixtures across scales]] — What properties of two domains predict when the optimal training mixture will switch from favoring one domain to favoring the other as width grows?
@@ -265,6 +259,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[In-context versus in-weights learning]] · [[In-context learning as Bayesian inference]] · [[Many-shot in-context learning]]
 
+- [[In-context learning in pretrained language models]] — Which mechanisms found on synthetic tasks also explain how language models pretrained on natural text learn from a prompt?
 - [[Overriding a learned association]] — How many demonstrations of a new mapping are needed to override a conflicting association of known strength in the weights?
 - [[Learning a task or recognizing one]] — Which changes to a task distinguish learning a new rule from selecting a familiar rule that agrees on all demonstrations?
 - [[Distinguishing inference algorithms in context]] — Which prompts separate Bayesian prediction, gradient updates and nearest-neighbor retrieval when the three agree on typical inputs?
@@ -289,6 +284,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Chain-of-thought expressivity]] · [[Test-time compute scaling]] · [[Faithfulness of chain of thought]]
 
+- [[Selection with a fallible verifier]] — At what search budget does increasing the number of candidates reduce accuracy because the verifier systematically favors a class of wrong answers?
 - [[Depth versus breadth of reasoning]] — At a fixed token budget, when should a model extend one partial solution and when should it restart from the beginning?
 - [[Value of an extra reasoning step]] — Can the model's internal state predict whether one more step will correct a wrong answer or overturn a correct one?
 - [[Dependence between sampled solutions]] — How does the probability of finding a correct solution scale with the number of samples when a search tree reuses intermediate steps?
@@ -336,6 +332,7 @@ The articles below explain what is known and what would settle each problem. The
 
 [[Generalization and memorization in diffusion models]] · [[Sampling guarantees for diffusion models]] · [[Flow matching]]
 
+- [[Why diffusion models generalize]] — When does a diffusion model learn a score that leads to new samples even though minimizing the empirical loss favors memorization?
 - [[Recovery of rare modes in diffusion]] — How many examples from a low-probability mode are needed for a trained diffusion model to reproduce its mass without copying those examples?
 - [[Score error and sample quality]] — Which errors in the score field change the probability of reaching a particular mode most strongly during reverse diffusion?
 - [[Allocation of denoising steps]] — Can estimates of local score error determine a noise schedule that minimizes distributional error for a fixed number of network evaluations?

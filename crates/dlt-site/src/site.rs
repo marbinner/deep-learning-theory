@@ -17,7 +17,7 @@ use crate::history::{Change, History, Moment};
 use crate::page::{self, Ctx};
 use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
-use dlt_core::config::{Config, SITE_PAGES};
+use dlt_core::config::{Config, built_pages};
 use dlt_core::model::{Axis, FAMILIES, LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault, slugify};
 use dlt_search::{Entry, Index};
@@ -194,7 +194,13 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             catalogue::family_page(&two_up, family).as_bytes(),
         )?;
     }
-    write("open/index.html", page::open(&one_up).as_bytes())?;
+    // What is open is on the hub that lists the open problems. A wiki without such a hub has
+    // a page for it, and one with it keeps the address, which leads to the hub.
+    let open_hub = vault.hub_of(NoteType::OpenProblem);
+    match open_hub {
+        Some(hub) => write("open/index.html", page::open_moved(&one_up, hub).as_bytes())?,
+        None => write("open/index.html", page::open(&one_up).as_bytes())?,
+    }
     write("recent/index.html", page::recent(&one_up).as_bytes())?;
     write("research/index.html", page::research(&one_up).as_bytes())?;
     write("search/index.html", page::search(&one_up).as_bytes())?;
@@ -618,7 +624,7 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
             _ => entry(&page_path(note), changed),
         }
     }
-    for page in &SITE_PAGES {
+    for page in built_pages(vault.hub_of(NoteType::OpenProblem).is_some()) {
         entry(page.path, newest);
     }
     for axis in Axis::ALL {
@@ -783,7 +789,7 @@ fn llms_kind(cfg: &Config, vault: &Vault, kind: NoteType) -> Option<String> {
 /// What is open, as one Markdown file for a language model that does research: the open
 /// problems, the open conjectures with what bears on each, and those that are settled. Every
 /// page it names is linked as Markdown, and each conjecture also by its pack, the file with
-/// what it rests on. The page "What is open" names it as its Markdown.
+/// what it rests on. The page "Open problems" links to it.
 /// The symbols that single notes declare, by note, as one Markdown file: what a writer looks
 /// through to see which letter other notes use for a quantity, and what a program reads. The
 /// formulas stay as they are written, so the file grows by a line for a symbol.
@@ -983,7 +989,7 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          A result holds under conditions, each an assumption or a definition whose `axis` names the part of the setup it restricts \
          (data, target, architecture, initialization, objective, algorithm, regime); the page \"Conditions\" lists them by part, \
          the weaker above the stronger, and the page of a result says how it stands to each part. \
-         The page \"What is open\" lists the open problems and the open conjectures, each with what states it precisely, \
+         The page \"Open problems\" lists the open problems and the open conjectures, each with what states it precisely, \
          what is known so far, what speaks for it and against it, and the experiment that runs again; \
          open.md is the same as one Markdown file, the place to start research on an open question. \
          `provenance: original` marks work first published here, which is not peer reviewed. \
