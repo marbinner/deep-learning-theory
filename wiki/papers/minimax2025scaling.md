@@ -3,7 +3,6 @@ type: paper
 title: "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention"
 authors:
   - "MiniMax"
-  - ":"
   - "Aili Chen"
   - "Aonian Li"
   - "Bangwei Gong"

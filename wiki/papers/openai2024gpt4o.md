@@ -3,7 +3,6 @@ type: paper
 title: "GPT-4o System Card"
 authors:
   - "OpenAI"
-  - ":"
   - "Aaron Hurst"
   - "Adam Lerer"
   - "Adam P. Goucher"

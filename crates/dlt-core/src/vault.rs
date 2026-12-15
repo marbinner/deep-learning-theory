@@ -1205,8 +1205,21 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         }
     }
 
-    // Bibliographic data.
-    let authors = p.strings("authors");
+    // Bibliographic data. A name without a letter or a digit is no author: a registry that reads
+    // "BigScience Workshop: Teven Le Scao" gives the colon as an author of its own.
+    let mut authors = p.strings("authors");
+    if let Some(stray) = authors.iter().find(|name| !name.chars().any(char::is_alphanumeric)).cloned() {
+        let line = p.line_of("authors");
+        p.diags.push(Diagnostic::warning(
+            "nameless-author",
+            p.path,
+            Some(line),
+            format!(
+                "`authors` lists \"{stray}\", which is no name: the record of a paper by a group gives the colon after the group's name as an author. Take it out of the list"
+            ),
+        ));
+        authors.retain(|name| name.chars().any(char::is_alphanumeric));
+    }
     let year = p.int("year");
     let venue = p.string("venue");
     let arxiv = p.string("arxiv");

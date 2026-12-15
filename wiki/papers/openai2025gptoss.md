@@ -3,7 +3,6 @@ type: paper
 title: "gpt-oss-120b & gpt-oss-20b Model Card"
 authors:
   - "OpenAI"
-  - ":"
   - "Sandhini Agarwal"
   - "Lama Ahmad"
   - "Jason Ai"

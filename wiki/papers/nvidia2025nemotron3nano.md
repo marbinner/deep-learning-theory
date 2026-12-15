@@ -3,7 +3,6 @@ type: paper
 title: "Nemotron 3 Nano: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning"
 authors:
   - "NVIDIA"
-  - ":"
   - "Aaron Blakeman"
   - "Aaron Grattafiori"
   - "Aarti Basant"
