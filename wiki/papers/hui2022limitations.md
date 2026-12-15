@@ -13,7 +13,7 @@ review: draft
 
 - Defines train collapse and weak and strong test collapse, making the dependence on the training set and on the number of training steps explicit.
 - Argues that strong test collapse is infeasible in practice, because it would require a Bayes-optimal classifier to be readable from the features at every sample size.
-- Measures ResNet18 and DenseNet201 on MNIST, FashionMNIST, CIFAR10 and SVHN, ResNet50 and DenseNet201 on STL10, and VGG11 on all five, and reports that within-class variance collapses on the training set but not on the test set.
+- Measures ResNet18 and DenseNet201 on MNIST, FashionMNIST, CIFAR10 and SVHN, ResNet50 and DenseNet201 on STL10, and VGG11 on all five, and reports that within-class variance collapses on the training set in most settings — not on CIFAR10, SVHN and STL10 — but not on the test set.
 - Reports that, as the training-set size grows, the train variance increases while the test variance decreases, so the two need not move together.
 - Reports that checkpoints with more train collapse transfer worse to a downstream task, for a fully connected network on MNIST and ResNet18 on CIFAR10.
 - Offers preliminary evidence that collapse spreads from the last layer to earlier layers during training.
