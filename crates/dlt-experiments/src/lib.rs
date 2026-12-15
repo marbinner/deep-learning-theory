@@ -76,10 +76,11 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 21] = [
+static EXPERIMENTS: [&Experiment; 22] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
+    &onset::bias::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &neuron_growth::EXPERIMENT,

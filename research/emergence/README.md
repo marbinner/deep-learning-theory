@@ -36,3 +36,26 @@ cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin
 The second command writes one row per seed, sample count and level. Group rows separately by seed cohort, `n` and `rule`. The field `level` is the required fraction of the available improvement. The last four fields are update counts for the trained network, the projection forecast, the sample count forecast and the full affine forecast, respectively. A value of 121 denotes no crossing by step 120. Include this value in all error calculations. The mean absolute error is the mean of the absolute difference from `observed`, and the fraction within one counts differences at most one. Each seed appears at all sizes and levels, so those rows are dependent.
 
 The derivations are in the wiki results *How the initial empirical gradient sets the time to a drop in population risk* and *Finite samples start feature learning at a population saddle*. Population quantities are used for forecasting and scoring only.
+
+## Test 2 — Selecting the growth rate with the hidden biases
+
+Recorded before evaluating seeds 210001 through 210512. Keep the same draws, scaling, model and full-batch training rule as Test 1, with fresh samples and step 4. Every intervention has exactly zero initial predictions. Measure the first gain of 1/√n. Use sizes 2^10, 2^14, 2^18 and 2^22, horizon 240, and code a missed crossing as 241. Split the negative gradient h of the readout at the unperturbed start into its mean vector and its centered part u.
+
+1. **Zero.** Keep the original initialization. Predict with the centered part and the fast rate from Test 1.
+2. **Suppress.** Set the bias vector to 16u. This should cancel the growing projection on the three contrast directions to first order. Use the constant direction alone for the forecast, with second moment 3/16 replacing 5/48, and the squared norm of the mean vector replacing that of u.
+3. **Reinforce.** Set biases to −16u. This has the same norm as the suppression intervention and should double the amplitude in the fastest directions. Use four times the squared projected force in the original forecast.
+4. **Cancel all.** Set biases to 16h. The entire first-order force should cancel. Near the saddle, the empirical gradient should then be of order 1/n. Measure its norm and the first crossing. Do not use the baseline forecast for this case.
+5. **Exact cancellation.** For each unit divide its negative initial readout gradient by minus the empirical mean of the label times that unit's activation indicator divided by 2. If a denominator is zero or a gate would change or land at a kink, record failure, with no replacement. For valid solutions measure the largest absolute initial derivative. Exact arithmetic predicts no motion. Do not iterate an unstable equilibrium rounded to machine precision as a test of that claim.
+
+Compare paired delays, miss counts, capped absolute timing errors and mean squared gradient norms over the full grid. Count failures of exact cancellation separately. The primary test is whether suppression delays the first gain relative to reinforcement on more than 90% of the largest samples. At large n, the predicted leading coefficients of log n in steps are 1/(4 log ρ) for zero and reinforcement, 1/(4 log ρ₀) for suppression with the slower growth factor ρ₀, and 3/(4 log ρ) for canceling all first-order forces if a second-order perturbation reaches the contrast directions. Test the latter separately. The wiki reproduction uses the first 64 seeds at 2^14 and 2^18.
+
+### Reproducing Test 2
+
+```sh
+cargo run --release --locked -- reproduce parity-bias-intervention
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin bias > bias.csv
+```
+
+Each seed and size has four rows. For the primary comparison count paired seeds with `time` in the suppress row strictly larger than in the reinforce row. Use 241 in mean and error calculations when an arm is censored. The last two fields repeat the separate exact cancellation check on each row for the sample. Count it once. A zero in `valid` means the affine solution was unavailable. It leaves `max_derivative` empty. Otherwise the last field is the maximum absolute gradient component at the constructed start.
+
+The fields `bias_squared` and `gradient_squared` are the squared Euclidean norms of the chosen biases and the actual full initial gradient. The field `contrast_squared` is the squared norm of the centered part of its four readout components. The column `forecast` is empty for `cancel_all`. The second-order forecast for this case was derived after the run. To evaluate it separately, use the zero-bias forecast of Test 1 with squared projected norm equal to `contrast_squared` times the readout share 1/(1 + (16κ)⁻²), where κ = (√61 − 5)/96. Use the actual gradient at the changed start even when a gate changes. The theorem uses an unchanged-sign formula on an event whose probability tends to one.
