@@ -94,7 +94,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Meta-learning theory]] — bounds for learning a learner from many related tasks.
 - [[Out-of-distribution generalization]] — performance under shift of the test distribution.
 - [[Domain adaptation theory]] — bounds on the error under a new distribution by a divergence between the two distributions and the error of the best joint predictor.
-- [[Invariant risk minimization]] — learning a representation on which the optimal classifier is the same in every training environment, and when that identifies the invariant features.
+- [[Invariant prediction across environments]] — learning a representation on which the optimal classifier is the same in every training environment, and when that identifies the invariant features.
 - [[Group robustness]] — the error on the worst group when a feature predicts the label in most of the training data only, and why retraining the last layer helps.
 - [[Distributionally robust optimization]] — minimizing the worst risk over a set of distributions near the training distribution, and what that does to an overparameterized model.
 - [[Adversarial training theory]] — min-max training against worst-case perturbations: what it optimizes, when it converges and what it costs in accuracy on clean inputs.
