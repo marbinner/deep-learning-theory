@@ -276,6 +276,37 @@ fn load(cli: &Cli) -> Result<(Config, Vault, Analysis)> {
     Ok((cfg, vault, an))
 }
 
+/// Says what the built site weighs and which kind of file takes the room, and warns when the
+/// site nears the most that its host publishes. Where GitHub runs the tool, the warning is
+/// marked for it, so that it stands on the run that deployed the site.
+fn weigh(out: &std::path::Path, notes: usize) -> Result<()> {
+    let weight = site::weigh(out)?;
+    let megabytes = |bytes: u64| bytes as f64 / (1u64 << 20) as f64;
+    println!(
+        "the site weighs {:.0} MB in {} files, {:.0} kB for each note, and its host publishes {:.0} MB at most:",
+        megabytes(weight.bytes),
+        weight.files,
+        weight.bytes as f64 / 1024.0 / notes.max(1) as f64,
+        megabytes(site::SITE_MOST)
+    );
+    for (kind, files, bytes) in &weight.parts {
+        println!("  {:>6.0} MB  {files:>6} files  {kind}", megabytes(*bytes));
+    }
+    let share = weight.bytes as f64 / site::SITE_MOST as f64;
+    if share > 0.8 {
+        let message = format!(
+            "the site is at {:.0}% of the {:.0} MB that its host publishes, and grows with every note: make the pages lighter or move the site before it reaches the limit",
+            100.0 * share,
+            megabytes(site::SITE_MOST)
+        );
+        println!("warning[site-weight]: {message}");
+        if std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true") {
+            println!("::warning title=site-weight::{message}");
+        }
+    }
+    Ok(())
+}
+
 /// Prints a finding. Where GitHub runs the tool, the finding is marked for it as well, and
 /// GitHub shows it beside the line of the file in the pull request.
 fn show(d: &Diagnostic) {
@@ -474,6 +505,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 vault.notes.len() + 15 + dlt_core::model::FAMILIES.len() + dlt_figures::all().len(),
                 out.display()
             );
+            weigh(out, vault.notes.len())?;
             Ok(ExitCode::SUCCESS)
         }
         Command::Serve { out, host, port } => {

@@ -1,6 +1,7 @@
 //! Writing the static site: one page per note, the special pages, and the machine-readable
 //! files (raw Markdown, graph.json, llms.txt, search index).
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -249,9 +250,11 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     if !cfg.base_url.is_empty() {
         write("opensearch.xml", opensearch(cfg).as_bytes())?;
     }
-    write("graph.json", serde_json::to_string_pretty(&graph(vault, an))?.as_bytes())?;
+    // The graph is read by programs: it is written without the spaces that only a reader needs.
+    write("graph.json", serde_json::to_string(&graph(vault, an))?.as_bytes())?;
     write("llms.txt", llms_txt(cfg, vault, an).as_bytes())?;
     write("open.md", open_md(cfg, vault, an).as_bytes())?;
+    write("symbols.md", symbols_md(cfg, vault, an).as_bytes())?;
     for kind in NoteType::ALL {
         if let Some(index) = llms_kind(cfg, vault, kind) {
             write(&llms_kind_path(kind), index.as_bytes())?;
@@ -262,6 +265,63 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("sitemap.xml", sitemap(cfg, vault, history).as_bytes())?;
     write("robots.txt", robots(cfg).as_bytes())?;
     Ok(())
+}
+
+/// The most that the host publishes: GitHub Pages refuses a site of more than 1 GB.
+pub const SITE_MOST: u64 = 1 << 30;
+
+/// What a built site weighs: its files and their bytes in all, and by what the files are.
+pub struct Weight {
+    pub files: u64,
+    pub bytes: u64,
+    /// What the files are, with the number and the bytes of each kind, heaviest first.
+    pub parts: Vec<(&'static str, u64, u64)>,
+}
+
+/// Weighs the site in `out`. The site grows with every note, and its host has a limit, so a
+/// build says what it wrote and which kind of file takes the room.
+pub fn weigh(out: &Path) -> Result<Weight> {
+    fn kind(rel: &str) -> &'static str {
+        if rel.starts_with("cards/") {
+            "previews shown on hover"
+        } else if rel.ends_with(".pack.md") {
+            "pages with what they depend on, as Markdown"
+        } else if rel.ends_with(".md") {
+            "notes as Markdown"
+        } else if rel.starts_with("wiki/") && rel.ends_with(".html") {
+            "pages of notes"
+        } else if rel.ends_with(".html") {
+            "pages of the site itself"
+        } else if rel.starts_with("assets/") {
+            "styles, scripts, fonts and images"
+        } else {
+            "data for programs and the search"
+        }
+    }
+    fn walk(root: &Path, dir: &Path, parts: &mut BTreeMap<&'static str, (u64, u64)>) -> Result<()> {
+        for entry in fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
+            let entry = entry?;
+            let path = entry.path();
+            if entry.file_type()?.is_dir() {
+                walk(root, &path, parts)?;
+            } else {
+                let rel = path.strip_prefix(root).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+                let part = parts.entry(kind(&rel)).or_default();
+                part.0 += 1;
+                part.1 += entry.metadata()?.len();
+            }
+        }
+        Ok(())
+    }
+    let mut parts = BTreeMap::new();
+    walk(out, out, &mut parts)?;
+    let mut parts: Vec<(&'static str, u64, u64)> = parts.into_iter().map(|(kind, (files, bytes))| (kind, files, bytes)).collect();
+    parts.sort_by_key(|&(kind, _, bytes)| (std::cmp::Reverse(bytes), kind));
+    Ok(Weight {
+        files: parts.iter().map(|part| part.1).sum(),
+        bytes: parts.iter().map(|part| part.2).sum(),
+        parts,
+    })
 }
 
 fn prepare(out: &Path) -> Result<()> {
@@ -724,6 +784,30 @@ fn llms_kind(cfg: &Config, vault: &Vault, kind: NoteType) -> Option<String> {
 /// problems, the open conjectures with what bears on each, and those that are settled. Every
 /// page it names is linked as Markdown, and each conjecture also by its pack, the file with
 /// what it rests on. The page "What is open" names it as its Markdown.
+/// The symbols that single notes declare, by note, as one Markdown file: what a writer looks
+/// through to see which letter other notes use for a quantity, and what a program reads. The
+/// formulas stay as they are written, so the file grows by a line for a symbol.
+fn symbols_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
+    let notation = &an.notation;
+    let mut notes: Vec<usize> = (0..vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
+    notes.sort_by_key(|&i| vault.notes[i].title.to_lowercase());
+    let mut out = format!(
+        "# Symbols of single notes\n\nThe symbols that single notes of {} declare, by note. Each holds for the note that declares it \
+         and for the notes that build on it. The symbols that mean the same on every page are declared in the notes of the folder \
+         `notation/`, and the page \"Symbol index\" lists them.\n",
+        cfg.title
+    );
+    for i in notes {
+        let note = &vault.notes[i];
+        out.push_str(&format!("\n## {}\n\n", note.title));
+        for &e in &notation.local[i] {
+            let entry = &notation.entries[e];
+            out.push_str(&format!("- ${}$ — {}\n", entry.tex, entry.meaning.trim()));
+        }
+    }
+    out
+}
+
 fn open_md(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     use crate::front::{self, Conjecture};
     let base = &cfg.base_url;
@@ -920,6 +1004,7 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
     out.push_str(&format!(
         "- [open.md]({base}open.md): what is open, as one Markdown file: the open conjectures with their sources, \
          what supports and contradicts each and its pack, the open problems, and what is settled\n\
+         - [symbols.md]({base}symbols.md): the symbols that single notes declare, by note, each with what it stands for\n\
          - [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
          - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\
          - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"

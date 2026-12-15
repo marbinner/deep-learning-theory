@@ -1491,6 +1491,93 @@ fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties
     assert!(site.page("catalogue/activation/index.html").contains("<tr data-slug=\"ramp\""));
     // Programs read the family and the values of an entry.
     let graph = site.page("graph.json");
-    assert!(graph.contains("\"family\": \"trained-model\""));
-    assert!(graph.contains("\"parameters\": 671000000000.0"), "{graph}");
+    assert!(graph.contains("\"family\":\"trained-model\""));
+    assert!(graph.contains("\"parameters\":671000000000.0"), "{graph}");
+}
+
+#[test]
+fn a_page_carries_nothing_that_every_page_would_carry_again() {
+    let site = Site::new("weight");
+    // A statement long enough that its preview would be a page of its own.
+    let long = "The term $a_k$ is small. ".repeat(400);
+    site.write(
+        "results/Long theorem.md",
+        &(RESULT.replace("summary: A result.", "summary: A long result.")
+            + "> [!notation]\n> - $a_k$ — a term.\n> - $k$ — an index.\n\n"
+            + &long
+            + "\n"),
+    );
+    let cfg = Config {
+        nav: vec![NavSection {
+            title: "Questions".to_string(),
+            items: vec![NavItem::Note("Topic".to_string())],
+        }],
+        ..site.config()
+    };
+    site.build_as(&cfg, "out", None);
+    let sidebar = |page: &str| part(page, "<nav class=\"sidebar\"", "</nav>").to_string();
+    // An article shows the hubs with their symbols. A statement and a paper show the names
+    // alone, and no entry has a tooltip.
+    let article = sidebar(&site.page("wiki/article/index.html"));
+    assert!(article.contains("nav-symbol") && article.contains(">Topic</a>"), "{article}");
+    for page in [
+        "wiki/main-theorem/index.html",
+        "wiki/risk/index.html",
+        "wiki/smith2020result/index.html",
+    ] {
+        let sidebar = sidebar(&site.page(page));
+        assert!(
+            sidebar.contains(">Topic</a>") && !sidebar.contains("nav-symbol"),
+            "{page}: {sidebar}"
+        );
+        assert!(!sidebar.contains("title="), "{page}: {sidebar}");
+    }
+    assert!(!article.contains("title="), "{article}");
+    // A link to a note does not repeat the note's summary: the preview shows it. A citation
+    // says which paper it is.
+    let page = site.page("wiki/main-theorem/index.html");
+    assert!(
+        page.contains("<a href=\"../../wiki/key-lemma/\" class=\"wikilink\">key lemma</a>"),
+        "{page}"
+    );
+    assert!(
+        page.contains("<a class=\"wikilink\" href=\"../../wiki/gaussian-inputs/\">Gaussian inputs</a>"),
+        "{page}"
+    );
+    assert!(!page.contains("title=\"Inputs are Gaussian.\""));
+    assert!(
+        page.contains("<a class=\"wikilink cite\" href=\"../../wiki/smith2020result/\" title=\"A result\">"),
+        "{page}"
+    );
+    // The preview of a short statement is the statement, and that of a long one its summary.
+    let short = site.page("cards/n/main-theorem.html");
+    assert!(short.contains("class=\"card-body\"") && short.contains("is small."), "{short}");
+    let card = site.page("cards/n/long-theorem.html");
+    assert!(
+        !card.contains("class=\"card-body\"") && card.contains("<p class=\"card-summary\">A long result.</p>"),
+        "{card}"
+    );
+    assert!(card.len() < 2000, "{}", card.len());
+    // The index of symbols counts the symbols of single notes and leaves each to its note.
+    let symbols = site.page("symbols/index.html");
+    assert!(symbols.contains("2 symbols are declared by a single note, in 1 note."), "{symbols}");
+    assert!(!symbols.contains("a term."), "{symbols}");
+    assert!(site.page("wiki/long-theorem/index.html").contains("a term."));
+    assert!(symbols.contains("href=\"../symbols.md\""));
+    assert!(
+        site.page("symbols.md")
+            .contains("## Long theorem\n\n- $a_k$ — a term.\n- $k$ — an index.\n")
+    );
+    // What programs read has no spaces for a reader.
+    assert!(site.page("graph.json").starts_with("{\""));
+    // The build can say what it wrote and which kind of file takes the room.
+    let weight = dlt_site::site::weigh(&site.dir.join("out")).unwrap();
+    assert_eq!(weight.files, weight.parts.iter().map(|part| part.1).sum::<u64>());
+    assert_eq!(weight.bytes, weight.parts.iter().map(|part| part.2).sum::<u64>());
+    assert!(weight.parts.windows(2).all(|pair| pair[0].2 >= pair[1].2));
+    let of = |kind: &str| weight.parts.iter().find(|part| part.0 == kind).map(|part| part.1).unwrap_or(0);
+    assert!(of("pages of notes") >= 8, "{:?}", weight.parts);
+    assert!(of("previews shown on hover") >= 8, "{:?}", weight.parts);
+    assert_eq!(of("notes as Markdown"), of("notes as Markdown").max(8), "{:?}", weight.parts);
+    assert!(weight.bytes < dlt_site::site::SITE_MOST);
 }

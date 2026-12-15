@@ -90,7 +90,7 @@ impl Ctx<'_> {
 
     pub(crate) fn note_link(&self, i: usize) -> Markup {
         let note = &self.vault.notes[i];
-        html! { a.wikilink href=(self.href(i)) title=(note.summary) { (emblem(note, "link-symbol")) (note.title) } }
+        html! { a.wikilink href=(self.href(i)) { (emblem(note, "link-symbol")) (note.title) } }
     }
 
     /// Link for a wikilink target that may or may not exist.
@@ -258,6 +258,14 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
     let pre = ctx.prefix;
     let home = if pre.is_empty() { "./" } else { pre };
     let cfg = ctx.cfg;
+    // The sidebar is on every page, so what it weighs is multiplied by the number of pages.
+    // Most pages are statements and papers, and a reader comes to one for what it says: there
+    // the sidebar is its names alone. Articles, hubs and the site's own pages show the hubs
+    // with their symbols. No entry carries a tooltip: the preview of a page says more.
+    let plain = page.note.is_some_and(|i| {
+        let kind = ctx.vault.notes[i].kind;
+        kind.is_statement() || kind == NoteType::Paper
+    });
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -298,10 +306,10 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                                         @match item {
                                             NavEntry::Note(i) => {
                                                 @let note = &ctx.vault.notes[*i];
-                                                li { a href=(ctx.href(*i)) title=(note.summary) { (emblem(note, "nav-symbol")) (note.title) } }
+                                                li { a href=(ctx.href(*i)) { @if !plain { (emblem(note, "nav-symbol")) } (note.title) } }
                                             }
                                             NavEntry::Page(page) => {
-                                                li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                                li { a href={ (pre) (page.path) } { (page.title) } }
                                             }
                                         }
                                     }
@@ -314,7 +322,7 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                                 h2 { "The wiki" }
                                 ul {
                                     @for page in &SITE_PAGES {
-                                        li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                        li { a href={ (pre) (page.path) } { (page.title) } }
                                     }
                                 }
                             }
@@ -1991,6 +1999,10 @@ pub fn known(ctx: &Ctx) -> String {
 // the script that shows the card completes them for the page it is shown on.
 
 /// The preview of a note: what it is, its summary, and for a statement the statement itself.
+/// The most that the statement in a preview may weigh as HTML, in bytes. A statement of a few
+/// lines with a few formulas is well under it.
+const CARD_STATEMENT_MOST: usize = 6000;
+
 pub fn note_card(ctx: &Ctx, i: usize) -> String {
     let note = &ctx.vault.notes[i];
     let kind = if note.kind.is_statement() {
@@ -2005,6 +2017,14 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
         _ => note.status.as_deref().and_then(|s| value_label(&STATUS_VALUES, s)),
     };
     let picture = ctx.an.pictures[i].as_ref().and_then(|picture| dlt_figures::find(&picture.figure));
+    // A preview shows a statement in full if it is short enough to take in at a glance. A long
+    // one is shown by its summary: a formula typeset is many times its source, and a preview is
+    // a file of its own for every note.
+    let statement = note
+        .kind
+        .is_statement()
+        .then(|| render_statement(ctx.vault, i, ctx.prefix, &ctx.an.notation))
+        .filter(|statement| statement.len() <= CARD_STATEMENT_MOST);
     html! {
         div.card {
             @if let Some(figure) = picture {
@@ -2020,8 +2040,8 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
                 @if let Some(status) = status { " · " (status) }
             }
             a.card-title href=(ctx.href(i)) { (note.title) }
-            @if note.kind.is_statement() {
-                div.card-body { (PreEscaped(render_statement(ctx.vault, i, ctx.prefix, &ctx.an.notation))) }
+            @if let Some(statement) = &statement {
+                div.card-body { (PreEscaped(statement)) }
             } @else if note.kind == NoteType::Paper {
                 p.card-line {
                     (note.authors.iter().take(4).map(|a| display_author(a)).collect::<Vec<_>>().join(", "))
@@ -2119,11 +2139,12 @@ pub fn symbols(ctx: &Ctx) -> String {
             _ => groups.push((entry.note, &entry.section, vec![e])),
         }
     }
-    // Symbols of single notes, by note.
-    let mut locals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
-    locals.sort_by_key(|&i| ctx.vault.notes[i].title.to_lowercase());
+    // The symbols of single notes are counted here and listed on the pages of their notes: as
+    // one table they were the heaviest page of the site, and nobody reads ten thousand rows.
+    let locals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
+    let local_symbols: usize = locals.iter().map(|&i| notation.local[i].len()).sum();
 
-    let description = "Every symbol the wiki uses, what it stands for, where it is declared and how many pages use it.";
+    let description = "The symbols that mean the same on every page of the wiki, what each stands for and how many pages use it, and the spellings the wiki keeps to.";
     let main = html! {
         article {
             header.page-head {
@@ -2151,23 +2172,13 @@ pub fn symbols(ctx: &Ctx) -> String {
                 }
                 h2 id="single-notes" { "Symbols of single notes" }
                 p {
-                    "Each is declared by the note named above it, and holds for that note and for the notes that build on it."
-                }
-                @if locals.is_empty() {
-                    p { "No note declares a symbol of its own yet." }
-                } @else {
-                    table.symbol-table {
-                        thead { tr { th { "Symbol" } th { "Meaning" } th { "Used on" } } }
-                        tbody {
-                            @for &i in &locals {
-                                tr.group { th colspan="3" {
-                                    (ctx.note_link(i))
-                                    span.kind-tag { " " (ctx.vault.notes[i].statement_label()) }
-                                } }
-                                @for &e in &notation.local[i] { (row(e, &notation.entries[e])) }
-                            }
-                        }
-                    }
+                    (counted(local_symbols, "symbol is", "symbols are")) " declared by a single note, in "
+                    (counted(locals.len(), "note", "notes")) ". "
+                    "Each holds for the note that declares it and for the notes that build on it, "
+                    "and is listed on the page of that note. "
+                    "In any formula of the wiki, a symbol shows what it stands for when the pointer is on it. "
+                    a href={ (ctx.prefix) "symbols.md" } { "All of them as one text file" }
+                    ", to look through for the letter that other notes use for a quantity."
                 }
                 h2 id="spellings" { "Spellings" }
                 p { "Where LaTeX offers several ways to write the same thing, the wiki uses one. The linter rejects the others." }
