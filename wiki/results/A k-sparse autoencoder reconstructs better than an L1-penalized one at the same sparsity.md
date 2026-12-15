@@ -1,6 +1,6 @@
 ---
 type: result
-summary: At a fixed number of active latents, a k-sparse autoencoder reconstructs activations better than an L1-penalized one, and the gap grows with the dictionary size.
+summary: At a fixed number of latents, a k-sparse autoencoder has the better reconstruction-sparsity trade-off than an L1-penalized one, and at a fixed sparsity its scaling law is steeper.
 rigor: empirical
 provenance: published
 source: "[[gao2024scaling]]"
@@ -13,7 +13,7 @@ about: ["[[Sparse autoencoders]]", "[[Evaluating sparse autoencoders]]"]
 review: draft
 ---
 
-At a fixed number of active latents, a k-sparse autoencoder, which keeps the $k$ largest latents, has a better reconstruction-sparsity trade-off than a ReLU autoencoder with an L1 penalty: at 32,768 latents its normalized reconstruction error is lower at the same sparsity, and the gap grows with the dictionary size, so that the scaling law of the error against size is steeper for the k-sparse rule.
+A k-sparse autoencoder, which keeps the $k$ largest latents, has a better reconstruction-sparsity trade-off than a ReLU autoencoder with an L1 penalty: at a fixed number of latents its normalized reconstruction error is lower at the same sparsity, and at a fixed sparsity its scaling law of the error against the dictionary size is steeper than the ReLU one.
 
 ```quote
 It empirically outperforms baseline ReLU autoencoders on the sparsity-reconstruction frontier (Figure 2a), and this gap increases with scale (Figure 2b).

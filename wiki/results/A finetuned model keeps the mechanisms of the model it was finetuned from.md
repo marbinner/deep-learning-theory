@@ -1,6 +1,6 @@
 ---
 type: result
-summary: The source reports, citing recent work, that finetuned models use the same mechanisms as their base model, and that sparse autoencoders trained on a base model transfer to its finetuned versions.
+summary: The source reports, citing recent work, that finetuned models use similar mechanisms as their base model or mask capabilities reversibly, and that SAEs trained on a base model transfer to its finetuned versions.
 rigor: empirical
 provenance: published
 source: "[[Lindsey et al. 2024]]"
@@ -12,7 +12,7 @@ architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-Recent work, which the source cites and does not itself run, suggests that a finetuned model uses the same mechanisms as the base model it was trained from, or masks underlying capabilities in a way that is easily reversible; and sparse autoencoders trained on a base model largely transfer to its finetuned versions, so that finetuning mostly preserves the representational structure. The source gives these results as the reason it would like methods that isolate and interpret a small set of changes (Section 4.1).
+Recent work, which the source cites and does not itself run, suggests that a finetuned model uses a similar mechanism as the base model it was trained from, or masks underlying capabilities in a way that is easily reversible; and sparse autoencoders trained on a base model largely transfer to its finetuned versions, so that finetuning mostly preserves the representational structure. The source gives these results as the reason it would like methods that isolate and interpret a small set of changes (Section 4.1).
 
 ```quote
 Several recent results suggest that finetuned models use similar mechanism as the base model from which they were trained , or mask underlying capabilities in a way that is easily reversible . Relatedly, Kissane et al. investigated whether SAEs trained on a base model transfer to finetuned variants, and found that they largely do, suggesting that finetuning mostly preserves representational structure.
