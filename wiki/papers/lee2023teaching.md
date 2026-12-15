@@ -2,7 +2,7 @@
 type: paper
 title: "Teaching Arithmetic to Small Transformers"
 authors: [Nayoung Lee, Kartik Sreenivasan, Jason D. Lee, Kangwook Lee, Dimitris Papailiopoulos]
-year: 2024
+year: 2023
 venue: "International Conference on Learning Representations (ICLR) 2024"
 arxiv: "2307.03381"
 summary: Shows that reversing the output digits and writing intermediate steps in the training data make small transformers learn decimal addition with far fewer examples, and that balancing the carry-ons in the training data raises accuracy.
