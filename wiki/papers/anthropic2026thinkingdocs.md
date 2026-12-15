@@ -15,8 +15,9 @@ This is a documentation page of Anthropic's platform docs, not a paper. It is se
 ## What it shows
 
 - Describes adaptive thinking: when thinking is active the model works through the problem in its own words before answering, and whether it thinks on a given request, and how deeply, depends on the thinking configuration and the complexity of the request (opening and "How thinking works").
-- Lists per model what each `thinking` value does: Claude Haiku 5.5 takes adaptive thinking with no field, rejects `budget_tokens` and `between_tools`, and accepts `thinking: {type: "disabled"}` at effort `high` or below, with a 400 error at `xhigh` or `max` ("Configuring thinking" and "Turning thinking off").
-- Says that on Claude 5 and later models and Claude Mythos Preview, thinking is already on and needs no configuration, and that `display` defaults to `"omitted"`, so the thinking text is hidden until one opts in ("Configuring thinking").
+- Lists per model what each `thinking` value does: Claude Mythos Preview takes adaptive thinking with no field and with `"adaptive"`, accepts `"enabled"` with `budget_tokens` as extended thinking, and returns a 400 error for `"between_tools"` and for `"disabled"`; Claude Haiku 5.5 takes adaptive thinking with no field, rejects `budget_tokens` and `between_tools`, and accepts `thinking: {type: "disabled"}` at effort `high` or below, with a 400 error at `xhigh` or `max` ("Configuring thinking").
+- Says that Claude Mythos Preview, with the Claude 5 and later models, rejects `thinking: {type: "disabled"}`: thinking can't be turned off on it ("Turning thinking off").
+- Says that on Claude 5 and later models and Claude Mythos Preview ([[Claude Mythos Preview]]), thinking is already on and needs no configuration, and that `display` defaults to `"omitted"`, so the thinking text is hidden until one opts in ("Configuring thinking").
 - Describes the `effort` parameter, which controls how much work the model puts into the whole response, which in adaptive mode includes how often and how deeply it thinks ("Thinking and effort").
 
 ## Limits
