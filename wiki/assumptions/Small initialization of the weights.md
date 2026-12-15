@@ -1,14 +1,13 @@
 ---
 type: assumption
-summary: The weights of the network start with a small variance, so that the conservation law of the weight products gives approximately balanced layers.
+summary: The weights of the network are initialized at random with a small variance.
 axis: initialization
 source: "[[shan2021theory]]"
 locator: "Section 5.1"
-review: source-checked
-checked-by: "Qwen/Qwen4-35B-A3B"
+review: draft
 ---
 
-The weights of the network are initialized at random with a variance that is small. Under this condition the conservation law of the weight products gives approximately balanced layers, and each weight matrix is approximately rank one.
+The weights of the network are initialized at random with a variance that is small.
 
 ```quote
 We consider deep linear networks of arbitrary depth with $L$ hidden layers and a scalar output, given by $f(\bm{x})=\bm{w}^{L+1\top}\bm{W}^{L}...\bm{W}^{1}\bm{x}$. We assume a small initialization and gradient flow training dynamics.
