@@ -52,7 +52,7 @@ In the lazy regime the explanation is the eigenvalue order of the neural tangent
 
 ![[A Fourier feature mapping makes the composed neural tangent kernel stationary]]
 
-A second explanation is internal to the network rather than to a fixed kernel. The Fourier transform of a ReLU network decays as a power of the frequency, and the numerator of that transform is bounded by the number of linear regions times the Lipschitz constant. The authors argue that the weights grow during training, so higher frequencies become representable later ([[rahaman2019spectral]]).
+A second explanation is internal to the network rather than to a fixed kernel. The Fourier transform of a ReLU network decays as a power of the frequency, and the numerator of that transform is bounded by the number of linear regions times the Lipschitz constant. The authors argue that the bound on the Lipschitz constant of the network grows with the parameter norm, which gradient descent increases only gradually during training, so higher frequencies become expressible late in training; the argument assumes that the Lipschitz constant of the target is larger than that of the network at initialization ([[rahaman2019spectral]]).
 
 ![[The Fourier spectrum of a ReLU network decays as a power of the frequency]]
 
@@ -84,4 +84,4 @@ On non-uniform input distributions the theory no longer gives the eigenfunctions
 
 The kernel theorems above stop at the lazy regime ([[cao2021understanding]]; [[basri2019convergence]]); the tanh theorem is at a small initialization ([[xu2020frequency]]), and the ReLU spectrum bound holds for general networks ([[rahaman2019spectral]]). [[cao2021understanding]] state that a characterization beyond the neural tangent kernel regime is future work, and [[basri2019convergence]] leave open how far their linear predictions reach in large-scale systems. The experiments on deep networks show the order and the predicted power laws, but the theories that explain them are proved under the restrictions just listed, not for the experiments themselves.
 
-The manifold experiment shows that the geometry of the data changes the order, but its explanation is an approximation rather than a theorem ([[rahaman2019spectral]]). For coordinate MLPs the practical consequence is that an input mapping changes the kernel spectrum, and the scale of the mapping trades convergence against overfitting ([[tancik2020fourier]]).
+The manifold experiment shows that the shape of the data changes which frequencies a network can express for a given signal, and its account of that is a stationary-phase approximation rather than a theorem ([[rahaman2019spectral]]). For coordinate MLPs the practical consequence is that an input mapping changes the kernel spectrum, and the scale of the mapping trades convergence against overfitting ([[tancik2020fourier]]).
