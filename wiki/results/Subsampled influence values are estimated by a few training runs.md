@@ -38,5 +38,5 @@ where the expectation is with respect to the randomness of ${\mathcal{A}}$ and t
 ## Remarks
 
 - The source calls the estimator its primary technical contribution: estimating the memorization and influence values of all $n$ examples within standard deviation $\sigma$ from the full-sample influence requires training on the order of $n/\sigma^2$ models, while the subsampled values are estimated with $O(1/\sigma^2)$ runs (the source states this just before the lemma).
-- The bound has three terms: two variance terms that shrink as $1/t$ and one exponential term that is negligible once $pt$ is large. The estimator runs the algorithm on $t$ random subsets of size $m$ and averages, with the sampling probabilities chosen so that every example appears in about $pm$ of the subsets.
+- The bound has three terms: two variance terms that shrink as $1/t$ and one exponential term that is negligible once $pt$ is large. The estimator runs the algorithm on $t$ random subsets of size $m$ and averages the accuracies on the subsets that contain the example with those that do not. The symbol $p$ is a quantity of the bound, $p=\min(m/n,1-m/n)$; the subsets are drawn uniformly, so an example appears in about $tm/n$ of them.
 - The lemma is stated for the subsampled influence value; the memorization value of an example is its influence on itself, so the same bound estimates it.
