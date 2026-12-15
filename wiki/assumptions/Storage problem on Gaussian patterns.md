@@ -5,7 +5,8 @@ axis: [data, target]
 source: "[[malatesta2023high]]"
 locator: "Section 1"
 implies: ["[[Gaussian inputs with an isotropic covariance]]", "[[Binary labels in plus or minus one]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **storage problem on Gaussian patterns** is a training set of $n$ inputs $x_i \in \mathbb{R}^{d}$ drawn independently from $\mathcal{N}(0, I_d)$ and $n$ labels $y_i \in \{-1, 1\}$ drawn independently with $\mathbb{P}(y_i = 1) = \mathbb{P}(y_i = -1) = \frac{1}{2}$, independently of the inputs. Because the labels are independent of the inputs, no function of the input can predict them better than chance; the task is to find weights that reproduce the labels on the training set, not to generalize.

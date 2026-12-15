@@ -4,7 +4,8 @@ summary: "The sample size and the input dimension go to infinity together with t
 axis: regime
 source: "[[malatesta2023high]]"
 locator: "Section 1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The sample size and the input dimension grow together, $n, d \to \infty$ with the load

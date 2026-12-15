@@ -6,7 +6,8 @@ models: ["[[Perceptron]]"]
 summary: "A perceptron whose weight vector is constrained to the sphere of radius the square root of the input dimension."
 source: "[[malatesta2023high]]"
 locator: "Section 1"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **spherical perceptron** is a [[Perceptron (definition)|perceptron]] whose weight vector $w \in \mathbb{R}^{d}$ is constrained to the sphere of radius $\sqrt{d}$,

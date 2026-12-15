@@ -11,7 +11,8 @@ uses: ["[[Replica method (definition)]]", "[[Replica overlap]]", "[[Replica-symm
 quantity: ["[[Critical storage capacity]]"]
 models: ["[[Perceptron]]"]
 about: ["[[Replica method]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Work under the [[Storage problem on Gaussian patterns|storage problem on Gaussian patterns]], for the [[Spherical perceptron|spherical perceptron]] with weights on the sphere of radius $\sqrt{d}$ and the margin $\kappa \ge 0$ required of every training pattern, in the limit in which $d \to \infty$ with $n/d \to \omega$ fixed ([[Proportional growth of the sample and the input dimension]]). The [[Replica method|replica method]], evaluated with the [[Replica-symmetric ansatz|replica-symmetric ansatz]], gives the [[Critical storage capacity|critical storage capacity]]
