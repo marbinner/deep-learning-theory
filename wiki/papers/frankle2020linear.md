@@ -12,11 +12,11 @@ review: draft
 ## What it shows
 
 - Introduces instability analysis: train two copies of a network from the same weights with different SGD noise and measure the error barrier along the linear path between the resulting networks.
-- Finds that standard vision networks on MNIST, CIFAR-10 and ImageNet become stable to SGD noise early in training, after which the outcome is determined to a linearly connected minimum.
+- Finds that the standard vision networks of its experiments, on MNIST, CIFAR-10 and ImageNet, become stable to SGD noise early in training, after which the outcome of optimization is determined to a linearly connected minimum; only LeNet is stable at initialization.
 - Finds that extremely sparse subnetworks found by iterative magnitude pruning reach full accuracy only when they are stable to SGD noise.
 - Generalizes iterative magnitude pruning to rewind the remaining weights to an early training step rather than to initialization, and finds matching subnetworks for ResNet-50 and Inception-v3 on ImageNet when rewinding to early training.
 - Reports that at initialization, standard ResNet-20, VGG-16, ResNet-50 and Inception-v3 do not yield matching subnetworks at nontrivial sparsity.
 
 ## Limits
 
-The study is empirical and covers image classification. The rewound subnetworks are no longer randomly initialized, so the authors call them matching rather than winning tickets. The paper does not show that a sparse subnetwork found at initialization trains in isolation in the larger settings.
+The study is empirical and covers image classification. The rewound subnetworks are no longer randomly initialized, so the authors call them matching rather than winning tickets.
