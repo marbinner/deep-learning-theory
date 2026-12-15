@@ -26,12 +26,13 @@ Write $\hat u_\parallel$ for the constant vector with all entries equal to the m
 | Cancel to first order | $16\hat u$ |
 | Cancel exactly when possible | $b_j=-\hat u_j/\hat D_{jj}$ |
 
-Here $\hat D$ is diagonal, with $\hat D_{jj}=(2n)^{-1}\sum_i y_i\,\mathbf 1\{z_j(x_i)>0\}$. The last choice is used only if all denominators are nonzero and all eight vertices keep their strict activation signs in every unit. Otherwise record the construction as unavailable.
+Write $\mathbf 1$ for the indicator of a condition. Here $\hat D$ is diagonal, with $\hat D_{jj}=(2n)^{-1}\sum_i y_i\,\mathbf 1\{z_j(x_i)>0\}$. The last choice is used only if all denominators are nonzero and all eight vertices keep their strict activation signs in every unit. Otherwise record the construction as unavailable.
 
 > [!notation]
-> - $\hat u$, $\hat u_\parallel$, $\hat u_\perp$ — reference negative readout gradient, its constant component and its component with zero sum.
-> - $\hat D$ — diagonal of scaled sample correlations between labels and activation indicators.
-> - $\mathbf 1$ — indicator, equal to one when the condition holds and zero otherwise.
+> - $z_j(x)$ — scaled input to unit $j$ before adding its bias.
+> - $\hat u$, $\hat u_\perp$ — initial negative gradient in the readout and its part perpendicular to the all-ones vector.
+> - $\hat u_\parallel$ — constant component of the initial negative readout gradient.
+> - $\hat D$ — diagonal of scaled sample correlations between labels and activation derivatives.
 
 ## Remarks
 

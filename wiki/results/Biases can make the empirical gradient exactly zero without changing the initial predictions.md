@@ -23,7 +23,9 @@ $$b_j=-\hat u_j/\hat D_{jj}$$
 works at any sample size if each denominator is nonzero and the signs of all preactivations on the support stay strictly unchanged.
 
 > [!notation]
-> - $\hat u$, $\hat D$ — reference negative readout gradient and diagonal of scaled empirical correlations with activation derivatives.
+> - $z_j(x)$ — scaled input to unit $j$ before adding its bias.
+> - $\hat u$, $\hat u_\perp$ — initial negative gradient in the readout and its part perpendicular to the all-ones vector.
+> - $\hat D$ — diagonal of scaled sample correlations between labels and activation derivatives.
 
 ## Proof
 
