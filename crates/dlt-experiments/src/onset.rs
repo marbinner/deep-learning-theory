@@ -5,6 +5,7 @@ use crate::{Expected, Experiment, Finding};
 use dlt_figures::rng::Rng;
 
 pub mod bias;
+pub mod cubic;
 pub mod data;
 pub mod quadratic;
 

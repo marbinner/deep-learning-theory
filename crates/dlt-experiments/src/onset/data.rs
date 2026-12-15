@@ -5,7 +5,7 @@ use super::{
     *,
 };
 
-fn expansion(model: &Model, sample: &Sample) -> Expansion {
+pub(super) fn blocks(model: &Model, sample: &Sample) -> (Expansion, [[f64; 4]; 4]) {
     let mut gram = vec![0.; 16];
     let mut mixed = [[0.; 4]; 4];
     for i in 0..8 {
@@ -24,12 +24,19 @@ fn expansion(model: &Model, sample: &Sample) -> Expansion {
             }
         }
     }
-    Expansion {
-        force: force(model, sample).map(|v| v.a).to_vec(),
-        gram,
-        strength: mixed.map(norm2).to_vec(),
-        offset: mixed.iter().zip(model).map(|(c, u)| c[0] * u.b).collect(),
-    }
+    (
+        Expansion {
+            force: force(model, sample).map(|v| v.a).to_vec(),
+            gram,
+            strength: mixed.map(norm2).to_vec(),
+            offset: mixed.iter().zip(model).map(|(c, u)| c[0] * u.b).collect(),
+        },
+        mixed,
+    )
+}
+
+fn expansion(model: &Model, sample: &Sample) -> Expansion {
+    blocks(model, sample).0
 }
 
 #[derive(Debug, Clone, Copy)]
