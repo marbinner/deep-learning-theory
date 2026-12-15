@@ -73,3 +73,14 @@ With initial negative training gradient v and training Hessian H, start z at zer
 At both 1/(8√n) and 1/(8n) in half mean squared error, compare each forecast with the first crossing by the true population risk during ordinary full-batch training. No fitting. Use mean absolute timing error, exact counts, counts within one and separate censoring counts for each method and the actual trajectory. Use 241 for all censored times, including ties. Also report correct exact times excluding double censoring from the numerator.
 
 The primary comparison at 2^22 is whether the anchored predictor has mean absolute error below one update in **each** intervention at 1/(8√n). At 1/(8n) predict lower pooled error for the anchored forecast than for either alternative on the three changed starts. The latter is a test of the role of the offset when the desired drop is comparable to the squared size of the initialization change. Treat results for smaller n separately. Use the first 64 seeds at 2^14 and 2^18 in the wiki reproduction.
+
+### Reproducing Test 3
+
+```sh
+cargo run --release --locked -- reproduce parity-forecast-from-training
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin data > data.csv
+```
+
+For each `n`, `intervention` and `scale`, average the absolute differences between `time` and each of the last three columns. The scale `root` denotes 1/(8√n) and `inverse` denotes 1/(8n). To pool changed starts leave out `zero` and weight each row equally. Count exact uncensored predictions as ties below 241. Count each field equal to 241 as a miss for its own method. Training and forecasting use the same prefixes. A row is paired with the other interventions on its seed and size.
+
+The forecast iteration uses the exact reduction of the affine map in the wiki method. The numerical test `cargo test -p dlt-experiments onset::data` also computes directional derivatives in the full parameter space and checks the three crossing times.
