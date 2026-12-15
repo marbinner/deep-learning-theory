@@ -1,18 +1,6 @@
 ---
-type: concept
+type: meta
 summary: The wiki's index of the design choices of deep learning, where each entry is a definition from its source with the properties its family fixes, so that two choices can be compared part by part.
-home:
-  - "[[Datasets and benchmarks]]"
-  - "[[Language models]]"
-  - "[[Network components]]"
-  - "[[Reinforcement learning]]"
-  - "[[Training methods]]"
-prerequisites: []
-frameworks: []
-models: []
-explains: []
-status: established
-review: draft
 ---
 
 > [!claim]
