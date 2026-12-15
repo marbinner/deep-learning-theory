@@ -12,9 +12,9 @@ review: draft
 
 ## The question
 
-No paper states this question as a single conjecture, so the page states no conjecture of its own: what is missing is a statement of *which* quantity the training rule of a non-homogeneous architecture selects, precise enough that two architectures could be told apart by it. The pieces exist one by one — for homogeneous networks the selected point is the maximum-margin one of the [[maximum-margin problem for homogeneous networks]], and for networks with normalization layers the limit is the minimum-norm interpolant of the equivalent homogeneous problem — but no source assembles them into a statement that covers the architectures used in practice, and the wiki does not either.
+No paper states this question as a single conjecture, so the page states no conjecture of its own: what is missing is a statement of *which* quantity the training rule of a non-homogeneous architecture selects, precise enough that two architectures could be told apart by it. The pieces exist one by one — for homogeneous networks the selected point is the maximum-margin one of the [[maximum-margin problem for homogeneous networks]], and for networks with normalization layers the limit is the minimizer of the spherical sharpness, which in linear regression with batch normalization solves the minimum-norm interpolation problem — but no source states a single statement that covers the architectures used in practice, and the wiki does not either.
 
-What is agreed is the shape of the answer. A network that is homogeneous in its parameters has a scale invariance, and gradient descent on separable data with no explicit regularization uses that scale to grow the parameters without changing the function, so what converges is a direction, and the direction is one that satisfies the Karush–Kuhn–Tucker conditions of a margin problem, not necessarily its maximizer. Every architecture on this page breaks that shape somewhere: normalization layers make the loss scale-invariant, so the norm of the weights carries no information and the margin problem has to be stated on the sphere; residual connections leave an error term of the output that grows more slowly than the output itself; attention has its own parameterization, so the same layer has two different biases depending on how it is written. The question is what replaces the maximum-margin problem in each case, and whether one statement covers all three.
+What is agreed is the shape of the answer. A network that is homogeneous in its parameters has a scale invariance, and gradient descent on separable data with no explicit regularization uses that scale to grow the parameters without changing the function, so what converges is a direction, and the direction is one that satisfies the Karush–Kuhn–Tucker conditions of a margin problem, not necessarily its maximizer. The writer's reading of the three architectures on this page: each breaks that shape somewhere. Normalization layers make the loss scale-invariant, so the norm of the weights carries no information and the margin problem has to be restated on the sphere; residual connections leave an error term in the output that grows more slowly than the output itself (the near-homogeneity of [[cai2025implicit]]); attention has its own parameterization, so the same layer has two different biases depending on how it is written (its conclusion: "gradient descent exhibits different implicit regularization behavior under different parametrizations of the attention weights"). The question the page asks is what replaces the maximum-margin problem in each case, and whether one statement covers all three.
 
 ## What is known
 
@@ -26,11 +26,11 @@ and the same holds for homogeneous networks, where the limit point satisfies the
 
 ![[Gradient flow on homogeneous networks converges to a KKT point of the maximum-margin problem]]
 
-Skip connections. A network with residual connections is not homogeneous: its output has a dominant homogeneous part plus an error term that grows more slowly than the output. For this class the margin analysis extends. Under the [[Near-homogeneous network]] and [[Strong separability condition]] conditions, gradient flow on the exponential loss has a modified margin that increases, iterates that converge in direction, and a limit that satisfies the Karush–Kuhn–Tucker conditions of the margin maximization problem of the homogenized network:
+Skip connections. A network with residual connections is not homogeneous: its output has a dominant homogeneous part plus an error term that grows more slowly than the output. For this class the margin analysis extends. Under the [[Near-homogeneous network]] and [[Strong separability condition]] conditions, gradient flow on the exponential loss has a modified margin that increases and iterates that converge in direction; the KKT part of the claim needs the added [[Weak-homogeneous gradient]] condition, and then the limit satisfies the Karush–Kuhn–Tucker conditions of the margin maximization problem of the homogenized network:
 
 ![[Gradient flow on a near-homogeneous network converges to a KKT point of a margin maximization problem]]
 
-The paper's worked example is a two-layer network with residual connections and leaky-ReLU activations, for which gradient flow from zero initialization reaches the strong separability condition; the class covers the residual connections and the non-homogeneous activations the paper names, while the softmax attention architecture is outside it.
+The paper's worked example is a two-layer network with residual connections and leaky-ReLU activations, for which gradient flow from zero initialization reaches the strong separability condition; the class covers the residual connections and the non-homogeneous activations the paper names.
 
 Normalization layers. A normalization layer makes the loss scale-invariant, so the parameter norm no longer measures anything and the margin problem has to be restated. For gradient descent with weight decay on a scale-invariant loss, the iterates enter the edge of stability and then follow a sharpness-reduction flow on the manifold of minimizers that lowers the spherical sharpness; in linear regression with batch normalization the flow converges to the minimizer of the spherical sharpness, and its coefficients solve the minimum-norm interpolation problem, although the mechanism is the sharpness reduction and not the weight decay:
 
@@ -50,11 +50,19 @@ which direction gradient descent reaches from a given initialization is open in 
 
 ![[Large dimension makes gradient descent on attention globally optimal]]
 
-What the trained transformer computes as a whole is not characterized by any of these. The closest results are empirical: the sharpness of a two-layer transformer on WikiText-2 rises to $2/\eta$ and hovers at it, as for every other architecture measured, although the early training does not track the gradient flow trajectory;
+For gradient flow on the exponential loss with key and query trained separately, the conclusion is proved under conditions that are not those of the conjecture. With diagonal weights, under equal non-optimal scores, a small initial loss, an initialization fixed by two equations rather than drawn at random, and the assumption that the margin-normalized limit exists:
+
+![[Gradient flow on a one-layer attention model with diagonal weights reaches a global solution of the diagonal attention SVM]]
+
+and with general weights, under the same conditions plus exactly orthogonal optimal tokens and queries and an initialization aligned with the data, which the flow preserves:
+
+![[Gradient flow on a one-layer attention model with aligned key and query weights reaches a global solution of the attention SVM]]
+
+What the trained transformer computes as a whole is not characterized by any of these. The closest results are empirical: the Hessian sharpness of a two-layer transformer on WikiText-2 rises to $2/\eta$ and hovers at it, as for every other architecture measured, although the early training does not track the gradient flow trajectory;
 
 ![[Full-batch gradient descent reaches the edge of stability]]
 
-and the parameter norm of transformer language models grows like the square root of the step count, with the network approaching a saturated network with step-function activations as the norm diverges — a reduced capacity [[merrill2021effects]] reads off from automata constructions, under assumptions it states. The saturation statement is a limit under those assumptions, not a finite-time guarantee for a trained model.
+and the parameter norm of transformer language models grows like the square root of the step count, as [[merrill2021effects]] measures; with the norm diverging the network approaches a saturated network with step-function activations, whose reduced capacity the same paper reads off from automata constructions, under assumptions it states. The saturation statement is a limit under those assumptions, not a finite-time guarantee for a trained model.
 
 ## What a solution would have to show
 
@@ -63,7 +71,7 @@ A solution would state, for a named architecture with normalization layers, resi
 - For a network with residual connections, a margin problem stated on the network as trained, not on its homogenization: the KKT limit of the near-homogeneous analysis is that of the homogenized network, and no source relates the two.
 - For a network with normalization layers, a statement that does not need weight decay: the sharpness-reduction result requires it, and its ablations show the effect disappears without it, while the margin results require no explicit regularization at all.
 - For attention, a statement about the full model: the margin results cover a one-layer attention with a fixed linear head, and the conjecture about which direction gradient descent reaches is open even there.
-- One statement that covers all three, naming the part of the setup each architecture breaks: the scale invariance of normalization, the slow-growing homogeneous part of the residual network, the parameterization of the attention layer.
+- One statement that covers all three, naming the part of the setup each architecture breaks: the scale invariance of normalization, the slow-growing homogeneous part of the residual network, the parameterization of the attention layer. (The writer's framing: no source states this question, as the page says above.)
 
 The experiments that would test a candidate statement are the ones the sources already run: track the proposed quantity along training and check that it is monotone or extremal at the limit, as the margin, the spherical sharpness and the softmax saturation rate are in their sources.
 
