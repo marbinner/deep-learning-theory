@@ -5,6 +5,7 @@ home:
   - "[[Frameworks]]"
   - "[[Training dynamics]]"
 prerequisites: ["[[Stochastic gradient descent]]", "[[Gradient descent]]"]
+aliases: [Stochastic differential equations for SGD]
 review: draft
 ---
 
@@ -47,7 +48,11 @@ The theorem makes the comparison precise: the equation of order one or two is a 
 
 ![[The stochastic modified equation is a weak approximation of SGD]]
 
-The result is asymptotic in the learning rate and non-asymptotic in the number of steps: the error is bounded uniformly over all steps up to a fixed terminal time, with a constant that may depend on that time. It does not require convexity of the objective. The source notes that gradient flow is also a first-order weak approximation, and that the first-order equation differs from it in the constant of the error rather than in the order, because its noise term is the actual gradient noise covariance ([[li2017stochastic]], Remark 4). The theorem's regularity conditions are the price: the objective and its per-example terms need Lipschitz gradients and derivatives up to order seven of polynomial growth, and their gradients may grow at most linearly (Theorem 1).
+The result is asymptotic in the learning rate and non-asymptotic in the number of steps: the error is bounded uniformly over all steps up to a fixed terminal time, with a constant that may depend on that time. It does not require convexity of the objective. The source notes that gradient flow is also a first-order weak approximation, and that the first-order equation differs from it in the constant of the error rather than in the order, because its noise term is the actual gradient noise covariance ([[li2017stochastic]], Remark 4).
+
+![[The gradient flow is also a first-order weak approximation of SGD]]
+
+The theorem's regularity conditions are the price: the objective and its per-example terms need Lipschitz gradients and derivatives up to order seven of polynomial growth, and their gradients may grow at most linearly (Theorem 1).
 
 ## A worked example
 
@@ -59,7 +64,7 @@ The mean falls to the minimum at rate $2(1+\eta)$ and the variance rises from ze
 
 ![[Descent-fluctuation transition]]
 
-The transition time is where the standard deviation of the solution equals the distance of its mean from the minimum. The source compares the predicted mean and variance with 5000 runs of SGD at a learning rate of $5\times10^{-3}$, and its Figure 1 marks the predicted step $k^\star=t_{\mathrm{c}}/\eta$ on fifty sample paths, where the paths turn from descent to fluctuations ([[li2017stochastic]], Section 3.1 and Figure 1).
+The transition time is where the standard deviation of the solution equals the distance of its mean from the minimum. The source compares the predicted mean and variance with 5000 runs of SGD at a learning rate of $5\times10^{-3}$, and its Figure 1 marks the predicted step $k^\star=t_{\mathrm{c}}/\eta$ on fifty sample paths, where the paths turn from descent to fluctuations ([[li2017stochastic]], Section 3.1 and Figure 1). It also compares the moments of the SGD iterates with those of the equation and of its asymptotic expansion on a two-dimensional objective with a complex landscape at a learning rate of $10^{-4}$, averaged over $10^3$ runs (Section 3, Figure 2), and observes that the weak error of the order-one and order-two equations decreases like a power of the learning rate over $10^{12}$ sample paths (Figure 7).
 
 The same linearization in several dimensions gives the stationary covariance of constant SGD near a minimum ([[Constant-step-size SGD has a Gaussian stationary distribution]]). The equation is linear, so its stationary distribution is Gaussian and its covariance solves a Lyapunov equation driven by the gradient noise covariance; the result writes the covariance of one example's noise as $Q$, the $C$ of [[Gradient noise covariance]].
 
@@ -92,21 +97,23 @@ Momentum adds a velocity to the iteration. The source's continuous-time version 
 ## Relation to other ideas
 
 - [[Dynamical mean-field theory]] and the [[Mean-field limit]] are limits in which a size of the model or of the data grows, not in which the learning rate falls. The SDE approximation is a small-learning-rate limit at a fixed width and sample. The two descriptions are not the same statement, and each holds under its own conditions.
-- [[Backward error analysis of gradient descent]] is the deterministic version of the modified equation: it adds a term of order $\eta$ to the drift of gradient flow. The SDE approximation adds the gradient noise to that picture.
-- [[Implicit regularization of SGD]] is where the stationary covariance is used to compare minima of different widths; the isotropic version of the covariance is the computation there.
+- [[Backward error analysis of gradient descent]] is the deterministic version of the modified equation: it adds a term of order $\eta$ to the drift of gradient flow. The SDE approximation adds the gradient noise to that picture. The source calls its own equations a stochastic parallel of the method of modified equations of numerical analysis; that the second-order equation carries the same order-$\eta$ drift correction as the deterministic one is this wiki's reading, which neither source makes.
+- [[Implicit regularization of SGD]] is where the stationary covariance is used to compare minima of different widths; the isotropic version of the covariance is the computation there, which [[jastrzebski2018three]] derives and [[mandt2017stochastic]] states under its Assumption 5.
+- [[SGD noise]] is the object the equation's noise term models: the scale and covariance of the minibatch gradient noise.
+- [[SGD as a Bayesian sampler]] is the hypothesis that the stationary distribution of SGD is a posterior; the KL-optimal learning rate above is the one that, within the quadratic approximation, brings the stationary distribution closest to the posterior.
 - [[Heavy-tailed gradient noise]] records the measurements that the Gaussian noise assumption does not fit; the equation's noise is Gaussian by construction.
-- [[Edge of stability]] is the regime of learning rates above the stability threshold, which the small-learning-rate condition excludes.
+- [[Edge of stability]] is the regime of learning rates above the stability threshold, which the small-learning-rate condition excludes. Neither source mentions the edge of stability; the link is this wiki's own.
 - [[Noise scale of the SGD trajectory]] is the quantity $\eta(n/B-1)$, of which the ratio $\eta/B$ in the fluctuation results is the leading term when the batch is much smaller than the sample.
 
 ## Where it stops working
 
 **The result is local in time.** The theorem bounds the error over a fixed interval, with a constant that depends on the terminal time. The source says explicitly that it does not prove the approximation for a fixed learning rate and an arbitrary time, and that systems can be constructed in which both the equation and its asymptotic expansion fail at a large enough time ([[li2017stochastic]], Remark 3). The approximation is not a convergence result and says nothing about the endpoint of a long run.
 
-**The learning rate must be small.** The error is a power of the learning rate, and the small-learning-rate condition is what makes the correction meaningful. At a learning rate near or above the stability threshold the small-learning-rate condition is not met, and the theorem does not apply; that regime is the subject of [[Edge of stability]].
+**The learning rate must be small.** The theorem requires $0<\eta<1$ ([[li2017stochastic]], Theorem 1), and the error is a power of the learning rate, and the small-learning-rate condition is what makes the correction meaningful. At a learning rate near or above the stability threshold the small-learning-rate condition is not met, and the theorem does not apply; that regime is the subject of [[Edge of stability]].
 
 **The objective must be regular.** The theorem assumes Lipschitz gradients, derivatives up to order seven of polynomial growth and gradients growing at most linearly ([[li2017stochastic]], Theorem 1). The source says the linear-growth condition may exclude objectives that grow faster than quadratic, and that it can be relaxed if an invariant distribution concentrates on a compact set (Remark 5). Its numerical example violates the growth condition and still shows the predicted order of convergence, which is an observation from one experiment, not a proof (Figure 7b).
 
-**The noise is assumed Gaussian.** The Gaussian form is the central limit theorem applied to the sum of the minibatch's independent contributions; the source states it as an assumption ([[mandt2017stochastic]], Assumption 1). Measurements of the gradient noise of trained networks find tails far heavier than a Gaussian's, as the wiki records on [[Heavy-tailed gradient noise]]. The equation has Gaussian noise by construction, so it does not model that regime.
+**The noise is assumed Gaussian.** The Gaussian form is the central limit theorem applied to the sum of the minibatch's independent contributions; the source states it as an assumption ([[mandt2017stochastic]], Assumption 1). Measurements of the gradient noise of trained networks find tails far heavier than a Gaussian's, as the wiki records on [[Heavy-tailed gradient noise]]. The equation has Gaussian noise by construction, so it does not model that regime. The two sources take different positions on the noise of the iteration: the approximation theorem of [[li2017stochastic]] states no distributional assumption on the gradient noise, its conditions being on the objective and its per-example losses and the noise entering the equation only through its covariance, while [[mandt2017stochastic]] assumes the Gaussian form (Assumption 1) and its stationary results rely on it. The comparison is this wiki's; neither source discusses the other, and neither says what happens to the approximation under heavy tails.
 
 **The near-minimum results describe a neighbourhood.** The constant covariance and the quadratic loss are approximations around a minimum. The source says the assumptions are often violated in the early search phase, where the iterates are far from a minimum, and that it has nothing general to say there ([[mandt2017stochastic]], Section 3.2). The picture of a whole run as a search, a directed descent and a stationary phase is the source's qualitative discussion of its assumptions, not a result that covers the search.
 

@@ -34,7 +34,6 @@ Knowing that training converges says little about which of the many solutions it
 - [[Catapult mechanism]] — a learning rate above the stability threshold at initialization makes the loss spike and the curvature drop.
 - [[Self-stabilization]] — the mechanism by which gradient descent at the edge of stability limits its own sharpness.
 - [[Implicit gradient regularization]] — finite step sizes make gradient descent follow a modified loss that penalizes large gradients.
-- [[Catapult phase]] — large learning rates that first increase the loss and then settle in a flatter region.
 - [[Central flow]] — a differential equation for the time-averaged path of gradient descent at the edge of stability.
 - [[Effective learning rate of scale-invariant networks]] — with normalization the norm of the weights sets the step that is actually taken, and weight decay and the learning rate settle into an equilibrium.
 
@@ -47,7 +46,6 @@ Knowing that training converges says little about which of the many solutions it
 - [[Batch size and learning rate scaling]] — the ratio of learning rate to batch size as the quantity that sets the noise scale.
 - [[Weight averaging]] — averaging iterates along the trajectory, and why it finds wider solutions.
 - [[Label noise and implicit regularization]] — training with noisy labels as a source of gradient noise that drives the weights towards flatter minima.
-- [[Stochastic differential equations for SGD]] — approximating SGD by a diffusion and what that approximation captures.
 - [[Stochastic collapse]] — gradient noise attracts training to invariant sets of parameter space that correspond to simpler subnetworks.
 - [[Escape from minima under SGD]] — how long stochastic gradient descent stays in a basin, by the basin's width, the noise and the learning rate.
 
