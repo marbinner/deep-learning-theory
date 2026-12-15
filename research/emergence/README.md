@@ -109,3 +109,15 @@ Test 4's sign comparison counts zero forces as failures. At the reference the su
 After seeing Test 4, the cubic timing forecast has a problem away from the origin. Along a fixed growing direction with a negative cubic term it turns down and can miss the level entirely. Test this change on fresh seeds 231001 through 231512 with all other settings as in Test 4. Let q be the **unanchored** quadratic drop and h the extra cubic term of score 3. When q is positive replace q + h by √(q² + h²) + h, keeping the same offset term outside the square root. For nonpositive q keep the anchored quadratic forecast. This is a new comparison, separate from all the original scores and with no fitted constants.
 
 Primary test under suppression at both 2^18 and 2^22. Require zero misses of this fourth forecast and mean absolute timing error at most three quarters of the anchored quadratic error at **each** size. Report misses and mean absolute errors for all sizes and interventions, using the same cap and seeds within each comparison. The wiki reproduction uses the first 64 fresh seeds at 2^18. Treat smaller sizes and other initializations as secondary.
+
+### Reproducing Tests 4 and 4B
+
+```sh
+cargo run --release --locked -- reproduce parity-cubic-correction
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cubic > cubic.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cubic -- --positive > positive.csv
+```
+
+Each row gives the sum of the initial negative readout derivatives before any bias change, the true crossing and the crossings of scores 1, 2 and 3. In Test 4B the final column is the fourth crossing. The intervening fields are the diagnostic values at the first crossing by score 1. These are empty if that crossing did not occur. The two binaries share all computations except for the seed ranges and whether the fourth crossing is written.
+
+Compute the sign test on the `suppress` rows as the fraction with positive `reference_force_sum * (quadratic - time)` and both times at most 240. Compare sums of absolute differences from `time` on the same rows, counting any 241 as a miss for that column and leaving all such values in the sums. All columns are paired within each seed and size.

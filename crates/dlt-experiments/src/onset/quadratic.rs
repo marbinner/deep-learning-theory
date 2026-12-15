@@ -41,6 +41,22 @@ impl Direction<'_> {
         }
     }
 
+    /// Replace q + h by hypot(q,h) + h for q > 0, keeping the offset.
+    /// Rationalize when h is negative to avoid cancellation.
+    pub fn positive(&self, correction: f64) -> f64 {
+        let q = self.quadratic;
+        if q <= 0. {
+            return self.anchored;
+        }
+        let norm = q.hypot(correction);
+        let drop = if correction < 0. {
+            q * (q / (norm - correction))
+        } else {
+            norm + correction
+        };
+        drop + (self.anchored - q)
+    }
+
     /// The last argument is the third directional derivative divided
     /// by six. The two corrections use the same displacement.
     pub fn scores(&self, step: f64, cubic: f64) -> [f64; 3] {
