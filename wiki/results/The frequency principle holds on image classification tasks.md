@@ -11,6 +11,10 @@ review: draft
 
 On image classification tasks, the low-frequency part of the target is fitted before the high-frequency part.
 
+```quote
+Frequency Principle: DNNs often fit target functions from low to high (response) frequencies during the training process. [...] One can easily observe that DNNs capture low frequencies first and gradually capture higher frequencies. Clearly, this behavior is consistent with the F-Principle. [...] In all cases, the relative error of the low-frequency part [...] much faster than that of the high-frequency part. Therefore, as analyzed above, the low-frequency part converges faster than the high-frequency part.
+```
+
 - On a one-dimensional target that is the sum of a sine at the base frequency and its third and fifth harmonics, a tanh network reduces the relative error at the lowest frequency first, then at the next, then at the highest.
 - On MNIST and CIFAR-10, the relative error of the low-frequency part of the output falls faster than that of the high-frequency part. The experiments use a fully connected tanh network on MNIST, a small ReLU convolutional network on CIFAR-10, and VGG16 on CIFAR-10; the losses are mean squared error and cross-entropy.
 - The same ordering appears with the projection method, which follows selected frequencies along the first principal component of the inputs, and with the filtering method, which splits the target into a low-frequency and a high-frequency part by a Gaussian filter.
@@ -21,4 +25,4 @@ The one-dimensional experiment uses a tanh network with widths 1-8000-1, 201 equ
 
 ## Remarks
 
-The paper calls the observation the *frequency principle*, or F-Principle, and says it was found independently of [[rahaman2019spectral]]. The two papers use different frequency bases: this one uses the response frequency of the input-output map, while the other uses the Fourier transform of the network function.
+The paper calls the observation the *frequency principle*, or F-Principle, and says it was found independently of [[rahaman2019spectral]], whose ReLU analysis generalizes the tanh one.

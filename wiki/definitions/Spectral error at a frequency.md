@@ -13,6 +13,10 @@ $$\Delta_t(\omega)=\frac{\lvert \tilde f_t(\omega)-\tilde f^\star(\omega)\rvert}
 
 for a frequency at which $\tilde f^\star(\omega)\neq 0$. It is the relative error of the network at that one frequency.
 
+```quote
+Therefore, we can analyze the convergence at different $\vec{k}$ by evaluating $\Delta_{F}(\vec{k})=|\hat{h}_{\vec{k}}-\hat{y}_{\vec{k}}|/|\hat{y}_{\vec{k}}|$ during the training. [...] where $|\cdot|$ denotes the norm of a complex number.
+```
+
 > [!notation]
 > - $\Delta_t(\omega)$ — the spectral error at the frequency $\omega$ after $t$ training steps.
 
