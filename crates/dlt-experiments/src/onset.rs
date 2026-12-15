@@ -5,6 +5,9 @@ use crate::{Expected, Experiment, Finding};
 use dlt_figures::rng::Rng;
 
 pub mod bias;
+pub mod cubic;
+pub mod data;
+pub mod quadratic;
 
 pub const LIMIT: usize = 120;
 pub const MISSED: usize = LIMIT + 1;

@@ -59,3 +59,65 @@ cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin
 Each seed and size has four rows. For the primary comparison count paired seeds with `time` in the suppress row strictly larger than in the reinforce row. Use 241 in mean and error calculations when an arm is censored. The last two fields repeat the separate exact cancellation check on each row for the sample. Count it once. A zero in `valid` means the affine solution was unavailable. It leaves `max_derivative` empty. Otherwise the last field is the maximum absolute gradient component at the constructed start.
 
 The fields `bias_squared` and `gradient_squared` are the squared Euclidean norms of the chosen biases and the actual full initial gradient. The field `contrast_squared` is the squared norm of the centered part of its four readout components. The column `forecast` is empty for `cancel_all`. The second-order forecast for this case was derived after the run. To evaluate it separately, use the zero-bias forecast of Test 1 with squared projected norm equal to `contrast_squared` times the readout share 1/(1 + (16κ)⁻²), where κ = (√61 − 5)/96. Use the actual gradient at the changed start even when a gate changes. The theorem uses an unchanged-sign formula on an event whose probability tends to one.
+
+## Test 3 — Forecasting from the training sample
+
+Recorded before evaluating seeds 220001 through 220512. Use the same four bias choices as Test 2 excluding exact cancellation, the same sizes, coupled draws, step, horizon and censoring. The intervention still uses the known constant 16. The predictor is given only the realized start, the zero-bias reference, empirical gradient and Hessian at the realized start, learning rate and absolute level. It is never told the name of the intervention, signal strength, population Hessian, projected force or any population losses.
+
+With initial negative training gradient v and training Hessian H, start z at zero and iterate z ← z + 4(v − Hz). The three forecasts compare the first integer crossing of each level by
+
+- the anchored drop −zᵀHz/2 − dᵀHz with d the realized displacement from the reference,
+- the unanchored drop −zᵀHz/2, and
+- the training loss drop vᵀz − zᵀHz/2.
+
+At both 1/(8√n) and 1/(8n) in half mean squared error, compare each forecast with the first crossing by the true population risk during ordinary full-batch training. No fitting. Use mean absolute timing error, exact counts, counts within one and separate censoring counts for each method and the actual trajectory. Use 241 for all censored times, including ties. Also report correct exact times excluding double censoring from the numerator.
+
+The primary comparison at 2^22 is whether the anchored predictor has mean absolute error below one update in **each** intervention at 1/(8√n). At 1/(8n) predict lower pooled error for the anchored forecast than for either alternative on the three changed starts. The latter is a test of the role of the offset when the desired drop is comparable to the squared size of the initialization change. Treat results for smaller n separately. Use the first 64 seeds at 2^14 and 2^18 in the wiki reproduction.
+
+### Reproducing Test 3
+
+```sh
+cargo run --release --locked -- reproduce parity-forecast-from-training
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin data > data.csv
+```
+
+For each `n`, `intervention` and `scale`, average the absolute differences between `time` and each of the last three columns. The scale `root` denotes 1/(8√n) and `inverse` denotes 1/(8n). To pool changed starts leave out `zero` and weight each row equally. Count exact uncensored predictions as ties below 241. Count each field equal to 241 as a miss for its own method. Training and forecasting use the same prefixes. A row is paired with the other interventions on its seed and size.
+
+The forecast iteration uses the exact reduction of the affine map in the wiki method. The numerical test `cargo test -p dlt-experiments onset::data` also computes directional derivatives in the full parameter space and checks the three crossing times.
+
+## Test 4 — The sign of the error
+
+The offset-aware quadratic forecast missed Test 3's primary criterion under suppression. At the largest size its errors were concentrated near two updates in either direction. This motivated a cubic correction. Record the following predictions before scoring any signs or corrected times. Use **new** seeds 230001 through 230512, the four initializations, sizes, sampling, training, horizon, censoring and absolute level 1/(8√n) from Test 3.
+
+Use the training Hessian H, negative gradient v and third derivative T at the actual start. Set z to zero and iterate z ← z + 4(v − Hz). At each positive time estimate the growth factor ν by the larger of one and 1 − 4 zᵀHz/‖z‖², using one at zero displacement. Compare three scores on this same path.
+
+1. The anchored quadratic score of Test 3.
+2. The same score minus T[z,z,z]/6. This accounts for the cubic term of the risk on the forecast path.
+3. The same quadratic score minus (1/6 + 1/(2ν)) T[z,z,z]. The extra coefficient accounts for the change in the path. No estimated coefficients or population derivatives.
+
+Two primary comparisons, both at 2^22 under suppression.
+
+- The signed difference between the first crossing of score 1 and the actual crossing has the sign of the **sum of the four initial negative readout derivatives at the zero-bias reference** in over 90% of the 512 cases. Count zero differences, zero sums and any misses as failures.
+- The mean absolute timing error of score 3 is below one update and less than half the error of **each** other score. Include every seed, coding a miss as 241.
+
+Report all three mean absolute errors, exact uncensored counts and censoring counts by size and intervention. Also score the *continuous* drop at the first quadratic crossing when it occurs. Record the actual risk drop, all three forecasts, the forecast displacement norm and the estimated growth factor. Use a separate missing value for this diagnostic if score 1 never crosses. Keep the smaller sizes and the other starts as secondary comparisons. The wiki reproduction uses the first 64 seeds at 2^14 and 2^18.
+
+### Sign audit and Test 4B — Preserving a crossing
+
+Test 4's sign comparison counts zero forces as failures. At the reference the sum of scaled activations is √3/2 at every vertex. Compute the sum of the four negative readout derivatives as √3/2 times the sample mean label. Summing four separately scaled derivatives first led to nonzero roundoff on two balanced samples at 2^22. Recomputing this statistic left every other CSV field unchanged.
+
+After seeing Test 4, the cubic timing forecast has a problem away from the origin. Along a fixed growing direction with a negative cubic term it turns down and can miss the level entirely. Test this change on fresh seeds 231001 through 231512 with all other settings as in Test 4. Let q be the **unanchored** quadratic drop and h the extra cubic term of score 3. When q is positive replace q + h by √(q² + h²) + h, keeping the same offset term outside the square root. For nonpositive q keep the anchored quadratic forecast. This is a new comparison, separate from all the original scores and with no fitted constants.
+
+Primary test under suppression at both 2^18 and 2^22. Require zero misses of this fourth forecast and mean absolute timing error at most three quarters of the anchored quadratic error at **each** size. Report misses and mean absolute errors for all sizes and interventions, using the same cap and seeds within each comparison. The wiki reproduction uses the first 64 fresh seeds at 2^18. Treat smaller sizes and other initializations as secondary.
+
+### Reproducing Tests 4 and 4B
+
+```sh
+cargo run --release --locked -- reproduce parity-cubic-correction
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cubic > cubic.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cubic -- --positive > positive.csv
+```
+
+Each row gives the sum of the initial negative readout derivatives before any bias change, the true crossing and the crossings of scores 1, 2 and 3. In Test 4B the final column is the fourth crossing. The intervening fields are the diagnostic values at the first crossing by score 1. These are empty if that crossing did not occur. The two binaries share all computations except for the seed ranges and whether the fourth crossing is written.
+
+Compute the sign test on the `suppress` rows as the fraction with positive `reference_force_sum * (quadratic - time)` and both times at most 240. Compare sums of absolute differences from `time` on the same rows, counting any 241 as a miss for that column and leaving all such values in the sums. All columns are paired within each seed and size.
