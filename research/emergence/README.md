@@ -131,3 +131,18 @@ For each task draw four independent initializations using the normal generator a
 Use the first drop 1/(8√n) in population half mean squared error. Forecast the time from the quadratic, positive continuation and training scores of Tests 3 and 4B. For comparison include a quadratic forecast that replaces the Hessian alone by its population value, keeping the same sample force. Also measure first recovery of 10% of predictable loss and recovery at the end of the budget. Score the true population on all 256 vertices. Record the first change of any preactivation sign on this support and the fraction of changed signs at the first small drop or at the horizon if missed.
 
 Use 4096 updates in the pilot. Code a miss as one beyond the horizon. Use the pilot only to measure cost, identify degeneracy and choose the budget and primary comparisons for an independent test. Keep its rows separate. In the selection task, choose **one of four** candidate starts for a training sample. The selection rule will be fixed before evaluating the new seeds.
+
+### Confirmatory comparison
+
+The pilot showed preactivation sign changes even before the small crossing and some runs did not reach 10% within 4096 steps. Freeze the horizon at 4096 and use **new** task seeds 240101 through 240356. For β = 1/2 take sample sizes 2^10, 2^14, 2^18 and 2^22. For β = 1/4 and 3/4 take 2^18 and 2^22. Use the same uniform flip variates across β, with a flip for a draw at least (1+β)/2. Keep all four starts and both activations and widths from the pilot. Use 4097 for all missed times, without dropping any case.
+
+For each task, at a fixed β, size, width and activation, choose the start with the earliest **positive continuation** forecast of the small drop, breaking ties by the lowest start index. This rule uses no population information. Compare with choosing a start uniformly at random from those four, evaluated by averaging the four observed times on each task. Also compare with the largest initial negative gradient norm, earliest training score, earliest quadratic score, earliest population-Hessian forecast, and the retrospectively fastest start for the outcome being scored. Maximize the norm itself without multiplying by the learning rate. Use the same tie break for all methods.
+
+Primary comparison at β = 1/2, 2^18 examples and width 8, separately for both activations.
+
+- Require the mean capped time to **10% recovery** under the chosen rule to be at most 80% of the random mean and smaller than the largest-gradient mean in each activation.
+- Require the selected start to be a fastest actual start for the small drop on more than half the tasks in each activation. A tie is accepted only at an uncensored time.
+
+Report both drop times, misses, actual final recovery and the sign-change diagnostic. Report the count of selected times within a factor 1.25 of their forecasts, excluding misses from the numerator. All other settings are secondary tests. Keep the 256 task seeds as the units of comparison. Use paired resampling of these seeds 10000 times, each replicate with 256 draws with replacement, RNG seed 710001 restarted for each cell, for descriptive 2.5% and 97.5% quantiles of the ratio of mean capped tenth times to random (sorted zero-based indices 249 and 9749). No claim of exact coverage. A comparison in steps excludes the cost of forecasting, which is charged separately from the training of the chosen model.
+
+The wiki reproduction uses the first four confirmatory task seeds in the primary setting, both activations. It can stop training once both actual times have been observed. The larger CSVs also record the fixed-budget outcomes.

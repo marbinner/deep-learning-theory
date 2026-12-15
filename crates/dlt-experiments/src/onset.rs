@@ -8,6 +8,7 @@ pub mod bias;
 pub mod cubic;
 pub mod data;
 pub mod quadratic;
+pub mod rotated;
 
 pub const LIMIT: usize = 120;
 pub const MISSED: usize = LIMIT + 1;
