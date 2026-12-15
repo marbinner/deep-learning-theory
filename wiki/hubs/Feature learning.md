@@ -13,6 +13,7 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Neural network Gaussian process]] — the distribution over functions of an infinitely wide network at initialization, in which no features are learned.
 - [[Maximal update parametrization]] — the scaling in which every layer learns features in the infinite-width limit.
 - [[Bayesian feature learning at finite width]] — how the posterior kernel of a Bayesian network adapts to data when width is comparable to sample size.
+- [[Conjugate kernel]] — the kernel of the last hidden layer's features, whose spectrum after training shows what the network has learned.
 
 ## Solvable models of feature learning
 
@@ -39,6 +40,10 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Information bottleneck]] — the proposal that layers compress away input information irrelevant to the label, and the dispute over whether they do.
 - [[Identifiability of learned representations]] — when the data determine a learned representation up to a simple transformation.
 - [[Word embeddings as matrix factorization]] — word2vec-style objectives factorize a matrix of shifted pointwise mutual information.
+- [[Manifold capacity]] — how many object manifolds a linear readout can separate, as a measure of the geometry of a representation.
+- [[Effective dimension of representations]] — how many directions a representation uses, measured by the decay of its spectrum, and what that predicts about robustness and transfer.
+- [[Causal representation learning]] — recovering the causal variables behind observations, and the interventions or structure that make them identifiable.
+- [[Learned equivariance]] — when and how a network learns a symmetry of the data that its architecture does not impose.
 
 ## Subnetworks and circuits
 
@@ -54,3 +59,5 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Deep ensembles]] — why independently trained networks disagree usefully, and what that says about the solutions found.
 - [[Curriculum learning]] — ordering the training examples from easy to hard, and when that provably helps.
 - [[Algorithmic alignment]] — a network learns a reasoning task from fewer samples when its structure matches the steps of the algorithm.
+- [[Masked prediction theory]] — why reconstructing hidden parts of the input yields features that transfer, in models where this can be analysed.
+- [[Multimodal contrastive learning]] — what aligning the representations of two modalities learns, and why the result transfers without labels.

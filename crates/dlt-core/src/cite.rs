@@ -237,8 +237,13 @@ fn families_agree(a: &str, b: &str) -> bool {
     x == y || (short.len() >= 3 && long.ends_with(short.as_str()))
 }
 
+/// Whether two lists name the same authors in the same order. A name without a letter or a
+/// digit is no author: a registry that reads "BigScience Workshop: Teven Le Scao" gives the
+/// colon as an author of its own, and neither list is held to it.
 fn authors_agree(a: &[String], b: &[String]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| families_agree(x, y))
+    let named = |names: &[String]| -> Vec<String> { names.iter().filter(|name| !family_key(name).is_empty()).cloned().collect() };
+    let (a, b) = (named(a), named(b));
+    a.len() == b.len() && a.iter().zip(&b).all(|(x, y)| families_agree(x, y))
 }
 
 /// How many years after its last revision as a preprint a paper may be published.
@@ -390,6 +395,16 @@ mod tests {
             }
         );
         assert_eq!((listings[1].id.as_str(), listings[1].authors.len()), ("2612.00002", 0));
+    }
+
+    #[test]
+    fn a_colon_after_the_name_of_a_group_is_no_author() {
+        let names = |list: &[&str]| list.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+        let record = names(&["Workshop", ":", "Scao", "Fan"]);
+        assert!(authors_agree(&names(&["Workshop", "Scao", "Fan"]), &record));
+        assert!(authors_agree(&record, &record));
+        assert!(!authors_agree(&names(&["Workshop", "Fan", "Scao"]), &record));
+        assert!(!authors_agree(&names(&["Workshop", "Scao"]), &record));
     }
 
     #[test]

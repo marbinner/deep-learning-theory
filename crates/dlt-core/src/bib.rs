@@ -53,6 +53,15 @@ impl Name {
         format!("{family}, {}", fold(&self.given))
     }
 
+    /// The page of the author index that lists the name: the first letter of the family name as
+    /// the index sorts it, and "other" for a name that does not begin with a letter.
+    pub fn index_page(&self) -> String {
+        match self.sort_key().chars().next().filter(char::is_ascii_alphabetic) {
+            Some(letter) => letter.to_ascii_lowercase().to_string(),
+            None => "other".to_string(),
+        }
+    }
+
     /// The anchor of the author in the author index.
     pub fn slug(&self) -> String {
         let mut slug = String::new();
@@ -73,26 +82,27 @@ impl Name {
     /// "Li Lyna Zhang", nor "Jun Jin" and "J. H. Jin": the spelling with more given names may
     /// not abbreviate one that the other writes in full.
     pub fn may_be(&self, other: &Name) -> bool {
-        if fold(&self.family) != fold(&other.family) {
-            return false;
-        }
-        let a = given_parts(&self.given);
-        let b = given_parts(&other.given);
-        if a.is_empty() || b.is_empty() {
-            return true;
-        }
-        // The given names that both write must agree; what one writes beyond the other may only
-        // be initials. "Li Zhang" and "Li Lyna Zhang" are as likely two people as one.
-        let (shorter, longer) = if a.len() <= b.len() { (&a, &b) } else { (&b, &a) };
-        let extra = &longer[shorter.len()..];
-        shorter.iter().zip(longer.iter()).all(|(x, y)| same_given(x, y))
-            && extra.iter().all(|part| part.split('-').all(|piece| piece.chars().count() == 1))
-            // An initial where the other writes a name, together with initials that the other
-            // does not write, is too little to go by: in "J. H. Jin" the initials are as likely
-            // the two syllables of one given name as a name and a middle initial, and
-            // "J. H. Jin" is "Jiahao Jin" as often as "Jun Jin".
-            && (extra.is_empty() || shorter.iter().zip(longer.iter()).all(|(x, y)| !abbreviates(y, x)))
+        fold(&self.family) == fold(&other.family) && given_may_be(&given_parts(&self.given), &given_parts(&other.given))
     }
+}
+
+/// Whether the given names of two people with one family name, each as `given_parts` reads
+/// them, could be those of one person.
+fn given_may_be(a: &[String], b: &[String]) -> bool {
+    if a.is_empty() || b.is_empty() {
+        return true;
+    }
+    // The given names that both write must agree; what one writes beyond the other may only
+    // be initials. "Li Zhang" and "Li Lyna Zhang" are as likely two people as one.
+    let (shorter, longer) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    let extra = &longer[shorter.len()..];
+    shorter.iter().zip(longer.iter()).all(|(x, y)| same_given(x, y))
+        && extra.iter().all(|part| part.split('-').all(|piece| piece.chars().count() == 1))
+        // An initial where the other writes a name, together with initials that the other
+        // does not write, is too little to go by: in "J. H. Jin" the initials are as likely
+        // the two syllables of one given name as a name and a middle initial, and
+        // "J. H. Jin" is "Jiahao Jin" as often as "Jun Jin".
+        && (extra.is_empty() || shorter.iter().zip(longer.iter()).all(|(x, y)| !abbreviates(y, x)))
 }
 
 /// Whether the given name `x` writes as an initial a piece that `y` writes in full.
@@ -336,13 +346,42 @@ pub fn check(vault: &Vault, diags: &mut Vec<Diagnostic>) {
             spellings.entry(name.full()).or_insert((name, i));
         }
     }
-    let spellings: Vec<(Name, usize)> = spellings.into_values().collect();
-    for (name, i) in &spellings {
-        let fuller = spellings
+    // Two spellings can be one author only if their family names agree, so a spelling is
+    // compared with those of its family name and not with every other: the work grows with the
+    // number of authors and not with its square. What the comparison reads of a spelling is
+    // worked out once.
+    struct Spelling {
+        name: Name,
+        paper: usize,
+        full: String,
+        given: Vec<String>,
+    }
+    let spellings: Vec<Spelling> = spellings
+        .into_values()
+        .map(|(name, paper)| Spelling {
+            full: name.full(),
+            given: given_parts(&name.given),
+            name,
+            paper,
+        })
+        .collect();
+    let mut by_family: BTreeMap<String, Vec<&Spelling>> = BTreeMap::new();
+    for spelling in &spellings {
+        by_family.entry(fold(&spelling.name.family)).or_default().push(spelling);
+    }
+    for Spelling {
+        name,
+        paper: i,
+        full,
+        given,
+    } in &spellings
+    {
+        let fuller = by_family[&fold(&name.family)]
             .iter()
-            .filter(|(other, _)| other != name && name.may_be(other))
-            .filter(|(other, _)| (other.full().len(), other.full()) > (name.full().len(), name.full()))
-            .max_by_key(|(other, _)| other.full().len());
+            .filter(|other| &other.full != full && given_may_be(given, &other.given))
+            .filter(|other| (other.full.len(), &other.full) > (full.len(), full))
+            .max_by_key(|other| other.full.len())
+            .map(|other| (&other.name, &other.paper));
         if let Some((other, j)) = fuller {
             diags.push(Diagnostic::warning(
                 "author-variant",

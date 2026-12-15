@@ -14,7 +14,7 @@ The symbols on these pages mean the same thing everywhere. No note can give one 
 - [[Notation for training]] — the quantities that describe a training run.
 - [[General mathematical notation]] — sets, constants, indices, probability, linear algebra, norms, orders of growth, and the spellings the wiki uses.
 
-The *symbol index* in the sidebar puts them in one table, together with the symbols that single notes declare and the pages that use each one.
+The *symbol index* in the sidebar puts them in one table, with the number of pages that use each one. The symbols that single notes declare are in a text file that the index links to, by note.
 
 A symbol is wiki-wide only if it has one meaning in nearly all of the literature, or if nearly every page needs it. A letter that the field uses in several ways stays free, and the note that needs it declares it. This is why $\varepsilon$ and $\delta$ are not wiki-wide: one is label noise in statistics and an accuracy in optimization and learning theory, the other is a failure probability, a point mass and a small constant.
 
@@ -109,7 +109,7 @@ The unwanted spellings, with their replacements, are listed in [[General mathema
 
 1. If the quantity is in the registry, use its symbol.
 2. If a note you build on declares it, depend on that note and use its symbol.
-3. Otherwise use the letter that the literature on the topic uses most, unless it is wiki-wide. Look in the symbol index for what other notes call similar things, and prefer their letter.
+3. Otherwise use the letter that the literature on the topic uses most, unless it is wiki-wide. Look in the text file of the symbol index for what other notes call similar things, and prefer their letter.
 4. If the source's letter is taken, pick another and say in a remark what the source writes. Quote the source's symbol as code, `` `N` ``, and not as a formula: it is not a symbol of the wiki, and the linter would ask for its meaning.
 
 ## Adding a wiki-wide symbol

@@ -16,6 +16,8 @@ mod least_squares_limit;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
+pub mod onset;
+mod probe_derivatives;
 mod resolution_limited;
 mod saddle_to_saddle;
 mod spurious_minima;
@@ -75,9 +77,14 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 20] = [
+static EXPERIMENTS: [&Experiment; 26] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
+    &onset::EXPERIMENT,
+    &onset::bias::EXPERIMENT,
+    &onset::data::EXPERIMENT,
+    &onset::cubic::EXPERIMENT,
+    &onset::rotated::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &neuron_growth::EXPERIMENT,
@@ -91,6 +98,7 @@ static EXPERIMENTS: [&Experiment; 20] = [
     &neuron_growth::width::EXPERIMENT,
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
+    &probe_derivatives::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,

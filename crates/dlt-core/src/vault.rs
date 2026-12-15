@@ -245,11 +245,7 @@ impl Vault {
             }
             vault.placeholders.push((kind, placeholders(&template)));
         }
-        let mut read = Vec::with_capacity(files.len());
-        for rel in files {
-            let raw = fs::read_to_string(root.join(&rel)).with_context(|| format!("cannot read {rel}"))?;
-            read.push((rel, raw));
-        }
+        let read = read_all(root, files)?;
         // The figures that `figure` blocks define come first, since a note may name one that a
         // later note defines.
         dlt_figures::formula::forget();
@@ -409,6 +405,45 @@ impl Vault {
         let target = target.strip_suffix(".md").unwrap_or(target);
         self.names.get(&norm(target)).copied()
     }
+
+    /// The hub that lists the pages of a type: the first that names the type in `lists`.
+    pub fn hub_of(&self, kind: NoteType) -> Option<usize> {
+        self.notes
+            .iter()
+            .position(|note| note.kind == NoteType::Hub && note.lists == Some(kind))
+    }
+}
+
+/// The text of every file, in the order of `files`. A vault is thousands of small files, and on
+/// a network drive each one is a wait of its own, so a few threads read at once: reading is all
+/// they do, and what they read is put back in order.
+fn read_all(root: &Path, files: Vec<String>) -> Result<Vec<(String, String)>> {
+    let threads = std::thread::available_parallelism().map_or(1, |count| count.get().min(8));
+    let share = files.len().div_ceil(threads).max(1);
+    let texts: Vec<Result<Vec<String>>> = std::thread::scope(|scope| {
+        let readers: Vec<_> = files
+            .chunks(share)
+            .map(|part| {
+                scope.spawn(move || {
+                    part.iter()
+                        .map(|rel| fs::read_to_string(root.join(rel)).with_context(|| format!("cannot read {rel}")))
+                        .collect::<Result<Vec<String>>>()
+                })
+            })
+            .collect();
+        readers
+            .into_iter()
+            .map(|reader| reader.join().expect("a thread that only reads files does not panic"))
+            .collect()
+    });
+    let mut read = Vec::with_capacity(files.len());
+    let mut names = files.into_iter();
+    for part in texts {
+        for raw in part? {
+            read.push((names.next().expect("as many texts as files"), raw));
+        }
+    }
+    Ok(read)
 }
 
 fn collect_markdown(root: &Path, dir: &Path, out: &mut Vec<String>) -> std::io::Result<()> {
@@ -789,6 +824,15 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
             "type",
             format!("file names may use only ASCII letters, digits, spaces and - , ' ( ), and a dot between two letters or digits, found \"{name}\"; put typographic titles in the `title` property"),
         );
+    } else if name.len() > NAME_MOST {
+        p.error(
+            "long-file-name",
+            "type",
+            format!(
+                "the name of the note has {} characters, and a name has at most {NAME_MOST}: with a longer one the file cannot be checked out where a path is limited to 260 characters, as on Windows. Name the note by its claim in fewer words; the summary and the statement say the rest",
+                name.len()
+            ),
+        );
     }
 
     // A definition with a `family` is an entry of the catalogue, and has the properties of its
@@ -1161,8 +1205,21 @@ pub(crate) fn parse_note(rel: &str, display_path: &str, raw: String, diags: &mut
         }
     }
 
-    // Bibliographic data.
-    let authors = p.strings("authors");
+    // Bibliographic data. A name without a letter or a digit is no author: a registry that reads
+    // "BigScience Workshop: Teven Le Scao" gives the colon as an author of its own.
+    let mut authors = p.strings("authors");
+    if let Some(stray) = authors.iter().find(|name| !name.chars().any(char::is_alphanumeric)).cloned() {
+        let line = p.line_of("authors");
+        p.diags.push(Diagnostic::warning(
+            "nameless-author",
+            p.path,
+            Some(line),
+            format!(
+                "`authors` lists \"{stray}\", which is no name: the record of a paper by a group gives the colon after the group's name as an author. Take it out of the list"
+            ),
+        ));
+        authors.retain(|name| name.chars().any(char::is_alphanumeric));
+    }
     let year = p.int("year");
     let venue = p.string("venue");
     let arxiv = p.string("arxiv");
@@ -1442,6 +1499,12 @@ pub fn slugify(s: &str) -> String {
 }
 
 /// Whether `name` may be used as the file name of a note.
+/// The most characters that the name of a note has. The name is the name of its file, and a
+/// path of more than 260 characters cannot be checked out on Windows as Git is set up there:
+/// the folder of the wiki, the folder of the type and the extension take about twenty of them,
+/// and the folder that a reader clones the repository into takes the rest.
+pub const NAME_MOST: usize = 150;
+
 pub fn is_valid_name(name: &str) -> bool {
     !name.is_empty()
         && name.trim() == name

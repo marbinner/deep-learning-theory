@@ -303,7 +303,7 @@ impl Whole {
 
 /// The whole graph as a small picture, for a page that links to it.
 pub fn sketch(ctx: &Ctx) -> Markup {
-    PreEscaped(draw::sketch(&ctx.graph.graph))
+    PreEscaped(draw::sketch(&ctx.graph.graph, draw::SKETCHED_SMALL))
 }
 
 /// The colours of the small picture as a file of its own, which the stylesheet of the site does
@@ -316,7 +316,7 @@ circle,.g-hub{fill:#868c94}.g-article{fill:#257de0}.g-statement{fill:#f47230}.g-
 /// The whole graph as a small picture in a file, for the page of the graph where it cannot be
 /// explored.
 pub fn sketch_file(graph: &Graph) -> String {
-    let drawn = draw::sketch(graph);
+    let drawn = draw::sketch(graph, draw::SKETCHED);
     let body = drawn.strip_prefix("<svg ").unwrap_or(&drawn);
     let (attributes, rest) = body.split_once('>').unwrap_or((body, ""));
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" {attributes}>{SKETCH_STYLE}{rest}")

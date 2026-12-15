@@ -7,6 +7,7 @@ source: "[[wortsman2023small]]"
 locator: "Section 3.1.1 and Section 3.3, Figures 1, 2 and 9"
 assumes: ["[[AdamW]]", "[[Cross-entropy of the next token]]", "[[C4]]", "[[Next-token prediction on text]]", "[[Weight variance one over the fan-in]]"]
 shows: ["[[Training divergence]]"]
+about: ["[[Collapse of attention entropy]]"]
 architectures: ["[[Transformers]]"]
 review: draft
 ---
@@ -24,11 +25,11 @@ In our experiments, we find that models need not be large to exhibit instability
 
 ## Method
 
-The models are decoder-only Transformers with pre-layer normalization, rotary position embeddings, GELU feed-forward layers of width four times the model dimension, no biases, and no weight tying, trained on C4 with AdamW at $\beta_1 = 0.9$ and $\beta_2 = 0.95$, an independent weight decay of $10^{-4}$, an auxiliary z-loss with coefficient $10^{-4}$, a linear warm-up of 5,000 steps followed by a cosine decay, batch size 256 with sequences of 512 tokens, gradient clipping at global norm one, and bfloat16 precision. The models are scaled jointly in embedding size, depth and number of heads. The maximum attention logit is measured in block 0, which typically has the largest values, at step 2,000. The prediction is a quadratic fit of that logit against the number of parameters, at each learning rate, extrapolated to the next model size.
+The models are decoder-only Transformers with a similar experimental set-up as GPT-2 — pre-layer normalization, rotary position embeddings, GELU feed-forward layers of width four times the model dimension, no biases, and no weight tying — trained on C4 with AdamW at $\beta_1 = 0.9$ and $\beta_2 = 0.95$, an independent weight decay of $10^{-4}$, an auxiliary z-loss with coefficient $10^{-4}$, a linear warm-up of 5,000 steps followed by a cosine decay, batch size 256 with sequences of 512 tokens, gradient clipping at global norm one, and bfloat16 precision. The models are scaled jointly in embedding size, depth and number of heads. The maximum attention logit is measured in block 0, which typically has the largest values, at step 2,000. The prediction is a quadratic fit of that logit against the number of parameters, at each learning rate, extrapolated to the next model size.
 
 ## Remarks
 
-- The statement is about the attention logit instability, which the paper classifies among the instabilities that lead to slow divergence rather than among fast [[Loss spike|loss spikes]]. The paper says that it focuses on instabilities that lead to slow divergence and not on loss spikes, and points to the edge of stability for an account of the latter.
-- The paper reports that the growth is due to the growth of the queries and keys and not to an increase in their alignment, and hypothesizes that it follows from the quadratic dependence of the attention logits on the parameter norms.
+- The paper studies the instabilities that lead to slow divergence and not loss spikes, and points to the edge of stability and to adaptive edge of stability for the latter.
+- The results in the paper's Appendix Figure E.1 suggest that the growth is due to the growth of the queries and keys and not to an increase in their alignment, and the paper hypothesizes that it could result from the quadratic dependence of the attention logits on the parameter norms.
 - The mitigation is not the only one the paper studies: a z-loss on the log partition function addresses a different instability, the divergence of the output logits, and longer warm-up reduces the sensitivity of the final loss to the learning rate. Neither is part of this statement.
 - The 4.8B-parameter run is a single run at one learning rate, and the paper reports it as a confirmation of the extrapolation rather than as a scaling study.

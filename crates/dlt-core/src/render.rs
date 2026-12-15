@@ -15,6 +15,7 @@ use crate::quote;
 use crate::tex;
 use crate::vault::{Note, Vault, slugify};
 
+#[derive(Clone, Debug)]
 pub struct TocEntry {
     pub level: u8,
     pub id: String,
@@ -355,9 +356,8 @@ fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded:
     out.push_str(&format!("<span class=\"statement-label\">{}</span>", note.statement_label()));
     if embedded {
         out.push_str(&format!(
-            " <a class=\"statement-name\" href=\"{}\" title=\"{}\">{}</a>",
+            " <a class=\"statement-name\" href=\"{}\">{}</a>",
             esc(&note_href(prefix, note)),
-            esc(&note.summary),
             // The label already says what kind of statement this is.
             esc(note.title.strip_suffix(" (definition)").unwrap_or(&note.title))
         ));
@@ -388,9 +388,8 @@ fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded:
         .map(|a| {
             let to = &vault.notes[a];
             format!(
-                "<a class=\"wikilink\" href=\"{}\" title=\"{}\">{}</a>",
+                "<a class=\"wikilink\" href=\"{}\">{}</a>",
                 esc(&note_href(prefix, to)),
-                esc(&to.summary),
                 esc(&to.title)
             )
         })
@@ -612,7 +611,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                 };
                 let anchor = heading.map(|h| format!("#{}", slugify(h))).unwrap_or_default();
                 let (href, class, tip, display) = if target.is_empty() {
-                    (anchor, "wikilink", String::new(), heading.map(str::to_string))
+                    (anchor, "wikilink", None, heading.map(str::to_string))
                 } else {
                     match vault.resolve(target) {
                         Some(n) => {
@@ -631,7 +630,10 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                                 (false, Some(h)) => Some(format!("{target} § {h}")),
                                 (false, None) => None,
                             };
-                            let tip = if is_paper { to.title.clone() } else { to.summary.clone() };
+                            // A citation says which paper it is. A link to a note carries no
+                            // tooltip: the preview of the note says more, and the summary of a
+                            // note would be written out again on every link to it.
+                            let tip = is_paper.then(|| to.title.clone());
                             (
                                 format!("{}{anchor}", note_href(prefix, to)),
                                 if is_paper { "wikilink cite" } else { "wikilink" },
@@ -651,14 +653,15 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                             (
                                 wanted_href(prefix, target),
                                 "wikilink new",
-                                format!("{target} (not written yet)"),
+                                Some(format!("{target} (not written yet)")),
                                 None,
                             )
                         }
                     }
                 };
+                let tip = tip.map(|tip| format!(" title=\"{}\"", esc(&tip))).unwrap_or_default();
                 out.push(Event::InlineHtml(
-                    format!("<a href=\"{}\" class=\"{class}\" title=\"{}\">", esc(&href), esc(&tip)).into(),
+                    format!("<a href=\"{}\" class=\"{class}\"{tip}>", esc(&href)).into(),
                 ));
                 stack.push(Frame::WikiLink);
                 swap_text = if has_pothole { None } else { display };

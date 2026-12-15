@@ -67,7 +67,7 @@ Three kinds of explanation have been given, all inside simplified models. The fi
 
 [[shen2024geometric]] also prove the [[The strict-saddle property holds when the feature dimension equals the number of classes|conjectured equality case]]. The feature dimension can equal the number of classes.
 
-![[When the feature dimension equals the number of classes the regularized cross-entropy loss in the unconstrained features model has no spurious local minima]]
+![[With as many feature dimensions as classes the regularized cross-entropy loss of the unconstrained features model has no spurious local minima]]
 
 The landscape result says that many first-order and second-order methods are guaranteed to converge to a global minimum, which the first result identifies with the simplex ETF, and that stochastic gradient descent with random initialization almost surely does so ([[zhu2021geometric]]). This is an explanation of why the end state is found, within the model, and not of why it is a good state for prediction.
 

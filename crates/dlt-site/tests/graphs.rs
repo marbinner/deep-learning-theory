@@ -793,23 +793,44 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     );
     site.build("out", None);
 
-    let page = site.page("open/index.html");
-    // The written problem: what states it, what is known and how, and the wiki's own work.
-    let problems = part(&page, "id=\"problems\"", "id=\"conjectures\"");
-    let written = part(problems, "wiki/a-hard-question/\"", "</li>");
-    let fact = |name: &str| part(written, &format!("<dt>{name}</dt>"), "</dd>").to_string();
-    assert!(fact("Stated precisely by").contains(">A guess</a>"), "{written}");
-    assert!(fact("Stated precisely by").contains(">Our guess</a>"), "{written}");
+    // The hub that lists the problems is the page of what is open, and the address that the
+    // page had leads to it.
+    let page = site.page("wiki/problems/index.html");
+    let moved = site.page("open/index.html");
     assert!(
-        fact("Known so far").contains("wiki/a-hard-question/#known\">1 proved, 1 empirical, 1 conjectured</a>"),
-        "{written}"
+        moved.contains("<link rel=\"canonical\" href=\"../wiki/problems/\">") && moved.contains("noindex"),
+        "{moved}"
     );
-    assert!(fact("Runs again").contains("no experiment yet"), "{written}");
-    assert!(fact("Work in this wiki").contains(">Our guess</a>"), "{written}");
-    // The planned one is a page to write.
-    let planned = part(problems, ">Another question</a>", "</li>");
-    assert!(planned.contains("planned") && planned.contains("why it happens."), "{planned}");
-    assert!(!planned.contains("<dt>"), "{planned}");
+    // The written problem: what states it, what is known and how, and the wiki's own work.
+    let problems = part(&page, "id=\"written\"", "id=\"conjectures\"");
+    assert!(
+        problems.contains("<strong>1</strong> of 2 open problems have an article"),
+        "{problems}"
+    );
+    let written = part(problems, "wiki/a-hard-question/\"", "</tr>");
+    assert!(written.contains("Whether it holds."), "{written}");
+    let cells: Vec<&str> = written.split("<td").skip(1).collect();
+    assert_eq!(cells.len(), 4, "{written}");
+    assert!(
+        cells[0].contains(">A guess</a>") && cells[0].contains(">Our guess</a>"),
+        "stated by: {written}"
+    );
+    assert!(
+        cells[1].contains("wiki/a-hard-question/#known\">1 proved, 1 empirical, 1 conjectured</a>"),
+        "known so far: {written}"
+    );
+    assert!(cells[2].contains("no experiment yet"), "runs again: {written}");
+    assert!(
+        cells[3].contains(">Our guess</a>") && cells[3].contains("not peer reviewed"),
+        "the wiki's work: {written}"
+    );
+    // The planned one is in the hub's own list, as a page to write, and not in the table.
+    assert!(!problems.contains(">Another question</a>"), "{problems}");
+    let planned = part(&page, ">Another question</a>", "</li>");
+    assert!(planned.contains("why it happens."), "{planned}");
+    // The table stands after the hub's own words, and the contents name every part.
+    assert!(page.find("id=\"written\"").unwrap() < page.find("id=\"conjectures\"").unwrap());
+    assert!(problems.contains("href=\"../../open.md\""), "{problems}");
 
     // The open conjecture of the literature, with what speaks for it. The wiki's own stands apart.
     let table = part(&page, "id=\"conjectures\"", "id=\"own\"");
@@ -827,12 +848,32 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     let settled = part(&page, "id=\"settled\"", "id=\"not-proved\"");
     assert!(settled.contains(">An old guess</a>") && settled.contains("proved by"), "{settled}");
     assert!(settled.contains(">Key lemma</a>"), "{settled}");
-    // The front page leads to it.
-    assert!(site.page("index.html").contains("href=\"open/\""));
+    // The site lists the hub and not a second page: in the sidebar, in the search and in the
+    // list of its addresses.
+    let side = part(&page, "<nav class=\"sidebar\"", "</nav>");
+    assert!(!side.contains("href=\"../../open/\""), "{side}");
+    assert!(!site.page("index.html").contains("href=\"open/\""));
+    assert!(!site.page("sitemap.xml").contains("open/</loc>"));
+    assert!(!site.page("search.json").contains("\"address\":\"open/\""));
+    // A sidebar that asks for the page gets the hub, once.
+    let nav = |items: Vec<NavItem>| Config {
+        nav: vec![NavSection {
+            title: "Section".to_string(),
+            items,
+        }],
+        ..site.config()
+    };
+    let open = || NavItem::Page { page: "open".to_string() };
+    site.build_as(&nav(vec![open()]), "asked", None);
+    let side = fs::read_to_string(site.dir.join("asked/wiki/article/index.html")).unwrap();
+    let side = part(&side, "<nav class=\"sidebar\"", "</nav>");
+    assert_eq!(side.matches("href=\"../../wiki/problems/\"").count(), 1, "{side}");
+    site.build_as(&nav(vec![NavItem::Note("Problems".to_string()), open()]), "both", None);
+    let side = fs::read_to_string(site.dir.join("both/wiki/article/index.html")).unwrap();
+    let side = part(&side, "<nav class=\"sidebar\"", "</nav>");
+    assert_eq!(side.matches("href=\"../../wiki/problems/\"").count(), 1, "{side}");
 
-    // The same as one Markdown file, for a language model: the page names it as its Markdown,
-    // and llms.txt points at it.
-    assert!(page.contains("type=\"text/markdown\" title=\"This page as Markdown\" href=\"../open.md\""));
+    // The same as one Markdown file, for a language model: llms.txt points at it.
     assert!(site.page("llms.txt").contains("open.md"));
     let text = site.page("open.md");
     assert!(text.starts_with("# What is open\n"), "{text}");
@@ -1057,7 +1098,10 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     // The top bar leads to the repository, and the sidebar shows a hub with its symbol and a
     // page of the site by its title.
     let bar = part(&article, "<nav class=\"topnav\"", "</nav>");
-    assert!(bar.contains("href=\"https://example.org/repo\"") && bar.contains("href=\"../../recent/\""));
+    assert!(
+        bar.contains("href=\"https://example.org/repo\"") && !bar.contains("recent/"),
+        "{bar}"
+    );
     let side = part(&article, "<nav class=\"sidebar\"", "</nav>");
     assert!(
         side.contains("<h2>Section</h2>") && side.contains("<span class=\"hub-symbol nav-symbol\""),
@@ -1491,6 +1535,228 @@ fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties
     assert!(site.page("catalogue/activation/index.html").contains("<tr data-slug=\"ramp\""));
     // Programs read the family and the values of an entry.
     let graph = site.page("graph.json");
-    assert!(graph.contains("\"family\": \"trained-model\""));
-    assert!(graph.contains("\"parameters\": 671000000000.0"), "{graph}");
+    assert!(graph.contains("\"family\":\"trained-model\""));
+    assert!(graph.contains("\"parameters\":671000000000.0"), "{graph}");
+}
+
+#[test]
+fn a_list_of_everything_is_divided_and_its_entries_are_lean() {
+    let site = Site::new("lists");
+    // A paper with more authors than an entry of the bibliography names. One of them has
+    // letters that the script of the page does not fold.
+    let authors: Vec<String> = (0..9)
+        .map(|k| format!("Given{k} Family{k}"))
+        .chain([
+            "Søren Østby".to_string(),
+            "Bo Young".to_string(),
+            "Li 明".to_string(),
+            "Agent 007".to_string(),
+        ])
+        .collect();
+    site.write(
+        "papers/family2021many.md",
+        &format!(
+            "---\ntype: paper\ntitle: \"Many hands\"\nauthors: [{}]\nyear: 2021\narxiv: \"2101.00001\"\nsummary: A paper by many.\nreview: draft\n---\nText.\n",
+            authors.join(", ")
+        ),
+    );
+    site.write(
+        "hubs/Topic.md",
+        "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n- [[Planned page]] — to be written.\n- [[family2021many]] — a paper.\n",
+    );
+    site.build("out", None);
+    let body = |page: &str| part(&site.page(page), "<div class=\"body\">", "</article>").to_string();
+
+    // The author index names the letters, and each letter has a page with its authors.
+    let index = body("authors/index.html");
+    assert!(index.contains("14 authors"), "{index}");
+    assert!(
+        index.contains("<a href=\"../authors/f/\"><strong>F</strong></a> <span class=\"count\">(9)</span>"),
+        "{index}"
+    );
+    assert!(index.contains("Family0, Given0 to Family8, Given8"), "{index}");
+    assert!(!index.contains("id=\"ann-smith\""), "{index}");
+    let letter = body("authors/s/index.html");
+    assert!(
+        letter.contains("<li id=\"ann-smith\"><span class=\"author-name\">Smith, Ann</span>"),
+        "{letter}"
+    );
+    assert!(
+        letter.contains(
+            "<a class=\"wikilink cite\" href=\"../../wiki/smith2020result/\">Smith 2020</a><span class=\"gloss\"> — A result</span>"
+        ),
+        "{letter}"
+    );
+    assert!(
+        letter.contains("<strong aria-current=\"page\">S</strong>") && letter.contains("href=\"../../authors/f/\""),
+        "{letter}"
+    );
+    // A name is under the letter that an index sorts it by.
+    assert!(body("authors/o/index.html").contains("Østby, Søren"));
+    // Names that begin with no letter share one page, wherever they sort.
+    let other = body("authors/other/index.html");
+    assert!(other.contains("007, Agent") && other.contains("明, Li"), "{other}");
+    assert_eq!(index.matches("href=\"../authors/other/\"").count(), 1, "{index}");
+    // A paper names its authors with the page that lists each.
+    let paper = site.page("wiki/smith2020result/index.html");
+    assert!(
+        paper.contains("<a class=\"author\" href=\"../../authors/s/#ann-smith\">Ann Smith</a>"),
+        "{paper}"
+    );
+
+    // An entry of the bibliography names eight authors and keeps the others, and the words
+    // with letters that the script does not fold, for the search. It links no author, and a
+    // hub without its symbol.
+    let bibliography = body("bibliography/index.html");
+    let entry = part(&bibliography, "id=\"family2021many\"", "</li>");
+    assert!(entry.contains("Given7 Family7, and 5 more (2021)."), "{entry}");
+    assert!(
+        entry.contains("data-more=\"given8 family8 soren ostby bo young li 明 agent 007\""),
+        "{entry}"
+    );
+    assert!(
+        entry.contains(" · <a class=\"wikilink\" href=\"../wiki/topic/\">Topic</a>"),
+        "{entry}"
+    );
+    let entry = part(&bibliography, "id=\"smith2020result\"", "</li>");
+    assert!(entry.contains("<div class=\"bib-ref\">Ann Smith (2020). "), "{entry}");
+    assert!(!entry.contains("data-more") && !entry.contains("data-text"), "{entry}");
+    assert!(
+        !bibliography.contains("class=\"author\"") && !bibliography.contains("link-symbol"),
+        "{bibliography}"
+    );
+
+    // The page of all pages names the types, and each type has a page with its notes.
+    let all = body("all/index.html");
+    assert!(
+        all.contains("<a href=\"../all/result/\"><strong>Results</strong></a> <span class=\"count\">(2)</span>"),
+        "{all}"
+    );
+    assert!(!all.contains("main-theorem"), "{all}");
+    let results = site.page("all/result/index.html");
+    assert!(results.contains("<h1 class=\"page-title\">All results</h1>"), "{results}");
+    assert!(
+        results.contains("href=\"../../wiki/main-theorem/\">Main theorem</a><span class=\"gloss\"> — A result.</span>"),
+        "{results}"
+    );
+    assert!(results.contains("<a href=\"../../all/\">All pages</a>"), "{results}");
+    assert!(
+        site.page("wiki/main-theorem/index.html")
+            .contains("<a href=\"../../all/result/\">Results</a>")
+    );
+
+    // The list of planned pages names a hub without its symbol.
+    let wanted = body("wanted/index.html");
+    assert!(
+        wanted.contains("Listed on <a class=\"wikilink\" href=\"../wiki/topic/\">Topic</a>"),
+        "{wanted}"
+    );
+    assert!(!wanted.contains("link-symbol"), "{wanted}");
+}
+
+#[test]
+fn a_page_carries_nothing_that_every_page_would_carry_again() {
+    let site = Site::new("weight");
+    // A statement long enough that its preview would be a page of its own.
+    let long = "The term $a_k$ is small. ".repeat(400);
+    site.write(
+        "results/Long theorem.md",
+        &(RESULT.replace("summary: A result.", "summary: A long result.")
+            + "> [!notation]\n> - $a_k$ — a term.\n> - $k$ — an index.\n\n"
+            + &long
+            + "\n"),
+    );
+    let cfg = Config {
+        nav: vec![NavSection {
+            title: "Questions".to_string(),
+            items: vec![NavItem::Note("Topic".to_string())],
+        }],
+        ..site.config()
+    };
+    site.build_as(&cfg, "out", None);
+    let sidebar = |page: &str| part(page, "<nav class=\"sidebar\"", "</nav>").to_string();
+    // An article shows the hubs with their symbols. A statement and a paper show the names
+    // alone, and no entry has a tooltip.
+    let article = sidebar(&site.page("wiki/article/index.html"));
+    assert!(article.contains("nav-symbol") && article.contains(">Topic</a>"), "{article}");
+    for page in [
+        "wiki/main-theorem/index.html",
+        "wiki/risk/index.html",
+        "wiki/smith2020result/index.html",
+    ] {
+        let sidebar = sidebar(&site.page(page));
+        assert!(
+            sidebar.contains(">Topic</a>") && !sidebar.contains("nav-symbol"),
+            "{page}: {sidebar}"
+        );
+        assert!(!sidebar.contains("title="), "{page}: {sidebar}");
+    }
+    assert!(!article.contains("title="), "{article}");
+    // A link to a note does not repeat the note's summary: the preview shows it. A citation
+    // says which paper it is.
+    let page = site.page("wiki/main-theorem/index.html");
+    assert!(
+        page.contains("<a href=\"../../wiki/key-lemma/\" class=\"wikilink\">key lemma</a>"),
+        "{page}"
+    );
+    assert!(
+        page.contains("<a class=\"wikilink\" href=\"../../wiki/gaussian-inputs/\">Gaussian inputs</a>"),
+        "{page}"
+    );
+    assert!(!page.contains("title=\"Inputs are Gaussian.\""));
+    assert!(
+        page.contains("<a class=\"wikilink cite\" href=\"../../wiki/smith2020result/\" title=\"A result\">"),
+        "{page}"
+    );
+    // The preview of a short statement is the statement, and that of a long one its summary.
+    let short = site.page("cards/n/main-theorem.html");
+    assert!(short.contains("class=\"card-body\"") && short.contains("is small."), "{short}");
+    let card = site.page("cards/n/long-theorem.html");
+    assert!(
+        !card.contains("class=\"card-body\"") && card.contains("<p class=\"card-summary\">A long result.</p>"),
+        "{card}"
+    );
+    assert!(card.len() < 2000, "{}", card.len());
+    // The index of symbols counts the symbols of single notes and leaves each to its note.
+    let symbols = site.page("symbols/index.html");
+    assert!(symbols.contains("2 symbols are declared by a single note, in 1 note."), "{symbols}");
+    assert!(!symbols.contains("a term."), "{symbols}");
+    assert!(site.page("wiki/long-theorem/index.html").contains("a term."));
+    assert!(symbols.contains("href=\"../symbols.md\""));
+    assert!(
+        site.page("symbols.md")
+            .contains("## Long theorem\n\n- $a_k$ — a term.\n- $k$ — an index.\n")
+    );
+    // What programs read has no spaces for a reader.
+    assert!(site.page("graph.json").starts_with("{\""));
+    // The build can say what it wrote and which kind of file takes the room.
+    let weight = dlt_site::site::weigh(&site.dir.join("out")).unwrap();
+    assert_eq!(weight.files, weight.parts.iter().map(|part| part.1).sum::<u64>());
+    assert_eq!(weight.bytes, weight.parts.iter().map(|part| part.2).sum::<u64>());
+    assert!(weight.parts.windows(2).all(|pair| pair[0].2 >= pair[1].2));
+    let of = |kind: &str| weight.parts.iter().find(|part| part.0 == kind).map(|part| part.1).unwrap_or(0);
+    assert!(of("pages of notes") >= 8, "{:?}", weight.parts);
+    assert!(of("previews shown on hover") >= 8, "{:?}", weight.parts);
+    assert_eq!(of("notes as Markdown"), of("notes as Markdown").max(8), "{:?}", weight.parts);
+    assert!(weight.bytes < dlt_site::site::SITE_MOST);
+}
+
+#[test]
+fn a_wiki_without_a_hub_of_open_problems_has_a_page_for_what_is_open() {
+    let site = Site::new("open-page");
+    site.write(
+        "conjectures/A guess.md",
+        "---\ntype: conjecture\nsummary: A guess.\nstatus: open\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Conjecture 1\"\nreview: draft\n---\nThe [[risk]] vanishes.\n",
+    );
+    site.build("out", None);
+    let page = site.page("open/index.html");
+    assert!(page.contains("<h1 class=\"page-title\">Open problems</h1>"), "{page}");
+    assert!(page.contains("No open problem has an article yet."), "{page}");
+    assert!(part(&page, "id=\"conjectures\"", "id=\"not-proved\"").contains(">A guess</a>"));
+    assert!(page.contains("type=\"text/markdown\" title=\"This page as Markdown\" href=\"../open.md\""));
+    // The front page, the sidebar and the list of addresses lead to it.
+    assert!(site.page("index.html").contains("href=\"open/\""));
+    let side = part(&page, "<nav class=\"sidebar\"", "</nav>").to_string();
+    assert!(side.contains("href=\"../open/\"") && side.contains(">Open problems</a>"), "{side}");
+    assert!(site.page("search.json").contains("\"address\":\"open/\""));
 }

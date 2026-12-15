@@ -13,6 +13,7 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[Approximation theory]] — classical tools for how well a class of functions approximates a target.
 - [[PAC-Bayes bounds]] — bounds for randomized predictors in terms of their distance from a prior, the source of the first non-vacuous bounds for deep networks.
 - [[Information-theoretic generalization bounds]] — bounds in terms of the information the learned weights carry about the training set.
+- [[Online learning and regret]] — learning against an arbitrary sequence, measured by regret, and the conversion of its guarantees into statistical ones.
 
 ## Kernels and infinite-size limits
 
@@ -35,6 +36,9 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[Gaussian equivalence]] — a non-linear feature map can be replaced by a matched Gaussian model without changing the asymptotic error.
 - [[Approximate message passing]] — iterative algorithms with exact asymptotic characterizations, used both as tools and as benchmarks.
 - [[Free probability and random matrices]] — the spectra of products and sums of random matrices in networks.
+- [[Cavity method]] — computing the effect of one variable by removing it from the system, the counterpart of the replica method that can be made rigorous more often.
+- [[Convex Gaussian min-max theorem]] — a comparison inequality that reduces a high-dimensional estimation problem to a scalar one, a source of exact asymptotics for regularized estimators and max-margin classifiers.
+- [[Deterministic equivalents]] — replacing a random resolvent by a deterministic matrix with the same traces, the step that gives formulas for ridge and random-feature regression at finite size.
 
 ## Bayesian and description-length views
 
@@ -47,6 +51,7 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[Statistical query framework]] — lower bounds for learners that see data only through noisy statistics, which include gradient methods.
 - [[Computational-statistical gaps]] — problems in which efficient algorithms need more samples than are information-theoretically necessary.
 - [[Statistical query lower bounds]] — the limits of learning by statistical queries, and what gradient methods cannot learn.
+- [[Low-degree polynomial method]] — predicting the limits of efficient algorithms by what polynomials of low degree in the data can detect.
 
 ## Dynamics and geometry
 
@@ -55,3 +60,4 @@ Deep learning theory borrows its methods from statistics, physics, probability a
 - [[Geometric deep learning]] — symmetry and equivariance as the organizing principle of architectures.
 - [[Information geometry]] — the geometry of families of probability distributions, behind natural gradient methods.
 - [[Renormalization group and deep learning]] — the analogies between coarse-graining in physics and the layers of a network.
+- [[Algebraic geometry of neural networks]] — the set of functions that a network computes as an algebraic variety: its dimension, its singularities and the critical points of the loss on it.

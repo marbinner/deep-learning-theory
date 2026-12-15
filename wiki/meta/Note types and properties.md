@@ -47,7 +47,7 @@ Each type of article has an outline: the headings of its template in `meta/templ
 
 ## File names
 
-The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`, and a dot between two letters or digits, as in the version of a model (`DeepSeek-V3.1.md`). If the proper title needs other characters, put it in `title`.
+The file name is the name of the note, and it is what wikilinks use. Write it as a short noun phrase in sentence case: `Neural tangent kernel.md`. Use only ASCII letters, digits, spaces and `- , ' ( )`, and a dot between two letters or digits, as in the version of a model (`DeepSeek-V3.1.md`). If the proper title needs other characters, put it in `title`. A name has at most 150 characters: a file with a longer name cannot be checked out on Windows, where a path is limited to 260 characters. The linter reports a longer one (`long-file-name`).
 
 - A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
 - When a definition would have the name of an article, add `(definition)`.
@@ -76,7 +76,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | Property | Meaning |
 |---|---|
 | `title` | The full title of the paper. Required. |
-| `authors` | Every author, in the paper's order and with the name in full. Required. |
+| `authors` | Every author, in the paper's order and with the name in full. A group that signs a paper is an author; the colon that a record puts after the group's name is not, and the linter warns about it (`nameless-author`). Required. |
 | `year` | The year of publication. Required. |
 | `venue` | Where the paper appeared. |
 | `arxiv`, `doi`, `url` | The arXiv identifier, in quotes as `"1812.11118"`; the bare DOI; or a full web address. A paper note has at least one of the three, and it leads to that paper. |
@@ -314,7 +314,7 @@ An entry is named as any definition is. Where an article has the name already, t
 
 ### Open questions
 
-The page "What is open" lists the questions that the field has not answered, and `dlt open` prints the same. Nobody writes it: it is made from the notes.
+The page [[Open problems]] lists the questions that the field has not answered, and `dlt open` prints the same. The hub plans the problems by topic. The table of the problems that have an article and the tables of the conjectures are written by nobody: they are made from the notes.
 
 - **An open problem** is an article of the type `open-problem`, which the hub [[Open problems]] plans. Its sections are the four things that make a question one to work on: the question, what is known, what a solution would have to show, and the approaches tried. The question is stated precisely by the open conjectures that the page shows. Where no source states a conjecture, the page says so, and the list says "no conjecture yet". Nobody writes a conjecture that no source makes as if it were published.
 - **An open conjecture** is a conjecture note with `status: open`. The list shows the setting it is stated for, the results and conjectures that name it in `supports` and in `contradicts`, and the experiment it names.

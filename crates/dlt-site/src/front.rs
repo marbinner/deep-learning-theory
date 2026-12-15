@@ -2,7 +2,8 @@
 //! of them. A problem is a page of the type `open-problem`, written or planned by a hub. An
 //! open conjecture is a statement that nobody has proved or refuted. For each, the wiki knows
 //! what states it precisely, what is known so far and how, what speaks for it and against it,
-//! and what can be run again. For the page "What is open" and the command `open`.
+//! and what can be run again. For the page "Open problems", which is the hub that lists them,
+//! and the command `open`.
 
 use std::collections::BTreeSet;
 

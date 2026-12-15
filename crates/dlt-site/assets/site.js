@@ -218,6 +218,17 @@ const cards = (() => {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "");
+  // What a search looks through: the words that an entry shows, and what it keeps for the
+  // search alone (the authors it does not name, and words with accents without them).
+  const texts = new Map();
+  const textOf = (entry) => {
+    let text = texts.get(entry);
+    if (text === undefined) {
+      text = fold(entry.textContent) + " " + (entry.dataset.more || "");
+      texts.set(entry, text);
+    }
+    return text;
+  };
   const byAuthor = (a, b) => a.dataset.author.localeCompare(b.dataset.author);
   const orders = {
     newest: (a, b) => b.dataset.year - a.dataset.year || byAuthor(a, b),
@@ -244,7 +255,7 @@ const cards = (() => {
       const match =
         (!year || entry.dataset.year === year) &&
         (!topic || entry.dataset.topics.split(" ").includes(topic)) &&
-        words.every((word) => entry.dataset.text.includes(word));
+        words.every((word) => textOf(entry).includes(word));
       entry.hidden = !match;
       if (match) shown += 1;
     }

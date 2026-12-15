@@ -32,7 +32,7 @@ pub fn hidden_weights(seed: u64, width: usize) -> impl Iterator<Item = Point> {
     (0..width).map(move |_| std::array::from_fn(|_| rng.normal()))
 }
 
-fn rotation(seed: u64) -> Vec<Point> {
+pub(crate) fn rotation(seed: u64) -> Vec<Point> {
     let mut rng = Rng::new(40_000 + seed);
     let mut axes = Vec::new();
     for _ in 0..D {
@@ -43,7 +43,7 @@ fn rotation(seed: u64) -> Vec<Point> {
     axes
 }
 
-fn rotate(x: &Point, axes: &[Point]) -> Point {
+pub(crate) fn rotate(x: &Point, axes: &[Point]) -> Point {
     std::array::from_fn(|j| axes.iter().zip(x).map(|(a, t)| a[j] * t).sum())
 }
 

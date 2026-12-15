@@ -35,11 +35,11 @@ Assume we run SGD with batch size 1, and assume $M\gg 100$ and $\frac{1}{M^{0.99
 
 ## Proof
 
-The source proves it in Appendix C.1.3, through [[Gradient flow (definition)|gradient flow]]: the lemma before the theorem shows that under SGD with batch size 1 the entry $Y(t)_{x_{1},x_{3}}$ of the decoder matrix grows like $\log(M\eta_{\mathrm{dec}}t/N)$ for a pair seen in the training order, while every entry of the reversed pair stays at $0$; the next-token probability then follows from the reparameterized form of the softmax.
+The source proves it in Appendix C.1.3, through [[Gradient flow (definition)|gradient flow]]: the lemma before the theorem shows that under SGD with batch size 1 the entry $Y(t)_{x_{1},x_{3}}$ of the decoder matrix grows like $\log(M\eta_{\mathrm{dec}}t/N)$ for a pair seen in the training order while the row's other entries stay at most $-\log(M\eta_{\mathrm{dec}}t/N)/M$, and that every entry of a test sequence's row stays at $0$; the next-token probability then follows from the reparameterized form of the softmax.
 
 ## Remarks
 
 - The mechanism is the asymmetry of $Y(t)$: training on $(x_{1},x_{2},x_{3})$ increases $Y(t)_{x_{1},x_{3}}$ and never $Y(t)_{x_{3},x_{1}}$, so the row of $Y(t)$ that sets the logits of the reverse direction receives no gradient signal from the training sequences.
 - The zero initialization is what makes the bound $1/M$ exact: without it the initial probabilities are only close to uniform, and the paper does not state what becomes of the bound under a non-zero initialization.
 - The paper extends the experiment to multi-layer transformers empirically in its Section 5, but proves the result only for the one-layer model, and only for the setting above: a vocabulary of distinct entity tokens, no positional information beyond the sequence order, and the learning-rate window $1/M^{0.99}\ll\eta_{\mathrm{dec}}<1$.
-- Theorem 4 of the same paper shows that a chain-of-thought token between the two entities repairs the curse for two-step reasoning, which the article [[Reversal curse]] takes up as one way out.
+- Theorem 4 of the same paper shows that direct deduction of $\texttt{A}_{i}\leadsto\texttt{C}_{i}$ stays at probability at most $1/M$ when the two steps are trained separately, while chain-of-thought steps are the paper's suggested remedy for the failure.

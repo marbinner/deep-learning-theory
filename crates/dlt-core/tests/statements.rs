@@ -146,6 +146,59 @@ fn statements_form_a_typed_graph() {
 }
 
 #[test]
+fn the_name_of_a_note_is_short_enough_for_a_path_on_windows() {
+    let fixture = Fixture::new("long-name");
+    let name = |length: usize| "A result ".to_string() + &"x".repeat(length - 9);
+    let result = "---\ntype: result\nsummary: A result.\nrigor: proved\nprovenance: published\nsource: \"[[smith2020result]]\"\nlocator: \"Theorem 1\"\nreview: draft\n---\nIt holds.\n";
+    // A name of 150 characters is the longest there is.
+    fixture.write(&format!("results/{}.md", name(150)), result);
+    assert!(!fixture.codes().contains(&"long-file-name"), "{:?}", fixture.codes());
+    fixture.write(&format!("results/{}.md", name(151)), result);
+    let (_, an) = fixture.analyze();
+    let long: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "long-file-name").collect();
+    assert_eq!(long.len(), 1, "{:?}", an.diagnostics);
+    assert!(
+        long[0].severity == Severity::Error && long[0].message.contains("151 characters"),
+        "{:?}",
+        long[0]
+    );
+    // A page that a hub plans will be a file, so its name is held to the same.
+    fixture.write(
+        "hubs/Topic.md",
+        &format!(
+            "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n- [[{}]] — planned.\n",
+            "P".repeat(151)
+        ),
+    );
+    let (_, an) = fixture.analyze();
+    assert!(
+        an.diagnostics
+            .iter()
+            .any(|d| d.code == "bad-planned-name" && d.message.contains("at most 150")),
+        "{:?}",
+        an.diagnostics
+    );
+}
+
+#[test]
+fn a_colon_in_the_list_of_authors_is_no_author() {
+    let fixture = Fixture::new("nameless");
+    fixture.write(
+        "papers/group2022model.md",
+        "---\ntype: paper\ntitle: \"A model\"\nauthors:\n  - \"Some Group\"\n  - \":\"\n  - \"Ann Smith\"\nyear: 2022\narxiv: \"2201.00001\"\nsummary: A paper by a group.\nreview: draft\n---\nText.\n",
+    );
+    let (vault, an) = fixture.analyze();
+    let stray: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "nameless-author").collect();
+    assert_eq!(stray.len(), 1, "{:?}", an.diagnostics);
+    assert!(
+        stray[0].severity == Severity::Warning && stray[0].message.contains("\":\""),
+        "{:?}",
+        stray[0]
+    );
+    assert_eq!(vault.notes[index(&vault, "group2022model")].authors, ["Some Group", "Ann Smith"]);
+}
+
+#[test]
 fn results_may_not_be_written_inline() {
     let fixture = Fixture::new("inline");
     fixture.write(
@@ -496,6 +549,45 @@ fn dependencies_between_statements_must_not_loop() {
         .map(|d| d.code)
         .collect();
     assert_eq!(errors, vec!["dependency-cycle"]);
+}
+
+/// The check of the authors' spellings compares a spelling with those of its family name only.
+/// Compared with every other spelling, the 12,000 authors of this bibliography take minutes;
+/// the wiki's own took a minute of every command once it had as many.
+#[test]
+fn a_large_bibliography_is_checked_in_step_with_its_size() {
+    let fixture = Fixture::new("large-bibliography");
+    for paper in 0..300 {
+        let mut authors: Vec<String> = (0..40).map(|author| format!("Given{author} Family{paper}")).collect();
+        // One author is written in two ways, in two of the papers.
+        match paper {
+            7 => authors.push("Wilhelmina Quine".to_string()),
+            8 => authors.push("W. Quine".to_string()),
+            _ => {}
+        }
+        fixture.write(
+            &format!("papers/family{paper}.md"),
+            &format!(
+                "---\ntype: paper\ntitle: \"Paper number {paper}\"\nauthors: [{}]\nyear: 2020\nurl: https://example.org/{paper}\nsummary: A paper.\nreview: draft\n---\nText.\n",
+                authors.join(", ")
+            ),
+        );
+    }
+    let started = std::time::Instant::now();
+    let (_, an) = fixture.analyze();
+    let took = started.elapsed();
+    let variants: Vec<String> = an
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "author-variant")
+        .map(|d| d.to_string())
+        .collect();
+    assert_eq!(variants.len(), 1, "{variants:#?}");
+    assert!(
+        variants[0].starts_with("wiki/papers/family8.md") && variants[0].contains("\"W. Quine\" may be \"Wilhelmina Quine\""),
+        "{variants:#?}"
+    );
+    assert!(took.as_secs() < 30, "the analysis of 300 papers by 12,000 authors took {took:?}");
 }
 
 #[test]

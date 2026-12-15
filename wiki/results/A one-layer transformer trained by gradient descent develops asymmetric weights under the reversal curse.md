@@ -30,6 +30,7 @@ Since the ratio on the right is close to $1$ for large $d$ and small $\varepsilo
 > - $C_{\min}$ — the lower bound the reversal loss keeps above it.
 > - $\delta$ — the probability with which the bounds may fail.
 > - $\varepsilon$ — the exponent of the training-loss ratio, written `$\epsilon$` in the source, which the wiki spells `$\varepsilon$`.
+> - $v$ — the quantity $\sqrt{400n^{2}m^{2}\log(64m^{2}n^{2}/\delta)/d}$ of the Theorem 5 proof, which the bound on $d$ makes small enough that the exponent $8v(2n-1)\log^{2}(2m)$ is at most $\varepsilon$; $n$ and $m$ are the source's symbols for the sample count and the vocabulary size.
 > - $\tau$ — the first time at which the training loss is at most $c_{\mathrm{tr}}$.
 
 ```quote
@@ -38,7 +39,7 @@ Fix any $\delta,\epsilon\in(0,1)$. For small $\sigma$ and $d\geq\operatorname{po
 
 ## Proof
 
-The source proves Theorem 5 in Appendix B by controlling the rate at which each entry of $P_t$ can move under the gradient flow: the reversal entry stays near $0$ because the gradient never pushes it, while the training entries grow; the bound on $d$ makes the exponent that controls the reversal entry at most $\varepsilon$. Theorem 6 follows from Theorem 5 by continuity at the first time the training loss reaches $c_{\mathrm{tr}}$.
+The source proves Theorem 5 in Appendix B by showing, through Lemmas 3 and 4, that the reversal loss decreases no faster than a power of the training loss: $\mathcal{L}^{\texttt{rev}}(\Theta_{t}) \ge \mathcal{L}^{\texttt{rev}}(\Theta_{0})\cdot\left(\mathcal{L}(\Theta_{t})/\mathcal{L}(\Theta_{0})\right)^{8v(2n-1)\log^{2}(2m)}$, with the exponent at most $\varepsilon$ by the lower bound on $d$. Theorem 6 follows from Theorem 5 at the first time the training loss reaches $c_{\mathrm{tr}}$. The mechanism the paper names for the failure is the asymmetry of $\Theta_t$, sketched in the one-hot special case below the theorems: training on $(x,y)$ can increase the entry $P_{ij}$ but not $P_{ji}$.
 
 ## Remarks
 

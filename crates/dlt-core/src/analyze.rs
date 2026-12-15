@@ -5,12 +5,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::bib;
 use crate::catalogue::Datum;
-use crate::config::{Config, NavItem, SITE_PAGES, SitePage, site_page};
+use crate::config::{Config, NavItem, OPEN_PAGE, SITE_PAGES, SitePage, site_page};
 use crate::model::{Axis, DEPENDENCY_PROPS, Diagnostic, Form, LINK_PROPS, NoteType, Severity, article_keys, family_keys, link_prop};
 use crate::notation::{self, Notation};
 use crate::render::{LinkPart, Rendered, Resolved, render};
 use crate::setting;
-use crate::vault::{Note, Vault, is_valid_name, norm, slugify};
+use crate::vault::{NAME_MOST, Note, Vault, is_valid_name, norm, slugify};
 
 /// An item of the sidebar: a note, or a page that the site builds itself.
 #[derive(Clone, Copy, Debug)]
@@ -499,6 +499,20 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     // A planned page will become a file, so its name must already be a valid file name.
     for w in wanted.values() {
         if let Some(&hub) = w.listed_on.first()
+            && w.name.len() > NAME_MOST
+        {
+            diags.push(Diagnostic::error(
+                "bad-planned-name",
+                &vault.notes[hub].display_path,
+                None,
+                format!(
+                    "the planned page [[{}]] could not be created under that name: it has {} characters, and a name has at most {NAME_MOST}",
+                    w.name,
+                    w.name.len()
+                ),
+            ));
+        }
+        if let Some(&hub) = w.listed_on.first()
             && !is_valid_name(&w.name)
         {
             diags.push(Diagnostic::error(
@@ -937,6 +951,16 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     // Sidebar.
     let mut nav = Vec::new();
     let mut in_nav = BTreeSet::new();
+    let open_hub = vault.hub_of(NoteType::OpenProblem);
+    let named: BTreeSet<usize> = cfg
+        .nav
+        .iter()
+        .flat_map(|section| &section.items)
+        .filter_map(|item| match item {
+            NavItem::Note(name) => vault.resolve(name),
+            NavItem::Page { .. } => None,
+        })
+        .collect();
     for section in &cfg.nav {
         let mut items = Vec::new();
         for item in &section.items {
@@ -953,6 +977,14 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
                         format!("navigation item \"{name}\" matches no note"),
                     )),
                 },
+                // What is open is on the hub of the open problems, where there is one: the
+                // item leads there, and a sidebar that names both shows the hub once.
+                NavItem::Page { page } if page == OPEN_PAGE && open_hub.is_some() => {
+                    if let Some(hub) = open_hub.filter(|hub| !named.contains(hub)) {
+                        items.push(NavEntry::Note(hub));
+                        in_nav.insert(hub);
+                    }
+                }
                 NavItem::Page { page } => match site_page(page) {
                     Some(page) => items.push(NavEntry::Page(page)),
                     None => diags.push(Diagnostic::error(
@@ -1000,6 +1032,12 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     }
 
     let pictures = pictures(vault, &rendered);
+    // The notes that name an article they are about, found once for all of them.
+    let about = link_prop("about");
+    let mut names_a_subject = vec![false; n];
+    for r in relations.iter().filter(|r| r.prop == about) {
+        names_a_subject[r.from] = true;
+    }
     for (i, note) in vault.notes.iter().enumerate() {
         // An article has a picture, which a reader sees before reading a word of it.
         let wanted = note.kind.is_knowledge() && note.review.as_deref() != Some("stub") && note.image.is_none();
@@ -1089,8 +1127,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         }
         // A statement that names the articles it is about is listed on them, which is how
         // original work is reached: articles do not link to it.
-        let about = link_prop("about");
-        let listed = relations.iter().any(|r| r.from == i && r.prop == about);
+        let listed = names_a_subject[i];
         // An entry of the catalogue is reached from the table of its family.
         let catalogued = note.family.is_some();
         if backlinks[i].is_empty()

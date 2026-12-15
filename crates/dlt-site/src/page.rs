@@ -8,11 +8,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use dlt_core::analyze::{Analysis, NavEntry, Wanted};
 use dlt_core::bib::{self, Author, Name};
-use dlt_core::config::{Config, SITE_PAGES};
+use dlt_core::config::{Config, built_pages, site_page};
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
 use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
-use dlt_core::vault::{Note, Vault, display_author, slugify};
+use dlt_core::vault::{Note, Vault, display_author};
 
 use crate::front;
 use crate::history::{Change, History, Moment};
@@ -90,7 +90,13 @@ impl Ctx<'_> {
 
     pub(crate) fn note_link(&self, i: usize) -> Markup {
         let note = &self.vault.notes[i];
-        html! { a.wikilink href=(self.href(i)) title=(note.summary) { (emblem(note, "link-symbol")) (note.title) } }
+        html! { a.wikilink href=(self.href(i)) { (emblem(note, "link-symbol")) (note.title) } }
+    }
+
+    /// A link by the title alone, without the symbol of a hub: for a list that names the same
+    /// few notes on every line, where the symbols would be most of the page.
+    pub(crate) fn plain_link(&self, i: usize) -> Markup {
+        html! { a.wikilink href=(self.href(i)) { (self.vault.notes[i].title) } }
     }
 
     /// Link for a wikilink target that may or may not exist.
@@ -258,6 +264,14 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
     let pre = ctx.prefix;
     let home = if pre.is_empty() { "./" } else { pre };
     let cfg = ctx.cfg;
+    // The sidebar is on every page, so what it weighs is multiplied by the number of pages.
+    // Most pages are statements and papers, and a reader comes to one for what it says: there
+    // the sidebar is its names alone. Articles, hubs and the site's own pages show the hubs
+    // with their symbols. No entry carries a tooltip: the preview of a page says more.
+    let plain = page.note.is_some_and(|i| {
+        let kind = ctx.vault.notes[i].kind;
+        kind.is_statement() || kind == NoteType::Paper
+    });
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -280,7 +294,6 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                         @if let Some(i) = ctx.vault.resolve("Contributing") {
                             a.topnav-text href=(ctx.href(i)) { "Contribute" }
                         }
-                        a.topnav-text href={ (pre) "recent/" } { "Recent changes" }
                         @if !cfg.repo_url.is_empty() {
                             a.topnav-icon href=(cfg.repo_url) title="The repository on GitHub" aria-label="The repository on GitHub" {
                                 (PreEscaped(GITHUB_MARK))
@@ -298,10 +311,10 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                                         @match item {
                                             NavEntry::Note(i) => {
                                                 @let note = &ctx.vault.notes[*i];
-                                                li { a href=(ctx.href(*i)) title=(note.summary) { (emblem(note, "nav-symbol")) (note.title) } }
+                                                li { a href=(ctx.href(*i)) { @if !plain { (emblem(note, "nav-symbol")) } (note.title) } }
                                             }
                                             NavEntry::Page(page) => {
-                                                li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                                li { a href={ (pre) (page.path) } { (page.title) } }
                                             }
                                         }
                                     }
@@ -313,8 +326,8 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                             div.nav-section {
                                 h2 { "The wiki" }
                                 ul {
-                                    @for page in &SITE_PAGES {
-                                        li { a href={ (pre) (page.path) } title=(page.about) { (page.title) } }
+                                    @for page in built_pages(ctx.vault.hub_of(NoteType::OpenProblem).is_some()) {
+                                        li { a href={ (pre) (page.path) } { (page.title) } }
                                     }
                                 }
                             }
@@ -518,7 +531,11 @@ fn review_notice(ctx: &Ctx, i: usize) -> Markup {
 /// The page at an address that a note used to have, or has under another name. It sends the
 /// reader on to the note, with the place in the page that the address named.
 pub fn moved(title: &str, slug: &str) -> String {
-    let to = format!("../{slug}/");
+    moved_to(title, &format!("../{slug}/"))
+}
+
+/// A page that leads to the address `to`, relative to its own, where what it showed now is.
+fn moved_to(title: &str, to: &str) -> String {
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -568,7 +585,7 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                 h2 { "Paper" }
                 dl {
                     dt { "Authors" }
-                    dd { (author_links(ctx, note, usize::MAX)) }
+                    dd { (author_links(ctx, note)) }
                     @if let Some(year) = note.year { dt { "Year" } dd { (year) } }
                     @if let Some(venue) = &note.venue { dt { "Published in" } dd { (venue) } }
                     @if let Some(id) = &note.arxiv {
@@ -1142,7 +1159,7 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             _ => Some(format!("{} · {planned} planned", counted(written, "page", "pages"))),
         }
     };
-    let tools = [
+    let mut tools = vec![
         (
             "graph/",
             "Graph",
@@ -1156,14 +1173,16 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                 counted(count.claims, "result", "results")
             )
         }),
-        ("open/", "What is open", {
-            let front = front::front(ctx.vault, ctx.an);
-            format!(
-                "{} and {}, each with what states it precisely, what is known so far and what speaks for it.",
-                counted(front.problems.len(), "open problem", "open problems"),
-                counted(front.conjectures.len() + front.own.len(), "open conjecture", "open conjectures")
-            )
-        }),
+        (
+            "conditions/",
+            "Conditions",
+            site_page("conditions").map_or(String::new(), |page| page.about.to_string()),
+        ),
+        (
+            "catalogue/",
+            "Methods, models and data",
+            site_page("catalogue").map_or(String::new(), |page| page.about.to_string()),
+        ),
         (
             "figures/",
             "Figures",
@@ -1216,6 +1235,23 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
             "Which pages were written or edited last, and by whom.".to_string(),
         ),
     ];
+    // What is open is on the hub of the open problems, which the front page lists among the
+    // ways in. A wiki without such a hub has a page for it.
+    if ctx.vault.hub_of(NoteType::OpenProblem).is_none() {
+        let front = front::front(ctx.vault, ctx.an);
+        tools.insert(
+            3,
+            (
+                "open/",
+                "Open problems",
+                format!(
+                    "{} and {}, each with what states it precisely, what is known so far and what speaks for it.",
+                    counted(front.problems.len(), "open problem", "open problems"),
+                    counted(front.conjectures.len() + front.own.len(), "open conjecture", "open conjectures")
+                ),
+            ),
+        );
+    }
     let tools = html! {
         section.home-section {
             div.body { h2 #tools { "Tools" } }
@@ -1299,6 +1335,11 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         .filter(|&s| ctx.vault.notes[s].is_original())
         .collect();
 
+    // The hub that lists the open problems is the page of what is open.
+    let body = match ctx.vault.hub_of(NoteType::OpenProblem) == Some(i) {
+        true => open_hub_body(ctx, &rendered.html, &rendered.toc),
+        false => with_contents(&rendered.html, &rendered.toc),
+    };
     let main = html! {
         article {
             header.page-head {
@@ -1321,7 +1362,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             }
             (review_notice(ctx, i))
             (infobox(ctx, i))
-            div.body { (PreEscaped(with_contents(&rendered.html, &rendered.toc))) }
+            div.body { (PreEscaped(body)) }
             (crate::catalogue::statements_section(ctx, i))
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))
@@ -1384,7 +1425,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             }
             p.categories {
                 "Categories: "
-                a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
+                a href={ (ctx.prefix) "all/" (note.kind.key()) "/" } { (note.kind.plural()) }
                 @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
             }
             (last_changed(ctx, note))
@@ -1400,15 +1441,72 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
     layout(ctx, &page, main)
 }
 
-/// The authors of a paper, each linked to the author index; at most `limit` are named.
-fn author_links(ctx: &Ctx, paper: &Note, limit: usize) -> Markup {
+/// The authors of a paper, each linked to the page of the author index that lists them.
+fn author_links(ctx: &Ctx, paper: &Note) -> Markup {
     html! {
-        @for (k, author) in paper.authors.iter().take(limit).enumerate() {
+        @for (k, author) in paper.authors.iter().enumerate() {
             @let name = Name::parse(author);
             @if k > 0 { ", " }
-            a.author href={ (ctx.prefix) "authors/#" (name.slug()) } { (name.full()) }
+            a.author href={ (ctx.prefix) "authors/" (name.index_page()) "/#" (name.slug()) } { (name.full()) }
         }
-        @if paper.authors.len() > limit { ", et al." }
+    }
+}
+
+/// The lists of the site that hold every paper, author, note or statement grow with the wiki.
+/// What keeps their pages small: an entry carries no markup that the next one repeats, a list
+/// with a natural division (authors by letter, pages by type) has a page for each part, and a
+/// list that is a queue shows its head.
+///
+/// An entry of the bibliography names at most this many authors. The paper's page names all.
+const BIB_AUTHORS: usize = 8;
+/// The page "Checking" lists at most this many statements that wait. `dlt unchecked` prints all.
+const WAITING_SHOWN: usize = 500;
+/// A list of at least this many entries is divided by initial letter.
+const LETTERS_FROM: usize = 100;
+
+/// What the search of the bibliography has to find in an entry and cannot read off it: the
+/// authors that the entry does not name, and the words that it shows with accents, without
+/// them (the script folds accents, and not letters such as "ø" and "ł").
+fn bib_more(paper: &Note, named: usize) -> String {
+    let mut more: Vec<String> = paper.authors[named..].iter().map(|a| bib::fold(&display_author(a))).collect();
+    let shown = paper.authors[..named].iter().map(|a| display_author(a));
+    for text in shown.chain([paper.title.clone(), paper.venue.clone().unwrap_or_default()]) {
+        more.extend(text.split_whitespace().filter(|word| !word.is_ascii()).map(bib::fold));
+    }
+    more.join(" ")
+}
+
+/// Entries in the order of an index, by the initial letter of their key. What does not begin
+/// with a letter is under "#".
+fn by_initial<T>(entries: impl IntoIterator<Item = (String, T)>) -> Vec<(String, Vec<T>)> {
+    let mut letters: Vec<(String, Vec<T>)> = Vec::new();
+    for (key, entry) in entries {
+        let letter = key
+            .chars()
+            .next()
+            .filter(char::is_ascii_alphabetic)
+            .map(|c| c.to_ascii_uppercase().to_string())
+            .unwrap_or_else(|| "#".to_string());
+        match letters.last_mut() {
+            Some((last, group)) if *last == letter => group.push(entry),
+            _ => letters.push((letter, vec![entry])),
+        }
+    }
+    // What begins with no letter sorts before "a" or after "z", by its first character: it is
+    // one group, at the end.
+    let (mut letters, other): (Vec<_>, Vec<_>) = letters.into_iter().partition(|(letter, _)| letter != "#");
+    let other: Vec<T> = other.into_iter().flat_map(|(_, group)| group).collect();
+    if !other.is_empty() {
+        letters.push(("#".to_string(), other));
+    }
+    letters
+}
+
+/// The anchor of a letter in a list that `by_initial` divides.
+fn letter_anchor(letter: &str) -> String {
+    match letter {
+        "#" => "letter-other".to_string(),
+        _ => format!("letter-{}", letter.to_lowercase()),
     }
 }
 
@@ -1430,6 +1528,13 @@ pub fn bibliography(ctx: &Ctx) -> String {
     hubs.sort_by_key(|&h| vault.notes[h].title.to_lowercase());
     let years: BTreeSet<i64> = papers.iter().filter_map(|&p| vault.notes[p].year).collect();
     let authors = bib::authors(vault).len();
+    // On how many pages that are not statements each paper is cited.
+    let mut cited_on = vec![0usize; vault.notes.len()];
+    for i in (0..vault.notes.len()).filter(|&i| !vault.notes[i].kind.is_statement()) {
+        for &paper in ctx.an.cites[i].iter().filter(|&&paper| paper != i) {
+            cited_on[paper] += 1;
+        }
+    }
     let summary = "Every paper the wiki cites, with what it shows and which statements come from it.";
 
     let main = html! {
@@ -1478,26 +1583,24 @@ pub fn bibliography(ctx: &Ctx) -> String {
                     @for &p in &papers {
                         @let paper = &vault.notes[p];
                         @let statements = ctx.an.incoming(p, "source").len();
-                        @let cited_on = (0..vault.notes.len()).filter(|&i| i != p && !vault.notes[i].kind.is_statement() && ctx.an.cites[i].contains(&p)).count();
+                        @let cited_on = cited_on[p];
                         @let mine: Vec<usize> = hubs.iter().copied().filter(|h| topics.get(&p).is_some_and(|set| set.contains(h))).collect();
                         @let first = paper.authors.first().map(|a| Name::parse(a).sort_key()).unwrap_or_default();
-                        @let text = bib::fold(&format!(
-                            "{} {} {} {} {}",
-                            paper.authors.iter().map(|a| display_author(a)).collect::<Vec<_>>().join(" "),
-                            paper.title,
-                            paper.venue.as_deref().unwrap_or(""),
-                            paper.year.map(|y| y.to_string()).unwrap_or_default(),
-                            paper.name
-                        ));
+                        @let named = paper.authors.len().min(BIB_AUTHORS);
+                        @let more = bib_more(paper, named);
                         li.bib-entry
                             id=(paper.name)
                             data-year=[paper.year]
                             data-author=(first)
                             data-topics=(mine.iter().map(|&h| vault.notes[h].slug.as_str()).collect::<Vec<_>>().join(" "))
-                            data-text=(text)
+                            data-more=[(!more.is_empty()).then_some(more)]
                         {
                             div.bib-ref {
-                                (author_links(ctx, paper, usize::MAX))
+                                @for (k, author) in paper.authors[..named].iter().enumerate() {
+                                    @if k > 0 { ", " }
+                                    (display_author(author))
+                                }
+                                @if paper.authors.len() > named { ", and " (paper.authors.len() - named) " more" }
                                 @if let Some(year) = paper.year { " (" (year) "). " } @else { ". " }
                                 a.wikilink.bib-title href=(ctx.href(p)) { (paper.title) }
                                 ". "
@@ -1517,7 +1620,7 @@ pub fn bibliography(ctx: &Ctx) -> String {
                                     }
                                 }
                                 @if cited_on > 0 { " · cited on " (cited_on) @if cited_on == 1 { " page" } @else { " pages" } }
-                                @for &hub in &mine { " · " (ctx.note_link(hub)) }
+                                @for &hub in &mine { " · " (ctx.plain_link(hub)) }
                             }
                         }
                     }
@@ -1529,24 +1632,35 @@ pub fn bibliography(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Bibliography", summary, "bibliography/"), main)
 }
 
-/// Every author of a cited paper, by family name, with their papers.
-pub fn authors(ctx: &Ctx) -> String {
-    let authors = bib::authors(ctx.vault);
-    let mut letters: Vec<(String, Vec<&Author>)> = Vec::new();
-    for author in &authors {
-        let letter = author
-            .name
-            .sort_key()
-            .chars()
-            .next()
-            .filter(char::is_ascii_alphabetic)
-            .map(|c| c.to_ascii_uppercase().to_string())
-            .unwrap_or_else(|| "#".to_string());
-        match letters.last_mut() {
-            Some((last, group)) if *last == letter => group.push(author),
-            _ => letters.push((letter, vec![author])),
+/// The pages of the author index, each with its letter as the address has it, as the page
+/// shows it, and its authors.
+pub fn author_pages(authors: &[Author]) -> Vec<(String, String, Vec<&Author>)> {
+    by_initial(authors.iter().map(|author| (author.name.sort_key(), author)))
+        .into_iter()
+        .map(|(letter, group)| (group[0].name.index_page(), letter, group))
+        .collect()
+}
+
+/// The links from one page of the author index to the others; `here` is the page itself.
+fn author_letters(ctx: &Ctx, pages: &[(String, String, Vec<&Author>)], here: Option<&str>) -> Markup {
+    html! {
+        nav.letters aria-label="Initial letters" {
+            @for (page, letter, _) in pages {
+                @if here == Some(page.as_str()) {
+                    strong aria-current="page" { (letter) }
+                } @else {
+                    a href={ (ctx.prefix) "authors/" (page) "/" } { (letter) }
+                }
+                " "
+            }
         }
     }
+}
+
+/// The author index: how many authors each letter has. The authors of a letter are on a page
+/// of their own, so that no page grows with the whole bibliography.
+pub fn authors(ctx: &Ctx, authors: &[Author]) -> String {
+    let pages = author_pages(authors);
     let summary = "Everyone who wrote a paper that the wiki cites, by family name.";
     let main = html! {
         article {
@@ -1556,23 +1670,17 @@ pub fn authors(ctx: &Ctx) -> String {
             }
             div.body {
                 p {
-                    (authors.len()) " authors. The papers are in the "
-                    a href={ (ctx.prefix) "bibliography/" } { "bibliography" } "."
+                    (authors.len()) " authors, by the first letter of the family name. The papers are in the "
+                    a href={ (ctx.prefix) "bibliography/" } { "bibliography" } ", which can be searched by author."
                 }
-                nav.letters aria-label="Initial letters" {
-                    @for (letter, _) in &letters { a href={ "#letter-" (slugify(letter)) } { (letter) } " " }
-                }
-                @for (letter, group) in &letters {
-                    h2 id={ "letter-" (slugify(letter)) } { (letter) }
-                    ul.page-list.author-list {
-                        @for author in group {
-                            li id=(author.name.slug()) {
-                                span.author-name { (author.name.inverted()) }
-                                ul {
-                                    @for &p in &author.papers {
-                                        li { (ctx.cite_link(p)) span.gloss { " — " (ctx.vault.notes[p].title) } }
-                                    }
-                                }
+                ul.page-list.letter-list {
+                    @for (page, letter, group) in &pages {
+                        li {
+                            a href={ (ctx.prefix) "authors/" (page) "/" } { strong { (letter) } }
+                            " " span.count { "(" (group.len()) ")" }
+                            span.gloss {
+                                " — " (group[0].name.inverted())
+                                @if group.len() > 1 { " to " (group[group.len() - 1].name.inverted()) }
                             }
                         }
                     }
@@ -1583,6 +1691,52 @@ pub fn authors(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Authors", summary, "authors/"), main)
 }
 
+/// The authors whose family names begin with one letter, each with their papers.
+pub fn authors_of_letter(ctx: &Ctx, authors: &[Author], page: &str) -> String {
+    let pages = author_pages(authors);
+    let Some((_, letter, group)) = pages.iter().find(|(key, _, _)| key == page) else {
+        return String::new();
+    };
+    let title = match letter.as_str() {
+        "#" => "Authors: other names".to_string(),
+        _ => format!("Authors: {letter}"),
+    };
+    let summary = match letter.as_str() {
+        "#" => "The authors of cited papers whose names do not begin with a letter.".to_string(),
+        _ => format!("The authors of cited papers whose family names begin with {letter}, each with their papers."),
+    };
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (title) }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (counted(group.len(), "author", "authors")) ". All letters are in the "
+                    a href={ (ctx.prefix) "authors/" } { "author index" } "."
+                }
+                (author_letters(ctx, &pages, Some(page)))
+                ul.page-list.author-list {
+                    @for author in group {
+                        li id=(author.name.slug()) {
+                            span.author-name { (author.name.inverted()) }
+                            ul {
+                                @for &p in &author.papers {
+                                    @let paper = &ctx.vault.notes[p];
+                                    li { a.wikilink.cite href=(ctx.href(p)) { (paper.cite) } span.gloss { " — " (paper.title) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    let path = format!("authors/{page}/");
+    layout(ctx, &Page::of(&title, &summary, &path), main)
+}
+
 /// The whole bibliography as one BibTeX file, in the order of the citation keys.
 pub fn bibtex_file(vault: &Vault) -> String {
     let mut papers = bib::papers(vault);
@@ -1591,42 +1745,94 @@ pub fn bibtex_file(vault: &Vault) -> String {
     entries.join("\n")
 }
 
-pub fn all_pages(ctx: &Ctx) -> String {
+/// The types of note that have pages, each with its notes by title. The front page is left out.
+pub fn pages_by_kind(vault: &Vault) -> Vec<(NoteType, Vec<usize>)> {
     let mut groups: Vec<(NoteType, Vec<usize>)> = Vec::new();
     for kind in NoteType::ALL.into_iter().filter(|kind| *kind != NoteType::Home) {
-        let mut notes: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| ctx.vault.notes[i].kind == kind).collect();
-        notes.sort_by_key(|&i| ctx.vault.notes[i].title.to_lowercase());
+        let mut notes: Vec<usize> = (0..vault.notes.len()).filter(|&i| vault.notes[i].kind == kind).collect();
+        notes.sort_by_key(|&i| bib::fold(&vault.notes[i].title));
         if !notes.is_empty() {
             groups.push((kind, notes));
         }
     }
+    groups
+}
+
+/// Every type of page with the number of its pages. The pages of a type are on a page of
+/// their own, so that no page lists the whole wiki.
+pub fn all_pages(ctx: &Ctx) -> String {
+    let groups = pages_by_kind(ctx.vault);
+    let total: usize = groups.iter().map(|(_, notes)| notes.len()).sum();
+    let summary = "Every page in the wiki, by type.";
     let main = html! {
         article {
             header.page-head {
                 h1.page-title { "All pages" }
-                p.page-summary { "Every page in the wiki, grouped by type." }
+                p.page-summary { (summary) }
             }
             div.body {
-                @for (kind, notes) in &groups {
-                    h2 id=(kind.key()) { (kind.plural()) " " span.count { "(" (notes.len()) ")" } }
-                    ul.page-list {
-                        @for &i in notes {
-                            li {
-                                @if kind == &NoteType::Result { span.kind-tag { (ctx.vault.notes[i].statement_label()) } " " }
-                                (ctx.note_link(i))
-                                span.gloss { " — " (ctx.vault.notes[i].summary) }
-                            }
+                p {
+                    (total) " pages of " (groups.len()) " types. The "
+                    a href={ (ctx.prefix) "search/" } { "search" } " finds a page by its name or its text, and the "
+                    a href={ (ctx.prefix) "graph/" } { "graph" } " shows how the pages are linked."
+                }
+                ul.page-list.kind-list {
+                    @for (kind, notes) in &groups {
+                        li id=(kind.key()) {
+                            a href={ (ctx.prefix) "all/" (kind.key()) "/" } { strong { (kind.plural()) } }
+                            " " span.count { "(" (notes.len()) ")" }
+                            span.gloss { " — " (kind.about()) "." }
                         }
                     }
                 }
             }
         }
     };
-    layout(
-        ctx,
-        &Page::of("All pages", "Every page in the wiki, grouped by type.", "all/"),
-        main,
-    )
+    layout(ctx, &Page::of("All pages", summary, "all/"), main)
+}
+
+/// The pages of one type by title, each with its summary.
+pub fn all_of_kind(ctx: &Ctx, kind: NoteType, notes: &[usize]) -> String {
+    let vault = ctx.vault;
+    let title = format!("All {}", kind.plural().to_lowercase());
+    let summary = format!("Every page of the type “{}”, by title. {}.", kind.label(), kind.about());
+    let entry = |i: usize| {
+        html! {
+            li {
+                @if kind == NoteType::Result { span.kind-tag { (vault.notes[i].statement_label()) } " " }
+                (ctx.note_link(i))
+                span.gloss { " — " (vault.notes[i].summary) }
+            }
+        }
+    };
+    let letters = by_initial(notes.iter().map(|&i| (bib::fold(&vault.notes[i].title), i)));
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (title) }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (counted(notes.len(), "page", "pages")) ". The other types are on "
+                    a href={ (ctx.prefix) "all/" } { "All pages" } "."
+                }
+                @if notes.len() < LETTERS_FROM {
+                    ul.page-list { @for &i in notes { (entry(i)) } }
+                } @else {
+                    nav.letters aria-label="Initial letters" {
+                        @for (letter, _) in &letters { a href={ "#" (letter_anchor(letter)) } { (letter) } " " }
+                    }
+                    @for (letter, group) in &letters {
+                        h2 id=(letter_anchor(letter)) { (letter) }
+                        ul.page-list { @for &i in group { (entry(i)) } }
+                    }
+                }
+            }
+        }
+    };
+    let path = format!("all/{}/", kind.key());
+    layout(ctx, &Page::of(&title, &summary, &path), main)
 }
 
 pub fn wanted_pages(ctx: &Ctx) -> String {
@@ -1658,13 +1864,13 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
                                 " Listed on "
                                 @for (k, &hub) in w.listed_on.iter().enumerate() {
                                     @if k > 0 { ", " }
-                                    (ctx.note_link(hub))
+                                    (ctx.plain_link(hub))
                                 }
                                 @if !w.linked_from.is_empty() {
                                     "; linked from "
                                     @for (k, &from) in w.linked_from.iter().enumerate() {
                                         @if k > 0 { ", " }
-                                        (ctx.note_link(from))
+                                        (ctx.plain_link(from))
                                     }
                                 }
                                 "."
@@ -1724,11 +1930,17 @@ pub fn checking(ctx: &Ctx) -> String {
                 @if waiting.is_empty() {
                     p { "Every statement has been checked." }
                 } @else {
-                    p { "Those that the most pages show come first: a mistake in them is read the most often." }
+                    p {
+                        "Those that the most pages show come first: a mistake in them is read the most often."
+                        @if waiting.len() > WAITING_SHOWN {
+                            " These are the first " (WAITING_SHOWN) " of " (waiting.len()) "; "
+                            code { "dlt unchecked" } " prints all of them."
+                        }
+                    }
                     table.check-table {
                         thead { tr { th { "Statement" } th { "Source" } th { "Its words" } th.num { "Shown on" } th { "Written by" } } }
                         tbody {
-                            @for entry in &waiting {
+                            @for entry in waiting.iter().take(WAITING_SHOWN) {
                                 @let note = &notes[entry.note];
                                 tr {
                                     td { span.kind-tag { (note.statement_label()) } " " (ctx.note_link(entry.note)) }
@@ -1991,6 +2203,10 @@ pub fn known(ctx: &Ctx) -> String {
 // the script that shows the card completes them for the page it is shown on.
 
 /// The preview of a note: what it is, its summary, and for a statement the statement itself.
+/// The most that the statement in a preview may weigh as HTML, in bytes. A statement of a few
+/// lines with a few formulas is well under it.
+const CARD_STATEMENT_MOST: usize = 6000;
+
 pub fn note_card(ctx: &Ctx, i: usize) -> String {
     let note = &ctx.vault.notes[i];
     let kind = if note.kind.is_statement() {
@@ -2005,6 +2221,14 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
         _ => note.status.as_deref().and_then(|s| value_label(&STATUS_VALUES, s)),
     };
     let picture = ctx.an.pictures[i].as_ref().and_then(|picture| dlt_figures::find(&picture.figure));
+    // A preview shows a statement in full if it is short enough to take in at a glance. A long
+    // one is shown by its summary: a formula typeset is many times its source, and a preview is
+    // a file of its own for every note.
+    let statement = note
+        .kind
+        .is_statement()
+        .then(|| render_statement(ctx.vault, i, ctx.prefix, &ctx.an.notation))
+        .filter(|statement| statement.len() <= CARD_STATEMENT_MOST);
     html! {
         div.card {
             @if let Some(figure) = picture {
@@ -2020,8 +2244,8 @@ pub fn note_card(ctx: &Ctx, i: usize) -> String {
                 @if let Some(status) = status { " · " (status) }
             }
             a.card-title href=(ctx.href(i)) { (note.title) }
-            @if note.kind.is_statement() {
-                div.card-body { (PreEscaped(render_statement(ctx.vault, i, ctx.prefix, &ctx.an.notation))) }
+            @if let Some(statement) = &statement {
+                div.card-body { (PreEscaped(statement)) }
             } @else if note.kind == NoteType::Paper {
                 p.card-line {
                     (note.authors.iter().take(4).map(|a| display_author(a)).collect::<Vec<_>>().join(", "))
@@ -2119,11 +2343,12 @@ pub fn symbols(ctx: &Ctx) -> String {
             _ => groups.push((entry.note, &entry.section, vec![e])),
         }
     }
-    // Symbols of single notes, by note.
-    let mut locals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
-    locals.sort_by_key(|&i| ctx.vault.notes[i].title.to_lowercase());
+    // The symbols of single notes are counted here and listed on the pages of their notes: as
+    // one table they were the heaviest page of the site, and nobody reads ten thousand rows.
+    let locals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| !notation.local[i].is_empty()).collect();
+    let local_symbols: usize = locals.iter().map(|&i| notation.local[i].len()).sum();
 
-    let description = "Every symbol the wiki uses, what it stands for, where it is declared and how many pages use it.";
+    let description = "The symbols that mean the same on every page of the wiki, what each stands for and how many pages use it, and the spellings the wiki keeps to.";
     let main = html! {
         article {
             header.page-head {
@@ -2151,23 +2376,13 @@ pub fn symbols(ctx: &Ctx) -> String {
                 }
                 h2 id="single-notes" { "Symbols of single notes" }
                 p {
-                    "Each is declared by the note named above it, and holds for that note and for the notes that build on it."
-                }
-                @if locals.is_empty() {
-                    p { "No note declares a symbol of its own yet." }
-                } @else {
-                    table.symbol-table {
-                        thead { tr { th { "Symbol" } th { "Meaning" } th { "Used on" } } }
-                        tbody {
-                            @for &i in &locals {
-                                tr.group { th colspan="3" {
-                                    (ctx.note_link(i))
-                                    span.kind-tag { " " (ctx.vault.notes[i].statement_label()) }
-                                } }
-                                @for &e in &notation.local[i] { (row(e, &notation.entries[e])) }
-                            }
-                        }
-                    }
+                    (counted(local_symbols, "symbol is", "symbols are")) " declared by a single note, in "
+                    (counted(locals.len(), "note", "notes")) ". "
+                    "Each holds for the note that declares it and for the notes that build on it, "
+                    "and is listed on the page of that note. "
+                    "In any formula of the wiki, a symbol shows what it stands for when the pointer is on it. "
+                    a href={ (ctx.prefix) "symbols.md" } { "All of them as one text file" }
+                    ", to look through for the letter that other notes use for a quantity."
                 }
                 h2 id="spellings" { "Spellings" }
                 p { "Where LaTeX offers several ways to write the same thing, the wiki uses one. The linter rejects the others." }
@@ -2189,7 +2404,7 @@ pub fn symbols(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Symbol index", description, "symbols/"), main)
 }
 
-/// The statements in a cell of the page "What is open": each with its source, or a dash.
+/// The statements in a cell of the page of what is open: each with its source, or a dash.
 fn front_statements(ctx: &Ctx, statements: &[usize]) -> Markup {
     html! {
         @if statements.is_empty() { span.none { "—" } }
@@ -2200,7 +2415,7 @@ fn front_statements(ctx: &Ctx, statements: &[usize]) -> Markup {
     }
 }
 
-/// The experiments in a cell of the page "What is open": the title of each, which leads to
+/// The experiments in a cell of the page of what is open: the title of each, which leads to
 /// the page of the statement that names it.
 fn front_experiment(ctx: &Ctx, statement: usize, id: &str) -> Markup {
     let title = dlt_experiments::find(id).map_or(id.to_string(), |experiment| dlt_experiments::italics(experiment.title));
@@ -2252,138 +2467,204 @@ fn front_conjectures(ctx: &Ctx, conjectures: &[front::Conjecture]) -> Markup {
     }
 }
 
-/// The page "What is open": the open problems and the open conjectures, each with what states
-/// it precisely, what is known so far, what speaks for and against it and what runs again.
-pub fn open(ctx: &Ctx) -> String {
+/// The headings that follow the problems on the page of what is open, for its contents.
+fn open_headings(front: &front::Front) -> Vec<TocEntry> {
+    let entry = |id: &str, text: &str| TocEntry {
+        level: 2,
+        id: id.to_string(),
+        text: text.to_string(),
+    };
+    let mut out = vec![entry("conjectures", "Open conjectures")];
+    if !front.own.is_empty() {
+        out.push(entry("own", "Conjectures made in this wiki"));
+    }
+    if !front.settled.is_empty() {
+        out.push(entry("settled", "Settled"));
+    }
+    out.push(entry("not-proved", "Observed and not proved"));
+    out.push(entry("work", "Working on one"));
+    out
+}
+
+/// The open problems that have an article, as a table: what states each precisely, what is
+/// known so far and how, what runs again, and the wiki's own work on it. `listed` says that
+/// the page lists the planned problems itself, as the hub of the open problems does.
+fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
     let notes = &ctx.vault.notes;
-    let front = front::front(ctx.vault, ctx.an);
-    let written = front.problems.iter().filter(|problem| problem.written()).count();
-    let gaps = known::gaps(ctx.topics()).len();
-    let description = "The questions that the field has not answered: the open problems and the conjectures that nobody has proved or refuted, each with what is known so far and what speaks for it.";
-    let main = html! {
-        article {
-            header.page-head {
-                h1.page-title { "What is open" }
-                p.page-summary { (description) }
+    let written: Vec<(&front::Problem, usize)> = front
+        .problems
+        .iter()
+        .filter_map(|problem| problem.note.map(|page| (problem, page)))
+        .collect();
+    let planned = front.problems.len() - written.len();
+    html! {
+        h2 #written { "Problems with articles" }
+        p {
+            @if written.is_empty() { "No open problem has an article yet" } @else { strong { (written.len()) } " of " }
+            @if !written.is_empty() { (counted(front.problems.len(), "open problem has", "open problems have")) " an article" }
+            ". A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
+            "and when what speaks for an answer can be run again: the table says how far the wiki has each problem in these three respects. "
+            "It is made from the notes. The command " code { "dlt open" } " prints the same, "
+            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, and "
+            code { "dlt pack \"<name>\"" } " prints any one problem with everything it depends on."
+            @if planned > 0 {
+                " The other " (planned) " are planned: "
+                @if listed { "the sections below list every problem by topic, and a red link is a page to write. " }
+                @else { a href={ (ctx.prefix) "wanted/" } { "Wanted pages" } " lists them. " }
+                (ctx.target_link("Contributing")) " says how."
             }
-            div.body {
-                p {
-                    "A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
-                    "and when what speaks for an answer can be run again. This page says how far the wiki has each open question in these three respects. "
-                    "It is made from the notes: a problem is a page of " (ctx.target_link("Open problems"))
-                    ", and a conjecture is a statement that its note calls open. The command " code { "dlt open" } " prints the same, and "
-                    code { "dlt pack \"<name>\"" } " prints any one of them with everything it depends on."
+        }
+        @if !written.is_empty() {
+            table.known-table.front-table.front-problems {
+                thead {
+                    tr { th { "Problem" } th { "Stated precisely by" } th { "Known so far" } th { "Runs again" } th { "Work in this wiki" } }
                 }
-                h2 #problems { "Open problems" }
-                p {
-                    "The wiki plans " (counted(front.problems.len(), "open problem", "open problems")) ", and "
-                    @if written == 0 { "none is written yet" } @else { strong { (written) } @if written == 1 { " is written" } @else { " are written" } }
-                    ". A planned one is a page to write: " (ctx.target_link("Contributing")) " says how."
-                }
-                ul.front-list {
-                    @for problem in &front.problems {
-                        li.front-item.planned[!problem.written()] {
-                            p.front-name {
-                                (ctx.target_link(&problem.name))
-                                @if !problem.written() { " " span.kind-tag { "planned" } }
+                tbody {
+                    @for &(problem, page) in &written {
+                        tr {
+                            th scope="row" {
+                                (ctx.note_link(page))
+                                @if !problem.says.is_empty() { span.front-topics { (problem.says) } }
                             }
-                            @if !problem.says.is_empty() { p.front-says { (problem.says) } }
-                            @if let Some(page) = problem.note {
-                                dl.front-facts {
-                                    dt { "Stated precisely by" }
-                                    dd {
-                                        @if problem.conjectures.is_empty() {
-                                            span.none { "no conjecture yet" }
-                                        } @else {
-                                            (front_statements(ctx, &problem.conjectures))
-                                        }
-                                    }
-                                    dt { "Known so far" }
-                                    dd {
-                                        @let words = front::known_words(&problem.known);
-                                        @if words.is_empty() {
-                                            span.none { "no statement of the literature yet" }
-                                        } @else {
-                                            a href={ (ctx.href(page)) "#known" } { (words) }
-                                        }
-                                    }
-                                    dt { "Runs again" }
-                                    dd {
-                                        @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
-                                        @for (k, id) in problem.experiments.iter().enumerate() {
-                                            @if k > 0 { "; " }
-                                            (front_experiment(ctx, page, id))
-                                        }
-                                    }
-                                    @if !problem.research.is_empty() {
-                                        dt { "Work in this wiki" }
-                                        dd {
-                                            @for (k, &statement) in problem.research.iter().enumerate() {
-                                                @if k > 0 { "; " }
-                                                span.kind-tag { (notes[statement].statement_label()) } " " (ctx.note_link(statement))
-                                            }
-                                            " " span.none { "(original, not peer reviewed)" }
-                                        }
-                                    }
+                            td {
+                                @if problem.conjectures.is_empty() { span.none { "no conjecture yet" } }
+                                @else { (front_statements(ctx, &problem.conjectures)) }
+                            }
+                            td {
+                                @let words = front::known_words(&problem.known);
+                                @if words.is_empty() { span.none { "no statement of the literature yet" } }
+                                @else { a href={ (ctx.href(page)) "#known" } { (words) } }
+                            }
+                            td {
+                                @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
+                                @for (k, id) in problem.experiments.iter().enumerate() {
+                                    @if k > 0 { "; " }
+                                    (front_experiment(ctx, page, id))
                                 }
                             }
-                        }
-                    }
-                }
-                h2 #conjectures { "Open conjectures" }
-                @if front.conjectures.is_empty() {
-                    p { "The wiki holds no open conjecture from the literature." }
-                } @else {
-                    p {
-                        "The conjectures of the literature that the wiki holds and that nobody has proved or refuted, as far as their notes say. "
-                        "A result that is evidence for one says so in its " code { "supports" } " property, and one that cannot hold together with it in " code { "contradicts" }
-                        ". An empty cell says that the wiki records nothing there, and no more than that."
-                    }
-                    (front_conjectures(ctx, &front.conjectures))
-                }
-                @if !front.own.is_empty() {
-                    h2 #own { "Conjectures made in this wiki" }
-                    p.notice {
-                        "Original contributions to this wiki. They have not been peer reviewed; each page says what speaks for it and how far it has been checked."
-                    }
-                    (front_conjectures(ctx, &front.own))
-                }
-                @if !front.settled.is_empty() {
-                    h2 #settled { "Settled" }
-                    p { "The conjectures that the wiki holds and that are no longer open, with the results that settled them." }
-                    ul.known-gaps {
-                        @for entry in &front.settled {
-                            li {
-                                (known_entry(ctx, entry.note)) ": "
-                                @if entry.proved { "proved" } @else { "refuted" }
-                                @if entry.by.is_empty() { ", and the wiki does not hold the result that did it" } @else { " by " (front_statements(ctx, &entry.by)) }
-                                "."
+                            td {
+                                @if problem.research.is_empty() { span.none { "—" } }
+                                @for (k, &statement) in problem.research.iter().enumerate() {
+                                    @if k > 0 { "; " }
+                                    span.kind-tag { (notes[statement].statement_label()) } " " (ctx.note_link(statement))
+                                }
+                                @if !problem.research.is_empty() { " " span.none { "(original, not peer reviewed)" } }
                             }
                         }
                     }
-                }
-                h2 #not-proved { "Observed and not proved" }
-                p {
-                    "A third kind of open question has no page of its own. It is a setting in which the wiki holds an observation or a conjecture on a topic, and neither a proof nor a derivation. "
-                    @if gaps == 0 {
-                        "The wiki holds none at present."
-                    } @else {
-                        "The wiki holds " a href={ (ctx.prefix) "known/#gaps" } { (counted(gaps, "such setting", "such settings")) }
-                        ", listed on the page \"What is known\"."
-                    }
-                }
-                h2 #work { "Working on one" }
-                p {
-                    "Research is welcome in this wiki and is kept apart from what the literature says. A conjecture, a proof, a derivation or an experiment of your own is a statement note with "
-                    code { "provenance: original" } ", your name or your model and its version, the date, and in " code { "about" }
-                    " the problem or the topic it is on. An empirical finding names an experiment that is run again on every change, and what cannot be run again is a conjecture with its evidence. "
-                    "Such a note appears here, on the page of its problem and under " a href={ (ctx.prefix) "research/" } { "Original research" }
-                    ", marked as not peer reviewed. " (ctx.target_link("Contributing")) " has the rules."
                 }
             }
         }
+    }
+}
+
+/// The open conjectures, those made in this wiki, what was settled, and how to work on one:
+/// what follows the problems on the page of what is open.
+fn open_statements(ctx: &Ctx, front: &front::Front) -> Markup {
+    let gaps = known::gaps(ctx.topics()).len();
+    html! {
+        h2 #conjectures { "Open conjectures" }
+        @if front.conjectures.is_empty() {
+            p { "The wiki holds no open conjecture from the literature." }
+        } @else {
+            p {
+                "The conjectures of the literature that the wiki holds and that nobody has proved or refuted, as far as their notes say. "
+                "A result that is evidence for one says so in its " code { "supports" } " property, and one that cannot hold together with it in " code { "contradicts" }
+                ". An empty cell says that the wiki records nothing there, and no more than that."
+            }
+            (front_conjectures(ctx, &front.conjectures))
+        }
+        @if !front.own.is_empty() {
+            h2 #own { "Conjectures made in this wiki" }
+            p.notice {
+                "Original contributions to this wiki. They have not been peer reviewed; each page says what speaks for it and how far it has been checked."
+            }
+            (front_conjectures(ctx, &front.own))
+        }
+        @if !front.settled.is_empty() {
+            h2 #settled { "Settled" }
+            p { "The conjectures that the wiki holds and that are no longer open, with the results that settled them." }
+            ul.known-gaps {
+                @for entry in &front.settled {
+                    li {
+                        (known_entry(ctx, entry.note)) ": "
+                        @if entry.proved { "proved" } @else { "refuted" }
+                        @if entry.by.is_empty() { ", and the wiki does not hold the result that did it" } @else { " by " (front_statements(ctx, &entry.by)) }
+                        "."
+                    }
+                }
+            }
+        }
+        h2 #not-proved { "Observed and not proved" }
+        p {
+            "A third kind of open question has no page of its own. It is a setting in which the wiki holds an observation or a conjecture on a topic, and neither a proof nor a derivation. "
+            @if gaps == 0 {
+                "The wiki holds none at present."
+            } @else {
+                "The wiki holds " a href={ (ctx.prefix) "known/#gaps" } { (counted(gaps, "such setting", "such settings")) }
+                ", listed on the page \"What is known\"."
+            }
+        }
+        h2 #work { "Working on one" }
+        p {
+            "Research is welcome in this wiki and is kept apart from what the literature says. A conjecture, a proof, a derivation or an experiment of your own is a statement note with "
+            code { "provenance: original" } ", your name or your model and its version, the date, and in " code { "about" }
+            " the problem or the topic it is on. An empirical finding names an experiment that is run again on every change, and what cannot be run again is a conjecture with its evidence. "
+            "Such a note appears here, on the page of its problem and under " a href={ (ctx.prefix) "research/" } { "Original research" }
+            ", marked as not peer reviewed. " (ctx.target_link("Contributing")) " has the rules."
+        }
+    }
+}
+
+/// The body of the hub that lists the open problems: the page of what is open. The hub's own
+/// words lead, then the problems that have an article with what the wiki has on each, then
+/// the hub's lists of every problem by topic, then the conjectures.
+fn open_hub_body(ctx: &Ctx, body: &str, toc: &[TocEntry]) -> String {
+    let front = front::front(ctx.vault, ctx.an);
+    let at = body.find("<h2").unwrap_or(body.len());
+    let mut headings = vec![TocEntry {
+        level: 2,
+        id: "written".to_string(),
+        text: "Problems with articles".to_string(),
+    }];
+    headings.extend(toc.iter().cloned());
+    headings.extend(open_headings(&front));
+    let whole = format!(
+        "{}{}{}{}",
+        &body[..at],
+        open_written(ctx, &front, true).into_string(),
+        &body[at..],
+        open_statements(ctx, &front).into_string()
+    );
+    with_contents(&whole, &headings)
+}
+
+/// The page of what is open, for a wiki in which no hub lists the open problems: the open
+/// problems and the open conjectures, each with what states it precisely, what is known so
+/// far, what speaks for and against it and what runs again. Where a hub lists the problems,
+/// that hub shows all of this and [`open_moved`] leads to it.
+pub fn open(ctx: &Ctx) -> String {
+    let front = front::front(ctx.vault, ctx.an);
+    let page = dlt_core::config::site_page(dlt_core::config::OPEN_PAGE).expect("a page of the site");
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (page.title) }
+                p.page-summary { (page.about) }
+            }
+            div.body {
+                (open_written(ctx, &front, false))
+                (open_statements(ctx, &front))
+            }
+        }
     };
-    layout(ctx, &Page::of("What is open", description, "open/"), main)
+    layout(ctx, &Page::of(page.title, page.about, page.path), main)
+}
+
+/// What stands at the address of the page of what is open when a hub shows it: the way there.
+pub fn open_moved(ctx: &Ctx, hub: usize) -> String {
+    let note = &ctx.vault.notes[hub];
+    moved_to(&note.title, &ctx.href(hub))
 }
 
 /// Every original contribution, newest first.
