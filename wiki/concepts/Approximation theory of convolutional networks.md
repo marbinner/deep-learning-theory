@@ -33,7 +33,7 @@ The structure half has a smaller model still: the transference of [[petersen2020
 
 The setting is a target on the cube $[0,1]^d$, approximated by a convolutional network, with the error measured uniformly over the cube. The first result is the approximation rate of the constrained class: for smoothness below $(d+3)/2$, depth $L \ge \lceil (d-1)/(s-1) \rceil$ and weight bound $M \gtrsim L^{(3d+3-2\alpha)/(2d)}$, the uniform error of the best network of the class is at most $L^{-\alpha/d}$ ([[yang2024rates]], Theorem 1).
 
-![[A convolutional network with one-side zero padding and a weight constraint approximates a Holder target at the rate of depth to the minus smoothness over the dimension]]
+![[A constrained convolutional network with one-side zero padding approximates a Holder target at rate depth to the minus smoothness over dimension]]
 
 The rate follows from an exact implementation of shallow networks by convolutional networks, which is the lemma below it: every shallow ReLU network of $N$ units and weight bound $M$ is computed exactly by a convolutional network of six channels and depth $NL_0$ with weight bound $3^{L_0+1}NM$ ([[yang2024rates]], Lemma 3).
 
@@ -41,11 +41,11 @@ The rate follows from an exact implementation of shallow networks by convolution
 
 The second result is the deep class with max pooling, whose number of free parameters grows linearly in the depth: the distance between the truncated smooth class and the truncated network class is between $C_1 (L\log L)^{-2r/d}$ and $C_2 (L/\log L)^{-2r/d}$, so the rate in the number of parameters is $(L^2/\log L)^{-r/d}$, which beats the shallow rate and the rate of the constrained class above ([[lin2023optimal]], Theorem 2.1).
 
-![[A deep convolutional network with zero padding and max pooling approximates a Holder target at the rate of depth squared over log depth to the minus two smoothness over the dimension]]
+![[A zero-padded convolutional network with max pooling approximates a Holder target at a rate in depth squared over log depth]]
 
 The third result is the learning counterpart of the second: empirical risk minimization over the truncated class reaches the minimax rate of the smooth class up to logarithmic factors ([[lin2023optimal]], Theorem 3.1 and Corollary 3.2).
 
-![[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to logarithmic factors]]
+![[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to log factors]]
 
 The fourth result is the regression counterpart of the first: least squares over the constrained class, with the depth and the weight bound chosen as powers of the sample size over its logarithm cubed, attains the minimax rate of the Hölder ball up to a logarithmic factor ([[yang2024rates]], Theorem 8).
 

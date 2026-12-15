@@ -33,6 +33,6 @@ where $C_{3}$ is a constant depending only on $r,c_{0},s,d$ and $M$.
 ## Remarks
 
 - The condition is on how the hypothesis class grows with the data, not on the data or the target: it is the regime in which the source's learning theorem is stated, and the power is the one that balances the two error terms of the proof.
-- The source's Theorem 3.1 writes the choice as $L\sim L^{d/(4r+2d)}$; the proof's balance of the approximation error $L^{-4r/d}\log^{4r/d} L$ against the estimation error $L^{2}\log L \log m / m$ gives $L \sim m^{d/(4r+2d)}$, which is what this note states. The typo is noted in [[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to logarithmic factors]].
+- The source's Theorem 3.1 writes the choice as $L\sim L^{d/(4r+2d)}$; the proof's balance of the approximation error $L^{-4r/d}\log^{4r/d} L$ against the estimation error $L^{2}\log L \log m / m$ gives $L \sim m^{d/(4r+2d)}$, which is what this note states. The typo is noted in [[Empirical risk minimization over a zero-padded convolutional network with max pooling reaches the minimax rate of a Holder class up to log factors]].
 - The bound holds with confidence $1-\delta$ for every sample size $m$; no lower bound on $m$ is stated, and the constants hide the dependence on $r$, $d$, $s$ and $M$.
 - The same growth of the class with the data appears in [[Depth and weight bound grow as powers of the sample size]] for the constrained class of [[yang2024rates]], where the weight bound grows as well.
