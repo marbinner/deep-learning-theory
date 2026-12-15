@@ -1000,6 +1000,12 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     }
 
     let pictures = pictures(vault, &rendered);
+    // The notes that name an article they are about, found once for all of them.
+    let about = link_prop("about");
+    let mut names_a_subject = vec![false; n];
+    for r in relations.iter().filter(|r| r.prop == about) {
+        names_a_subject[r.from] = true;
+    }
     for (i, note) in vault.notes.iter().enumerate() {
         // An article has a picture, which a reader sees before reading a word of it.
         let wanted = note.kind.is_knowledge() && note.review.as_deref() != Some("stub") && note.image.is_none();
@@ -1089,8 +1095,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         }
         // A statement that names the articles it is about is listed on them, which is how
         // original work is reached: articles do not link to it.
-        let about = link_prop("about");
-        let listed = relations.iter().any(|r| r.from == i && r.prop == about);
+        let listed = names_a_subject[i];
         // An entry of the catalogue is reached from the table of its family.
         let catalogued = note.family.is_some();
         if backlinks[i].is_empty()

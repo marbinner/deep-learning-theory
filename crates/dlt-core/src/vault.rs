@@ -245,11 +245,7 @@ impl Vault {
             }
             vault.placeholders.push((kind, placeholders(&template)));
         }
-        let mut read = Vec::with_capacity(files.len());
-        for rel in files {
-            let raw = fs::read_to_string(root.join(&rel)).with_context(|| format!("cannot read {rel}"))?;
-            read.push((rel, raw));
-        }
+        let read = read_all(root, files)?;
         // The figures that `figure` blocks define come first, since a note may name one that a
         // later note defines.
         dlt_figures::formula::forget();
@@ -409,6 +405,38 @@ impl Vault {
         let target = target.strip_suffix(".md").unwrap_or(target);
         self.names.get(&norm(target)).copied()
     }
+}
+
+/// The text of every file, in the order of `files`. A vault is thousands of small files, and on
+/// a network drive each one is a wait of its own, so a few threads read at once: reading is all
+/// they do, and what they read is put back in order.
+fn read_all(root: &Path, files: Vec<String>) -> Result<Vec<(String, String)>> {
+    let threads = std::thread::available_parallelism().map_or(1, |count| count.get().min(8));
+    let share = files.len().div_ceil(threads).max(1);
+    let texts: Vec<Result<Vec<String>>> = std::thread::scope(|scope| {
+        let readers: Vec<_> = files
+            .chunks(share)
+            .map(|part| {
+                scope.spawn(move || {
+                    part.iter()
+                        .map(|rel| fs::read_to_string(root.join(rel)).with_context(|| format!("cannot read {rel}")))
+                        .collect::<Result<Vec<String>>>()
+                })
+            })
+            .collect();
+        readers
+            .into_iter()
+            .map(|reader| reader.join().expect("a thread that only reads files does not panic"))
+            .collect()
+    });
+    let mut read = Vec::with_capacity(files.len());
+    let mut names = files.into_iter();
+    for part in texts {
+        for raw in part? {
+            read.push((names.next().expect("as many texts as files"), raw));
+        }
+    }
+    Ok(read)
 }
 
 fn collect_markdown(root: &Path, dir: &Path, out: &mut Vec<String>) -> std::io::Result<()> {

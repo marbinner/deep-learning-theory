@@ -498,6 +498,45 @@ fn dependencies_between_statements_must_not_loop() {
     assert_eq!(errors, vec!["dependency-cycle"]);
 }
 
+/// The check of the authors' spellings compares a spelling with those of its family name only.
+/// Compared with every other spelling, the 12,000 authors of this bibliography take minutes;
+/// the wiki's own took a minute of every command once it had as many.
+#[test]
+fn a_large_bibliography_is_checked_in_step_with_its_size() {
+    let fixture = Fixture::new("large-bibliography");
+    for paper in 0..300 {
+        let mut authors: Vec<String> = (0..40).map(|author| format!("Given{author} Family{paper}")).collect();
+        // One author is written in two ways, in two of the papers.
+        match paper {
+            7 => authors.push("Wilhelmina Quine".to_string()),
+            8 => authors.push("W. Quine".to_string()),
+            _ => {}
+        }
+        fixture.write(
+            &format!("papers/family{paper}.md"),
+            &format!(
+                "---\ntype: paper\ntitle: \"Paper number {paper}\"\nauthors: [{}]\nyear: 2020\nurl: https://example.org/{paper}\nsummary: A paper.\nreview: draft\n---\nText.\n",
+                authors.join(", ")
+            ),
+        );
+    }
+    let started = std::time::Instant::now();
+    let (_, an) = fixture.analyze();
+    let took = started.elapsed();
+    let variants: Vec<String> = an
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "author-variant")
+        .map(|d| d.to_string())
+        .collect();
+    assert_eq!(variants.len(), 1, "{variants:#?}");
+    assert!(
+        variants[0].starts_with("wiki/papers/family8.md") && variants[0].contains("\"W. Quine\" may be \"Wilhelmina Quine\""),
+        "{variants:#?}"
+    );
+    assert!(took.as_secs() < 30, "the analysis of 300 papers by 12,000 authors took {took:?}");
+}
+
 #[test]
 fn each_paper_has_one_note_and_each_author_one_spelling() {
     let fixture = Fixture::new("bibliography");
