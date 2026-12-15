@@ -5,17 +5,23 @@ rigor: heuristic
 provenance: published
 source: "[[kumar2023grokking]]"
 locator: "Sections 4, 5 and 6"
+assumes: ["[[Gaussian inputs with the covariance scaled by the input dimension]]", "[[Low-degree polynomial target on a low-dimensional subspace]]", "[[Random initialization of a wide two-layer network]]", "[[Infinite width with a goldilocks sample size]]", "[[Squared loss]]", "[[No explicit regularization]]", "[[Gradient descent (definition)]]", "[[Two-layer network (definition)]]"]
+models: ["[[Two-layer network]]"]
+architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
 
-Consider a two-layer perceptron
+Consider a randomly initialized, wide two-layer perceptron
 $$f(x;\theta) = \frac{\alpha}{m}\sum_{j=1}^{m}\varphi(w_j^\top x), \qquad \varphi(h) = h + \frac{\zeta}{2}h^2,$$
-trained by gradient descent on the squared loss on $n$ fixed samples, with inputs drawn from an isotropic Gaussian and target $y(x) = \frac12(\beta_\star^\top x)^2$. For a fixed dataset and in the absence of weight decay:
+trained by gradient descent on the squared loss on $n$ fixed samples with inputs drawn from $\mathcal{N}(0, I_d/d)$ and target $y(x) = \frac12(\beta_\star^\top x)^2$. At infinite width and random initialization, the mean of the weights is zero and their second moment matrix is the identity. For a fixed dataset whose size is large enough that the network can generalize eventually but not so large that train loss perfectly tracks test loss at all epochs, and in the absence of weight decay:
 
 - Increasing the output scale $\alpha$ lengthens the delay between the fall of the training loss and the fall of the test loss; at small $\alpha$ the delay vanishes. In the limit $\alpha \to \infty$ the network stays in the lazy kernel regime and its final test performance is poor, because it corresponds to regression with the initial, misaligned neural tangent kernel.
 - Lowering the alignment of the initial neural tangent kernel with the target, by lowering $\zeta$, also lengthens the delay, and can give a lower final test loss because the network is forced to learn features.
-- The same control by $\alpha$ is reported on MNIST, where increasing $\alpha$ lengthens grokking, and on a one-layer transformer on modular addition, where lowering $\alpha$ makes grokking vanish.
+
+```quote
+At late time, the linearized approximation breaks down as the network extracts useful features and begins to “grok.” [...] We next consider the effect of scale $\alpha$ and show that large $\alpha$ increases the timescale separation between the decrease in train loss and that of test loss, while small $\alpha$ can eliminate grokking altogether. [...] Further, the $\alpha\to\infty$ limit gives poor final performance since it corresponds to regression with the initial (misaligned) NTK. [...] The initial alignment between the NTK and the target function also controls grokking behavior. Indeed in Figure 3(b), we see that small $\epsilon$ networks have a longer time delay between training loss reduction and test loss reduction and that large $\epsilon$ networks have a nearly immediate reduction in test loss. Interestingly, worse initial alignment caused by smaller $\epsilon$ leads to lower final test loss as it forces the network to learn features (see App. 10).
+```
 
 > [!notation]
 > - $\alpha$ — the output scale of the network, which sets how lazy training is.
