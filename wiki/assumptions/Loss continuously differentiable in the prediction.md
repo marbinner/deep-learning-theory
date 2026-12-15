@@ -4,7 +4,8 @@ summary: The training loss has a continuous derivative with respect to the predi
 axis: objective
 source: "[[yang2021feature]]"
 locator: "Section 3.2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The loss $\ell(f(x), y)$ of a prediction $f(x)$ and a label $y$ is continuously differentiable in the prediction, so that the derivative $\ell'(f(x), y)$ that the gradient of stochastic gradient descent contains is defined and continuous.

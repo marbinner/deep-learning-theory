@@ -5,23 +5,24 @@ rigor: proved
 kind: corollary
 provenance: published
 source: "[[yang2021feature]]"
-locator: "Section 5.1"
-assumes: ["[[Maximal update parametrization (definition)]]", "[[Activation that is tanh or a smooth ReLU]]", "[[Wide hidden layers]]", "[[Stochastic gradient descent (definition)]]", "[[Loss continuously differentiable in the prediction]]"]
+locator: "Section 5, 5.1"
+assumes: ["[[Maximal update parametrization (definition)]]", "[[Stable abc-parametrization]]", "[[Nontrivial abc-parametrization]]", "[[Activation that is tanh or a smooth ReLU]]", "[[Wide hidden layers]]", "[[Stochastic gradient descent (definition)]]", "[[Loss continuously differentiable in the prediction]]"]
 independent-of: ["data", "target"]
 shows: ["[[Feature learning in an infinite-width limit (definition)]]"]
 architectures: ["[[Multilayer perceptron]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-A multilayer perceptron in the [[Maximal update parametrization (definition)|maximal update parametrization]], with an [[Activation that is tanh or a smooth ReLU|activation that is tanh or a smooth ReLU]], trained by [[Stochastic gradient descent (definition)|stochastic gradient descent]] with one example per step on a [[Loss continuously differentiable in the prediction|loss continuously differentiable in the prediction]], at a number of steps that does not grow with the width, [[Feature learning in an infinite-width limit (definition)|admits feature learning]] in the limit in which the [[Wide hidden layers|hidden widths grow without bound]]: the activation of the last hidden layer changes by an amount whose coordinates are of order one.
+A multilayer perceptron in the [[Maximal update parametrization (definition)|maximal update parametrization]] — which is [[Stable abc-parametrization|stable]] and [[Nontrivial abc-parametrization|nontrivial]] — with an [[Activation that is tanh or a smooth ReLU|activation that is tanh or a smooth ReLU]], trained by [[Stochastic gradient descent (definition)|stochastic gradient descent]] with one example per step on a [[Loss continuously differentiable in the prediction|loss continuously differentiable in the prediction]], at a number of steps that does not grow with the width, [[Feature learning in an infinite-width limit (definition)|admits feature learning]] in the limit in which the [[Wide hidden layers|hidden widths grow without bound]]: the activation of the last hidden layer changes by an amount whose coordinates are of order one.
 
 ```quote
-For general MLPs, we can also check $a_{L+1}=1/2,c=0$ on top of Eq. SP implies $r=0$ and thus admits feature learning by Theorem 3.6.
+1) To enable feature learning, it suffices to divide the logits by $\sqrt{n}$ and use $\Theta(1)$ learning rate, i.e. set $a_{L+1}=1/2,c=0$ on top of Eq. SP; 2) to allow every layer to perform feature learning, we should furthermore set $a_{1}=-1/2,b_{1}=1/2$.
 ```
 
 ## Proof
 
-In the source, by Theorem 3.6 and the exponents of the parametrization: Proposition 5.3 gives the exponent of the update of each layer, and it is zero for every layer in the maximal update parametrization, so the minimum over the layers, which is the feature learning exponent, is zero (Section 5.1, Section 5.3). The passage quoted is the check for the scaling of the output layer; the first-layer scaling of Section 5.2 leaves the exponent at zero.
+The quoted sentence is the source's own route: dividing the logits by $\sqrt{n}$ and using a learning rate of order one — `a_{L+1}=1/2`, `c=0` on top of the standard parametrization — makes the feature learning exponent $r$ of [[Feature learning exponent (definition)|Definition 3.2]] zero, and [[A nontrivial stable abc-parametrization admits feature learning exactly when its exponent is zero|Theorem 3.6]] then gives feature learning; the first-layer scaling `a_1=-1/2`, `b_1=1/2` of [[Maximal update parametrization (definition)|Definition 5.1]] extends this to every layer. The source shows the calculation in the two-hidden-layer linear MLP of Section 5.1, where only the middle layer is trained: after one step with learning rate of order one the logit changes by $\Theta(1)$ (Equation 15). The first-layer scaling is proposed in Section 5.2, and Definition 5.1 assembles the two into the maximal update parametrization.
 
 ## Remarks
 
