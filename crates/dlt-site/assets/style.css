@@ -854,7 +854,7 @@ svg.gs circle { fill: var(--c); }
 a.author { color: inherit; }
 a.author:hover { color: var(--link); }
 .letters { margin: 0.75rem 0; font-family: var(--sans); }
-.letters a { display: inline-block; min-width: 1.5rem; text-align: center; }
+.letters a, .letters strong { display: inline-block; min-width: 1.5rem; text-align: center; }
 .author-list > li { margin: 0.6rem 0; }
 .author-name { font-weight: 600; }
 .body .author-list ul { margin: 0.1rem 0 0; padding-left: 1.2rem; list-style: none; }

@@ -175,6 +175,12 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         )?;
     }
     write("figures/index.html", figures::figures_page(&one_up, &shown).as_bytes())?;
+    for (kind, notes) in page::pages_by_kind(vault) {
+        write(
+            &format!("all/{}/index.html", kind.key()),
+            page::all_of_kind(&two_up, kind, &notes).as_bytes(),
+        )?;
+    }
     write("wanted/index.html", page::wanted_pages(&one_up).as_bytes())?;
     write("checking/index.html", page::checking(&one_up).as_bytes())?;
     write("known/index.html", page::known(&one_up).as_bytes())?;
@@ -206,7 +212,14 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("search/index.html", page::search(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
-    write("authors/index.html", page::authors(&one_up).as_bytes())?;
+    let authors = dlt_core::bib::authors(vault);
+    write("authors/index.html", page::authors(&one_up, &authors).as_bytes())?;
+    for (letter, _, _) in page::author_pages(&authors) {
+        write(
+            &format!("authors/{letter}/index.html"),
+            page::authors_of_letter(&two_up, &authors, &letter).as_bytes(),
+        )?;
+    }
     write("bibliography.bib", page::bibtex_file(vault).as_bytes())?;
 
     // Cards: the previews shown on hover, one small file each, with links from the site root.
