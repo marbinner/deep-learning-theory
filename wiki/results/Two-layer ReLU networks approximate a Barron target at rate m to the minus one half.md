@@ -29,6 +29,16 @@ Neither the exponent nor the constant in front of the norm depends on the input 
 For any $f\in\mathcal{B}$ and $m>0$, there exists a two-layer neural network $f_{m}(\cdot;\Theta),f_{m}(\mathbf{x};\Theta)=\frac{1}{m}\sum_{k=1}^{m}a_{k}\sigma(\bm{b}_{k}^{T}\mathbf{x}+c_{k})$ ($\Theta$ denotes the parameters $\{(a_{k},\bm{b}_{k},c_{k}),k\in[m]\}$ in the neural network), such that $$\|f(\cdot)-f_{m}(\cdot;\Theta)\|^{2}\leq\frac{3\|f\|^{2}_{\mathcal{B}}}{m},$$ Furthermore, we have $$\|\Theta\|_{\mathcal{P}}:=\frac{1}{m}\sum_{j=1}^{m}|a_{j}|(\|\bm{b}_{j}\|_{1}+|c_{j}|)\leq 2\|f\|_{\mathcal{B}}.$$
 ```
 
+```figure
+id: barron-approximation-rate
+title: Squared *L*₂ approximation error bound against the number of units *m*
+about: The bound of Theorem 4 of E, Ma and Wu (2021): a two-layer ReLU network of m units approximates a target in the Barron space with squared L2 error at most 3 ∥f*∥_B² / m. The curve is that bound, not a simulation, for m from 1 to 100 on a logarithmic axis and squared L2 error from 0.005 to 15 on a logarithmic axis, with the Barron norm that the control sets. Neither the exponent nor the constant in front of the norm depends on the input dimension d.
+x: number of units *m* | 1 .. 100 | log
+y: squared *L*₂ error bound | 0.005 .. 15 | log
+control: b | Barron norm ∥*f*⋆∥_B | 0.5, 1, 2 | 1
+series: squared error bound | 3 * b^2 / x
+```
+
 ## Proof
 
 Theorem 4 of [[e2021barron]], proved in its Section 2.5.3 by a law of large numbers: the target is an expectation over single ReLU units, and $m$ units drawn from the distribution that represents it give a Monte Carlo estimate whose expected squared error is at most $3\lVert f^\star \rVert_{\mathrm{B}}^2/m$; the path norm of the drawn network is bounded by $2\lVert f^\star \rVert_{\mathrm{B}}$ with positive probability.
