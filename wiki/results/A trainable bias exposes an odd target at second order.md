@@ -31,7 +31,8 @@ $$D=\operatorname{diag}\left(
 There are exactly $\operatorname{rank}(D)$ negative eigenvalues with multiplicity. Thus the start is a [[Strict saddle|strict saddle]] of the population risk exactly when at least one diagonal entry of $D$ is nonzero. Population gradient descent from the exact start stays there.
 
 > [!notation]
-> - $J$, $h$, $F$ — population Hessian at the start, vector of scaled initial activations and its second moment matrix.
+> - $J$ — population risk Hessian at the start.
+> - $h$, $F$ — vector of scaled initial activations and its second moment matrix.
 > - $D$ — diagonal matrix of scaled label correlations with the initial activation derivatives.
 
 ## Proof

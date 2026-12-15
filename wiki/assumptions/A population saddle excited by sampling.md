@@ -18,7 +18,8 @@ Let $P$ project orthogonally onto the whole eigenspace of $J$ with eigenvalue $-
 $$\mathbb E\lVert P\hat h\rVert^2>0.$$
 
 > [!notation]
-> - $J$, $\kappa$ — population risk Hessian at the start and magnitude of its most negative eigenvalue.
+> - $J$ — population risk Hessian at the start.
+> - $\kappa$ — magnitude of its most negative eigenvalue.
 > - $P$, $\hat h$ — orthogonal projector onto that eigenspace and negative empirical gradient at the start.
 
 ## Remarks
