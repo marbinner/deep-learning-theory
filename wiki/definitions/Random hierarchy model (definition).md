@@ -5,7 +5,8 @@ axis: [data, target]
 summary: A family of classification tasks in which the class label generates the input through a hierarchy of composition rules drawn at random, each feature having several equivalent representations.
 source: "[[cagnetta2023how]]"
 locator: "Section I, Eqs. (1) to (4)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **random hierarchy model** is a family of classification tasks whose inputs are generated from their class label by a hierarchy of composition rules. An instance is fixed by the number of classes $C$, the depth $D$ of the hierarchy, the branching factor $s$, the number of synonyms $q$ and the size $v$ of each vocabulary.
@@ -24,7 +25,7 @@ The $q$ representations that one feature generates are its **synonyms**: distinc
 
 Because the rules are unambiguous, each level is summarized by a function $G_k$ that maps an $s$-tuple of level-$k$ features to the level-$(k+1)$ feature that generated it, and the label of an input is a composition of $D$ local functions of $s$ variables,
 
-$$\mu^{(k+1)}_i = G_k\bigl(\mu^{(k)}_{(i-1)s+1}, \dots, \mu^{(k)}_{is}\bigr), \qquad i = 1, \dots, s^{D-k}.$$
+$$\mu^{(k+1)}_i = G_k\bigl(\mu^{(k)}_{(i-1)s+1}, \dots, \mu^{(k)}_{is}\bigr), \qquad i = 1, \dots, s^{D-k}, \quad k = 1, \dots, D.$$
 
 A task is an instance of the rules. In the random hierarchy model each rule is chosen uniformly at random over all the assignments of $q$ representations of $s$ features to each of the $v$ features of the level above. When the inequality is an equality at every level, the model generates all the possible sequences of $d$ features of $\mathcal{A}_1$; when it is strict at some level, the available inputs are those that the rules generate, and they inherit the hierarchy of the model.
 

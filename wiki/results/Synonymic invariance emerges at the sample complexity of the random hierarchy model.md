@@ -10,7 +10,8 @@ quantity: ["[[Synonymic sensitivity]]"]
 models: ["[[Random hierarchy model]]"]
 architectures: ["[[Convolutional networks]]"]
 about: ["[[Random hierarchy model]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the task be a [[Random hierarchy model (definition)]] with $C$ classes, branching factor $s$, $q$ synonyms per feature and depth $D$, and let a convolutional network of depth $D + 1$ be trained on it as in [[Deep networks learn the random hierarchy model from polynomially many samples]]. The [[Synonymic sensitivity|synonymic sensitivity]] $\varsigma_{2,1}$ of the second layer to exchanges of level-$1$ synonyms has a sigmoidal shape as a function of the number $n$ of training examples, and the curves measured for different vocabulary sizes and depths collapse onto one when $n$ is divided by $C q^D$, where $C q^D$ is the [[Sample complexity of a task|sample complexity]] of the task. The source concludes that the sample complexity is the number of examples at which the hidden representation becomes invariant to exchanging synonyms.
