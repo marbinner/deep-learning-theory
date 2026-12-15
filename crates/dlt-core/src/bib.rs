@@ -53,6 +53,15 @@ impl Name {
         format!("{family}, {}", fold(&self.given))
     }
 
+    /// The page of the author index that lists the name: the first letter of the family name as
+    /// the index sorts it, and "other" for a name that does not begin with a letter.
+    pub fn index_page(&self) -> String {
+        match self.sort_key().chars().next().filter(char::is_ascii_alphabetic) {
+            Some(letter) => letter.to_ascii_lowercase().to_string(),
+            None => "other".to_string(),
+        }
+    }
+
     /// The anchor of the author in the author index.
     pub fn slug(&self) -> String {
         let mut slug = String::new();

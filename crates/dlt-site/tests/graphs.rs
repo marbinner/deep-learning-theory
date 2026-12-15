@@ -1540,6 +1540,121 @@ fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties
 }
 
 #[test]
+fn a_list_of_everything_is_divided_and_its_entries_are_lean() {
+    let site = Site::new("lists");
+    // A paper with more authors than an entry of the bibliography names. One of them has
+    // letters that the script of the page does not fold.
+    let authors: Vec<String> = (0..9)
+        .map(|k| format!("Given{k} Family{k}"))
+        .chain([
+            "Søren Østby".to_string(),
+            "Bo Young".to_string(),
+            "Li 明".to_string(),
+            "Agent 007".to_string(),
+        ])
+        .collect();
+    site.write(
+        "papers/family2021many.md",
+        &format!(
+            "---\ntype: paper\ntitle: \"Many hands\"\nauthors: [{}]\nyear: 2021\narxiv: \"2101.00001\"\nsummary: A paper by many.\nreview: draft\n---\nText.\n",
+            authors.join(", ")
+        ),
+    );
+    site.write(
+        "hubs/Topic.md",
+        "---\ntype: hub\nsummary: A hub.\nsymbol: '\\tau'\n---\n- [[Article]] — an article.\n- [[Planned page]] — to be written.\n- [[family2021many]] — a paper.\n",
+    );
+    site.build("out", None);
+    let body = |page: &str| part(&site.page(page), "<div class=\"body\">", "</article>").to_string();
+
+    // The author index names the letters, and each letter has a page with its authors.
+    let index = body("authors/index.html");
+    assert!(index.contains("14 authors"), "{index}");
+    assert!(
+        index.contains("<a href=\"../authors/f/\"><strong>F</strong></a> <span class=\"count\">(9)</span>"),
+        "{index}"
+    );
+    assert!(index.contains("Family0, Given0 to Family8, Given8"), "{index}");
+    assert!(!index.contains("id=\"ann-smith\""), "{index}");
+    let letter = body("authors/s/index.html");
+    assert!(
+        letter.contains("<li id=\"ann-smith\"><span class=\"author-name\">Smith, Ann</span>"),
+        "{letter}"
+    );
+    assert!(
+        letter.contains(
+            "<a class=\"wikilink cite\" href=\"../../wiki/smith2020result/\">Smith 2020</a><span class=\"gloss\"> — A result</span>"
+        ),
+        "{letter}"
+    );
+    assert!(
+        letter.contains("<strong aria-current=\"page\">S</strong>") && letter.contains("href=\"../../authors/f/\""),
+        "{letter}"
+    );
+    // A name is under the letter that an index sorts it by.
+    assert!(body("authors/o/index.html").contains("Østby, Søren"));
+    // Names that begin with no letter share one page, wherever they sort.
+    let other = body("authors/other/index.html");
+    assert!(other.contains("007, Agent") && other.contains("明, Li"), "{other}");
+    assert_eq!(index.matches("href=\"../authors/other/\"").count(), 1, "{index}");
+    // A paper names its authors with the page that lists each.
+    let paper = site.page("wiki/smith2020result/index.html");
+    assert!(
+        paper.contains("<a class=\"author\" href=\"../../authors/s/#ann-smith\">Ann Smith</a>"),
+        "{paper}"
+    );
+
+    // An entry of the bibliography names eight authors and keeps the others, and the words
+    // with letters that the script does not fold, for the search. It links no author, and a
+    // hub without its symbol.
+    let bibliography = body("bibliography/index.html");
+    let entry = part(&bibliography, "id=\"family2021many\"", "</li>");
+    assert!(entry.contains("Given7 Family7, and 5 more (2021)."), "{entry}");
+    assert!(
+        entry.contains("data-more=\"given8 family8 soren ostby bo young li 明 agent 007\""),
+        "{entry}"
+    );
+    assert!(
+        entry.contains(" · <a class=\"wikilink\" href=\"../wiki/topic/\">Topic</a>"),
+        "{entry}"
+    );
+    let entry = part(&bibliography, "id=\"smith2020result\"", "</li>");
+    assert!(entry.contains("<div class=\"bib-ref\">Ann Smith (2020). "), "{entry}");
+    assert!(!entry.contains("data-more") && !entry.contains("data-text"), "{entry}");
+    assert!(
+        !bibliography.contains("class=\"author\"") && !bibliography.contains("link-symbol"),
+        "{bibliography}"
+    );
+
+    // The page of all pages names the types, and each type has a page with its notes.
+    let all = body("all/index.html");
+    assert!(
+        all.contains("<a href=\"../all/result/\"><strong>Results</strong></a> <span class=\"count\">(2)</span>"),
+        "{all}"
+    );
+    assert!(!all.contains("main-theorem"), "{all}");
+    let results = site.page("all/result/index.html");
+    assert!(results.contains("<h1 class=\"page-title\">All results</h1>"), "{results}");
+    assert!(
+        results.contains("href=\"../../wiki/main-theorem/\">Main theorem</a><span class=\"gloss\"> — A result.</span>"),
+        "{results}"
+    );
+    assert!(results.contains("<a href=\"../../all/\">All pages</a>"), "{results}");
+    assert!(
+        site.page("wiki/main-theorem/index.html")
+            .contains("<a href=\"../../all/result/\">Results</a>")
+    );
+
+    // The list of planned pages names a hub without its symbol.
+    let wanted = body("wanted/index.html");
+    assert!(
+        wanted.contains("Listed on <a class=\"wikilink\" href=\"../wiki/topic/\">Topic</a>"),
+        "{wanted}"
+    );
+    assert!(!wanted.contains("link-symbol"), "{wanted}");
+}
+
+#[test]
 fn a_page_carries_nothing_that_every_page_would_carry_again() {
     let site = Site::new("weight");
     // A statement long enough that its preview would be a page of its own.

@@ -12,7 +12,7 @@ use dlt_core::config::{Config, built_pages, site_page};
 use dlt_core::model::{CONJECTURE_STATUS_VALUES, LINK_PROPS, NoteType, REVIEW_VALUES, STATUS_VALUES, value_label};
 use dlt_core::notation::Entry;
 use dlt_core::render::{TocEntry, esc, note_href, render_inline, render_statement, wanted_href};
-use dlt_core::vault::{Note, Vault, display_author, slugify};
+use dlt_core::vault::{Note, Vault, display_author};
 
 use crate::front;
 use crate::history::{Change, History, Moment};
@@ -91,6 +91,12 @@ impl Ctx<'_> {
     pub(crate) fn note_link(&self, i: usize) -> Markup {
         let note = &self.vault.notes[i];
         html! { a.wikilink href=(self.href(i)) { (emblem(note, "link-symbol")) (note.title) } }
+    }
+
+    /// A link by the title alone, without the symbol of a hub: for a list that names the same
+    /// few notes on every line, where the symbols would be most of the page.
+    pub(crate) fn plain_link(&self, i: usize) -> Markup {
+        html! { a.wikilink href=(self.href(i)) { (self.vault.notes[i].title) } }
     }
 
     /// Link for a wikilink target that may or may not exist.
@@ -579,7 +585,7 @@ fn infobox(ctx: &Ctx, i: usize) -> Markup {
                 h2 { "Paper" }
                 dl {
                     dt { "Authors" }
-                    dd { (author_links(ctx, note, usize::MAX)) }
+                    dd { (author_links(ctx, note)) }
                     @if let Some(year) = note.year { dt { "Year" } dd { (year) } }
                     @if let Some(venue) = &note.venue { dt { "Published in" } dd { (venue) } }
                     @if let Some(id) = &note.arxiv {
@@ -1419,7 +1425,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             }
             p.categories {
                 "Categories: "
-                a href={ (ctx.prefix) "all/#" (note.kind.key()) } { (note.kind.plural()) }
+                a href={ (ctx.prefix) "all/" (note.kind.key()) "/" } { (note.kind.plural()) }
                 @for link in note.linked("home") { " · " (ctx.target_link(&link.target)) }
             }
             (last_changed(ctx, note))
@@ -1435,15 +1441,72 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
     layout(ctx, &page, main)
 }
 
-/// The authors of a paper, each linked to the author index; at most `limit` are named.
-fn author_links(ctx: &Ctx, paper: &Note, limit: usize) -> Markup {
+/// The authors of a paper, each linked to the page of the author index that lists them.
+fn author_links(ctx: &Ctx, paper: &Note) -> Markup {
     html! {
-        @for (k, author) in paper.authors.iter().take(limit).enumerate() {
+        @for (k, author) in paper.authors.iter().enumerate() {
             @let name = Name::parse(author);
             @if k > 0 { ", " }
-            a.author href={ (ctx.prefix) "authors/#" (name.slug()) } { (name.full()) }
+            a.author href={ (ctx.prefix) "authors/" (name.index_page()) "/#" (name.slug()) } { (name.full()) }
         }
-        @if paper.authors.len() > limit { ", et al." }
+    }
+}
+
+/// The lists of the site that hold every paper, author, note or statement grow with the wiki.
+/// What keeps their pages small: an entry carries no markup that the next one repeats, a list
+/// with a natural division (authors by letter, pages by type) has a page for each part, and a
+/// list that is a queue shows its head.
+///
+/// An entry of the bibliography names at most this many authors. The paper's page names all.
+const BIB_AUTHORS: usize = 8;
+/// The page "Checking" lists at most this many statements that wait. `dlt unchecked` prints all.
+const WAITING_SHOWN: usize = 500;
+/// A list of at least this many entries is divided by initial letter.
+const LETTERS_FROM: usize = 100;
+
+/// What the search of the bibliography has to find in an entry and cannot read off it: the
+/// authors that the entry does not name, and the words that it shows with accents, without
+/// them (the script folds accents, and not letters such as "ø" and "ł").
+fn bib_more(paper: &Note, named: usize) -> String {
+    let mut more: Vec<String> = paper.authors[named..].iter().map(|a| bib::fold(&display_author(a))).collect();
+    let shown = paper.authors[..named].iter().map(|a| display_author(a));
+    for text in shown.chain([paper.title.clone(), paper.venue.clone().unwrap_or_default()]) {
+        more.extend(text.split_whitespace().filter(|word| !word.is_ascii()).map(bib::fold));
+    }
+    more.join(" ")
+}
+
+/// Entries in the order of an index, by the initial letter of their key. What does not begin
+/// with a letter is under "#".
+fn by_initial<T>(entries: impl IntoIterator<Item = (String, T)>) -> Vec<(String, Vec<T>)> {
+    let mut letters: Vec<(String, Vec<T>)> = Vec::new();
+    for (key, entry) in entries {
+        let letter = key
+            .chars()
+            .next()
+            .filter(char::is_ascii_alphabetic)
+            .map(|c| c.to_ascii_uppercase().to_string())
+            .unwrap_or_else(|| "#".to_string());
+        match letters.last_mut() {
+            Some((last, group)) if *last == letter => group.push(entry),
+            _ => letters.push((letter, vec![entry])),
+        }
+    }
+    // What begins with no letter sorts before "a" or after "z", by its first character: it is
+    // one group, at the end.
+    let (mut letters, other): (Vec<_>, Vec<_>) = letters.into_iter().partition(|(letter, _)| letter != "#");
+    let other: Vec<T> = other.into_iter().flat_map(|(_, group)| group).collect();
+    if !other.is_empty() {
+        letters.push(("#".to_string(), other));
+    }
+    letters
+}
+
+/// The anchor of a letter in a list that `by_initial` divides.
+fn letter_anchor(letter: &str) -> String {
+    match letter {
+        "#" => "letter-other".to_string(),
+        _ => format!("letter-{}", letter.to_lowercase()),
     }
 }
 
@@ -1465,6 +1528,13 @@ pub fn bibliography(ctx: &Ctx) -> String {
     hubs.sort_by_key(|&h| vault.notes[h].title.to_lowercase());
     let years: BTreeSet<i64> = papers.iter().filter_map(|&p| vault.notes[p].year).collect();
     let authors = bib::authors(vault).len();
+    // On how many pages that are not statements each paper is cited.
+    let mut cited_on = vec![0usize; vault.notes.len()];
+    for i in (0..vault.notes.len()).filter(|&i| !vault.notes[i].kind.is_statement()) {
+        for &paper in ctx.an.cites[i].iter().filter(|&&paper| paper != i) {
+            cited_on[paper] += 1;
+        }
+    }
     let summary = "Every paper the wiki cites, with what it shows and which statements come from it.";
 
     let main = html! {
@@ -1513,26 +1583,24 @@ pub fn bibliography(ctx: &Ctx) -> String {
                     @for &p in &papers {
                         @let paper = &vault.notes[p];
                         @let statements = ctx.an.incoming(p, "source").len();
-                        @let cited_on = (0..vault.notes.len()).filter(|&i| i != p && !vault.notes[i].kind.is_statement() && ctx.an.cites[i].contains(&p)).count();
+                        @let cited_on = cited_on[p];
                         @let mine: Vec<usize> = hubs.iter().copied().filter(|h| topics.get(&p).is_some_and(|set| set.contains(h))).collect();
                         @let first = paper.authors.first().map(|a| Name::parse(a).sort_key()).unwrap_or_default();
-                        @let text = bib::fold(&format!(
-                            "{} {} {} {} {}",
-                            paper.authors.iter().map(|a| display_author(a)).collect::<Vec<_>>().join(" "),
-                            paper.title,
-                            paper.venue.as_deref().unwrap_or(""),
-                            paper.year.map(|y| y.to_string()).unwrap_or_default(),
-                            paper.name
-                        ));
+                        @let named = paper.authors.len().min(BIB_AUTHORS);
+                        @let more = bib_more(paper, named);
                         li.bib-entry
                             id=(paper.name)
                             data-year=[paper.year]
                             data-author=(first)
                             data-topics=(mine.iter().map(|&h| vault.notes[h].slug.as_str()).collect::<Vec<_>>().join(" "))
-                            data-text=(text)
+                            data-more=[(!more.is_empty()).then_some(more)]
                         {
                             div.bib-ref {
-                                (author_links(ctx, paper, usize::MAX))
+                                @for (k, author) in paper.authors[..named].iter().enumerate() {
+                                    @if k > 0 { ", " }
+                                    (display_author(author))
+                                }
+                                @if paper.authors.len() > named { ", and " (paper.authors.len() - named) " more" }
                                 @if let Some(year) = paper.year { " (" (year) "). " } @else { ". " }
                                 a.wikilink.bib-title href=(ctx.href(p)) { (paper.title) }
                                 ". "
@@ -1552,7 +1620,7 @@ pub fn bibliography(ctx: &Ctx) -> String {
                                     }
                                 }
                                 @if cited_on > 0 { " · cited on " (cited_on) @if cited_on == 1 { " page" } @else { " pages" } }
-                                @for &hub in &mine { " · " (ctx.note_link(hub)) }
+                                @for &hub in &mine { " · " (ctx.plain_link(hub)) }
                             }
                         }
                     }
@@ -1564,24 +1632,35 @@ pub fn bibliography(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Bibliography", summary, "bibliography/"), main)
 }
 
-/// Every author of a cited paper, by family name, with their papers.
-pub fn authors(ctx: &Ctx) -> String {
-    let authors = bib::authors(ctx.vault);
-    let mut letters: Vec<(String, Vec<&Author>)> = Vec::new();
-    for author in &authors {
-        let letter = author
-            .name
-            .sort_key()
-            .chars()
-            .next()
-            .filter(char::is_ascii_alphabetic)
-            .map(|c| c.to_ascii_uppercase().to_string())
-            .unwrap_or_else(|| "#".to_string());
-        match letters.last_mut() {
-            Some((last, group)) if *last == letter => group.push(author),
-            _ => letters.push((letter, vec![author])),
+/// The pages of the author index, each with its letter as the address has it, as the page
+/// shows it, and its authors.
+pub fn author_pages(authors: &[Author]) -> Vec<(String, String, Vec<&Author>)> {
+    by_initial(authors.iter().map(|author| (author.name.sort_key(), author)))
+        .into_iter()
+        .map(|(letter, group)| (group[0].name.index_page(), letter, group))
+        .collect()
+}
+
+/// The links from one page of the author index to the others; `here` is the page itself.
+fn author_letters(ctx: &Ctx, pages: &[(String, String, Vec<&Author>)], here: Option<&str>) -> Markup {
+    html! {
+        nav.letters aria-label="Initial letters" {
+            @for (page, letter, _) in pages {
+                @if here == Some(page.as_str()) {
+                    strong aria-current="page" { (letter) }
+                } @else {
+                    a href={ (ctx.prefix) "authors/" (page) "/" } { (letter) }
+                }
+                " "
+            }
         }
     }
+}
+
+/// The author index: how many authors each letter has. The authors of a letter are on a page
+/// of their own, so that no page grows with the whole bibliography.
+pub fn authors(ctx: &Ctx, authors: &[Author]) -> String {
+    let pages = author_pages(authors);
     let summary = "Everyone who wrote a paper that the wiki cites, by family name.";
     let main = html! {
         article {
@@ -1591,23 +1670,17 @@ pub fn authors(ctx: &Ctx) -> String {
             }
             div.body {
                 p {
-                    (authors.len()) " authors. The papers are in the "
-                    a href={ (ctx.prefix) "bibliography/" } { "bibliography" } "."
+                    (authors.len()) " authors, by the first letter of the family name. The papers are in the "
+                    a href={ (ctx.prefix) "bibliography/" } { "bibliography" } ", which can be searched by author."
                 }
-                nav.letters aria-label="Initial letters" {
-                    @for (letter, _) in &letters { a href={ "#letter-" (slugify(letter)) } { (letter) } " " }
-                }
-                @for (letter, group) in &letters {
-                    h2 id={ "letter-" (slugify(letter)) } { (letter) }
-                    ul.page-list.author-list {
-                        @for author in group {
-                            li id=(author.name.slug()) {
-                                span.author-name { (author.name.inverted()) }
-                                ul {
-                                    @for &p in &author.papers {
-                                        li { (ctx.cite_link(p)) span.gloss { " — " (ctx.vault.notes[p].title) } }
-                                    }
-                                }
+                ul.page-list.letter-list {
+                    @for (page, letter, group) in &pages {
+                        li {
+                            a href={ (ctx.prefix) "authors/" (page) "/" } { strong { (letter) } }
+                            " " span.count { "(" (group.len()) ")" }
+                            span.gloss {
+                                " — " (group[0].name.inverted())
+                                @if group.len() > 1 { " to " (group[group.len() - 1].name.inverted()) }
                             }
                         }
                     }
@@ -1618,6 +1691,52 @@ pub fn authors(ctx: &Ctx) -> String {
     layout(ctx, &Page::of("Authors", summary, "authors/"), main)
 }
 
+/// The authors whose family names begin with one letter, each with their papers.
+pub fn authors_of_letter(ctx: &Ctx, authors: &[Author], page: &str) -> String {
+    let pages = author_pages(authors);
+    let Some((_, letter, group)) = pages.iter().find(|(key, _, _)| key == page) else {
+        return String::new();
+    };
+    let title = match letter.as_str() {
+        "#" => "Authors: other names".to_string(),
+        _ => format!("Authors: {letter}"),
+    };
+    let summary = match letter.as_str() {
+        "#" => "The authors of cited papers whose names do not begin with a letter.".to_string(),
+        _ => format!("The authors of cited papers whose family names begin with {letter}, each with their papers."),
+    };
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (title) }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (counted(group.len(), "author", "authors")) ". All letters are in the "
+                    a href={ (ctx.prefix) "authors/" } { "author index" } "."
+                }
+                (author_letters(ctx, &pages, Some(page)))
+                ul.page-list.author-list {
+                    @for author in group {
+                        li id=(author.name.slug()) {
+                            span.author-name { (author.name.inverted()) }
+                            ul {
+                                @for &p in &author.papers {
+                                    @let paper = &ctx.vault.notes[p];
+                                    li { a.wikilink.cite href=(ctx.href(p)) { (paper.cite) } span.gloss { " — " (paper.title) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    let path = format!("authors/{page}/");
+    layout(ctx, &Page::of(&title, &summary, &path), main)
+}
+
 /// The whole bibliography as one BibTeX file, in the order of the citation keys.
 pub fn bibtex_file(vault: &Vault) -> String {
     let mut papers = bib::papers(vault);
@@ -1626,42 +1745,94 @@ pub fn bibtex_file(vault: &Vault) -> String {
     entries.join("\n")
 }
 
-pub fn all_pages(ctx: &Ctx) -> String {
+/// The types of note that have pages, each with its notes by title. The front page is left out.
+pub fn pages_by_kind(vault: &Vault) -> Vec<(NoteType, Vec<usize>)> {
     let mut groups: Vec<(NoteType, Vec<usize>)> = Vec::new();
     for kind in NoteType::ALL.into_iter().filter(|kind| *kind != NoteType::Home) {
-        let mut notes: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| ctx.vault.notes[i].kind == kind).collect();
-        notes.sort_by_key(|&i| ctx.vault.notes[i].title.to_lowercase());
+        let mut notes: Vec<usize> = (0..vault.notes.len()).filter(|&i| vault.notes[i].kind == kind).collect();
+        notes.sort_by_key(|&i| bib::fold(&vault.notes[i].title));
         if !notes.is_empty() {
             groups.push((kind, notes));
         }
     }
+    groups
+}
+
+/// Every type of page with the number of its pages. The pages of a type are on a page of
+/// their own, so that no page lists the whole wiki.
+pub fn all_pages(ctx: &Ctx) -> String {
+    let groups = pages_by_kind(ctx.vault);
+    let total: usize = groups.iter().map(|(_, notes)| notes.len()).sum();
+    let summary = "Every page in the wiki, by type.";
     let main = html! {
         article {
             header.page-head {
                 h1.page-title { "All pages" }
-                p.page-summary { "Every page in the wiki, grouped by type." }
+                p.page-summary { (summary) }
             }
             div.body {
-                @for (kind, notes) in &groups {
-                    h2 id=(kind.key()) { (kind.plural()) " " span.count { "(" (notes.len()) ")" } }
-                    ul.page-list {
-                        @for &i in notes {
-                            li {
-                                @if kind == &NoteType::Result { span.kind-tag { (ctx.vault.notes[i].statement_label()) } " " }
-                                (ctx.note_link(i))
-                                span.gloss { " — " (ctx.vault.notes[i].summary) }
-                            }
+                p {
+                    (total) " pages of " (groups.len()) " types. The "
+                    a href={ (ctx.prefix) "search/" } { "search" } " finds a page by its name or its text, and the "
+                    a href={ (ctx.prefix) "graph/" } { "graph" } " shows how the pages are linked."
+                }
+                ul.page-list.kind-list {
+                    @for (kind, notes) in &groups {
+                        li id=(kind.key()) {
+                            a href={ (ctx.prefix) "all/" (kind.key()) "/" } { strong { (kind.plural()) } }
+                            " " span.count { "(" (notes.len()) ")" }
+                            span.gloss { " — " (kind.about()) "." }
                         }
                     }
                 }
             }
         }
     };
-    layout(
-        ctx,
-        &Page::of("All pages", "Every page in the wiki, grouped by type.", "all/"),
-        main,
-    )
+    layout(ctx, &Page::of("All pages", summary, "all/"), main)
+}
+
+/// The pages of one type by title, each with its summary.
+pub fn all_of_kind(ctx: &Ctx, kind: NoteType, notes: &[usize]) -> String {
+    let vault = ctx.vault;
+    let title = format!("All {}", kind.plural().to_lowercase());
+    let summary = format!("Every page of the type “{}”, by title. {}.", kind.label(), kind.about());
+    let entry = |i: usize| {
+        html! {
+            li {
+                @if kind == NoteType::Result { span.kind-tag { (vault.notes[i].statement_label()) } " " }
+                (ctx.note_link(i))
+                span.gloss { " — " (vault.notes[i].summary) }
+            }
+        }
+    };
+    let letters = by_initial(notes.iter().map(|&i| (bib::fold(&vault.notes[i].title), i)));
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (title) }
+                p.page-summary { (summary) }
+            }
+            div.body {
+                p {
+                    (counted(notes.len(), "page", "pages")) ". The other types are on "
+                    a href={ (ctx.prefix) "all/" } { "All pages" } "."
+                }
+                @if notes.len() < LETTERS_FROM {
+                    ul.page-list { @for &i in notes { (entry(i)) } }
+                } @else {
+                    nav.letters aria-label="Initial letters" {
+                        @for (letter, _) in &letters { a href={ "#" (letter_anchor(letter)) } { (letter) } " " }
+                    }
+                    @for (letter, group) in &letters {
+                        h2 id=(letter_anchor(letter)) { (letter) }
+                        ul.page-list { @for &i in group { (entry(i)) } }
+                    }
+                }
+            }
+        }
+    };
+    let path = format!("all/{}/", kind.key());
+    layout(ctx, &Page::of(&title, &summary, &path), main)
 }
 
 pub fn wanted_pages(ctx: &Ctx) -> String {
@@ -1693,13 +1864,13 @@ pub fn wanted_pages(ctx: &Ctx) -> String {
                                 " Listed on "
                                 @for (k, &hub) in w.listed_on.iter().enumerate() {
                                     @if k > 0 { ", " }
-                                    (ctx.note_link(hub))
+                                    (ctx.plain_link(hub))
                                 }
                                 @if !w.linked_from.is_empty() {
                                     "; linked from "
                                     @for (k, &from) in w.linked_from.iter().enumerate() {
                                         @if k > 0 { ", " }
-                                        (ctx.note_link(from))
+                                        (ctx.plain_link(from))
                                     }
                                 }
                                 "."
@@ -1759,11 +1930,17 @@ pub fn checking(ctx: &Ctx) -> String {
                 @if waiting.is_empty() {
                     p { "Every statement has been checked." }
                 } @else {
-                    p { "Those that the most pages show come first: a mistake in them is read the most often." }
+                    p {
+                        "Those that the most pages show come first: a mistake in them is read the most often."
+                        @if waiting.len() > WAITING_SHOWN {
+                            " These are the first " (WAITING_SHOWN) " of " (waiting.len()) "; "
+                            code { "dlt unchecked" } " prints all of them."
+                        }
+                    }
                     table.check-table {
                         thead { tr { th { "Statement" } th { "Source" } th { "Its words" } th.num { "Shown on" } th { "Written by" } } }
                         tbody {
-                            @for entry in &waiting {
+                            @for entry in waiting.iter().take(WAITING_SHOWN) {
                                 @let note = &notes[entry.note];
                                 tr {
                                     td { span.kind-tag { (note.statement_label()) } " " (ctx.note_link(entry.note)) }
