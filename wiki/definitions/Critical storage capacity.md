@@ -4,7 +4,8 @@ kind: quantity
 summary: "The load at which the volume of weight vectors that fit every training pattern with the required margin vanishes, as a function of that margin."
 source: "[[malatesta2023high]]"
 locator: "Section 2.6"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **critical storage capacity** $\omega_{\mathrm{c}}(\kappa)$ is the largest load $\omega = n/d$, the number of training patterns per input dimension, at which the Gardner volume of weight vectors that fit every pattern with margin at least $\kappa$ is non-zero, in the limit $d \to \infty$ with $\omega$ fixed. The Gardner volume is the measure of the weight vectors that satisfy the margin constraints: the integral over the weight space of the product over patterns of the indicator that the pattern is classified with the required margin. Above the critical load the set of consistent weight vectors is empty; at it the volume vanishes.

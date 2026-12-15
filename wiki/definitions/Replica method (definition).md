@@ -4,7 +4,8 @@ kind: procedure
 summary: "The procedure that computes the typical value of a disordered partition function from its average over an integer number of copies, continued to zero copies."
 source: "[[malatesta2023high]]"
 locator: "Section 2.4"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 The **replica method** computes the quenched average of the free entropy of a system whose partition function $Z$ depends on random disorder, by the identity

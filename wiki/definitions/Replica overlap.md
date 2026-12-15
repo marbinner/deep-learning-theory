@@ -4,7 +4,8 @@ kind: quantity
 summary: "The normalized inner product of the weight vectors of two replicas, the order parameter through which the disorder average couples the copies."
 source: "[[malatesta2023high]]"
 locator: "Section 2.4, Equation (15)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 uses: ["[[Replica method (definition)]]"]
 ---
 
