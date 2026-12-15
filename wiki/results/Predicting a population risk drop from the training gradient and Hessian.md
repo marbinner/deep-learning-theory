@@ -20,15 +20,16 @@ Consider the [[Quadratic forecast of a population risk drop|quadratic forecasts]
 
 1. If $r_n\to0$ and $nr_n\to\infty$, both the anchored and unanchored forecasts give the exact finite [[Time to a specified drop in population risk|first passage time]] with probability tending to one.
 2. If $nr_n\to c\in(0,\infty)$, the same conclusion holds for the **anchored** forecast provided
-   $$(\sqrt n\,\xi,n^\gamma\hat v)\ \Longrightarrow\ (B,V)$$
+   $$(\sqrt n\,\xi,n^\gamma\hat v)\ \Longrightarrow\ (U,V)$$
    where the two limiting vectors are polynomials in a common finite Gaussian vector, with zero constant terms in centered Gaussian coordinates.
 
-Case 2 includes unperturbed starts, for which the two forecasts coincide. It also covers the [[Bias interventions on the four parity rectifiers|four bias choices]] zero, suppression, reinforcement and cancellation to first order.
+Case 2 includes unperturbed starts, for which the two forecasts coincide. It also covers the four bias choices on three-bit parity zero, suppression, reinforcement and cancellation to first order.
 
 > [!notation]
 > - $\bar\theta$, $\hat v$ — fixed reference start and negative empirical gradient at the modified start.
+> - $z_t$ — displacement in the affine recurrence.
 > - $\xi$ — actual start minus reference start.
-> - $c$, $B$, $V$ — limiting scaled level, offset and negative empirical gradient.
+> - $c$, $U$, $V$ — limiting scaled level, offset and negative empirical gradient.
 > - $\gamma$, $\mu$, $\nu$, $Q$ — exponent of the force scale, selected curvature magnitude, growth factor and projector.
 
 ## Proof
@@ -61,13 +62,13 @@ $$Z_t=\eta\sum_{j=0}^{t-1} M^j V.$$
 
 Indeed the scaled remainder at any fixed step tends to zero in probability. Jointly with the offset, the drop and anchored forecast multiplied by $n$ thus have common limit
 
-$$-B^\top J Z_t-\tfrac12 Z_t^\top J Z_t.$$
+$$-U^\top J Z_t-\tfrac12 Z_t^\top J Z_t.$$
 
 This polynomial cannot equal $c$ with positive probability. At the origin of the centered Gaussian support it vanishes, so subtracting $c>0$ gives a nonzero polynomial on that space. Its zero set has measure zero by the [[Canceling the initial force to first order triples the leading delay on three-bit parity|polynomial argument]]. Almost surely $QV\ne0$ and faster projections vanish by the force hypotheses. Thus $Z_t/\nu^t\to QV/\mu$ and the limiting drop tends to positive infinity. Choose a finite time by which the limiting sequence has crossed with arbitrarily high probability. On this finite set the crossing decisions agree with probability tending to one, since their joint limits agree and have no tie at the level.
 
 **Inverse sample size, smaller force.** For $\gamma>1/2$ the relevant time now diverges. Center the window at the real time with $n^{1/2-\gamma}\nu^t=1$. On any subsequence pass to a further one along which the fractional part of this center converges. At a fixed integer step relative to the floor of this center put $a=\lim n^{1/2-\gamma}\nu^t>0$. The displacement estimates give the common limit $aQV/\mu$ after multiplying both displacements by $\sqrt n$. The scaled drops converge jointly to
 
-$$a B^\top QV+\frac{a^2}{2\mu}\lVert QV\rVert^2.$$
+$$a U^\top QV+\frac{a^2}{2\mu}\lVert QV\rVert^2.$$
 
 Again the polynomial vanishes at the origin so there is no tie at $c$. For large positive window endpoints the quadratic term dominates almost surely. For negative endpoints far enough back, the pre-window bound multiplied by $n$ is arbitrarily small with arbitrarily high probability since $\sqrt n\,s_t$ is geometrically small. On the remaining finite window all decisions agree in the limit. This applies on a further subsequence of every subsequence, proving case 2.
 

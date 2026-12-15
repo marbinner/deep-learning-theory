@@ -11,12 +11,12 @@ review: draft
 
 For each $n\ge2$ draw $n$ independent pairs. In each pair $y=2$ and $x\in\{-1,1\}$ with
 
-$$\mathbb P_\sigma(x=1)=\frac{1+\sigma/\sqrt n}{2},\qquad \sigma\in\{-1,1\}.$$
+$$\mathbb P_\delta(x=1)=\frac{1+\delta/\sqrt n}{2},\qquad \delta\in\{-1,1\}.$$
 
-Keep the sign $\sigma$ common to the whole sample. For population risk use a fresh pair from the same law at that $n$.
+Keep the sign $\delta$ common to the whole sample. For population risk use a fresh pair from the same law at that $n$.
 
 > [!notation]
-> - $\sigma$ — index of the input law.
+> - $\delta$ — index of the input law.
 
 ## Remarks
 
