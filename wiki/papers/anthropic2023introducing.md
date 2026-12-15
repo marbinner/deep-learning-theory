@@ -16,7 +16,7 @@ The title of this note names the paper it cites, "Introducing Claude" (Anthropic
 
 - Announces that, after a closed alpha with partners such as Notion, Quora and DuckDuckGo, Anthropic is ready to offer Claude more broadly (published 14 March 2023).
 - Describes Claude as a next-generation AI assistant based on Anthropic's research into training helpful, honest, and harmless AI systems, accessible through a chat interface and an API in the developer console, capable of conversational and text processing tasks.
-- Says two versions are offered that day, Claude and Claude Instant: Claude as a state-of-the-art high-performance model, and Claude Instant as a lighter, less expensive, much faster option.
+- Says two versions are offered that day, Claude and [[Claude Instant]]: Claude as a state-of-the-art high-performance model, and Claude Instant as a lighter, less expensive, much faster option.
 - Lists use cases: summarization, search, creative and collaborative writing, Q&A, coding, and more; and partner testimonials from Quora/Poe, Juni Learning, Notion, DuckDuckGo, Robin AI and AssemblyAI.
 
 ## Limits
