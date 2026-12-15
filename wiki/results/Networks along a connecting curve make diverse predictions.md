@@ -20,4 +20,4 @@ The curve is the one-bend polygonal chain of [[connecting curve between two para
 
 ## Remarks
 
-The paper also reports that two networks from the same Fast Geometric Ensembling run disagree on 14.57% of the test examples, against 19.97% for two independently trained ResNet-164 networks on CIFAR-100 (Section 6). That comparison is about networks collected near one trained solution, not about points on a connecting curve.
+The paper also reports that two networks from the same Fast Geometric Ensembling run disagree on 14.57% of the test examples, against 19.97% for two independently trained ResNet-164 networks on CIFAR-100 (Section 6). That comparison is about networks collected near one trained solution — FGE starts from the weights of a trained network and runs short learning-rate cycles on it — and not about points on a connecting curve.

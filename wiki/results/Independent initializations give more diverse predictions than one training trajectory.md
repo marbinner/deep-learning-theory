@@ -1,6 +1,6 @@
 ---
 type: result
-summary: In convolutional networks on CIFAR-10, networks trained from different random initializations disagree far more in their predictions than the checkpoints of a single training run.
+summary: In convolutional networks on CIFAR-10, the final networks from different random initializations disagree far more in their predictions than the checkpoints of a single training run.
 rigor: empirical
 provenance: published
 source: "[[fort2019deep]]"
@@ -13,7 +13,7 @@ about: ["[[Deep ensembles]]"]
 review: draft
 ---
 
-In convolutional networks trained on [[CIFAR-10]] — a SmallCNN and a ResNet20v1 (Section 4.1, Figures 2 and 3) — the final networks from different random initializations make far more different predictions than the checkpoints along any one training run. The source measures two things: the fraction of points on which two networks predict different labels, and the cosine similarity of their weight vectors. Weight vectors from different initializations are essentially orthogonal, while their predictions are about as dissimilar as any other pair; checkpoints along one trajectory remain similar both in weights and in predictions (Section 4.1).
+In convolutional networks trained on [[CIFAR-10]] — a SmallCNN and a ResNet20v1 (Section 4.1, Figures 2 and 3) — the final networks from different random initializations make far more different predictions than the checkpoints along any one training run. The source measures two things: the fraction of points on which two networks predict different labels, and the cosine similarity of their weight vectors. The weight vectors from two different initializations are essentially orthogonal, while their predictions are about as dissimilar as any other pair (Section 4.1, Figure 3); checkpoints along one trajectory remain similar both in weights and in predictions.
 
 The distinction matters for what an ensemble of independently trained networks averages over: the members are not slightly perturbed copies of one solution, but functions that disagree on a substantial fraction of the inputs.
 
