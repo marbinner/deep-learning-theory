@@ -101,3 +101,11 @@ Two primary comparisons, both at 2^22 under suppression.
 - The mean absolute timing error of score 3 is below one update and less than half the error of **each** other score. Include every seed, coding a miss as 241.
 
 Report all three mean absolute errors, exact uncensored counts and censoring counts by size and intervention. Also score the *continuous* drop at the first quadratic crossing when it occurs. Record the actual risk drop, all three forecasts, the forecast displacement norm and the estimated growth factor. Use a separate missing value for this diagnostic if score 1 never crosses. Keep the smaller sizes and the other starts as secondary comparisons. The wiki reproduction uses the first 64 seeds at 2^14 and 2^18.
+
+### Sign audit and Test 4B — Preserving a crossing
+
+Test 4's sign comparison counts zero forces as failures. At the reference the sum of scaled activations is √3/2 at every vertex. Compute the sum of the four negative readout derivatives as √3/2 times the sample mean label. Summing four separately scaled derivatives first led to nonzero roundoff on two balanced samples at 2^22. Recomputing this statistic left every other CSV field unchanged.
+
+After seeing Test 4, the cubic timing forecast has a problem away from the origin. Along a fixed growing direction with a negative cubic term it turns down and can miss the level entirely. Test this change on fresh seeds 231001 through 231512 with all other settings as in Test 4. Let q be the **unanchored** quadratic drop and h the extra cubic term of score 3. When q is positive replace q + h by √(q² + h²) + h, keeping the same offset term outside the square root. For nonpositive q keep the anchored quadratic forecast. This is a new comparison, separate from all the original scores and with no fitted constants.
+
+Primary test under suppression at both 2^18 and 2^22. Require zero misses of this fourth forecast and mean absolute timing error at most three quarters of the anchored quadratic error at **each** size. Report misses and mean absolute errors for all sizes and interventions, using the same cap and seeds within each comparison. The wiki reproduction uses the first 64 fresh seeds at 2^18. Treat smaller sizes and other initializations as secondary.
