@@ -2,10 +2,10 @@
 type: paper
 title: "Is your batch size the problem? Revisiting the Adam-SGD gap in language modeling"
 authors: [Teodora Srećković, Jonas Geiping, Antonio Orvieto]
-year: 2025
-venue: Transactions on Machine Learning Research
+year: 2026
+venue: "Transactions on Machine Learning Research (TMLR), December 2026, https://openreview.net/forum?id=1spcnOJogl; the arXiv version is 2025"
 arxiv: "2506.12543"
-summary: Trains over a thousand transformer language models and reports that the gap between Adam and SGD depends strongly on the batch size, with tuned small-batch SGD close to Adam and SignSGD close to Adam at every batch size.
+summary: Trains more than 250 fully trained transformer language models over more than a thousand training runs, and reports that the gap between Adam and SGD depends strongly on the batch size.
 review: draft
 ---
 

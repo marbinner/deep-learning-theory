@@ -3,7 +3,7 @@ type: paper
 title: "Why are Adaptive Methods Good for Attention Models?"
 authors: [Jingzhao Zhang, Sai Praneeth Karimireddy, Andreas Veit, Seungyeon Kim, Sashank J. Reddi, Sanjiv Kumar, Suvrit Sra]
 year: 2020
-venue: arXiv preprint
+venue: "Advances in Neural Information Processing Systems 33 (NeurIPS 2020), https://proceedings.neurips.cc/paper_files/paper/2020/hash/b05b57f6add810d3b7490866d74c0053-Abstract.html"
 arxiv: "1912.03194"
 summary: Reports heavy-tailed gradient noise for BERT on text and not for ResNet50, proves clipped gradient descent optimal under noise with a bounded low-order moment, and reports that clipping speeds up BERT training.
 review: draft
