@@ -27,6 +27,18 @@ Then, SGM satisfies uniform stability with
 $$\epsilon_{\mathrm{stab}}\leq\frac{2L^{2}}{n}\sum_{t=1}^{T}\alpha_{t}\,.$$
 ```
 
+```figure
+id: convex-stability-bound
+title: The upper bound on the uniform stability parameter of stochastic gradient descent against the number of steps *T*
+about: The bound of Theorem 3.8 of Hardt, Recht and Singer, "Train faster, generalize better: Stability of stochastic gradient descent": the uniform stability parameter of stochastic gradient descent on a convex loss is at most twice the square of the bound on the gradient times the sum of the step sizes, divided by the number of examples. The sum is taken for a constant step size, so the bound is the straight line twice that product times *T* over *n*; it is drawn for *T* from 0 to 1000, with the gradient bound taken as 1, *n* = 100 and a step size *η* the reader can move from 0 to 1.
+x: steps *T* | 0 .. 1000
+y: stability bound | 0 .. 20
+control: eta | step size *η* | 0 .. 1 step 0.05 | 0.1
+control: n | number of examples *n* | 10, 50, 100, 500 | 100
+series: bound | 2*eta*x/n
+rule: y = 1 | the bound equals 1
+```
+
 > [!notation]
 > - $T$ — the number of steps of the algorithm.
 
