@@ -84,3 +84,20 @@ cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin
 For each `n`, `intervention` and `scale`, average the absolute differences between `time` and each of the last three columns. The scale `root` denotes 1/(8√n) and `inverse` denotes 1/(8n). To pool changed starts leave out `zero` and weight each row equally. Count exact uncensored predictions as ties below 241. Count each field equal to 241 as a miss for its own method. Training and forecasting use the same prefixes. A row is paired with the other interventions on its seed and size.
 
 The forecast iteration uses the exact reduction of the affine map in the wiki method. The numerical test `cargo test -p dlt-experiments onset::data` also computes directional derivatives in the full parameter space and checks the three crossing times.
+
+## Test 4 — The sign of the error
+
+The offset-aware quadratic forecast missed Test 3's primary criterion under suppression. At the largest size its errors were concentrated near two updates in either direction. This motivated a cubic correction. Record the following predictions before scoring any signs or corrected times. Use **new** seeds 230001 through 230512, the four initializations, sizes, sampling, training, horizon, censoring and absolute level 1/(8√n) from Test 3.
+
+Use the training Hessian H, negative gradient v and third derivative T at the actual start. Set z to zero and iterate z ← z + 4(v − Hz). At each positive time estimate the growth factor ν by the larger of one and 1 − 4 zᵀHz/‖z‖², using one at zero displacement. Compare three scores on this same path.
+
+1. The anchored quadratic score of Test 3.
+2. The same score minus T[z,z,z]/6. This accounts for the cubic term of the risk on the forecast path.
+3. The same quadratic score minus (1/6 + 1/(2ν)) T[z,z,z]. The extra coefficient accounts for the change in the path. No estimated coefficients or population derivatives.
+
+Two primary comparisons, both at 2^22 under suppression.
+
+- The signed difference between the first crossing of score 1 and the actual crossing has the sign of the **sum of the four initial negative readout derivatives at the zero-bias reference** in over 90% of the 512 cases. Count zero differences, zero sums and any misses as failures.
+- The mean absolute timing error of score 3 is below one update and less than half the error of **each** other score. Include every seed, coding a miss as 241.
+
+Report all three mean absolute errors, exact uncensored counts and censoring counts by size and intervention. Also score the *continuous* drop at the first quadratic crossing when it occurs. Record the actual risk drop, all three forecasts, the forecast displacement norm and the estimated growth factor. Use a separate missing value for this diagnostic if score 1 never crosses. Keep the smaller sizes and the other starts as secondary comparisons. The wiki reproduction uses the first 64 seeds at 2^14 and 2^18.
