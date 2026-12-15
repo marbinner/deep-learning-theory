@@ -9,7 +9,8 @@ assumes: ["[[Two-layer ReLU network with an unnormalized readout]]", "[[Squared 
 models: ["[[Two-layer network]]"]
 quantity: ["[[Kernel-target alignment]]"]
 about: ["[[Kernel alignment during training]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Consider a [[Two-layer ReLU network with an unnormalized readout|two-layer ReLU network with an unnormalized readout]] of width $m$,

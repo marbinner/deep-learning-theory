@@ -4,7 +4,8 @@ summary: Every training label is either plus one or minus one.
 axis: target
 source: "[[shan2021theory]]"
 locator: "Section 6.1 and Appendix E.4"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Every training label is either plus one or minus one, $y_i \in \{-1, 1\}$. The labels have norm $\lVert y \rVert^2 = n$, which makes $y/\lVert y \rVert$ a unit vector and the ratio of the growth in the label direction to the average over directions of order $n$.

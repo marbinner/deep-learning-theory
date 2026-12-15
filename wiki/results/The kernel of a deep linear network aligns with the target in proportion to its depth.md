@@ -5,18 +5,19 @@ rigor: heuristic
 provenance: published
 source: "[[shan2021theory]]"
 locator: "Section 5.1, Eq. (12)"
-assumes: ["[[Deep linear network (definition)]]", "[[Squared loss]]", "[[Gradient flow (definition)]]", "[[Small initialization of the weights]]", "[[Noiseless linear target]]", "[[Isotropic Gaussian covariates]]", "[[Infinite training time]]"]
+assumes: ["[[Deep linear network (definition)]]", "[[Squared loss]]", "[[Gradient flow (definition)]]", "[[Small initialization of the weights]]", "[[Noiseless linear target]]", "[[Infinite training time]]"]
 models: ["[[Deep linear network]]"]
 quantity: ["[[Kernel-target alignment]]"]
 about: ["[[Kernel alignment during training]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Consider a [[Deep linear network (definition)|deep linear network]] with $L$ hidden layers and $L+1$ weight matrices, with a scalar output,
 
 $$f(x;\theta) = W^{(L+1)} W^{(L)} \cdots W^{(1)} x,$$
 
-trained by [[Gradient flow (definition)|gradient flow]] on the [[Squared loss|squared loss]], from a [[Small initialization of the weights|small initialization]], on a [[Noiseless linear target|noiseless linear target]] $y = \beta^\top x$ with inputs drawn from [[Isotropic Gaussian covariates]]. Then, in the limit of [[Infinite training time|infinite training time]], the tangent kernel on the training inputs satisfies
+trained by [[Gradient flow (definition)|gradient flow]] on the [[Squared loss|squared loss]], from a [[Small initialization of the weights|small initialization]], on a [[Noiseless linear target|noiseless linear target]] $y = \beta^\top x$. Then, in the limit of [[Infinite training time|infinite training time]], the tangent kernel on the training inputs satisfies
 
 $$K_\infty \propto L\, yy^\top + K_0 .$$
 

@@ -10,7 +10,8 @@ unreported: [objective, initialization]
 architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]"]
 quantity: ["[[Kernel-target alignment]]"]
 about: ["[[Kernel alignment during training]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 In the experiments of the source:
