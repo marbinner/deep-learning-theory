@@ -4,7 +4,7 @@ title: "On the rates of convergence for learning with convolutional neural netwo
 authors: [Yunfei Yang, Han Feng, Ding-Xuan Zhou]
 year: 2024
 arxiv: "2403.16459"
-venue: "SIAM Journal on Mathematics of Data Science 7 (2025), 1755-1772"
+venue: "SIAM Journal on Mathematics of Data Science 7 (2025), 1755-1772; the arXiv record (2403.16459) carries no journal reference, and the year of the note is the year of the first arXiv version"
 summary: "Convolutional networks with one-side zero padding, fixed width and a weight-norm constraint approximate Hölder targets at rate depth to the minus smoothness over the dimension; least squares reaches the minimax regression rate."
 review: draft
 ---
@@ -31,8 +31,8 @@ review: draft
 
 ## Limits
 
-- The approximation rate covers smoothness $\alpha < (d+3)/2$; the paper says the restriction comes from the shallow-network bound the proof uses and not from the architecture, and that the case above it is open (Remark 4 and Section 5).
-- The weights are constrained by $\kappa(\theta) \le M$: the paper notes that under a weight constraint one can only get the slow rate $O(L^{-\alpha/d})$, while unconstrained networks reach super-convergence rates by bit extraction (Section 2.1).
-- The networks have fixed width $d$ in positions and no residual blocks, no downsampling and no fully connected layers except the readout; the comparison table of Section 2.1 lists what other architectures achieve and with which constraints.
+- The approximation rate covers smoothness $\alpha < (d+3)/2$; the paper says the restriction comes from the shallow-network bound the proof uses and not from the architecture, and for $\alpha > (d+3)/2$ its Remark 4 gives the suboptimal rate $L^{-(d+3)/(2d)}$ on the variation ball and leaves open a better rate, suggesting deriving a shallow-network bound for high smoothness first (Remark 4 and Section 5).
+- The weights are constrained by $\kappa(\theta) \le M$: the paper says that under a weight constraint "it seems that one can only get the slow rate $O(L^{-\alpha/d})$", while without a weight constraint one can derive super-convergence rates by bit extraction (Section 2.1).
+- The networks have fixed width $d$ in positions and no residual blocks and no fully connected layers except the readout; the comparison table of Section 2.1 lists what other architectures achieve and with which constraints.
 - The regression theorem truncates the estimator at level $c_1 \log n$ and needs a sub-Gaussian-type condition $\mathbb{E}[\exp(cY^2)] < \infty$ on the label; the classification theorems need the Tsybakov noise condition and, for the logistic loss, the small-value bound.
-- The paper is an arXiv preprint; the version read is of July 2025.
+- The version read is the arXiv preprint of July 2025 (arXiv:2403.16459, latest version 2025-07-26).

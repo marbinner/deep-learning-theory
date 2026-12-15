@@ -1,6 +1,7 @@
 ---
 type: result
-summary: A purely convolutional network of zero-padded convolutions with ReLU approximates every continuous function on a compact set to arbitrary accuracy as its depth grows, with a parameter count linear in the depth.
+aliases: ["A purely convolutional network with zero padding is universal in depth"]
+summary: A purely convolutional network of convolutions with linearly growing widths and ReLU approximates every continuous function on a compact set to arbitrary accuracy as its depth grows, with a parameter count linear in the depth.
 rigor: proved
 kind: theorem
 provenance: published
@@ -17,7 +18,7 @@ Let $2 \le s \le d$ be the filter size. For any compact subset of $\mathbb{R}^d$
 
 $$\lim_{J\to\infty}\left\lVert f^\star - f \right\rVert_{C(\Omega)}=0.$$
 
-The hypothesis space is the linear span of the final-layer features: the readout coefficients are fitted, while the convolutional layers are the weights. The network is purely convolutional — zero-padded convolutions of fixed filter length $s$ with ReLU activations and widths growing linearly, $d_j = d + js$ — with no pooling and no fully connected layer; its total number of free parameters is $(5s+2)J + 2d - 2s - 1$, linear in the depth. Here $\Omega$ is the compact subset and $C(\Omega)$ the space of continuous functions on it with the uniform norm; the source writes both the domain and the hypothesis space with symbols this wiki reserves, so they are named in prose.
+The hypothesis space is the linear span of the final-layer features: the readout coefficients are fitted, while the convolutional layers are the weights. The network is purely convolutional — convolutions of fixed filter length $s$ with ReLU activations and widths growing linearly, $d_j = d + js$ — with no pooling and no fully connected layer; its total number of free parameters is $(5s+2)J + 2d - 2s - 1$, linear in the depth. Here $\Omega$ is the compact subset and $C(\Omega)$ the space of continuous functions on it with the uniform norm; the source writes both the domain and the hypothesis space with symbols this wiki reserves, so they are named in prose.
 
 ```quote
 Theorem A.
@@ -38,11 +39,11 @@ $$\lim_{J\to\infty}\|f-f^{{\bf w},{\bf b}}_{J}\|_{C(\Omega)}=0.$$
 
 ## Proof
 
-In the source, Section 2. The proof factors a pre-assigned stacked direction vector into convolutions of short masks (Theorem C, via the factorization of the filter symbols as polynomials), so that the network computes a shallow-network-like feature map along the stacked direction; the universality of shallow ReLU networks then gives the approximation, and the depth $J$ is what the factorization needs.
+In the source, Section 1 (Theorem A) and Methods. The proof factors a pre-assigned stacked direction vector into convolutions of short masks (Theorem C, via the factorization of the filter symbols as polynomials), so that the network computes a shallow-network-like feature map along the stacked direction; the universality of shallow ReLU networks then gives the approximation, and the depth $J$ is what the factorization needs.
 
 ## Remarks
 
-- The result is an existence statement: it says a setting of the filters, biases and readout approximates the target, and says nothing about training finding one. The source names this limitation and the omission of pooling and fully connected layers on purpose (Section "Discussion").
+- The result is an existence statement: it says a setting of the filters, biases and readout approximates the target, and says nothing about training finding one. The source names this limitation and the omission of pooling and fully connected layers on purpose (its Discussion, before its Methods and proofs).
 - The theorem is a limit statement: no rate is given, and the depth at which a given accuracy is reached is not bounded here. A rate for smoother targets is Theorem B of the same paper: for $J \ge 2d/(s-1)$ and a target that is the restriction of a function of the Sobolev space of integer index $r > 2 + d/2$, the uniform error is at most $c \lVert F \rVert \sqrt{\log J}\, J^{-1/2 - 1/d}$, where $F$ is the extension of the target to the whole space and $c$ an absolute constant; see [[Target in the unit ball of a Sobolev space]] for the condition on the target.
 - The hypothesis space is the linear span of the final-layer features, so the readout is fitted by least squares while the convolutions are the weights; the source keeps the convolutions and the readout apart on purpose.
 - The parameter count $(5s+2)J + 2d - 2s - 1$ is linear in the depth and the width grows linearly in the depth, $d_j = d + js$; the source compares this with the quadratic count of a fully connected network of the same widths (Section 1).

@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "A fully connected network approximating the first component of a translation-equivariant map on a periodic grid turns into a convolutional network of at most twice the parameters, and back: the two architectures have equivalent rates."
+summary: "A fully connected network approximating the first component of a translation-equivariant map on a periodic grid turns into a convolutional network of at most twice the active parameters, and back: the two have equivalent rates."
 rigor: proved
 kind: theorem
 provenance: published
@@ -44,5 +44,5 @@ In the source, Sections 4.1 and 4.2. The forward direction replaces every neuron
 - The two directions are an equivalence of rates, not of constants: the parameter counts grow by at most $d^4$ and the error by at most $d^{2/p}$, so a rate of order $\varepsilon$ to a power for one architecture gives a rate of the same exponent for the other, with constants depending on the size of the group and on $p$.
 - The equivalence is about translation-equivariant targets only: a map that is not translation equivariant is out of reach of a convolutional network at any size, because every convolutional network with periodic boundaries defines a translation-equivariant map (Section 1.1 of the source).
 - The convolutions are periodic (circular): the paper says pooling and zero padding destroy translation equivariance and leaves both out (Section 1.3). The networks of this page's other results use zero padding, which breaks the equivariance the transference needs.
-- As an example, the source transfers the fully connected Sobolev rate of its reference [15], of order $\varepsilon$ to a power of the form input dimension over smoothness, to a convolutional network with ReLU (Proposition 4.3); its optimality up to a logarithmic factor holds only under an encodability assumption on the weights that the paper does not state in detail.
+- As an example, the source transfers the fully connected Sobolev rate of its reference [15], of order $\varepsilon$ to a power of the form input dimension over smoothness, to a convolutional network with ReLU (Proposition 4.3); its optimality up to a factor logarithmic in $1/\varepsilon$ holds only under an encodability assumption on the weights that the paper does not state in detail.
 - The source notes that Theorem 4.1 also yields a new proof of the universal approximation theorem for convolutional networks (Section 4.2, closing remark).
