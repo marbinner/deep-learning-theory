@@ -10,7 +10,8 @@ architectures: ["[[Transformers]]"]
 uses: ["[[Reduced weight precision lowers the loss as if the parameter count were smaller]]", "[[Precision-effective parameter count]]", "[[Compute-optimal precision]]"]
 quantity: ["[[Compute-optimal precision]]"]
 about: ["[[Scaling laws for precision]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the number of parameters $p$ be fixed in advance and the training compute budget $C = \frac{6}{16} p n P$ be spent on the number of tokens $n$ and the common precision $P$ together, as in a family of models of several sizes trained on similar data. The [[Compute-optimal precision]] then grows with the budget as

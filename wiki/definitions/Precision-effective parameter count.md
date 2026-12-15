@@ -1,10 +1,11 @@
 ---
 type: definition
 kind: quantity
-summary: The parameter count that a model trained or stored in a given bit precision behaves like, the parameter count times a factor that saturates in the precision of each of its parts.
+summary: The parameter count that a model trained in a given bit precision behaves like, the parameter count times a factor that saturates in the precision of each of its parts.
 source: "[[kumar2024scaling]]"
 locator: "Section 4.1, Eq. (3); Section 4.2, Eq. (4)"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 **Precision-effective parameter count** is the number of parameters that a model behaves like when its weights, activations and key-value cache are held to a number of bits below the usual 16 or 32. For a model of $p$ parameters whose weights, activations and key-value cache are trained at $P_{\mathrm{w}}$, $P_{\mathrm{a}}$ and $P_{\mathrm{kv}}$ bits, it is
@@ -28,6 +29,6 @@ In line with the empirical trends in Figure 3, we find the best fit for the trad
 
 - The source writes the count as `N_eff`, the parameter count as `N`, and the three precisions as `P_w`, `P_a` and `P_kv`; this note writes them $p_{\mathrm{eff}}$, $p$, $P_{\mathrm{w}}$, $P_{\mathrm{a}}$ and $P_{\mathrm{kv}}$.
 - This is not the [[Effective parameter count]], which counts the parameters that repeated data makes redundant; both are the parameter count that a model behaves like, in a different respect, and neither is the other's special case.
-- The factor is fitted as a saturating exponential, and the source tries other forms: a power law in the precision alone makes the fitted prefactors of the loss blow up, and an effective data size in place of the parameter count fits slightly better with one more constant (Appendix C, Table 1).
+- The factor is fitted as a saturating exponential, and the source tries other forms: a power law in the precision alone makes the fitted prefactors of the loss blow up, and an effective data size added to the parameter count fits slightly better with one more constant (Appendix C, Table 1).
 - The three factors are fitted on runs with only one part in low precision, and the product fits the runs with several parts in low precision about as well as constants fitted on all of them together (Section 4.2, Figure 5).
 - The source says that a different factorization, such as one layer by layer, may fit equally well, and that the product is its choice for the parts that low-precision training needs (Appendix M).

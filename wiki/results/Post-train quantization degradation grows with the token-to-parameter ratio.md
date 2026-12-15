@@ -10,14 +10,15 @@ architectures: ["[[Transformers]]"]
 quantity: ["[[Post-train quantization degradation]]"]
 about: ["[[Scaling laws for precision]]"]
 unreported: [initialization]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let a model of $p$ parameters be trained on $n$ tokens in 16 bits and then quantized after training to $P_{\mathrm{post}}$ bits, so that its loss changes by the [[Post-train quantization degradation]] $\delta_{\mathrm{PTQ}}$. The degradation grows with the number of tokens and falls with the number of parameters,
 
 $$\delta_{\mathrm{PTQ}}(p, n, P_{\mathrm{post}}) = C_{\mathrm{T}} \, \frac{n^{\gamma_{\mathrm{n}}}}{p^{\gamma_{\mathrm{p}}}} \exp\left(-\frac{P_{\mathrm{post}}}{\gamma_{\mathrm{post}}}\right),$$
 
-with $C_{\mathrm{T}}$, $\gamma_{\mathrm{n}}$, $\gamma_{\mathrm{p}}$ and $\gamma_{\mathrm{post}}$ positive constants. The two exponents are close in value, so the degradation is approximately a power law in the token-to-parameter ratio $n/p$, and it rises exponentially as the precision is lowered. Since the loss at the end of pretraining falls with more tokens while the degradation rises, there is a number of pretraining tokens beyond which more tokens raise the loss of the model that will be quantized. The source calls this the critical data size, and says that it grows with the precision and with the parameter count, so that it is far beyond any practical data budget at 8 bits and becomes reachable only for models trained far past the compute-optimal token count at low precision.
+with $C_{\mathrm{T}}$, $\gamma_{\mathrm{n}}$, $\gamma_{\mathrm{p}}$ and $\gamma_{\mathrm{post}}$ positive fitted constants. The two exponents are close in value, so the degradation is approximately a power law in the token-to-parameter ratio $n/p$, and it rises exponentially as the precision is lowered. Since the loss at the end of pretraining falls with more tokens while the degradation rises, there is a number of pretraining tokens beyond which more tokens raise the loss of the model that will be quantized. The source calls this the critical data size, and says that it grows with the precision and with the parameter count, so that it is far beyond any practical data budget at commonly used precisions such as 8 bits, while on overtrained models the effect becomes non-trivial around 5 bits and dominant below that.
 
 ```quote
 We find that the degradation $\delta_{\text{PTQ}}$ increases in training data size across all model sizes, but that for a fixed dataset size larger models incur a smaller degradation. We additionally observe that $\delta_{\text{PTQ}}$ increases exponentially as we decrease the precision we quantize to. Based on these observations we model $\delta_{\text{PTQ}}$ as taking the form: $$\delta_{\text{PTQ}}(N,D,P_{\text{post}})=C_{T}\left(\frac{D^{\gamma_{D}}}{N^{\gamma_{N}}}\right)e^{-P_{\text{post}}/\gamma_{\text{post}}}$$ where $C_{T},\gamma_{D},\gamma_{N},\gamma_{\text{post}}$ are positive fitted constants. As we find the fitted values of $\gamma_{D}$ and $\gamma_{N}$ to be similar (see Appendix K for numerical values), we can think of this as an approximate power law in the token/parameter ratio $D/N$. [...] This finding implies that for models that will be post-train quantized, there exists an amount of pretraining data beyond which additional data is actively harmful to performance at inference-time (see top-left, Figure 2). This can be defined as the point where additional data increases post-train degradation more than it decreases loss during pretraining.

@@ -11,7 +11,8 @@ uses: ["[[Precision-effective parameter count]]"]
 quantity: ["[[Post-train quantization degradation]]"]
 about: ["[[Scaling laws for precision]]"]
 unreported: [initialization]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let a model be trained with its weights, activations and key-value cache at $P_{\mathrm{w}}$, $P_{\mathrm{a}}$ and $P_{\mathrm{kv}}$ bits and then quantized for inference to $P_{\mathrm{post}}$ bits, with $P_{\mathrm{post}}$ below each of the three. Its [[Post-train quantization degradation]] is the product of two factors,
@@ -38,4 +39,4 @@ The models are the 465 OLMo-style transformer runs of the source, each post-trai
 - The source says the two effects are in competition and that it verifies the second, the overtraining effect, by showing that the fit is better with the effective parameter count in place of the parameter count (Section 5).
 - The form of Eq. (9) with the product over the three parts is the source's extension of the weight-only form; with $C_{\mathrm{w}} = 1$ and only the weights in low precision it simplifies to $C_{\mathrm{T}} (\sigma^2_{\mathrm{PTQ}} - \sigma^2_{\mathrm{tr}}) n^{\gamma_{\mathrm{n}}}/p_{\mathrm{eff}}^{\gamma_{\mathrm{p}}}$, where $\sigma^2_{\mathrm{tr}} = \exp(-P_{\mathrm{w}}/\gamma_{\mathrm{w}})$ is the training noise and $\sigma^2_{\mathrm{PTQ}} = \exp(-P_{\mathrm{post}}/\gamma_{\mathrm{post}})$ the inference noise (Section 5, Eq. (10)).
 - The result is about degradation and not absolute loss: it does not say that a model trained in lower precision has a lower loss. The source's Section 5 is about the degradation, and the loss after quantization is the pretraining loss plus it.
-- The robustification is measured with post-train quantization of weights, activations and key-value cache separately; the source quantizes the forward pass in integer type and notes that production low-precision training also quantizes the backward pass, which it leaves to future work (Appendix D).
+- The post-train quantization that is measured is of the weights; the factors for the activations and the key-value cache extend the weight-only form of Eq. (8) to the training precisions of those parts and are fitted on the runs where those precisions are varied (Section 5, Eq. (9), Figure 7). The source quantizes the forward pass in integer type and notes that production low-precision training also quantizes the backward pass, which it leaves to future work (Appendix D).
