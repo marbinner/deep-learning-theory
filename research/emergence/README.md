@@ -59,3 +59,17 @@ cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin
 Each seed and size has four rows. For the primary comparison count paired seeds with `time` in the suppress row strictly larger than in the reinforce row. Use 241 in mean and error calculations when an arm is censored. The last two fields repeat the separate exact cancellation check on each row for the sample. Count it once. A zero in `valid` means the affine solution was unavailable. It leaves `max_derivative` empty. Otherwise the last field is the maximum absolute gradient component at the constructed start.
 
 The fields `bias_squared` and `gradient_squared` are the squared Euclidean norms of the chosen biases and the actual full initial gradient. The field `contrast_squared` is the squared norm of the centered part of its four readout components. The column `forecast` is empty for `cancel_all`. The second-order forecast for this case was derived after the run. To evaluate it separately, use the zero-bias forecast of Test 1 with squared projected norm equal to `contrast_squared` times the readout share 1/(1 + (16κ)⁻²), where κ = (√61 − 5)/96. Use the actual gradient at the changed start even when a gate changes. The theorem uses an unchanged-sign formula on an event whose probability tends to one.
+
+## Test 3 — Forecasting from the training sample
+
+Recorded before evaluating seeds 220001 through 220512. Use the same four bias choices as Test 2 excluding exact cancellation, the same sizes, coupled draws, step, horizon and censoring. The intervention still uses the known constant 16. The predictor is given only the realized start, the zero-bias reference, empirical gradient and Hessian at the realized start, learning rate and absolute level. It is never told the name of the intervention, signal strength, population Hessian, projected force or any population losses.
+
+With initial negative training gradient v and training Hessian H, start z at zero and iterate z ← z + 4(v − Hz). The three forecasts compare the first integer crossing of each level by
+
+- the anchored drop −zᵀHz/2 − dᵀHz with d the realized displacement from the reference,
+- the unanchored drop −zᵀHz/2, and
+- the training loss drop vᵀz − zᵀHz/2.
+
+At both 1/(8√n) and 1/(8n) in half mean squared error, compare each forecast with the first crossing by the true population risk during ordinary full-batch training. No fitting. Use mean absolute timing error, exact counts, counts within one and separate censoring counts for each method and the actual trajectory. Use 241 for all censored times, including ties. Also report correct exact times excluding double censoring from the numerator.
+
+The primary comparison at 2^22 is whether the anchored predictor has mean absolute error below one update in **each** intervention at 1/(8√n). At 1/(8n) predict lower pooled error for the anchored forecast than for either alternative on the three changed starts. The latter is a test of the role of the offset when the desired drop is comparable to the squared size of the initialization change. Treat results for smaller n separately. Use the first 64 seeds at 2^14 and 2^18 in the wiki reproduction.
