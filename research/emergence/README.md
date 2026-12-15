@@ -146,3 +146,19 @@ Primary comparison at β = 1/2, 2^18 examples and width 8, separately for both a
 Report both drop times, misses, actual final recovery and the sign-change diagnostic. Report the count of selected times within a factor 1.25 of their forecasts, excluding misses from the numerator. All other settings are secondary tests. Keep the 256 task seeds as the units of comparison. Use paired resampling of these seeds 10000 times, each replicate with 256 draws with replacement, RNG seed 710001 restarted for each cell, for descriptive 2.5% and 97.5% quantiles of the ratio of mean capped tenth times to random (sorted zero-based indices 249 and 9749). No claim of exact coverage. A comparison in steps excludes the cost of forecasting, which is charged separately from the training of the chosen model.
 
 The wiki reproduction uses the first four confirmatory task seeds in the primary setting, both activations. It can stop training once both actual times have been observed. The larger CSVs also record the fixed-budget outcomes.
+
+### Reproducing Test 5
+
+```sh
+cargo run --release --locked -- reproduce rotated-parity-selection
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin rotated -- pilot > pilot.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin rotated -- confirmation > rotation.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin selection < rotation.csv > selection.csv
+cargo run --release --locked --manifest-path research/emergence/Cargo.toml --bin cost < rotation.csv > cost.csv
+```
+
+The full sweep runs 16 Rust threads per task. Each run uses a compressed sample of the distinct observed inputs and their counts and signed label totals. The last six columns give the oracle time, observed small and tenth times, final recovery, first sign-change time and the fraction of changed preactivation signs at the small time (or the horizon on a miss). The first sign-change time uses the complete input support and the margin column is the smallest initial absolute preactivation on the training support. For the smooth activation a change of sign is a geometric diagnostic only.
+
+The selection summary requires all 32768 rows, rejects duplicate keys, and includes both retrospective best choices. The `Random` rows give counts over 1024 individual starts. Other rows give counts over 256 selections. The field `positive_within_1.25` compares the positive forecast of the selected run with that run's actual small time regardless of the rule selecting it. The last two columns give the paired resampling interval only for `Positive`. A capped time can enter a mean but cannot count as a fastest hit.
+
+The optional timing replay is a separate, machine-dependent diagnostic of the primary comparison. Run it on an otherwise idle machine for more stable estimates. It uses one CPU thread, first warms both activations on a pilot seed and then times all four training-only forecasts together. It checks the selected index against the earlier file. It separately times training each start for the observed number of steps to ten percent, using 4096 updates for misses, rotating the order by seed. Data generation, compression and all population evaluations are outside the timers. The replay is an estimate of computational work to a known milestone. The learner would need a separate stopping rule. Compare the sum of `forecast_ns` and `chosen_ns` to the sum of `random_ns` by activation. Each random cost is the average of the four measured training costs. The selected model is initialized again before timing its training. Time fields are wall-clock nanoseconds and do not enter the wiki assertions.

@@ -52,6 +52,12 @@ fn main() {
     );
     match std::env::args().nth(1).as_deref() {
         Some("pilot") => sweep(240001..=240004, 0.5, &[16384, 262144, 4194304], 4096),
-        _ => panic!("usage: rotated pilot"),
+        Some("confirmation") => {
+            sweep(240101..=240356, 0.5, &[1024, 16384, 262144, 4194304], 4096);
+            for beta in [0.25, 0.75] {
+                sweep(240101..=240356, beta, &[262144, 4194304], 4096);
+            }
+        }
+        _ => panic!("usage: rotated pilot | confirmation"),
     }
 }
