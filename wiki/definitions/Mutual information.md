@@ -5,7 +5,8 @@ summary: The divergence between the joint distribution of two random variables a
 source: "[[chodrow2017divergence]]"
 locator: "Definition 8 and Theorem 7"
 uses: ["[[Entropy of a random variable]]", "[[Conditional entropy]]", "[[Kullback-Leibler divergence]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $U$ and $V$ be random variables with values in finite sets, joint distribution $\mu_{UV}$ and marginals $\mu_U$ and $\mu_V$. The **mutual information** between $U$ and $V$ is

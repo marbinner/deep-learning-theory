@@ -5,7 +5,8 @@ summary: The expected mutual information between two random variables given the 
 source: "[[chodrow2017divergence]]"
 locator: "Definition 9"
 uses: ["[[Mutual information]]", "[[Kullback-Leibler divergence]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let $U$, $V$ and $T$ be random variables with values in finite sets, and let $\mu_{UV \mid T=t}$ be the joint distribution of $U$ and $V$ given $T = t$. The **conditional mutual information** of $U$ and $V$ given $T$ is

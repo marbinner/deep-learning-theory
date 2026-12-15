@@ -5,7 +5,8 @@ summary: The expected logarithmic ratio of two distributions on a finite set, th
 aliases: [KL divergence]
 source: "[[chodrow2017divergence]]"
 locator: "Definition 2"
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 For two probability distributions $\mu$ and $\nu$ on a finite set $\mathcal{A}$, the **Kullback–Leibler divergence** of $\nu$ from $\mu$ is
