@@ -5,9 +5,9 @@ summary: In the linear self-supervised model with the predictor fixed at the ide
 rigor: proved
 provenance: published
 source: "[[tian2021dynamics]]"
-locator: "Theorem 2, the remark after it"
+locator: "The remark after Theorem 2, Appendix A"
 assumes: ["[[Linear self-supervised model with a predictor]]", "[[Stop-gradient prediction loss]]", "[[Gradient flow (definition)]]"]
-independent-of: ["data", "target", "initialization", "regime"]
+independent-of: ["data", "initialization", "regime"]
 shows: ["[[Representational collapse]]"]
 about: ["[[Non-contrastive self-supervised learning]]"]
 review: draft
@@ -31,11 +31,11 @@ Note that $X^{\prime}+\eta I$ is a PD matrix and with similar arguments, $W(t)\r
 
 ## Proof
 
-The source derives it in Appendix A, in the remark after the proof of Theorem 2, from its Eqn. 3 for the online network with $P = I$ and the target equal to the online weights. Each column of $W^{(1)}$ then follows $\dot w = -(\Sigma_{\mathrm{aug}} + \lambda I_d)w$, and a positive-definite matrix has a positive smallest eigenvalue, so every column decays exponentially.
+The source derives it in Appendix A, in the unnumbered remark after the proof of Theorem 2, from its Eqn. 3 for the online network with $P = I$ and the target equal to the online weights. Each column of $W^{(1)}$ then follows $\dot w = -(\Sigma_{\mathrm{aug}} + \lambda I_d)w$, and a positive-definite matrix has a positive smallest eigenvalue, so every column decays exponentially.
 
 ## Remarks
 
 - The source writes the augmentation covariance as `X^{\prime}`, the online weights as `W` and the weight decay rate as `\eta`; this wiki writes $\Sigma_{\mathrm{aug}}$, $W^{(1)}$ and $\lambda$.
-- The source states the result for both cases, with and without the stop-gradient: without it, [[Removing the stop-gradient collapses the linear self-supervised model]] applies, and with it the dynamics is the linear flow above. The predictor is what changes the dynamics; without it the only fixed point is the zero matrix.
+- The source states the result for both cases, with and without the stop-gradient: without it, [[Removing the stop-gradient collapses the linear self-supervised model]] applies, and with it the dynamics is the linear flow above. The predictor is what changes the dynamics; without it the collapsed fixed point is the only one when the eigenvalues of $\Sigma_{\mathrm{data}}\Sigma_{\mathrm{aug}}^{-1}$ are generically below 1, as they are for additive scrambling (Appendix D.3 of the source); for multiplicative scrambling non-collapsed fixed points can exist when an eigenvector of the data covariance lies in the preserved subspace.
 - The source adds that the predictor therefore matters although it adds no expressive power to the online network: it does not change the set of functions the online network can compute, only whether the weights that compute them survive training (Appendix D.3 of the source).
 - The decay is to the zero matrix, not merely to a low-rank one: setting the predictor to the identity is not the same as [[Dimensional collapse]], where the representation keeps a lower-dimensional subspace.
