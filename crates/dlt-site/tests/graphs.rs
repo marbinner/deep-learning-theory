@@ -99,7 +99,17 @@ impl Site {
     /// Runs git in the folder of the site, as an author of the test and without the
     /// configuration of whoever runs it.
     fn git(&self, arguments: &[&str]) {
-        let done = std::process::Command::new("git")
+        self.git_at(arguments, None);
+    }
+
+    /// Runs git, as a committer at the given time if one is named: the history orders commits
+    /// by the time they were committed, and two commits of one test fall into the same second.
+    fn git_at(&self, arguments: &[&str], committed: Option<&str>) {
+        let mut command = std::process::Command::new("git");
+        if let Some(time) = committed {
+            command.env("GIT_COMMITTER_DATE", time);
+        }
+        let done = command
             .current_dir(&self.dir)
             .args([
                 "-c",
@@ -748,6 +758,162 @@ fn a_page_says_how_to_cite_the_version_that_was_read() {
     // A paper is cited as the paper, and a hub is not cited.
     assert!(!site.page("wiki/smith2020result/index.html").contains("Cite this page"));
     assert!(!site.page("wiki/topic/index.html").contains("Cite this page"));
+}
+
+#[test]
+fn original_research_is_shown_by_the_question_it_works_on() {
+    let site = Site::new("research-lines");
+    site.write(
+        "hubs/Problems.md",
+        "---\ntype: hub\nsummary: Open problems.\nlists: open-problem\n---\n- [[A hard question]] — whether it holds.\n",
+    );
+    site.write(
+        "open-problems/A hard question.md",
+        "---\ntype: open-problem\nsummary: Whether it holds.\nhome: \"[[Problems]]\"\nstatus: open\nreview: draft\n---\n> [!open]\n> Does it hold?\n\n## The question\n\nWhether the [[risk]] vanishes.\n\n## What is known\n\n![[Main theorem]]\n\n## What a solution would look like\n\nA proof.\n",
+    );
+    let original = |kind: &str, summary: &str, date: &str, about: &str, body: &str| {
+        format!(
+            "---\ntype: {kind}\nsummary: {summary}\nprovenance: original\nauthor: A model 1.0\ndate: \"{date}\"\nabout: [{about}]\nreview: draft\n---\n{body}\n"
+        )
+    };
+    let proved = |summary: &str, date: &str, about: &str| {
+        original(
+            "result",
+            summary,
+            date,
+            about,
+            "The [[risk]] vanishes in one case.\n\n## Proof\n\nBy inspection.",
+        )
+        .replace("provenance:", "rigor: proved\nprovenance:")
+    };
+    // A statement is of the line of the open problem that it is about, wherever it names it.
+    site.write(
+        "results/Zeta step.md",
+        &proved("The first step.", "2026-12-13", "\"[[Article]]\", \"[[A hard question]]\""),
+    );
+    site.write(
+        "conjectures/Our guess.md",
+        &original(
+            "conjecture",
+            "Our guess.",
+            "2026-12-12",
+            "\"[[A hard question]]\"",
+            "The [[risk]] is zero.\n\n## Evidence\n\nIt is small in every run.",
+        )
+        .replace("provenance:", "status: open\nprovenance:"),
+    );
+    site.write(
+        "assumptions/Our setup.md",
+        &original(
+            "assumption",
+            "A setup of our own.",
+            "2026-12-12",
+            "\"[[A hard question]]\"",
+            "The inputs are signs.",
+        )
+        .replace("provenance:", "axis: data\nprovenance:"),
+    );
+    // One that is about no open problem is of the line of its article.
+    site.write("results/A side remark.md", &proved("A remark.", "2026-12-10", "\"[[Article]]\""));
+    site.git(&["init", "-q", "-b", "main"]);
+    site.git(&["add", "wiki"]);
+    let first = "2026-12-13T10:00:00Z";
+    site.git_at(&["commit", "-q", "-m", "Write the wiki", "--date", first], Some(first));
+    // A second result of the same day, written later: its name would sort before the first.
+    site.write(
+        "results/Alpha step.md",
+        &proved("The second step.", "2026-12-13", "\"[[A hard question]]\""),
+    );
+    site.git(&["add", "wiki"]);
+    let second = "2026-12-13T12:00:00Z";
+    site.git_at(&["commit", "-q", "-m", "A second step", "--date", second], Some(second));
+    site.build("out", None);
+
+    // The page of original research names the lines of work, the largest first, with what each holds.
+    let research = site.page("research/index.html");
+    let body = part(&research, "<div class=\"body\">", "</article>");
+    assert!(body.contains("5 statements in 2 lines of work."), "{body}");
+    let table = part(body, "<table class=\"known-table front-table research-table\">", "</table>");
+    let rows: Vec<&str> = table.split("<tr>").skip(2).collect();
+    assert_eq!(rows.len(), 2, "{table}");
+    assert!(
+        rows[0].contains("<span class=\"kind-tag\">Open problem</span><a href=\"../research/a-hard-question/\">A hard question</a>"),
+        "{}",
+        rows[0]
+    );
+    assert!(rows[0].contains("<td class=\"num\">2<span class=\"where\">2 proved</span></td><td class=\"num\">1</td><td class=\"num\">1</td><td class=\"num\">—</td>"), "{}", rows[0]);
+    assert!(
+        rows[0].contains("2026-12-12 to 2026-12-13<span class=\"where\">A model 1.0</span>"),
+        "{}",
+        rows[0]
+    );
+    assert!(
+        rows[1].contains("<a href=\"../research/article/\">Article</a>") && rows[1].contains("2026-12-10"),
+        "{}",
+        rows[1]
+    );
+    // The newest statements are listed with what they are about.
+    let latest = part(body, "id=\"latest\"", "</ul>");
+    assert!(latest.find("Alpha step").unwrap() < latest.find("Zeta step").unwrap(), "{latest}");
+    assert!(
+        latest.contains("About <a class=\"wikilink\" href=\"../wiki/a-hard-question/\">A hard question</a>"),
+        "{latest}"
+    );
+
+    // The page of a line has its results in the order in which they were written, within a day
+    // by the commit that added them, then its conjectures and the setups.
+    let line = site.page("research/a-hard-question/index.html");
+    assert!(line.contains("<h1 class=\"page-title\">Research: A hard question</h1>"), "{line}");
+    let body = part(&line, "<div class=\"body\">", "</article>");
+    assert!(
+        body.contains("href=\"../../wiki/a-hard-question/\"") && body.contains("Whether it holds."),
+        "{body}"
+    );
+    assert!(
+        body.contains("4 statements, written from 2026-12-12 to 2026-12-13 by A model 1.0."),
+        "{body}"
+    );
+    assert!(body.contains("<a href=\"../../research/\">Original research</a>"), "{body}");
+    let results = part(body, "id=\"results\"", "</ol>");
+    assert!(
+        results.find("Zeta step").unwrap() < results.find("Alpha step").unwrap(),
+        "{results}"
+    );
+    assert!(!results.contains("A side remark"), "{results}");
+    assert!(part(body, "id=\"conjectures\"", "</ul>").contains("Our guess"));
+    assert!(part(body, "id=\"setups\"", "</ul>").contains("Our setup"));
+    assert!(!body.contains("id=\"experiments\""), "{body}");
+    // The article of the problem leads to the page of its line.
+    let problem = site.page("wiki/a-hard-question/index.html");
+    let section = part(&problem, "id=\"research\"", "</section>");
+    assert!(
+        section.contains("<a href=\"../../research/a-hard-question/\">its page</a>"),
+        "{section}"
+    );
+
+    // The same as one Markdown file, for a language model that continues a line, and the pages
+    // of the lines in the sitemap with the moment at which a statement of theirs last changed.
+    let file = site.page("research.md");
+    let hard = part(&file, "## A hard question", "## Article");
+    assert!(
+        hard.contains("Open problem: [A hard question](wiki/a-hard-question.md) — Whether it holds."),
+        "{hard}"
+    );
+    assert!(
+        hard.contains("1. [Zeta step](wiki/zeta-step.md) — The first step. (theorem, A model 1.0, 2026-12-13)\n2. [Alpha step]"),
+        "{hard}"
+    );
+    assert!(
+        hard.contains("Conjectures:\n\n- [Our guess]") && hard.contains("Setups:\n\n- [Our setup]"),
+        "{hard}"
+    );
+    assert!(!file.contains("    "), "{file}");
+    assert!(site.page("llms.txt").contains("- [research.md](research.md)"));
+    let sitemap = site.page("sitemap.xml");
+    assert!(
+        sitemap.contains("<loc>research/a-hard-question/</loc><lastmod>2026-12-13T12:00:00Z</lastmod>"),
+        "{sitemap}"
+    );
 }
 
 #[test]
