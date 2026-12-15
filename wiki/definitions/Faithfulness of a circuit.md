@@ -1,17 +1,17 @@
 ---
 type: definition
 kind: quantity
-summary: The faithfulness of a circuit is how much of the model's task performance survives when every edge outside the circuit is replaced by its activation on a corrupted input, normalized so that the whole model scores one.
+summary: A circuit is faithful if the model keeps its task performance when every edge outside it is replaced by its activation on a corrupted input; the score the paper reports is normalized.
 source: "[[hanna2024faithfulness]]"
-locator: "Sections 2 and 4.2"
+locator: "Section 2; the normalized score is of Section 4.2"
 review: draft
 ---
 
-The **faithfulness** of a circuit $C$ on a task is the extent to which the model keeps its task performance when every edge outside $C$ is replaced by its activation on the corrupted input of the task, while the edges inside $C$ keep their activations on the clean input. It is measured as a normalized score: let $q$ be the circuit's performance on the task, and let $q_{\mathrm{c}}$ and $q_{\mathrm{n}}$ be the whole model's performance on the clean and on the corrupted inputs. The normalized faithfulness is
+The **faithfulness** of a circuit $C$ on a task is the extent to which the model keeps its task performance when every edge outside $C$ is replaced by its activation on the corrupted input of the task, while the edges inside $C$ keep their activations on the clean input. A circuit is faithful to the extent that it retains the model's original task performance. The paper measures it as a normalized score, which it introduces in its Section 4.2 and not in its definition: let $q$ be the circuit's performance on the task, and let $q_{\mathrm{c}}$ and $q_{\mathrm{n}}$ be the whole model's performance on the clean and on the corrupted inputs. The normalized faithfulness is
 $$
 \frac{q - q_{\mathrm{n}}}{q_{\mathrm{c}} - q_{\mathrm{n}}},
 $$
-so that the whole model on the clean input scores one and the model on the corrupted input scores zero. A circuit is faithful to the extent that this score is close to one.
+so that the score lies between the two when the circuit performs between them; the whole model on the clean input scores one when the circuit recovers the whole model's performance, and the paper does not say what the whole model scores otherwise. A circuit is faithful to the extent that this score is close to one.
 
 ```quote
 Faithfulness: A circuit is faithful to model behavior on a task if we can corrupt all model edges outside the circuit while retaining the model’s original task performance. That is, we run our model on clean inputs $s$ but replace the activations of edges not in the circuit with activations from the model when run on corrupted inputs $s'$; see Figure 2 for details.
