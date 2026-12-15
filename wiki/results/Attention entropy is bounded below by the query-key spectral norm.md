@@ -9,7 +9,7 @@ locator: "Theorem 3.1"
 assumes: ["[[Attention map]]"]
 uses: ["[[Attention entropy]]"]
 quantity: ["[[Attention entropy]]"]
-about: ["[[Training dynamics of attention]]"]
+about: ["[[Training dynamics of attention]]", "[[Collapse of attention entropy]]"]
 architectures: ["[[Transformers]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
 review: draft
@@ -23,7 +23,7 @@ Then the [[attention entropy]] of every row $i$ obeys
 
 $$\mathrm{H}(A_i)\ge \log\left(1+(T-1)\beta\right)+\frac{s \varsigma\sqrt{T(T-1)}\,\beta}{1+(T-1)\beta},$$
 
-and there are inputs and weights for which the bound is attained. Hence for large $s \varsigma$ and $T$ the smallest attainable entropy behaves like $\Omega(T s\,\mathrm{e}^{-s \varsigma})$, decreasing exponentially fast as the product of the two spectral norms grows.
+and there are inputs and weights for which the bound is attained. Hence, for large $s$ and $T$, the smallest attainable entropy behaves like $\Omega(T s\,\mathrm{e}^{-s \varsigma})$, decreasing exponentially fast in the product $s \varsigma$ of the two spectral norms.
 
 ```quote
 #### Theorem 3.1 (Attention entropy lower bound) .
@@ -59,4 +59,4 @@ In the source, in its Appendix A. The proof bounds the Euclidean norm of the row
 - The theorem is a statement about one attention layer with fixed weights and inputs. It does not say that the spectral norm grows during training, so it does not by itself say that attention entropy falls; it says how low the entropy can go for a given spectral norm.
 - The bound is written for the entropy of one row; the average over rows obeys the same bound, since every row does.
 - The source writes the product of the two spectral norms as a single bold symbol, `\bm{\sigma}`; here it is the product $s \varsigma$, without a symbol of its own. It writes the key and query matrices as `W_K` and `W_Q`.
-- The result holds for every data distribution, target, initialization, loss, optimizer and size; the only structure it uses is that of a softmax attention map.
+- The result holds for every data distribution, target, initialization, loss, optimizer and size; the only structure it uses is that of the row-wise softmax of a self-attention layer, which the source assumes where it sets the layer up ("we assume self-attention for simplicity of presentation", Section 3.1).
