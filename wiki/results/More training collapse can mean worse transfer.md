@@ -9,7 +9,11 @@ uses: ["[[The four properties of neural collapse]]"]
 review: draft
 ---
 
-Pre-train a network on a binary super-class task and then fine-tune it on a finer task drawn from the same inputs. Across checkpoints saved during pre-training, the checkpoints with a smaller within-class to between-class variance ratio on the pre-training set — that is, more training collapse — give lower test accuracy after fine-tuning.
+Pre-train a network on a binary super-class task and then fine-tune it on a finer task drawn from the same inputs. Across checkpoints saved during pre-training, the checkpoints with a smaller within-class to between-class variance ratio on the pre-training set — that is, more training collapse — are correlated with lower test accuracy after fine-tuning.
+
+```quote
+We find that stronger train collapse (i.e. lower variance) is correlated with lower downstream test accuracy. [...] As illustrated in Figure 5, we see that for both MNIST and CIFAR-10, the checkpoints with more Train Collapse gives worse transfer-performance on downstream tasks. That is, in these settings more Train Collapse actually leads to learning worse features. This demonstrates that neural collapse does not always lead to good representation learning— and in some settings, collapse actually harms representation quality.
+```
 
 ## Method
 
@@ -17,4 +21,4 @@ Two settings are used. On MNIST, a fully connected network with three hidden lay
 
 ## Remarks
 
-The relation is measured across checkpoints of one training run per setting, so it is a correlation, not a causal statement about collapse. The authors present it as evidence that training collapse is not always desirable for representation learning, and they give a separate argument that a model whose features fully collapse on the test distribution cannot support a finer downstream classification.
+The relation is measured across checkpoints saved during pre-training, so it is a correlation, not a causal statement about collapse. The authors present it as evidence that training collapse is not always desirable for representation learning, and they give a separate argument that a model whose features even weakly test-collapse on the test distribution cannot be classified on the finer task by any classifier reading its collapsed features.

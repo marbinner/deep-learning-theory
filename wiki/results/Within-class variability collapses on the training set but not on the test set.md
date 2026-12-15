@@ -9,7 +9,11 @@ uses: ["[[The four properties of neural collapse]]"]
 review: draft
 ---
 
-Train ResNet18 and DenseNet201 on MNIST, FashionMNIST, CIFAR10 and SVHN, ResNet50 and DenseNet201 on STL10, and VGG11 on all five, past the point of zero training error and close to zero training loss. Measured over training, the ratio of the within-class to the between-class variance of the last-layer features falls towards zero on the training set, but stays bounded away from zero on the test set. The gap remains whether the test class means are taken from the test set or from a clustering of the test features.
+Train ResNet18 and DenseNet201 on MNIST, FashionMNIST, CIFAR10 and SVHN, ResNet50 and DenseNet201 on STL10, and VGG11 on all five, past the point of zero training error and close to zero training loss. Measured over training, the ratio of the within-class to the between-class variance of the last-layer features appears to fall towards zero on the training set in most settings — it does not on CIFAR10, SVHN and STL10 — but stays bounded away from zero on the test set. The gap remains whether the test class means are taken from the test set or from a clustering of the test features.
+
+```quote
+In Figure 3, we train a single model (ResNet-18 on CIFAR-10) and measure TrainVariance, WeakTestVariance, and StrongTestVariance as a function of train time $t$. [...] In particular, there is a “generalization gap” in the Train vs. Test Variances: the TrainVariance appears to converge to 0 as $t\to\infty$, while TestVariance (both weak and strong) do not. [...] In Figure 2, we train different models on various datasets and measure TrainVariance and StrongTestVariance as a function of train time $t$. [...] We see Strong Test Collapse does not occur on all settings, and has a large gap with Train Collapse. [...] test set does not collapse to negligible value in any setting.
+```
 
 ## Method
 
