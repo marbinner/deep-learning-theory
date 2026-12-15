@@ -17,8 +17,12 @@ $$\nu_k=\Omega\!\left(\max\{d^{-k+1},k^{-d-1}\}\right).$$
 
 Thus for $k\gg d$ the source's bound is $\Omega(k^{-d-1})$, and for $d\gg k$ it is $\Omega(d^{-k+1})$. Along the even degrees the bound decreases as the degree grows, and the source concludes that the lower-degree harmonics are the easier directions to learn.
 
+```quote
+In particular, we show that when the input data follow uniform distribution over the unit sphere, the eigenvalues of neural tangent kernel are $\mu_{k}=\Omega(\max\{k^{-d-1},d^{-k+1}\})$, $k\geq 0$, with corresponding eigenfunctions being the $k$-th order spherical harmonics. [...] Specifically, we have $\mu_{k}=\Omega\left(k^{-d-1}\right)$ when $k\gg d$ and $\mu_{k}=\Omega\left(d^{-k+1}\right)$ when $d\gg k$, $k=2,4,6,\ldots$.
+```
+
 > [!notation]
-> - $\nu_k$ — the neural tangent kernel eigenvalue of a spherical harmonic of degree $k$.
+> - $\nu_k$ — the neural tangent kernel eigenvalue of a spherical harmonic of degree $k$. The source writes it `\mu_{k}`, the eigenvalue of the integral operator of the kernel with respect to the uniform distribution on the unit sphere.
 
 ## Proof
 
@@ -26,4 +30,4 @@ In the source, Theorem 4.3 gives the Mercer decomposition and the order of the e
 
 ## Remarks
 
-The vanishing of the odd degrees above one is a property of the two-layer ReLU kernel without a bias term; it is the same fact as [[A bias-free two-layer ReLU network cannot represent odd frequencies above one]]. The paper notes that the conditions on the sample size and width depend exponentially on the degree or the dimension, which it argues is unavoidable because there are many independent low-degree polynomials.
+The vanishing of the odd degrees above one is a property of the two-layer ReLU kernel: the source proves it from the orthogonality of the Legendre polynomial of degree $k$ to polynomials of lower degree, because the Legendre polynomial shares the parity of $k$ (the proof of Theorem 4.3, Appendix B.3). See also [[A bias-free two-layer ReLU network cannot represent odd frequencies above one]], where the same vanishing is proved for the bias-free architecture, and adding a bias removes it. The paper notes that the conditions on the sample size and width depend exponentially on the degree or the dimension, which it argues is unavoidable because there are many independent low-degree polynomials.
