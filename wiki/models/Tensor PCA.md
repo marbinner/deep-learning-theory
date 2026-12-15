@@ -25,7 +25,10 @@ For $k = 2$ the noise operator norm is the largest eigenvalue of a Gaussian matr
 
 **It separates the two thresholds into two numbers.** In a supervised problem a computational-statistical gap compares two sample sizes ([[Computational-statistical gaps]]). Here there is no sample size to compare: the model is a single tensor, and what separates the statistical from the algorithmic regime is the signal-to-noise ratio. The gap is then one inequality between two values of one parameter, with no asymptotic proportion to choose.
 
-**Both thresholds can be computed.** The statistical threshold is the operator norm of the noise tensor, which is known from the theory of random functions on the sphere, and the algorithmic threshold of unfolding is the operator norm of the matricized noise, which is known from random matrix theory ([[montanari2014statistical]], Section 2 and Lemma 3.1). Both are computed, not fitted, and the constants are explicit up to the constant in the loss bound.
+**Both thresholds can be computed.** The statistical threshold lies between $\sqrt{k/10}$ and $\mu_k$, where $\mu_k$ is the limiting operator norm of the noise tensor: for every $d\ge 4$, every estimator has expected loss at least $1/32$ when $\beta\le\sqrt{k/10}$, and for $d$ large enough the maximum likelihood estimator attains loss at most $2(\mu_k+s)/\beta$ for every $s>0$ with probability at least $1-2\mathrm{e}^{-d s^2/(16k)}$ when $\beta\ge\mu_k$ ([[montanari2014statistical]], Theorems 1 and 2 and Lemma 2.1). The paper does not prove that the statistical threshold equals the operator norm of the noise tensor. The algorithmic threshold of unfolding is the operator norm of the matricized noise, which is known from random matrix theory ([[montanari2014statistical]], Lemma 3.1). Both are computed, not fitted, and the constants are explicit up to the constant in the loss bound.
+
+> [!notation]
+> - $s$ — a positive margin in the loss bound of the maximum likelihood estimator, arbitrary and fixed; the bound is $2(\mu_k+s)/\beta$.
 
 **It keeps only the planted signal and the noise.** Many estimation problems amount to finding a rank-one tensor in noise, and the source names topic modelling, video processing, collaborative filtering with temporal or context information, community detection, spectral hypergraph theory and hypergraph matching as the applications that motivate it ([[montanari2014statistical]], Section 1). The model keeps only the rank-one signal and the noise, so that whatever difficulty it has is not put there by the structure of a particular application.
 
@@ -51,13 +54,17 @@ The estimate of that theorem is the vectorized planted tensor of order $\lfloor 
 
 ![[Tensor unfolding succeeds exactly above the dimension to the power (k minus 2) over 4]]
 
+For tensors of order three under the symmetric noise of the model, Hopkins, Shi and Steurer attain the conjectured rate with a randomized modification of unfolding that rotates the coordinates and splits them into three blocks, not with the plain squarest unfolding.
+
+![[Randomized block unfolding recovers a symmetric order-three spiked tensor above the dimension to the power one quarter]]
+
 With this conjecture the two thresholds of the model are a constant and a fractional power of the dimension, and their ratio is a power of the dimension: the same observation that is recoverable in principle is not recoverable by the efficient procedure below a ratio that grows without bound.
 
 ## What it leaves out
 
 **No lower bound for polynomial-time algorithms.** The growing threshold is proved for unfolding, and the source's other algorithms have their own thresholds; the paper does not prove that no polynomial-time algorithm succeeds below the conjectured one. It writes that the gap is "possibly related to a fundamental limitation of computationally tractable estimators for this problem" (Abstract), which is a suggestion and not a theorem. A reader who wants a hardness statement for all efficient algorithms does not get one here.
 
-**The sharp threshold is a conjecture.** The exponent $(k-2)/4$ is proved only for even $k$ under asymmetric noise (Theorem 5); for the symmetric noise of the model it is stated as a conjecture in Section 3.2 and Section 4.2, supported by a heuristic argument and by simulations for $k = 3$. The proved exponent of Theorem 4 is larger by a factor $d^{1/4}$ when $k$ is odd.
+**The sharp threshold is a conjecture.** Montanari and Richard prove the two-sided threshold at exponent $(k-2)/4$ for even $k$ under asymmetric noise (Theorem 5), and state the threshold for the symmetric noise of the model as a conjecture in Section 4.2, supported by a heuristic argument and by simulations for $k = 3$; for symmetric noise of order three, Hopkins, Shi and Steurer prove the sufficient direction at the same rate with a randomized block unfolding (Theorem 5.17). The proved exponent of Theorem 4 is larger by a factor $d^{1/4}$ when $k$ is odd.
 
 **The maximum likelihood estimator is not computable in general.** The estimator that attains the constant threshold is the exact maximizer of the tensor PCA problem, which the source notes is in general NP hard (Section 1). The constant threshold is therefore a statement about what unbounded computation achieves, not a guarantee for any algorithm that runs in polynomial time.
 
