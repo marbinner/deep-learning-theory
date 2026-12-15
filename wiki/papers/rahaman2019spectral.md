@@ -19,4 +19,4 @@ review: draft
 
 ## Limits
 
-The training evidence is experimental; the spectral argument is a bound on the network's Fourier transform and an estimate of how its rate changes, not a proof that gradient descent orders the frequencies. The manifold analysis uses a stationary-phase approximation. The experiments use full-batch gradient descent with Adam and mean squared error unless stated otherwise.
+The training evidence is experimental; the spectral argument is a bound on the network's Fourier transform and an estimate of how its rate changes, not a proof that gradient descent orders the frequencies. The manifold analysis uses a stationary-phase approximation. The synthetic regression experiments use full-batch gradient descent with Adam and the MSE; the binary-classification experiment uses binary cross-entropy, and one ablation experiment names no loss.
