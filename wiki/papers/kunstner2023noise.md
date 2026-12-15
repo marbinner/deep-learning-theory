@@ -3,7 +3,7 @@ type: paper
 title: "Noise Is Not the Main Factor Behind the Gap Between SGD and Adam on Transformers, but Sign Descent Might Be"
 authors: [Frederik Kunstner, Jacques Chen, Jonathan Wilder Lavington, Mark Schmidt]
 year: 2023
-venue: "ICLR 2023 (poster)"
+venue: "International Conference on Learning Representations (ICLR) 2023, poster; the OpenReview record is https://openreview.net/forum?id=a65YK0cqH8g, which sits behind a browser verification that could not be opened from this machine"
 arxiv: "2304.13960"
 summary: Reports that the gap between SGD and Adam on transformers does not shrink when the minibatch grows to the full batch, that it grows with the batch size, and that sign descent with momentum closes most of it in full batch.
 review: draft

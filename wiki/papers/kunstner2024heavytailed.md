@@ -18,7 +18,7 @@ review: draft
 
 ## Limits
 
-- The author order here follows the arXiv record (arXiv:2402.19449 lists Kunstner, Yadav, Milligan, Schmidt, Bietti), which `dlt verify` compares the note against; the published NeurIPS proceedings page (DOI: 10.52202/079017-0948) lists the last three differently — Kunstner, Milligan, Yadav, Schmidt, Bietti. A reader of either version sees the order of that version.
+- The author order here follows the arXiv record (arXiv:2402.19449 lists Kunstner, Yadav, Milligan, Schmidt, Bietti), which `dlt verify` compares the note against; the published NeurIPS proceedings page (DOI: 10.52202/079017-0948, https://proceedings.neurips.cc/paper_files/paper/2024/hash/350e718ff74062b4bac2c6ffd9e1ac66-Abstract.html) lists the last three differently — Kunstner, Milligan, Yadav, Schmidt, Bietti. A reader of either version sees the order of that version.
 - The provable result is for gradient flow and continuous-time sign descent on a stripped-down problem in which every sample of a class is the same basis vector; the paper calls the setting oversimplified, biased towards sign descent, and inadequate for large step sizes.
 - The study is of optimization performance; the paper notes that the observations need not carry to validation loss in settings prone to overfitting.
 - The experiments are on small transformers, ResNets and ViTs on imbalanced subsets of ImageNet and on synthetic linear models; the claim is about a key factor in the gap on language models, not a complete explanation of it.
