@@ -3,7 +3,6 @@ type: paper
 title: "BeyondWeb: Lessons from Scaling Synthetic Data for Trillion-scale Pretraining"
 authors:
   - "DatologyAI"
-  - ":"
   - "Pratyush Maini"
   - "Vineeth Dorna"
   - "Parth Doshi"

@@ -3,7 +3,6 @@ type: paper
 title: "OpenAI o1 System Card"
 authors:
   - "OpenAI"
-  - ":"
   - "Aaron Jaech"
   - "Adam Kalai"
   - "Adam Lerer"

@@ -3,7 +3,6 @@ type: paper
 title: "Command A: An Enterprise-Ready Large Language Model"
 authors:
   - Team Cohere
-  - ":"
   - Aakanksha
   - Arash Ahmadian
   - Marwan Ahmed

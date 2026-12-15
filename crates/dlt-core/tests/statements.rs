@@ -181,6 +181,24 @@ fn the_name_of_a_note_is_short_enough_for_a_path_on_windows() {
 }
 
 #[test]
+fn a_colon_in_the_list_of_authors_is_no_author() {
+    let fixture = Fixture::new("nameless");
+    fixture.write(
+        "papers/group2022model.md",
+        "---\ntype: paper\ntitle: \"A model\"\nauthors:\n  - \"Some Group\"\n  - \":\"\n  - \"Ann Smith\"\nyear: 2022\narxiv: \"2201.00001\"\nsummary: A paper by a group.\nreview: draft\n---\nText.\n",
+    );
+    let (vault, an) = fixture.analyze();
+    let stray: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "nameless-author").collect();
+    assert_eq!(stray.len(), 1, "{:?}", an.diagnostics);
+    assert!(
+        stray[0].severity == Severity::Warning && stray[0].message.contains("\":\""),
+        "{:?}",
+        stray[0]
+    );
+    assert_eq!(vault.notes[index(&vault, "group2022model")].authors, ["Some Group", "Ann Smith"]);
+}
+
+#[test]
 fn results_may_not_be_written_inline() {
     let fixture = Fixture::new("inline");
     fixture.write(

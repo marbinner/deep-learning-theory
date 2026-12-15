@@ -76,7 +76,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | Property | Meaning |
 |---|---|
 | `title` | The full title of the paper. Required. |
-| `authors` | Every author, in the paper's order and with the name in full. Required. |
+| `authors` | Every author, in the paper's order and with the name in full. A group that signs a paper is an author; the colon that a record puts after the group's name is not, and the linter warns about it (`nameless-author`). Required. |
 | `year` | The year of publication. Required. |
 | `venue` | Where the paper appeared. |
 | `arxiv`, `doi`, `url` | The arXiv identifier, in quotes as `"1812.11118"`; the bare DOI; or a full web address. A paper note has at least one of the three, and it leads to that paper. |
