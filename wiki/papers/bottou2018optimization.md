@@ -12,6 +12,7 @@ review: draft
 
 ## What it shows
 
+- States and proves convergence bounds for the general stochastic gradient method on nonconvex objectives: with a constant step size it bounds the average squared gradient by a term in the step size and the variance plus a term in the initial suboptimality gap over the number of steps times the step size, and with diminishing step sizes whose sum diverges and whose squares sum it shows the expected squared gradient has liminf zero and its step-size-weighted average tends to zero (Section 4.3, Assumptions 4.1 and 4.3, Theorems 4.8 to 4.10).
 - States that on a strongly convex quadratic, a full gradient step after the linear change of variables with the inverse square root of the Hessian, at step size one, reaches the minimizer in a single iteration, which is one iteration of Newton's method (Section 6, Equation (6.2) and the paragraph after it).
 - Describes Hessian-free inexact Newton methods that solve the Newton system with conjugate gradient using Hessian-vector products, and subsampled variants for large samples (Section 6.1).
 - Describes quasi-Newton methods, chiefly BFGS and L-BFGS, and their stochastic extensions (Section 6.2).
