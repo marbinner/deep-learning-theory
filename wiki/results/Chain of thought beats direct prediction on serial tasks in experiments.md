@@ -15,7 +15,7 @@ Four tasks are trained in two ways: on datasets whose examples carry intermediat
 
 - On arithmetic expression evaluation, linear equation solving, longest increasing subsequence and edit distance, three-layer transformers trained on chain-of-thought datasets reach near-perfect accuracy at every difficulty level tested (up to 6 operators, 5 variables, 100-element sequences and two strings of average length 20 tokens), while transformers trained on direct datasets perform much worse even at larger depths, and their accuracy drops as the input length grows.
 - For equations of 5 variables, perfect accuracy means generating a correct chain of roughly 500 tokens for every input.
-- On corrupted arithmetic data, where 30% of the training examples miss an intermediate step and carry a single-token corruption, the three-layer chain-of-thought model keeps more than 95% accuracy.
+- On corrupted arithmetic data, where 30% of the intermediate steps are omitted and a further 30% of the remaining steps are single-token corrupted, the three-layer chain-of-thought model keeps more than 95% accuracy.
 - Trained on arithmetic with 1 to 15 operators, the three-layer model still performs well when tested on expressions with 16 to 18 operators.
 
 The companion paper measures the same contrast on modular addition, permutation composition in $S_5$, iterated squaring and the circuit value problem, training from scratch on fresh synthetic data: for the three problems conjectured to need serial computation, chain of thought beats a hint baseline and the direct baseline by a large margin, especially at low depth, while modular addition, which is in `TC0`, does not need it ([[li2024chain]], Section 4).

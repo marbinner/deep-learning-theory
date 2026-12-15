@@ -7,6 +7,8 @@ use crate::learnability::{
 };
 use crate::{Expected, Experiment, Finding};
 
+pub mod width;
+
 const VERTICES: usize = 1 << D;
 pub const STARTS: usize = 4;
 
@@ -277,6 +279,17 @@ impl Default for Output {
 }
 
 fn pass<const M: usize, const TRAIN: bool>(model: &[Unit; M], act: Activation, data: &[Atom], out: &mut Output) -> [Unit; M] {
+    pass_ordered::<M, TRAIN, false>(model, act, data, out)
+}
+
+// Only the fourfold clone control groups each block of four summands.
+// In exact arithmetic the update is independent of the order of the sum.
+fn pass_ordered<const M: usize, const TRAIN: bool, const CLONES: bool>(
+    model: &[Unit; M],
+    act: Activation,
+    data: &[Atom],
+    out: &mut Output,
+) -> [Unit; M] {
     let mut gradient = [Unit::default(); M];
     let scale = 1. / (M as f64).sqrt();
     for (i, atom) in data.iter().enumerate() {
@@ -284,11 +297,20 @@ fn pass<const M: usize, const TRAIN: bool>(model: &[Unit; M], act: Activation, d
         let mut slopes = [0.; M];
         let mut signs = 0u64;
         let mut y = 0.;
+        let mut subtotal = 0.;
         for j in 0..M {
             let z = model[j].pre(&atom.x);
             signs |= u64::from(z > 0.) << j;
             (values[j], slopes[j]) = act.evaluate(z);
-            y += model[j].a * values[j];
+            if CLONES {
+                subtotal += model[j].a * values[j];
+                if j % 4 == 3 {
+                    y += subtotal;
+                    subtotal = 0.;
+                }
+            } else {
+                y += model[j].a * values[j];
+            }
         }
         y *= scale;
         out.values[i] = y;
@@ -309,8 +331,12 @@ fn pass<const M: usize, const TRAIN: bool>(model: &[Unit; M], act: Activation, d
 }
 
 fn update<const M: usize>(model: &mut [Unit; M], gradient: &[Unit; M], step: f64) {
+    update_layers(model, gradient, step, step);
+}
+
+fn update_layers<const M: usize>(model: &mut [Unit; M], gradient: &[Unit; M], readout: f64, step: f64) {
     for (u, v) in model.iter_mut().zip(gradient) {
-        u.a += step * v.a;
+        u.a += readout * v.a;
         u.b += step * v.b;
         for k in 0..D {
             u.w[k] += step * v.w[k];

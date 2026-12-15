@@ -1,6 +1,6 @@
 ---
 type: result
-summary: A causal inner product maps the unembedding direction of every concept to its embedding direction, so that the two representation spaces agree on one direction per concept.
+summary: A causal inner product maps the unembedding direction of a concept to its embedding direction, so that the two representation spaces agree on one direction per concept.
 rigor: proved
 kind: theorem
 provenance: published
@@ -9,10 +9,11 @@ locator: "Theorem 3.2"
 assumes: ["[[Softmax language model]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
 about: ["[[Linear representation hypothesis]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
-Let a [[softmax language model]] have token and context representation spaces of dimension $D$, and let $\langle\cdot,\cdot\rangle_{\mathrm{C}}$ be a [[causal inner product]] on the token space. Suppose that for every [[concept variable]] $c$ there are $D-1$ concepts, each causally separable from $c$, whose [[unembedding concept direction]]s together with $\bar g_c$ form a basis of the space. Then the map $\bar g \mapsto \langle\bar g, \cdot\rangle_{\mathrm{C}}$ sends the unembedding direction of every concept to its [[embedding concept direction]]:
+Let a [[softmax language model]] have token and context representation spaces of dimension $D$, and let $\langle\cdot,\cdot\rangle_{\mathrm{C}}$ be a [[causal inner product]] on the space of differences of unembedding vectors. Suppose that for a [[concept variable]] $c$ there are $D-1$ concepts, each causally separable from $c$, whose [[unembedding concept direction]]s together with $\bar g_c$ form a basis of that space. Then the map $\bar g \mapsto \langle\bar g, \cdot\rangle_{\mathrm{C}}$ sends the unembedding direction of $c$ to its [[embedding concept direction]]:
 
 $$\langle \bar g_c, \cdot \rangle_{\mathrm{C}} = \bar e_c^\top .$$
 
@@ -28,4 +29,4 @@ In the source, by the Riesz representation theorem: the map that sends a token-s
 
 The source writes the dimension as `d`; this note writes $D$, the dimension of the representation spaces of a [[softmax language model]].
 
-This is the result that makes the two spaces comparable. Without it, a direction found in the unembedding space cannot be used to intervene on a context, and the paper uses it in exactly that way: it computes the embedding direction as the causal inner product's map of the unembedding direction, with the inner product of Equation 3.3.
+This is the result the paper uses to make the two spaces comparable: it computes the embedding direction as the causal inner product's map of the unembedding direction, with the inner product of Equation 3.3, because finding pairs of prompts that satisfy the definition of the embedding direction directly is difficult in practice.

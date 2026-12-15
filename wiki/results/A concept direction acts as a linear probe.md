@@ -1,6 +1,6 @@
 ---
 type: result
-summary: If a concept has an unembedding direction, then conditioned on the output being one of the concept's two tokens, the log-odds of the two are linear in the context vector with that direction as coefficients.
+summary: If a concept has an unembedding direction, then conditioned on the output being one of the concept's two tokens, the log-odds of the two are a positive scale times the projection of the context vector onto that direction.
 rigor: proved
 kind: theorem
 provenance: published
@@ -9,7 +9,8 @@ locator: "Theorem 2.2"
 assumes: ["[[Softmax language model]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
 about: ["[[Linear representation hypothesis]]"]
-review: draft
+review: source-checked
+checked-by: "Qwen/Qwen4-35B-A3B"
 ---
 
 Let the next-token distribution be that of a [[softmax language model]], and let $c$ be a [[concept variable]] with an [[unembedding concept direction]] $\bar g_c$ and counterfactual output pairs $\{v(0), v(1)\}$. Then for every context $x$, conditioned on the next token being one of the two tokens of a pair,
@@ -30,6 +31,6 @@ In the source, by writing out the softmax distribution and cancelling the normal
 
 The source writes the left-hand side as a logit. The statement here writes it as the logarithm of the ratio of the two probabilities, which is the same quantity.
 
-The direction is the same for every counterfactual pair of the concept, but the scalar $\alpha$ may differ from pair to pair: it depends on how far apart the two tokens are in the unembedding space. The source notes that this makes the direction an ideal linear probe, because it does not pick up a correlation between the concept and an off-target concept, which a probe fitted to data could.
+The direction is the same for every counterfactual pair of the concept, but the scalar $\alpha$ may differ from pair to pair: it is a function of the pair, and the paper does not say what it measures. The source notes that, in this sense, the unembedding representation might be viewed as an ideal probing representation, because it does not incorporate any information about correlated but off-target concepts, which a probe fitted to data could.
 
-The result is about the direction of a logistic regression, not about its accuracy: it says that the log-odds are linear in $e(x)$ with coefficients proportional to $\bar g_c$, for any context.
+The result is about the direction of a linear predictor, not about its accuracy: it says that the log-odds are $\alpha$ times the projection of $e(x)$ onto $\bar g_c$, with $\alpha > 0$ a function of the pair, for any context.

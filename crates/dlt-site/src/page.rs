@@ -1404,6 +1404,13 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                     p.notice {
                         "Original contributions to this wiki. They have not been peer reviewed; each page says how far it has been checked."
                     }
+                    @if research.iter().any(|&s| crate::research::topic_of(ctx.vault, s) == Some(i)) {
+                        p {
+                            "This is a line of work of its own: "
+                            a href={ (ctx.prefix) "research/" (note.slug) "/" } { "its page" }
+                            " has the results in the order in which they were written, with the setups they are stated in."
+                        }
+                    }
                     (ctx.described_list(&research))
                 }
             }
@@ -2505,7 +2512,8 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
             ". A question can be worked on when it is stated precisely, when what is known about it stands in one place, "
             "and when what speaks for an answer can be run again: the table says how far the wiki has each problem in these three respects. "
             "It is made from the notes. The command " code { "dlt open" } " prints the same, "
-            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, and "
+            a href={ (ctx.prefix) "open.md" } { "open.md" } " has it as one file, "
+            a href={ (ctx.prefix) "open.json" } { "open.json" } " has it as data, and "
             code { "dlt pack \"<name>\"" } " prints any one problem with everything it depends on."
             @if planned > 0 {
                 " The other " (planned) " are planned: "
@@ -2525,6 +2533,15 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
                             th scope="row" {
                                 (ctx.note_link(page))
                                 @if !problem.says.is_empty() { span.front-topics { (problem.says) } }
+                                span.front-topics {
+                                    a href={ (ctx.prefix) (crate::pack::path(&notes[page])) } { "Context" }
+                                    @if let Some(path) = &problem.criteria {
+                                        " · " a href={ (ctx.prefix) (path) } { "What would settle it" }
+                                    }
+                                    @if let Some(path) = &problem.approaches {
+                                        " · " a href={ (ctx.prefix) (path) } { "Approaches tried" }
+                                    }
+                                }
                             }
                             td {
                                 @if problem.conjectures.is_empty() { span.none { "no conjecture yet" } }
@@ -2532,14 +2549,14 @@ fn open_written(ctx: &Ctx, front: &front::Front, listed: bool) -> Markup {
                             }
                             td {
                                 @let words = front::known_words(&problem.known);
-                                @if words.is_empty() { span.none { "no statement of the literature yet" } }
+                                @if words.is_empty() { span.none { "no literature statement indexed" } }
                                 @else { a href={ (ctx.href(page)) "#known" } { (words) } }
                             }
                             td {
                                 @if problem.experiments.is_empty() { span.none { "no experiment yet" } }
-                                @for (k, id) in problem.experiments.iter().enumerate() {
+                                @for (k, &(id, statement)) in problem.experiments.iter().enumerate() {
                                     @if k > 0 { "; " }
-                                    (front_experiment(ctx, page, id))
+                                    (front_experiment(ctx, statement, id))
                                 }
                             }
                             td {
@@ -2667,15 +2684,49 @@ pub fn open_moved(ctx: &Ctx, hub: usize) -> String {
     moved_to(&note.title, &ctx.href(hub))
 }
 
-/// Every original contribution, newest first.
+/// How many statements the page "Original research" shows under "Latest". Every statement is on
+/// the page of its line of work.
+const LATEST_RESEARCH: usize = 25;
+
+/// One original statement as a line of a list: what it is, its summary, and who wrote it when.
+fn research_entry(ctx: &Ctx, i: usize, topics: bool) -> Markup {
+    let note = &ctx.vault.notes[i];
+    html! {
+        li {
+            span.kind-tag { (note.statement_label()) } " "
+            (ctx.note_link(i))
+            span.gloss { " — " (note.summary) }
+            span.where {
+                @if let Some(author) = &note.author { (author) }
+                @if let Some(date) = &note.date { ", " (date) }
+                @if let Some(review) = &note.review { ". " (review_label(note, review)) }
+                @if note.experiment.is_some() { ". Runs again on every change" }
+                @if topics && !note.linked("about").is_empty() {
+                    ". About "
+                    @for (k, link) in note.linked("about").iter().enumerate() {
+                        @if k > 0 { ", " }
+                        (ctx.target_link(&link.target))
+                    }
+                }
+                "."
+            }
+        }
+    }
+}
+
+/// The page of a line of work, from the root of the site.
+fn research_line_path(ctx: &Ctx, line: &crate::research::Line) -> String {
+    format!("research/{}/", ctx.vault.notes[line.topic].slug)
+}
+
+/// Original research: the lines of work, each with what it holds, the newest statements, and
+/// the experiments that run again.
 pub fn research(ctx: &Ctx) -> String {
-    let mut originals: Vec<usize> = (0..ctx.vault.notes.len()).filter(|&i| ctx.vault.notes[i].is_original()).collect();
-    originals.sort_by(|&a, &b| {
-        let (a, b) = (&ctx.vault.notes[a], &ctx.vault.notes[b]);
-        b.date
-            .cmp(&a.date)
-            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-    });
+    let vault = ctx.vault;
+    let lines = crate::research::lines(vault, ctx.history);
+    let mut latest: Vec<usize> = (0..vault.notes.len()).filter(|&i| vault.notes[i].is_original()).collect();
+    latest.sort_by_key(|&i| std::cmp::Reverse(crate::research::written(vault, ctx.history, i)));
+    let total = latest.len();
     let description = "Definitions, conjectures, proofs, derivations and experiments first published in this wiki.";
     let main = html! {
         article {
@@ -2693,32 +2744,67 @@ pub fn research(ctx: &Ctx) -> String {
                     "they list it under “Research on this topic”. The rules for contributing are in "
                     (ctx.target_link("Contributing")) "."
                 }
-                @if originals.is_empty() {
+                @if lines.is_empty() {
                     p { "There are no original contributions yet." }
                 } @else {
-                    ul.page-list {
-                        @for &i in &originals {
-                            @let note = &ctx.vault.notes[i];
-                            li {
-                                span.kind-tag { (note.statement_label()) } " "
-                                (ctx.note_link(i))
-                                span.gloss { " — " (note.summary) }
-                                span.where {
-                                    @if let Some(author) = &note.author { (author) }
-                                    @if let Some(date) = &note.date { ", " (date) }
-                                    @if let Some(review) = &note.review { ". " (review_label(note, review)) }
-                                    @if !note.linked("about").is_empty() {
-                                        ". About "
-                                        @for (k, link) in note.linked("about").iter().enumerate() {
-                                            @if k > 0 { ", " }
-                                            (ctx.target_link(&link.target))
+                    h2 #lines { "Lines of work" }
+                    p {
+                        (counted(total, "statement", "statements")) " in " (counted(lines.len(), "line", "lines"))
+                        " of work. A line is the open problem that its statements are about, or else the article. "
+                        "Its page has all of them in the order in which they were written. The same as one Markdown file, "
+                        "for a language model that continues a line, is "
+                        a href={ (ctx.prefix) "research.md" } { "research.md" } "."
+                    }
+                    table.known-table.front-table.research-table {
+                        thead {
+                            tr {
+                                th { "Question or topic" }
+                                th.num { "Results" }
+                                th.num { "Conjectures" }
+                                th.num { "Setups" }
+                                th.num { "Run again" }
+                                th { "Written" }
+                            }
+                        }
+                        tbody {
+                            @for line in &lines {
+                                @let topic = &vault.notes[line.topic];
+                                @let rigor = line.by_rigor(vault);
+                                @let experiments = line.experiments(vault).len();
+                                tr {
+                                    th {
+                                        span.kind-tag { (topic.kind.label()) }
+                                        a href={ (ctx.prefix) (research_line_path(ctx, line)) } { (topic.title) }
+                                    }
+                                    td.num {
+                                        @if line.results.is_empty() { "—" } @else {
+                                            (line.results.len())
+                                            span.where {
+                                                @for (k, (how, count)) in rigor.iter().enumerate() {
+                                                    @if k > 0 { ", " }
+                                                    (count) " " (how)
+                                                }
+                                            }
                                         }
                                     }
-                                    "."
+                                    td.num { @if line.conjectures.is_empty() { "—" } @else { (line.conjectures.len()) } }
+                                    td.num { @if line.setups.is_empty() { "—" } @else { (line.setups.len()) } }
+                                    td.num { @if experiments == 0 { "—" } @else { (experiments) } }
+                                    td {
+                                        @if let Some((first, last)) = line.span(vault) {
+                                            @if first == last { (first) } @else { (first) " to " (last) }
+                                        }
+                                        span.where { (line.authors(vault).join(", ")) }
+                                    }
                                 }
                             }
                         }
                     }
+                    h2 #latest { "Latest" }
+                    @if total > LATEST_RESEARCH {
+                        p { "The " (LATEST_RESEARCH) " newest of " (total) " statements." }
+                    }
+                    ul.page-list { @for &i in latest.iter().take(LATEST_RESEARCH) { (research_entry(ctx, i, true)) } }
                 }
                 h2 #experiments { "Experiments" }
                 p {
@@ -2743,6 +2829,88 @@ pub fn research(ctx: &Ctx) -> String {
         }
     };
     layout(ctx, &Page::of("Original research", description, "research/"), main)
+}
+
+/// One line of work: the original statements on one question, the results and the conjectures
+/// in the order in which they were written, then the setups they are stated in.
+pub fn research_line(ctx: &Ctx, line: &crate::research::Line) -> String {
+    let vault = ctx.vault;
+    let topic = &vault.notes[line.topic];
+    let title = format!("Research: {}", topic.title);
+    let description = format!(
+        "Original work in this wiki on the {} “{}”, in the order in which it was written.",
+        topic.kind.label().to_lowercase(),
+        topic.title
+    );
+    let experiments = line.experiments(vault);
+    let main = html! {
+        article {
+            header.page-head {
+                h1.page-title { (title) }
+                p.page-summary { (description) }
+            }
+            div.body {
+                p.notice {
+                    "Nothing on this page has been peer reviewed. Each statement says how far it has been checked: "
+                    "a draft has been checked by nobody but its author."
+                }
+                p {
+                    span.kind-tag { (topic.kind.label()) } " " (ctx.note_link(line.topic))
+                    span.gloss { " — " (topic.summary) }
+                }
+                p {
+                    (counted(line.len(), "statement", "statements"))
+                    @if let Some((first, last)) = line.span(vault) {
+                        @if first == last { ", written on " (first) } @else { ", written from " (first) " to " (last) }
+                    }
+                    @let authors = line.authors(vault);
+                    @if !authors.is_empty() { " by " (authors.join(", ")) }
+                    ". The other lines of work are on "
+                    a href={ (ctx.prefix) "research/" } { "Original research" } "."
+                }
+                @if !line.results.is_empty() {
+                    h2 #results { "Results " span.count { "(" (line.results.len()) ")" } }
+                    p { "The oldest first: a later result often rests on an earlier one." }
+                    ol.page-list { @for &i in &line.results { (research_entry(ctx, i, false)) } }
+                }
+                @if !line.conjectures.is_empty() {
+                    h2 #conjectures { "Conjectures " span.count { "(" (line.conjectures.len()) ")" } }
+                    ul.page-list { @for &i in &line.conjectures { (research_entry(ctx, i, false)) } }
+                }
+                @if !line.setups.is_empty() {
+                    h2 #setups { "Setups " span.count { "(" (line.setups.len()) ")" } }
+                    p { "The definitions and assumptions that the results are stated with, by name." }
+                    ul.page-list {
+                        @for &i in &line.setups {
+                            li {
+                                span.kind-tag { (vault.notes[i].statement_label()) } " "
+                                (ctx.note_link(i))
+                                span.gloss { " — " (vault.notes[i].summary) }
+                            }
+                        }
+                    }
+                }
+                @if !experiments.is_empty() {
+                    h2 #experiments { "Experiments " span.count { "(" (experiments.len()) ")" } }
+                    p { "Each is run again on every change to the wiki, and the change is rejected if a number is no longer what its statement says." }
+                    ul.page-list {
+                        @for id in &experiments {
+                            @let named_by: Vec<usize> = line.statements().filter(|&i| vault.notes[i].experiment.as_deref() == Some(id)).collect();
+                            li {
+                                @match dlt_experiments::all().iter().find(|experiment| experiment.id == *id) {
+                                    Some(experiment) => { (PreEscaped(dlt_experiments::italics(experiment.title))) }
+                                    None => { code { (id) } }
+                                }
+                                span.where { "Behind " (ctx.note_list(&named_by)) "." }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    let path = research_line_path(ctx, line);
+    layout(ctx, &Page::of(&title, &description, &path), main)
 }
 
 /// The page of results. The script fills it: it reads what is looked for from the address,

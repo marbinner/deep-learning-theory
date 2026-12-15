@@ -12,6 +12,8 @@ The repository holds two things.
 ## Reading
 
 - On the web: <https://dltheory.wiki/>. Every page shows the pages around it; the [graph](https://dltheory.wiki/graph/) shows all pages and links over the whole window, each [figure](https://dltheory.wiki/figures/) has a page of its own, where it can be moved and zoomed, and every article has a picture.
+- To start research, choose a written problem in [open.md](https://dltheory.wiki/open.md). Its **Context** link gives the question, partial results and references in one Markdown file. Read what would settle it and which approaches have been tried. Follow a result to its own context for the conditions, proof or method and any remarks.
+- For programs, [open.json](https://dltheory.wiki/open.json) and `dlt open --json` give the same index. Filter `problems` by `written`, then read `pack`, `solution_criteria` and `approaches_tried`. Look up the names in `literature` and `original_work` separately in `statements` for provenance, review status, experiment and context links.
 - In Obsidian: open the `wiki/` folder as a vault.
 - As data: the site publishes every page as Markdown, every article and statement also as one file with everything it depends on (`wiki/<name>.pack.md`: the statements it shows written out, what they rest on, the symbols and the references), plus `graph.json` (all notes and typed links), `llms.txt` (an index for language models), `llms-full.txt` (the whole wiki as one text), `sitemap.xml` and `feed.xml` (the newest changes).
 

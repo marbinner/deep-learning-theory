@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "RoFormer: Enhanced Transformer with Rotary Position Embedding"
-authors: [Jianlin Su, Murtadha Ahmed, Yu Lu, Shengfeng Pan, Wen Bo, Yunfeng Liu]
+authors: [Jianlin Su, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, Yunfeng Liu]
 year: 2024
 venue: "Neurocomputing 568, 127063"
 arxiv: "2104.09864"
