@@ -56,6 +56,48 @@ A second explanation puts the cause in training rather than in inference. [[an20
 
 Each paper supports its explanation with an intervention: [[hsieh2024found]] change the attention at inference, and [[an2024make]] change the training data.
 
+[[ma2026make]] give a later measurement on multi-document question answering that supports the conjecture: fine-tuning a LoRA adapter with exchangeable self-distillation shrinks the positional slot term of retrieval-head attention and widens the content margin, lowering the position-to-content ratio from 1.15 to 0.72 and raising the attention given to the answer document in the middle; at the same time accuracy in the middle rises and the middle dip disappears (with the short-answer prompt the curve also becomes flatter). The authors also report that the remaining end tilt of Vicuna-7B comes from rotary distance decay, and that an intervention on the rotary step flattens the trained model's curve while deepening the frozen model's U-shaped curve.
+
+![[Reducing positional attention bias in retrieval heads accompanies recovery from the lost-in-the-middle effect]]
+
+Later work tests how far the positional-bias explanation goes and where the position dependence comes from. [[cuconasu2025rag]] measure positional effects on both relevant and distracting passages: in controlled question answering prompts, accuracy is U-shaped in the position of the relevant passage, and a hard distractor has a parallel U-shaped distracting effect that is highest at the beginning and end, so the model favors certain positions regardless of relevance.
+
+![[Positional bias raises the distracting effect of hard distractors at the ends of a RAG prompt]]
+
+In the realistic retrieval prompts of [[cuconasu2025rag]], however, strong retrievers also bring hard distractors to the top ranks, and reordering retrieved passages by positional preference does not give accuracy significantly different from random shuffling across four models and four retrieval pipelines.
+
+![[Reordering retrieved passages by positional preference does not improve RAG accuracy over random shuffling]]
+
+The authors of [[cuconasu2025rag]] conclude that positional bias has minimal impact in realistic retrieval-augmented generation. The experiment uses retrieved prompts that may contain no relevant passage or several and may contain hard distractors, not the fixed one-answering-document setting of [[Multi-document question answering|multi-document question answering]], and it measures accuracy rather than attention.
+
+[[tang2026position]] tests whether correcting an estimated position-bias curve is enough for single-pass attention sorting on SynthWiki@28K. Debiasing has no effect on LLaMA-2-7B-32K-Instruct and improves YaRN-Llama-2-7b-64k by 8.67 points but leaves it 14.84 points behind iterative sorting; the authors report that their experiments refute the hypothesis that position bias is the primary bottleneck in that setting.
+
+![[Position-bias correction does not close the gap to iterative attention sorting]]
+
+[[tang2026position]] evaluates position-bias correction on SynthWiki@28K, and does not directly measure the mechanisms behind the remaining gap to iterative sorting.
+
+Two later lines of theory locate the U-shape in the architecture and in training dynamics. [[chowdhury2026lost]] derives in a linearized causal-residual model that causal masking gives a logarithmic primacy tail and residual connections an isolated recency spike, with a middle suppressed by a factorial factor in depth, independently of rotary position embeddings. An untrained 24-layer Qwen2-0.5B has the predicted U-shaped input-output Jacobian and the same profile with and without RoPE, and pretraining preserves the envelope while adding localized content-dependent spikes.
+
+![[Causal masking and residual connections make the input-output influence of a decoder transformer U-shaped at initialization]]
+
+![[Untrained decoder transformers have a U-shaped input-output Jacobian at initialization]]
+
+[[chowdhury2026lost]] states that the Jacobian norm is not claimed to measure retrieval accuracy, and derives an architectural baseline at initialization.
+
+[[duerinckx2026kinetic]] proves in a minimal causal self-attention particle model on a circle with an ALiBi positional factor and independent uniformly distributed tokens that the leading correction to retrieval accuracy is U-shaped in the source position: primacy comes from causal amplification and recency from the positional bias, and neither mechanism alone predicts the interior minimum.
+
+![[The retrieval profile of causal self-attention with an ALiBi factor is U-shaped]]
+
+The theorem of [[duerinckx2026kinetic]] is about a toy model of tokens, not a trained language model, and it attributes the shape to the interaction of causal and positional structure.
+
+[[salvatore2025lost]] gives a training explanation: training GPT-2 models from scratch on a mixture of free recall, which imposes a uniform long-term retrieval demand, and running span, which imposes an end-weighted short-term demand, produces a U-shaped serial position curve, while free recall alone yields primacy and running span alone yields recency; Llama-3.2 1B stays near ceiling on overall recall but initiates recall from both ends. Autoregressive RNNs show primacy and a bidirectional T5 encoder–decoder is flat, and ablating attention-sink layers removes primacy and impairs long-term recall while leaving running span accuracy largely unchanged.
+
+![[Joint training on long-term and short-term recall demands produces the lost-in-the-middle curve]]
+
+![[Removing attention sinks removes the primacy effect in models trained on long-term recall]]
+
+[[salvatore2025lost]] explains the curve as an adaptation to retrieval demands under a causal architecture and attention sinks, in synthetic list-recall tasks rather than multi-document question answering.
+
 A change to the model that does not remove the curve is instruction fine-tuning. The base model and its instruction-tuned version both show it, so the curve does not need the instruction-tuning stage to appear.
 
 ![[Instruction fine-tuning does not remove the middle dip]]
@@ -86,7 +128,7 @@ The effect depends on the model, on the task and on the length of the context.
 
 ## What is not understood
 
-- **Where the position term comes from.** [[hsieh2024found]] measure it and remove it but do not derive it from the architecture or the training. [[an2024make]] hypothesize a bias in the training data and show that training can remove the effect, but do not test the hypothesis against other explanations.
+- **Where the position term comes from.** [[hsieh2024found]] measure it and remove it but do not derive it from the architecture or the training. [[an2024make]] hypothesize a bias in the training data and show that training can remove the effect, but do not test the hypothesis against other explanations. [[chowdhury2026lost]] derive a U-shaped input-output influence from causal masking and residual connections at initialization, [[duerinckx2026kinetic]] prove a U-shape in a causal self-attention toy model with an ALiBi factor, and [[salvatore2025lost]] induce the curve by training on mixed retrieval demands.
 - **Whether the effect is about retrieval only.** The measurements are on tasks that need one passage or one value. The papers do not report how the curve behaves on tasks that need several pieces of information from different positions, or on reasoning over a long context.
 - **What calibration costs elsewhere.** [[hsieh2024found]] note that the positional bias may help on tasks whose structure puts the important information at the edges, and that their calibration needs extra forward passes that grow with the number of documents. They report no task on which removing the bias makes a model worse.
 - **Which intervention is enough.** The prompt change that removes the effect on key-value retrieval does not remove it on multi-document question answering, and [[liu2024lost]] leave other decoding methods to future work.
