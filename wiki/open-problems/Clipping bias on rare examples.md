@@ -1,0 +1,67 @@
+---
+type: open-problem
+summary: "When does clipping large gradients suppress learning of rare patterns more than it suppresses noise?"
+home: "[[Open problems]]"
+prerequisites: ["[[Gradient clipping]]", "[[Heavy-tailed gradient noise]]", "[[Long-tail memorization]]"]
+status: open
+review: draft
+---
+
+> [!open]
+> On what property of a large gradient — noise, or the signal of a rare pattern — does clipping at a fixed threshold act, and for which data distributions, noise distributions and thresholds does its residual bias suppress the learning of rare patterns more than it suppresses noise?
+
+## The question
+
+Clipping shortens a gradient whenever its norm exceeds a threshold $c$, without looking at where the gradient came from. A minibatch gradient is large for two reasons: it can be an unusual draw of the minibatch noise around the gradient of the whole sample, or it can be the gradient of an example the model has not fit yet. The two are the two faces of this question: a rare pattern appears as few examples that are still fit badly, which produce gradients larger than the typical ones, while noise appears as draws whose size changes from step to step at fixed parameters.
+
+No source states the question as one conjecture, and a precise answer is not in the literature. What is missing is a statement in which the quantity to compare is named. Two quantities can be written from the sources below. The first is the residual bias of clipped stochastic gradient descent: with bounded noise variance $\nu^2$ and threshold $c$, the smallest expected gradient norm along a clipped run stays at order $\min\{\nu, \nu^2/c\}$, a term that shrinks neither with the step size nor with the number of steps ([[Clipped stochastic gradient descent converges to a neighbourhood set by the noise and the threshold]]). The second is the progress on a rare pattern: on data with heavy-tailed class imbalance, gradient-based updates make slow progress on the classes of lowest frequency ([[Under heavy-tailed class imbalance gradient descent is slow on the low-frequency classes while sign descent is not]]). The question asks whether, in a named setting, the first quantity suppresses the second more than it suppresses the noise it was introduced for. A precise answer would be one of two forms, and a source states neither:
+
+1. **A separation.** A named family of datasets and a named family of noise distributions in which, for every clipping threshold, the residual effect of clipping on the fit of the rarest subpopulation is larger than its effect on the fit of the common ones; or the reverse inequality.
+2. **A threshold rule.** A rule, in terms of the noise scale $\nu$, the frequency of a pattern in the training sample and the threshold $c$, that says when clipping suppresses rare patterns and when it suppresses noise.
+
+What is missing beyond the two theorems below is a measure of "learning of a rare pattern" that is not the worst-case gradient norm, and an account of the interaction: the theorems treat the noise scale and the data as given and separate, and neither says how the tail of the data distribution enters the noise scale that the bias term is written in.
+
+## What is known
+
+The mechanism by which clipping can bias learning is proved, in the worst case, by [[koloskova2023revisiting]]. Clipping acts on the stochastic gradient before the expectation is taken, so the expected clipped gradient need not vanish where the true gradient does, and a run can stop at a fixed point that is not stationary.
+
+![[Clipped stochastic gradient descent converges to a neighbourhood set by the noise and the threshold]]
+
+![[Clipping with a threshold at most twice the noise scale leaves fixed points away from the stationary points]]
+
+The bias term of the first theorem is attained by constructed objectives of the second's family: for every threshold $c \le 2\nu$ there is an objective with bounded variance whose clipped-SGD fixed points have gradient norm at least $\nu/12$, and for larger thresholds the source's second construction attains the bound $\nu^2/c$ (its Theorem 3.2). Two features of these results bound what they say about rare examples. The constructions are worst-case over the class of objectives with bounded variance: they show that no threshold gives exact convergence on the whole class, not that every dataset fails. And the noise they build is structureless — a stochastic gradient displaced between two points with some small probability — so nothing in the construction distinguishes noise from a rare pattern; the bias they measure is a single number for the whole objective, not a per-pattern one.
+
+The sources on this page do not treat the two kinds of large gradient as one, and their measures disagree about what clipping does to each. [[zhang2020adaptive]] motivate clipping by the heavy-tailed noise of minibatch gradients — where some stochastic gradients are much larger than the mean and can excessively influence the updates — and prove that clipped methods converge at the optimal rate under a bounded moment of order $\alpha \in (1, 2]$:
+
+![[Clipped stochastic gradient descent converges under heavy-tailed noise]]
+
+There the large gradient is noise, and clipping is what makes convergence possible at all: with infinite variance, plain stochastic gradient descent with a step size that does not depend on the gradient has infinite expected squared gradient on a quadratic (Remark 1 of the source). The same source measures the noise of an attention model to be heavy-tailed and reports that the heavy-tailed pattern results from both the model architecture and the data distribution (Section 5.3), which is the closest any of these sources comes to connecting the noise tail to the data. But its theory says nothing about patterns: the objective is arbitrary and the bias it controls is the gradient norm, not the fit of any subpopulation.
+
+At the other end sits the measurement that rare patterns are learned slowly by gradient-based updates even with no noise at all. [[kunstner2024heavytailed]] report that under heavy-tailed class imbalance gradient descent makes little progress on low-frequency classes while Adam does, across language transformers, CNNs, vision transformers and linear models, and that the gap appears already with full-batch deterministic gradient descent, so it is not caused by minibatch noise. Their provable version separates the update direction from the update magnitude:
+
+![[Under heavy-tailed class imbalance gradient descent is slow on the low-frequency classes while sign descent is not]]
+
+Clipping does not appear anywhere in that paper: the updates it compares are gradient flow, normalized gradient descent, sign descent and Adam, and the clipping rule is not among them. Read together, the two literatures locate the question's two quantities on either side of clipping's effect: the noise side is proved to be what clipping fixes, and the rare-pattern side is proved to be slow for gradient descent with or without clipping. No source measures both on one setting, and none states that clipping makes the rare-pattern slowness worse.
+
+One measured connection exists, and it is about a different setting. [[koloskova2023revisiting]] report, from the DP-SGD experiments of Bagdasaryan, Poursaeed and Shmatikov (2019) that they cite, that under differentially private SGD — which clips every per-example gradient to a fixed norm — the gradients do not converge to zero norm and that underrepresented classes have higher gradient norm, which the source reads as DP-SGD affecting fairness (Section 1.2). Per-example clipping is the strongest form of the mechanism this page is about: it clips the gradient of each example, so a rare example that is fit badly is clipped exactly when it needs the step. The extension of the analysis to DP-SGD keeps the bias term of the same shape, $\min\{\sigma^2, \sigma^4/c^2\}$ in the source's notation for the noise scale (Section 3.3 of the source). The wiki holds no statement of the fairness measurement itself and no paper note for that paper, and [[koloskova2023revisiting]] reports it as an observation of another paper, at a scale and on data this page's theory does not name.
+
+## What a solution would have to show
+
+A solution would settle the question by producing one of the two statements of [[#The question]], for a setting in which both quantities are measured on the same run. Concretely, it would have to reach the following, which the results above leave out of it one by one.
+
+- **A setting with both a named noise and a named rare pattern.** The bias theorems take the noise scale as a parameter of the objective and say nothing about which part of the data produces it; the imbalance results take no noise at all and no threshold. A separation must fix one dataset whose rare subpopulation is named and one noise distribution, and measure the fit of the rare and the common parts under the same clipping threshold.
+- **A measure of learning that is not the gradient norm.** The residual bias is stated in the gradient norm of the whole objective, which is blind to which part of the data the norm comes from. The imbalance results measure the loss of a class. A solution needs a per-pattern quantity — the loss or the fit of each frequency group, as the imbalance experiments plot — and a bound on it under clipping.
+- **The threshold dependence.** The theorems say the bias shrinks as $c$ grows but never vanishes, and the imbalance results say nothing about $c$. A threshold rule must connect the two: what happens to the fit of a pattern of frequency $\omega$ in the training sample as $c$ passes the typical scale of its gradients, the noise scale $\nu$, and the scale of the gradient of a badly-fit example. The constructions of [[koloskova2023revisiting]] suggest the answer is negative in the worst case — clipping biases whatever is large — but a worst-case construction is not a statement about a realistic mixture of noise and rare patterns.
+- **A statement about the algorithms used in practice.** Every proved result here is about clipped stochastic gradient descent with a constant step size and threshold, or about continuous-time gradient flow and sign descent. Momentum, warm-up, learning-rate schedules and adaptive optimizers — what real runs use, and what the coordinate-wise variants of [[zhang2020adaptive]] change — are outside all of it.
+
+An empirical answer would count as partial: one dataset with a controlled frequency tail, one noise level, the loss per frequency group measured at several thresholds $c$ relative to the noise scale, would say which side of the trade-off a real setting sits on, though it would leave the rule unstated.
+
+## Approaches tried
+
+**Worst-case bias of clipped SGD** ([[koloskova2023revisiting]]). The paper characterises the bias clipping introduces under the weakest standard noise assumption, bounded variance: an upper bound with a non-vanishing term of order $\min\{\nu, \nu^2/c\}$, and matching constructions whose fixed points are away from the stationary points for every threshold $c \le 2\nu$ and, for larger $c$, of order $\nu^2/c$. It went as far as proving that no threshold makes clipped SGD converge exactly on the class of objectives with bounded variance, and extending the analysis to per-example clipping under DP-SGD. It stops at objectives: the constructions do not resemble datasets with rare patterns, the noise in them is not the noise of minibatches over such data, and the paper's own motivating sentence — clipping mitigates outliers in the training data — is not tested.
+
+**Clipping as a cure for heavy-tailed noise** ([[zhang2020adaptive]]). The paper reads large gradients as noise, proves that clipping restores the optimal convergence rate when the noise has a bounded moment of order $\alpha \le 2$, gives matching lower bounds, and builds coordinate-wise and adaptive-threshold clipping that beats Adam on BERT training. It went as far as a complete rate theory for the noise side, and as a measurement that the heavy-tailedness of the noise depends on both architecture and data. It stops before rare patterns: its objective is arbitrary, its rate is the gradient norm of the whole run, and its own experiment on a six-layer transformer language model shows that global clipping leaves the gap to Adam open.
+
+**Slowness on rare classes without clipping** ([[kunstner2024heavytailed]]). The paper identifies heavy-tailed class imbalance as a factor in the gap between Adam and gradient descent on language models, reproduces the frequency gap across architectures and on linear models, and proves in continuous time that gradient flow is slow on low-frequency classes at a rate carrying the frequency in the denominator while sign descent is not. It went as far as locating the mechanism in the update direction rather than the noise. It stops short of clipping entirely: clipping is not among the updates it compares, and its question is which update rule closes the frequency gap, not what an update rule that caps gradient norms does to it.
+
+The three approaches share the shape of the open question without meeting it: one proves that clipping biases whatever is large, one proves that clipping fixes what noise does, and one proves that rare patterns are learned slowly; no source puts the bias of the first on the patterns of the third and measures it against the noise of the second.
