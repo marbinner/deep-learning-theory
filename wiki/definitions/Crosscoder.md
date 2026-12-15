@@ -15,9 +15,9 @@ $$z(a) = \operatorname{ReLU}\Bigl(\sum_{l \in \Lambda} E^{(l)} a^{(l)} + b\Bigr)
 
 and is trained by minimizing
 
-$$\sum_{l \in \Lambda} \lVert a^{(l)} - \hat a^{(l)} \rVert^2 + \lambda \sum_i z_i(a) \sum_{l \in \Lambda} \lVert u_i^{(l)} \rVert ,$$
+$$\sum_{l \in \Lambda} \lVert a^{(l)} - \hat a^{(l)} \rVert^2 + \sum_i z_i(a) \sum_{l \in \Lambda} \lVert u_i^{(l)} \rVert ,$$
 
-where $u_i^{(l)}$ is the $i$-th column of $U^{(l)}$, the decoder vector of feature $i$ at layer $l$; $z$ and $U^{(l)}$ are the code and the decoder of a [[Transcoder]]. Each feature therefore has one encoder vector in each layer it reads and one decoder vector in each layer it writes to, and its activation is shared across all of them. An autoencoder is the case of one layer whose decoder reconstructs the activation it reads; a transcoder is the case of one layer whose decoder reconstructs the output of the sublayer instead.
+where $u_i^{(l)}$ is the $i$-th column of $U^{(l)}$, the decoder vector of feature $i$ at layer $l$; $z$ and $U^{(l)}$ are the code and the decoder of a [[Transcoder]]. The source writes the penalty with no coefficient and says it uses a fixed L1 coefficient for the sparsity penalty. Each feature therefore has one encoder vector in each layer it reads and one decoder vector in each layer it writes to, and its activation is shared across all of them. An autoencoder is the case of one layer whose decoder reconstructs the activation it reads; a transcoder is the case of one layer whose decoder reconstructs the output of the sublayer instead.
 
 ```quote
 Where autoencoders encode and predict activations at a single layer, and transcoders use activations from one layer to predict the next, a crosscoder reads and writes to multiple layers (subject to causality constraints we may wish to impose, we'll discuss this later). [...] We can think of autoencoders and transcoders as special cases of the general family of crosscoders. The basic setup of a crosscoder is as follows.

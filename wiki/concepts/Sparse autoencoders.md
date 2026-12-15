@@ -14,9 +14,9 @@ review: draft
 > [!claim]
 > A sparse autoencoder learns an overcomplete dictionary of directions in a model's activation space by reconstructing each activation from a small number of them; in the language models where it has been applied, the directions are more interpretable than the neurons, larger dictionaries split a feature into finer features, and clamping a direction changes the model's behaviour in the way its interpretation says.
 
-A **sparse autoencoder** is a one-hidden-layer network trained to reconstruct the activation vectors of a model from a layer with more hidden units than the vectors have dimensions, under a penalty that keeps few units active at once. Its hidden units are meant to be the model's *features*: the directions in activation space that carry one concept, one token in one context, or one computation. The hope is that a network stores many more features than it has neurons, in near-orthogonal directions, so that a neuron need not be a feature, and that a dictionary fitted to the activations can recover the features even though the neurons mix them ([[templeton2024scaling]], Section 1). The method matters because it turns the activations of a model into a list of named directions that can be searched, ablated and clamped.
+A **sparse autoencoder** is a one-hidden-layer network trained to reconstruct the activation vectors of a model from a layer with more hidden units than the vectors have dimensions, under a penalty that keeps few units active at once. Its hidden units are meant to be the model's *features*: the directions in activation space that carry one concept, one token in one context, or one computation. The hope is that a network represents more features than it has dimensions, in near-orthogonal directions, so that a dictionary fitted to the activations can recover them, even though the neurons mix them ([[templeton2024scaling]], Section 1). The method matters because it turns the activations of a model into a list of named directions that can be searched, ablated and clamped.
 
-The idea is not new: it is sparse dictionary learning, applied to the activations of a trained network rather than to images or text ([[gao2024scaling]], Section 7). What is new is the scale. [[templeton2024scaling]] train autoencoders with up to 34 million features on the residual stream of Claude 3 Sonnet, and [[gao2024scaling]] train one with 16 million features on GPT-4 activations. The evidence that the recovered directions are the model's features is empirical and indirect, and the pages [[Evaluating sparse autoencoders]] and [[Feature splitting and absorption]] are about the two places where that evidence is weakest.
+The idea is not new: it is sparse dictionary learning, applied to the activations of a trained network rather than to images or text ([[gao2024scaling]], Section 7). What is new is the scale. [[templeton2024scaling]] train autoencoders with up to 34 million features on the residual stream of [[Claude 3 Sonnet]], and [[gao2024scaling]] train one with 16 million features on GPT-4 activations. The evidence that the recovered directions are the model's features is empirical and indirect, and the pages [[Evaluating sparse autoencoders]] and [[Feature splitting and absorption]] are about the two places where that evidence is weakest.
 
 ## Intuition
 
@@ -42,7 +42,7 @@ The object is defined once, in [[Sparse autoencoder]]. It is an autoencoder with
 
 ![[Sparse autoencoder]]
 
-The definition fixes the architecture and the reconstruction objective; the sparsity penalty is what varies between the two training rules in use. The L1 penalty of [[templeton2024scaling]] adds a coefficient $\lambda$ times the sum of the feature activations, and the TopK activation of [[gao2024scaling]] keeps the $k$ largest latents and zeroes the rest, which removes the need to tune $\lambda$. At a fixed sparsity the second reconstructs better, and the gap grows with the dictionary size.
+The definition fixes the architecture and the reconstruction objective; the sparsity penalty is what varies between the two training rules in use. The L1 penalty of [[templeton2024scaling]] adds a coefficient $\lambda$ times the sum of the feature activations, and the TopK activation of [[gao2024scaling]] keeps the $k$ largest latents and zeroes the rest, which removes the need to tune $\lambda$. At a fixed number of latents the second has the better reconstruction-sparsity trade-off, and at a fixed sparsity its scaling law is steeper than the ReLU one.
 
 ![[A k-sparse autoencoder reconstructs better than an L1-penalized one at the same sparsity]]
 
@@ -68,7 +68,7 @@ The first is the comparison that motivates the method. In the residual stream of
 
 ![[Sparse autoencoders recover more interpretable features than the neuron basis]]
 
-The same comparison holds at production scale, in Claude 3 Sonnet, where a random selection of features is more interpretable and more specific than a random selection of neurons.
+The same comparison holds at production scale, in [[Claude 3 Sonnet]], where a random selection of features is more interpretable and more specific than a random selection of neurons.
 
 ![[Sparse autoencoder features are more interpretable than neurons]]
 
@@ -92,7 +92,7 @@ The dictionary is also incomplete. [[templeton2024scaling]] report that the 34M 
 
 ![[The dictionary size at which a sparse autoencoder finds a concept tracks the frequency of the concept]]
 
-The two sources are also about a small number of models: GPT-2 small and GPT-4 in one, Claude 3 Sonnet in the other. Claude 3 Sonnet is proprietary, neither paper reports the text on which the autoencoders are trained, and the second does not report the size of the model.
+The two sources are also about a small number of models: GPT-2 small and GPT-4 in one, [[Claude 3 Sonnet]] in the other. [[Claude 3 Sonnet]] is proprietary, neither paper reports the text on which the autoencoders are trained, and the second does not report the size of the model.
 
 A further limit is conceptual. The directions are found by reconstructing activations, so they need not be the directions the model's computation uses. [[templeton2024scaling]] say that they lack a rigorous method for deciding whether a feature faithfully captures the model's computation, and caution that the mere existence of a feature that responds to deception should not update a reader's view of how dangerous the model is (Section 6). The interventions are what connect a direction to behaviour, and they are run on a small number of chosen features, not on the whole dictionary. [[Evaluating sparse autoencoders]] is about how far the available measures close this gap.
 
