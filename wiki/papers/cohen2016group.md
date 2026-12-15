@@ -19,5 +19,5 @@ review: draft
 ## Limits
 
 - The equivariance statements are computations for the layer types the paper defines; they are not a characterisation of which networks are equivariant.
-- The groups treated in the experiments are finite subgroups of the Euclidean group of the plane, and the feature maps are sampled on a square grid.
+- The groups treated in the experiments are discrete subgroups of the Euclidean group of the plane (they contain the infinite translation group of the square grid), and the feature maps are sampled on a square grid.
 - The paper reports test errors of trained networks but does not state a sample-complexity result for the architectures.
