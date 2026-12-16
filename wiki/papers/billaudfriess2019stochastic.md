@@ -25,7 +25,7 @@ The paper studies stochastic methods for one linear second-order elliptic partia
 - The PDE is linear with a second-order elliptic operator; the nonlinear parabolic equations that the deep BSDE method of [[han2018solving]] treats are not in its scope, and the Feynman–Kac representation used here is the linear one.
 - The error bounds are on the expected error at interpolation points (Theorem 2.4) or in $L^\infty$ up to the Lebesgue constant (Corollary 2.5); the threshold term does not vanish with the number of iterations, so the accuracy is limited by the time discretization and by the interpolation space.
 - The convergence proof of the combined algorithm of Section 4 (sequential control variates plus adaptive sparse interpolation) is not given: the Conclusions say its proof is left to future work.
-- The numerical experiments are in five dimensions at most, with a manufactured exact solution; nothing is reported at the dimensions where the curse of dimensionality bites.
+- The numerical experiments are in twenty dimensions at most, with a manufactured exact solution; nothing is reported at the dimensions where the curse of dimensionality bites.
 
 > [!notation]
 > - $\varepsilon$ — the precision asked of a pointwise evaluation: its root mean squared error.

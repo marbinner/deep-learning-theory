@@ -17,7 +17,7 @@ $$\frac{\partial u}{\partial t}(t,x) + \frac{1}{2}\operatorname{tr}\Big(g g^{\to
 
 with terminal condition $u(T,x) = \psi(x)$, where $a$ and $g$ are known coefficient functions and $h$ a known nonlinear function. Let $u_t$ be the [[Ito diffusion|Itô diffusion]]
 
-$$\mathrm{d}u_t = a(u_t)\,\mathrm{d}t + g(u_t)\,\mathrm{d}Z_t, \qquad u_0 = \xi,$$
+$$\mathrm{d}u_t = a(t, u_t)\,\mathrm{d}t + g(t, u_t)\,\mathrm{d}Z_t, \qquad u_0 = \xi,$$
 
 driven by a $d$-dimensional [[Standard Brownian motion]] $Z$, and let $(Y_t, \zeta_t)$ be the solution of the [[Backward stochastic differential equation]]
 
@@ -60,4 +60,4 @@ The source does not prove the relation: it states it and cites Pardoux & Peng 19
 - The source writes the drift `mu`, the diffusion coefficient `sigma`, the driver `f`, the terminal condition `g`, the forward process `X_t` and the martingale process `Z_t`; here the drift is $a$, the diffusion coefficient is $g$, the driver is $h$, the terminal condition is $\psi$, the forward process is $u_t$ and the martingale process is $\zeta_t$, each because the source's letter has one meaning elsewhere in the wiki.
 - The regularity assumptions are not spelled out in the source: it says "suitable regularity assumptions" and points to its references. The statement above therefore keeps that wording, and the assumption note of the page names no condition the source does not state.
 - The result is an identity between the solution of the partial differential equation and the backward processes along the paths of the diffusion; it says nothing about how the backward stochastic differential equation is solved numerically, which is what [[The deep BSDE method reaches sub-percent relative errors on three partial differential equations in one hundred dimensions]] reports.
-- The class of equations is semilinear parabolic partial differential equations, the ones the source's Eq. (1) covers; fully nonlinear equations and equations with a non-smooth terminal condition are outside it.
+- The class of equations is semilinear parabolic partial differential equations, the ones the source's Eq. (1) covers; fully nonlinear equations are outside the word "semilinear". The source reports that its method is "so far not able to deal with the quantum many-body problem due to the difficulty in dealing with the Pauli exclusion principle"; it states nothing about non-smooth terminal conditions.
