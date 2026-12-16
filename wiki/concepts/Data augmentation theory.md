@@ -52,9 +52,9 @@ Approximate invariance replaces the exact covariance identity with a bound: the 
 
 ![[Approximate invariance trades a Wasserstein bias for variance reduction]]
 
-The DAC results compare two algorithms rather than two objectives. Under label-invariant augmentation, the constrained estimator has smaller fixed-design excess risk than fitting the augmented data.
+The DAC results compare two algorithms rather than two objectives. Under label-invariant augmentation, the constrained estimator has no larger fixed-design excess risk than fitting the augmented data, and has strictly smaller risk when $d_{\mathrm{extra}}>0$.
 
-![[DAC has smaller excess risk than DA-ERM under label-invariant augmentation]]
+![[DAC has no larger excess risk than DA-ERM under label-invariant augmentation]]
 
 When the augmentation changes the label relation, DA-ERM retains a bias term while a DAC penalty matched to the misspecification can make its excess risk vanish.
 
