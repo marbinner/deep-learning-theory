@@ -11,6 +11,7 @@ review: draft
 
 > [!notation]
 > - $D$ — the degree of the polynomial projection in the low-degree likelihood ratio, the largest total degree in the coordinates of the observation. The $D$ of $D$-wise independence is the number of coordinates up to which two marginals agree.
+> - $M$ — the problem size of the graph and tensor settings the new conjecture and its refutations are stated in: the number of vertices of a graph, the number of values per mode of a tensor. The conjecture note and the assumption note name the same size $M$.
 
 **Low-degree polynomial method** is a method for predicting the computational hardness of high-dimensional hypothesis testing. It replaces the likelihood ratio of two distributions by its projection onto polynomials of bounded degree, a quantity that can often be computed exactly, and reads the difficulty of the testing problem from whether the norm of that projection stays bounded or grows with the problem size. The statements it produces are of two kinds: unconditional statements about what degree-$D$ polynomials can do, and conjectural or conditional statements about all polynomial-time algorithms. The survey of [[kunisky2020notes]] develops the method as a simpler relative of sum-of-squares lower bounds, and the formal version of its conjecture is refuted in the real-valued case by [[holmgren2020counterexamples]].
 
@@ -35,6 +36,18 @@ The source states this conjecture informally and leaves the class of "sufficient
 ![[Formal low-degree conjecture]]
 
 The source notes that the formal version uses coordinate degree, in which no monomial involves more than $D$ variables but each variable may appear to an arbitrary power, while the survey works with total polynomial degree because it simplifies the computations (Section 4.2.4 of [[kunisky2020notes]]). The two choices give lower bounds of different formal strength, and the source is not aware of a natural problem in which the distinction matters.
+
+The graph-valued, polynomial-time form of the conjecture, with a uniform null and the resampling noise operator, is stated as Conjecture 1.1 of [[mao2026polynomial]] and is refuted there.
+
+![[Polynomial-time low-degree conjecture]]
+
+Its refutation builds a permutation-invariant planted distribution on graphs whose low-degree advantage against the uniform null is exactly zero through a superlogarithmic degree, which a rank test distinguishes from the null after resampling in polynomial time.
+
+![[Polynomial-time rank test refutes the polynomial-time low-degree conjecture]]
+
+A predecessor refutes the quasi-polynomial-time form of the same conjecture in the tensor setting, with a Reed–Solomon list-decoding counterexample whose distinguishing time is quasi-polynomial rather than polynomial.
+
+![[Quasi-polynomial distinguisher refutes the low-degree conjecture]]
 
 ### Computing the norm
 
@@ -91,6 +104,8 @@ The counterexample takes the null distribution to be uniform on the unit cube an
 ![[Real-valued counterexample to the formal low-degree conjecture]]
 
 The construction exploits the specifics of the resampling noise operator: a single real coordinate can encode a large block of data, and the operator that redraws a small fraction of the coordinates leaves many such blocks untouched (Remark 3.3 of [[holmgren2020counterexamples]]). The counterexample is permutation-invariant and exactly $\Omega(N)$-wise independent, so it refutes an even weaker statement than the formal conjecture, which asks only for $(\log N)^{1+\Omega(1)}$-wise almost independence (Remark 3.2 of [[holmgren2020counterexamples]]). The paper also gives a binary counterexample when the symmetry assumption is dropped, showing that permutation invariance cannot be removed from the conjecture (Theorem 3.4 of [[holmgren2020counterexamples]]), and it proposes modifying the real-valued conjecture by using a noise operator that applies a small amount of noise to every coordinate, a modification the paper does not refute (Remark 3.3 of [[holmgren2020counterexamples]]). The authors state that the counterexamples do not undermine the low-degree framework for computational lower bounds, but clarify the class of problems to which it applies (Abstract of [[holmgren2020counterexamples]]).
+
+**The polynomial-time form is false too, with resampling.** The conjecture of [[Low-degree hardness prediction]] predicts that a bounded low-degree norm rules out every polynomial-time strong distinguisher; the graph-valued, polynomial-time form of the same prediction, stated with a uniform null and the resampling noise operator as Conjecture 1.1 of [[mao2026polynomial]], is refuted by [[Polynomial-time rank test refutes the polynomial-time low-degree conjecture]]: a Reed–Muller-based planted distribution fools polynomials through a superlogarithmic degree, yet a rank test over the field with two elements distinguishes its resampling from the uniform null in time linear in the input size. The construction uses the algebraic structure of Reed–Muller codes, which survives the resampling, and the source writes that a valid general conjecture must impose an additional condition that excludes such structure when it remains detectable after noise, and leaves finding natural conditions that do so open (Section 4 of [[mao2026polynomial]]). The conjectured running-time scale in the tensor setting was refuted earlier by [[Quasi-polynomial distinguisher refutes the low-degree conjecture]], whose distinguisher runs in time $M^{O(\log^{1/(J-1)}M)}$, quasi-polynomial rather than polynomial, and whether it can be brought down to polynomial time the paper leaves open; together the two results refute the two forms of the conjecture that have been stated — the tensor form at the running-time scale $M^{D/\mathrm{polylog}(M)}$ and the graph form at polynomial time — while a rotation-invariant non-product example with a largest-eigenvalue distinguisher goes against the conventional wisdom that simple spectral methods are captured by polylogarithmic-degree polynomials (Theorem 1.6 of [[buhai2025quasipolynomial]]).
 
 **The prediction fails for non-robust algorithms.** The survey records an important counterexample, XOR-SAT: random 3-XOR-SAT is solvable in polynomial time by Gaussian elimination over the field with two elements, yet for a certain range of the number of constraints the low-degree method predicts that distinguishing a random formula from a planted one is computationally hard (Section 4.2.1 of [[kunisky2020notes]]). The survey explains the discrepancy by noting that Gaussian elimination is brittle, in that it does not survive even a tiny amount of noise, and that the low-degree method is expected to capture robust hypothesis testing; it notes that sum-of-squares lower bounds, statistical-query lower bounds and the cavity method make the same incorrect prediction for this problem (Section 4.2.1 of [[kunisky2020notes]]).
 
