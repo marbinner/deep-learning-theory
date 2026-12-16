@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[lu2022importance]]"
 locator: "Theorem 3"
-assumes: ["[[Importance tempering]]", "[[Two groups of classes with different sample counts]]"]
+assumes: ["[[Importance tempering]]", "[[Two groups of classes with different sample counts]]", "[[Groups are the classes under label shift]]"]
 independent-of: [initialization]
 models: []
 architectures: []
