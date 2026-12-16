@@ -18,4 +18,4 @@ review: draft
 
 ## Limits
 
-The experiments are on image classification datasets and the architectures named in the paper. The authors conclude that known quadratic concept erasure methods are unreliable and should be used with caution (Section 5).
+The experiments are on image classification datasets and the architectures named in the paper. The authors state in the Introduction that known quadratic concept erasure methods are unreliable and should be used with caution, and in Section 5 urge practitioners to exercise caution when applying them.
