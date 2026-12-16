@@ -13,7 +13,7 @@ review: draft
 ## What it shows
 
 - Introduces the back-propagating kernel renormalization: the partition function of a deep linear network with a Gaussian prior and a quadratic cost is computed by integrating one weight matrix at a time, from the readout backwards, and each integration renormalizes the kernel of the layer below by a scalar order parameter (Section II).
-- The order parameter of each layer solves a mean-field equation that depends on the training set through the layer's mean squared readout, the squared norm of the readout weights that the labels give the layer (Eqs. (7), (10), (11) and (13)).
+- The order parameter of each layer solves a mean-field equation that depends on the training set through the layer's mean squared readout, the squared mean of the output weights that read the target labels directly from that layer (Eqs. (7), (10), (11) and (13)).
 - The results are exact in the thermodynamic limit in which the width, the input dimension and the number of samples grow together, with the ratio of samples to width and the ratio of samples to input dimensions fixed, and make no assumption about the statistics of the inputs or the targets (Section II.1).
 - The weight-averaged kernel of a hidden layer equals the Gaussian process kernel to leading order in the width, and differs from it at order one over the width by a term proportional to the output similarity matrix, whose relative strength grows with depth (Section V.1, Eqs. (49) and (50)).
 - Extends the calculation to multiple outputs, to finite temperature and, heuristically, to deep ReLU networks (Sections IV and VI).
