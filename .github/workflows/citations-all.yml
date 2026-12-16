@@ -1,0 +1,57 @@
+name: All citations
+
+# Once a week every paper note is compared with the records of its arXiv identifier and DOI, and
+# every quote with the text of its paper: records change and addresses die, and a pull request
+# compares only the notes it touches (the workflow "Citations"). Reading every paper takes
+# hours, and more with every paper that the wiki cites, so the paper notes are divided into
+# parts. Each part is a job of its own, which compares its paper notes and the statements that
+# quote them, and ends well within the time that a job may take. The parts run one after the
+# other, because arXiv asks a program that reads it to ask one thing at a time. When a part
+# takes more than an hour, add numbers to the list of parts below: the notes are divided among
+# as many parts as the list has.
+#
+# A pull request that changes this file runs it, since nothing else can try the change.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  pull_request:
+    paths:
+      - ".github/workflows/citations-all.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer commit of a pull request replaces the run of an older one. Nothing replaces the run
+# of the week, which no push to the main branch may end.
+concurrency:
+  group: citations-all-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      # A part that finds an error does not stop the others: the run reports all of them.
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+      - uses: Swatinem/rust-cache@v2
+      - name: Compare the paper notes of this part with arXiv and the DOI registry, and the quotes with the papers
+        env:
+          PART: ${{ strategy.job-index }}
+          PARTS: ${{ strategy.job-total }}
+        run: |
+          # Every paper note is in one part: the one whose number its place in the list leaves
+          # when divided by the number of parts.
+          mapfile -t chosen < <(LC_ALL=C ls wiki/papers | sed -n 's/\.md$//p' | awk -v parts="$PARTS" -v part="$PART" '(NR - 1) % parts == part')
+          echo "${#chosen[@]} of $(ls wiki/papers | grep -c '\.md$') paper notes, with the statements that quote them"
+          cargo run --locked -- verify "${chosen[@]}"
