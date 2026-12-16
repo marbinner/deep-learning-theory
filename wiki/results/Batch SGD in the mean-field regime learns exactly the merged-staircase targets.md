@@ -5,7 +5,7 @@ rigor: proved
 kind: theorem
 provenance: published
 source: "[[abbe2022merged]]"
-locator: "Theorem 6"
+locator: "Theorem 6, with Theorems 7, 9 and 10"
 models: ["[[Two-layer network]]"]
 assumes: ["[[Sparse Boolean target with a merged staircase]]"]
 about: ["[[Feature learning in deep non-linear networks]]"]
