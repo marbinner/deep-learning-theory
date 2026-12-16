@@ -46,6 +46,20 @@ $\displaystyle R=\frac{\sigma}{2}(\Phi^{-1}(\underline{p_{A}})-\Phi^{-1}(\overli
 (3)
 ```
 
+```figure
+id: randomized-smoothing-certified-radius
+title: Certified radius *r* against the top-class lower bound *a*, at noise level *σ* and runner-up bound *u*
+about: The certified l2 radius r = (σ/2)(Φ⁻¹(a) − Φ⁻¹(u)) of Theorem 1, Eq. (3), of Cohen, Rosenfeld and Kolter, Certified Adversarial Robustness via Randomized Smoothing (2019), in the symbols of the statement. The curve is drawn for a from 0.1 to 0.999, with u = 0.1 and σ = 1 by default, and is blank where a < u, where the theorem's condition a ≥ u does not hold. The vertical line is the boundary a = u.
+x: top-class probability *a* | 0.1 .. 0.999
+y: certified radius *r* | 0 .. 3
+control: sigma | noise level *σ* | 0.1 .. 2 step 0.1 | 1
+control: u | runner-up bound *u* | 0.01 .. 0.4 step 0.01 | 0.1
+let: ia = root(t, -8, 8, (1 + erf(t / sqrt(2))) / 2 - x)
+let: iu = root(t, -8, 8, (1 + erf(t / sqrt(2))) / 2 - u)
+series: certified radius *r* | if(x >= u, sigma * (ia - iu) / 2, nan)
+rule: x = u | *a* = *u*
+```
+
 ## Proof
 
 The source proves the theorem in Appendix A, using the Neyman-Pearson lemma for the case of two classes and a corresponding Gaussian-tail argument for several classes; Section 3.1 gives the binary proof sketch, where the worst-case base classifier is a linear threshold whose decision boundary is normal to the perturbation.
