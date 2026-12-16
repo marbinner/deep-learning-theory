@@ -19,7 +19,7 @@ Third, the global average pooling operation can significantly increase the class
 
 ## Method
 
-The kernels are computed exactly by the algorithm of [[The convolutional neural tangent kernel is computed exactly in polynomial time]], on the full CIFAR-10 training set, and the regression of the labels is fitted by solving with the kernel matrix, as in the source's Appendix A. The images are the $32 \times 32$ colour images of CIFAR-10, the filters are $3 \times 3$ with stride one and zero padding, and the depth of the network is 3, 4, 6, 11 or 21 layers in total, counting the readout. The labels are encoded as $-0.1$ for the other classes and $0.9$ for the correct one. No data augmentation, batch normalization, dropout or weight decay is used. The source reports the best of three runs of the finite networks over a grid of learning rates; the kernel has no training run to average over.
+The kernels are computed exactly by the algorithm of [[The convolutional neural tangent kernel is computed exactly in polynomial time]], on the full CIFAR-10 training set, and the regression of the labels is fitted by solving with the kernel matrix, as in the source's Appendix A. The images are the $32 \times 32$ colour images of CIFAR-10, the filters are $3 \times 3$ with stride one and zero padding, and the depth of the network is 3, 4, 6, 11 or 21 layers in total, counting the readout. The labels are encoded as $-0.1$ for the other classes and $0.9$ for the correct one. No data augmentation, batch normalization, dropout or weight decay is used. The source reports, for each learning rate in $\{0.1, 1, 10\}$, the average over three trials of the finite network and keeps the best; the kernel has no training run to average over.
 
 ## Remarks
 

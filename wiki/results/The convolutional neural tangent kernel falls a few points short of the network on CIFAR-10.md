@@ -5,7 +5,9 @@ rigor: empirical
 provenance: published
 source: "[[arora2019exact]]"
 locator: "Section 5 and Table 1; Appendix B and Table 2"
+assumes: ["[[CIFAR-10]]", "[[A two-class subset of CIFAR-10]]", "[[Gaussian filters at initialization]]", "[[Infinitely many channels]]", "[[Kernel regression with a fixed kernel]]", "[[Squared loss]]"]
 frameworks: ["[[Neural tangent kernel]]"]
+architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
 
@@ -15,7 +17,7 @@ On a two-class subset of CIFAR-10, the exact 11-layer kernel with global average
 
 ## Method
 
-The kernels are computed exactly by the dynamic-programming algorithm of the source, with the kernel matrix evaluated on the training set and kernel regression fitted to the labels. The networks and kernels have equal depth and channel counts, with batch normalization, data augmentation and similar training tricks turned off for the networks. The random-feature approximation uses 128 channels and takes the median over 10 draws.
+The kernels are computed exactly by the dynamic-programming algorithm of the source, with the kernel matrix evaluated on the training set and kernel regression fitted to the labels. The finite networks have 1024 channels and the kernels are the corresponding infinite-channel limit; the networks and kernels have equal depth, with batch normalization, data augmentation and similar training tricks turned off. The random-feature approximation uses 128 channels and takes the median over 10 draws.
 
 ## Remarks
 

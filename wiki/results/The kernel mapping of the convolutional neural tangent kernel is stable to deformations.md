@@ -6,14 +6,14 @@ rigor: proved
 provenance: published
 source: "[[bietti2019inductive]]"
 locator: "Proposition 12"
-assumes: ["[[Convolutional NTK parameterization]]", "[[Infinitely many channels]]"]
+assumes: ["[[Continuous square-integrable signals]]", "[[Convolutional NTK parameterization]]", "[[Infinitely many channels]]"]
 uses: ["[[Convolutional neural tangent kernel]]"]
-independent-of: [data, target, objective, algorithm]
+independent-of: [target, objective, algorithm]
 architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
 
-Let $\Phi$ be the kernel mapping of the [[Convolutional neural tangent kernel|convolutional neural tangent kernel]] of a convolutional network with the rectified linear unit, linear pooling and an anti-aliasing filter at the input, in the limit of [[infinitely many channels]] with the [[Convolutional NTK parameterization|initialization of the source]]. Let every offset of the patch that layer $l$ reads be at most $\beta s_{l-1}$ in norm, where $\beta$ is a constant and $s_{l-1}$ the scale of the pooling of the layer before it. Let $\tau$ be a continuously differentiable diffeomorphism of the input space with $\lVert \nabla\tau \rVert_\infty \le 1/2$, and let $x_\tau$ be the signal $x$ acted on by it, $x_\tau(u) = x(u - \tau(u))$. Then
+Let $x$ be a [[Continuous square-integrable signals|continuous square-integrable signal]] on $\mathbb{R}^d$, not a discrete image of finite size. Let $\Phi$ be the kernel mapping of the [[Convolutional neural tangent kernel|convolutional neural tangent kernel]] of a convolutional network with the rectified linear unit, linear pooling by normalized Gaussian filters and an anti-aliasing filter at the input, in the limit of [[infinitely many channels]] with the [[Convolutional NTK parameterization|initialization of the source]]. Let every offset of the patch that layer $l$ reads be at most $\beta s_{l-1}$ in norm, where $\beta$ is a constant and $s_{l-1}$ the scale of the pooling of the layer before it. Let $\tau$ be a continuously differentiable diffeomorphism of the input space with $\lVert \nabla\tau \rVert_\infty \le 1/2$, and let $x_\tau$ be the signal $x$ acted on by it, $x_\tau(u) = x(u - \tau(u))$. Then
 
 $$\lVert \Phi(x_\tau) - \Phi(x) \rVert \le \Bigl( \delta(\beta)^{1/2} \delta_1 L^{7/4} \lVert \nabla\tau \rVert_\infty^{1/2} + \delta(\beta)\, \delta_2 L^2 \lVert \nabla\tau \rVert_\infty + \sqrt{L+1}\, \frac{\delta_3}{s_L} \lVert \tau \rVert_\infty \Bigr) \lVert x \rVert,$$
 
