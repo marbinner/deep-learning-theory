@@ -255,7 +255,19 @@ impl Vault {
             let mut ids = Vec::new();
             for (line, spec) in figure_blocks(raw) {
                 match dlt_figures::formula::define(&spec, &display_path) {
-                    Ok(figure) => ids.push(figure.id.to_string()),
+                    Ok(figure) => {
+                        for (k, name) in dlt_figures::formula::out_of_sight(&spec, figure) {
+                            vault.diagnostics.push(Diagnostic::warning(
+                                "series-out-of-sight",
+                                &display_path,
+                                Some(line + 1 + k),
+                                format!(
+                                    "the series `{name}` shows nothing when the figure opens: at the defaults of the controls it has no value within the axes anywhere. Correct its formula, a default or the range of an axis (a control that holds a logarithm goes into the formula as a power, `10^name`); if the series is meant to appear only once a control is moved, say so in `about`"
+                                ),
+                            ));
+                        }
+                        ids.push(figure.id.to_string())
+                    }
                     Err((k, message)) => {
                         vault
                             .diagnostics
