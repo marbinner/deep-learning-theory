@@ -10,7 +10,7 @@ variant-of: "[[Adam]]"
 review: draft
 ---
 
-**AMSGrad** is an exponential-moving-average adaptive method that differs from [[Adam]] in one place: instead of dividing by the current second-moment estimate, it divides by the largest one seen so far. With $g_t$ the stochastic gradient at step $t$ and the running averages $\mu_t$, $\nu_t$ as in [[Adam]], it keeps
+**AMSGrad** is an exponential-moving-average adaptive method that differs from [[Adam]] in one place: instead of dividing by the current second-moment estimate, it divides by the largest one seen so far. With $g_t$ the stochastic gradient at step $t$, the first-moment estimate $\mu_t = \beta_{1t}\mu_{t-1} + (1 - \beta_{1t}) g_t$ for a schedule $\{\beta_{1t}\}$ (taking $\beta_{1t} = \beta_1$ when it is constant), the second-moment estimate $\nu_t$ as in [[Adam]], and $\hat{\nu}_0 = 0$, it keeps
 
 $$\hat{\nu}_t = \max(\hat{\nu}_{t-1}, \nu_t) ,$$
 
@@ -29,6 +29,7 @@ Because $\hat{\nu}_t$ never decreases, the per-coordinate learning rate of AMSGr
 > - $\Pi_{\mathcal{F},A}(y)$ — the projection of $y$ onto $\mathcal{F}$ in the norm weighted by $A^{1/2}$, the projection operation as the source defines it.
 > - $A$ — a positive-semidefinite matrix that weights the norm in which the projection is taken.
 > - $\Gamma_t$ — the change of the inverse of the per-coordinate learning rate from one step to the next, as the source defines it; positive semi-definiteness of it is the monotonicity the convergence proofs need.
+> - $\beta_{1t}$ — the first-moment decay rate at step $t$, a schedule the source allows to vary; it equals $\beta_1$ when constant.
 
 ```quote
 The key difference of AMSGrad with Adam is that it maintains the maximum of all $v_{t}$ until the present time step and uses this maximum value for normalizing the running average of the gradient instead of $v_{t}$ in Adam. By doing this, AMSGrad results in a non-increasing step size and avoids the pitfalls of Adam and RMSprop i.e., $\Gamma_{t}\succeq 0$ for all $t\in[T]$ even with constant $\beta_{2}$.

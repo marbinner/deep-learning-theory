@@ -11,7 +11,7 @@ review: draft
 
 ## What it shows
 
-- Gives an explicit sequence of one-dimensional linear convex functions on which [[Adam]] — and RMSprop, Adam with any positive constant in the denominator, and Adam for any decay rates with the first below the square root of the second — has non-zero average regret, in the online setting (Theorems 1, 2 and 6) and in the stochastic setting (Theorem 3): the iterate converges to the worst point of the feasible set.
+- Gives an explicit sequence of one-dimensional linear convex functions on which [[Adam]] — and RMSprop, Adam with any positive constant in the denominator, and Adam for any decay rates with the first below the square root of the second — has non-zero average regret, in the online setting (Theorems 1, 2 and 6), where the iterate converges to the worst point of the feasible set, and in the stochastic setting (Theorem 3), where Adam does not converge to the optimal solution.
 - Identifies the quantity whose sign breaks the convergence proof of [[kingma2015adam]]: the change of the inverse learning rate of an exponential moving average method can be negative, and the previous proof wrongly assumed it positive semi-definite (Appendix D).
 - Proposes AMSGrad, which normalizes by the largest second-moment estimate seen so far, and proves a regret bound of order the square root of the number of steps for it on online convex problems with a feasible set of bounded diameter and bounded gradients (Theorem 4, Corollary 1), and a matching bound for the variant AdamNc (Theorem 5).
 - Shows empirically that on logistic regression, a one-hidden-layer network on MNIST and Cifarnet on CIFAR-10, AMSGrad matches or beats Adam (Section 5).
