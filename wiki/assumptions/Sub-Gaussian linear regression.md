@@ -15,6 +15,10 @@ $$x = V \Lambda^{1/2} z,$$
 
 where the components of $z$ are independent $\varsigma_x$-sub-Gaussian random variables. Let $\theta^\star \in \mathbb{H}$ minimise $\mathbb{E}(y - x^\top \theta)^2$, and write $\zeta = y - x^\top \theta^\star$. Conditional on $x$, the noise $\zeta$ has mean zero, conditional variance at least $\sigma^2$, and is $\upsilon$-sub-Gaussian. Almost surely, the projection of the training inputs on the orthogonal complement of any eigenvector of $\Sigma$ spans an $n$-dimensional space.
 
+```quote
+A linear regression problem in a separable Hilbert space $\mathbb{H}$ is defined by a random covariate vector $x\in\mathbb{H}$ and outcome $y\in\mathbb{R}$. [...] the covariance operator $\Sigma=\mathbb{E}[xx^{\top}]$ and [...] the optimal parameter vector [...] $x$ and $y$ are mean zero; [...] $x=V\Lambda^{1/2}z$, where $\Sigma=V\Lambda V^{\top}$ is the spectral decomposition of $\Sigma$ and $z$ has components that are independent $\sigma_{x}^{2}$-subgaussian with $\sigma_{x}$ a positive constant; [...] the conditional noise variance is bounded below by some constant $\sigma^{2}$ [...] $y-x^{\top}\theta^{\ast}$ is $\sigma_{y}^{2}$-subgaussian, conditionally on $x$ [...] almost surely, the projection of the data $X$ on the space orthogonal to any eigenvector of $\Sigma$ spans a space of dimension $n$.
+```
+
 > [!notation]
 > - $\mathbb{H}$ — the separable Hilbert space in which the inputs live.
 > - $\Lambda$ — the diagonal matrix of the eigenvalues of $\Sigma$.
