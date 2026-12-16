@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "Data Distributional Properties Drive Emergent In-Context Learning in Transformers"
-authors: [Stephanie C. Y. Chan, Adam Santoro, Andrew K. Lampinen, Jane X. Wang, Aaditya Singh, Pierre H. Richemond, James L. McClelland, Felix Hill]
+authors: [Stephanie C. Y. Chan, Adam Santoro, Andrew K. Lampinen, Jane X. Wang, Aaditya K. Singh, Pierre H. Richemond, James L. McClelland, Felix Hill]
 year: 2022
 venue: "Advances in Neural Information Processing Systems 35 (NeurIPS 2022), 18878–18891"
 arxiv: "2205.05055"
