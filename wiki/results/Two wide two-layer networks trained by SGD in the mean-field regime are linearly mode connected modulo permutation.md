@@ -33,6 +33,9 @@ where $R$ is the risk under the squared loss. So the loss barrier along the stra
 
 ```quote
 Consider two two-layer neural networks as in Equation 3 trained with equation SGD with the same initialization over the weights independently and for the same underlying time $T$. Suppose 1 and 2 to hold. Then $\forall\delta,{\text{err}},\exists N_{min}$ such that if $N\geq N_{min},\exists\varepsilon_{max}(N)$ such that if $\varepsilon\leq\varepsilon_{max}(N)$ in Equation 4, then with probability at least $1-\delta$ over the training process, there exists a permutation of the second network’s hidden layer such that for almost every $x\sim P$:
+
+$$\begin{split}&|t\hat{f}_{N}(x;\theta_{A})+(1-t)\hat{f}_{N}(x;\theta_{B})\\
+&-\hat{f}_{N}(x;t\theta_{A}+(1-t)\tilde{\theta}_{B})|\leq{\text{err}}\,,\quad\forall t\in[0,1]\,.\end{split}$$
 ```
 
 ## Proof
