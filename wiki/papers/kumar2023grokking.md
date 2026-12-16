@@ -3,7 +3,6 @@ type: paper
 title: "Grokking as the Transition from Lazy to Rich Training Dynamics"
 authors: [Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, Cengiz Pehlevan]
 year: 2023
-venue: ICLR 2024
 arxiv: "2310.06110"
 summary: Argues that grokking arises when a network first fits the data in the lazy kernel regime and later learns features that generalize, with experiments that control the transition.
 review: draft
