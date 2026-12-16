@@ -20,11 +20,12 @@ In (a), we report accuracy and, to measure calibration, negative log-likelihood 
 > [!notation]
 > - $\mathrm{ECE}$ — the expected calibration error of a classifier on a set of inputs.
 > - $C$ — the number of classes.
+> - $M$ — the number of bins.
 > - $\operatorname{acc}_i$ — the fraction of the inputs of bin $i$ whose predicted class is the true one.
 > - $\operatorname{conf}_i$ — the mean confidence of the classifier on the inputs of bin $i$.
 
 ## Remarks
 
 - A classifier that always answers with probability one is uncalibrated whenever it is wrong; the measure is of the agreement of the reported probabilities with the observed frequencies and not of the accuracy.
-- [[daxberger2021laplace]] report it beside the negative log likelihood, which measures both the accuracy and the sharpness of the probabilities, and note that a variant can be better out of distribution at the cost of slightly worse in-distribution calibration.
-- The source reports this quantity by name and does not restate its formula, and the source it names is the only source in the wiki for it: the formula above and the binning of it are the standard ones, and no paper of this wiki states them. The source's own experiment names no number of bins, so the choice of it is this note's.
+- [[daxberger2021laplace]] report it beside the negative log likelihood, and note that a variant can be better out of distribution at the cost of slightly worse in-distribution calibration.
+- [[daxberger2021laplace]] report this quantity by name and do not restate its formula. The formula above and the binning of it are the standard ones; [[guo2017calibration]] state the same formula (Section 2, Eq. (3)) and use $M = 15$ equally-spaced bins in Table 1. Daxberger et al.'s experiment names no number of bins, so the choice of it is this note's.
