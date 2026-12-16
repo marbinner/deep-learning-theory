@@ -5,7 +5,7 @@ authors: ["Gail Weiss", "Yoav Goldberg", "Eran Yahav"]
 year: 2018
 venue: "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)"
 arxiv: "1805.04908"
-doi: "10.18653/v1/p18-2117"
+doi: "10.18653/v1/P18-2117"
 summary: Shows that finite-precision, input-bound LSTMs and ReLU RNNs can implement unbounded counting and are strictly stronger than GRUs and tanh RNNs, and that trained LSTMs learn the counting mechanism.
 review: draft
 ---
