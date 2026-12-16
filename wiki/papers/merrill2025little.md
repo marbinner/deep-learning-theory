@@ -30,8 +30,8 @@ review: draft
 
 ## Limits
 
-- The universal transformers use averaging-hard (saturated) attention, masked pre-norm, rational parameters and $q$-precise arithmetic with $q=c\log N$; they are idealized constructions, not claims that training finds them.
+- The universal transformers use averaging-hard (saturated) attention, masked pre-norm and $q$-precise arithmetic with $q=c\log N$; their parameters are rational (Definition 1 gives the embedding, unembedding, attention and feedforward matrices as maps between spaces of rational vectors), while the datatype of the values is left abstract beyond $p$-precise arithmetic for $p\geq c\log n$; they are idealized constructions, not claims that training finds them.
 - Theorem 3 requires the weights for each input length to be computable in logarithmic space and the width to be at most polynomial; it does not rule out fixed-depth transformers with larger than polynomial width.
-- The empirical results in Section 7 use non-universal transformers and a curriculum over sequence lengths up to a maximum power $2^i=128$ or $512$ (with accuracy measured at token indices up to $1024$), with best-per-configuration selection over runs from several seeds; the paper notes the experiments were not run with looped (weight-tied) transformers.
+- The empirical results in Section 7 use non-universal transformers and a curriculum over sequence lengths up to a maximum power $2^i=128$ or $512$ (with accuracy measured at token indices up to $1024$), with best-per-configuration selection over runs from several seeds; the paper notes that the experiments in Section 7 were conducted with non-looped transformers, and that it would be interesting to evaluate how the depth requirements change if the transformer must re-use the same weights across layers.
 - The paper does not establish that trained models match the exact depth coefficient of its uniform construction; the measured slope 4.8 lies between the non-uniform theoretical coefficient 4 and the uniform coefficient 8.
 - The result for regular languages assumes the model is causally masked; the connectivity result uses both causal and unmasked heads.
