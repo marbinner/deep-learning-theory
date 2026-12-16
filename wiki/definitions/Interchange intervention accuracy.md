@@ -24,4 +24,4 @@ Interchange intervention accuracy is equivalent to input-output accuracy if we f
 
 - The quantity is a special case of the approximate transformation of [[geiger2025causal]] (Section 2.4), with the agreement of the outputs as the similarity and the expectation as the statistic; the source says so directly after the definition.
 - The distribution over interventions is part of the quantity: the accuracy is with respect to the interventions that are drawn, and the source leaves the choice of distribution to the analysis.
-- The source writes the high-level and low-level models as `H` and `L`; this note names them in words, because $\mathcal{H}$ and $\mathcal{L}$ are the Hilbert space and the training objective of the wiki.
+- The source writes the high-level and low-level models as $\mathcal{H}$ and $\mathcal{L}$ (calligraphic); this note names them in words, because $\mathcal{H}$ and $\mathcal{L}$ are the Hilbert space and the training objective of the wiki.

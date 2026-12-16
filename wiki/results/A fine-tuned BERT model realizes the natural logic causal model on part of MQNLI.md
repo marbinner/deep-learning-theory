@@ -1,6 +1,6 @@
 ---
 type: result
-summary: A fine-tuned BERT model realizes the natural logic causal model of MQNLI on a substantial subset of the examples, where the subset is largest for the object noun phrase.
+summary: A fine-tuned BERT model realizes the natural logic causal model of MQNLI on a substantial subset of the examples, where the largest reported subset is for the object noun phrase.
 rigor: empirical
 provenance: published
 source: "[[geiger2021causal]]"
@@ -12,7 +12,7 @@ shows: ["[[Constructive abstraction]]"]
 review: draft
 ---
 
-On the [[MQNLI dataset]], a BERT-base model [[Fine-tuning (definition)|fine-tuned]] on the labels realizes the natural logic causal model on a subset of the examples. For each of the fourteen non-leaf nodes of the natural logic tree, [[geiger2021causal]] align the node with a location in the network and measure the largest set of examples on which the interchange interventions on the network and on the high-level model agree. The measurement requires both ordered pairs of every two examples to agree and at least one pair whose intervention changes the output, so that the aligned variable is used and not merely encoded. Of 1000 sampled examples, the largest such set is 38.3% for the object noun phrase node, and above 5% for every node; the same analysis on a bidirectional LSTM baseline gives at most 2.5% for any node.
+On the [[MQNLI dataset]], a BERT-base model [[Fine-tuning (definition)|fine-tuned]] on the labels realizes the natural logic causal model on a subset of the examples. For each of the fourteen non-leaf nodes of the natural logic tree, [[geiger2021causal]] align the node with a location in the network and measure the largest set of examples on which the interchange interventions on the network and on the high-level model agree. The measurement requires both ordered pairs of every two examples to agree and at least one pair whose intervention changes the output, so that the aligned variable is used and not merely encoded. Of 1000 sampled examples, Table 1 reports 13 of the fourteen nodes; among the 13 reported nodes, the largest such set is 38.3% for the object noun phrase node, every BERT value is above 5%, and the bidirectional LSTM baseline is at most 2.5%.
 
 ```quote
 Table 1(a) shows, for each causal model node ${\mathit{N}}$, the maximum size of cliques found among all neural locations. With this stricter impactful criterion (as opposed to simply using intervention success), our results show that, for almost all nodes ${\mathit{N}}$, our target causal model $C_{\emph{NatLog}}^{\mathit{N}}$ is indeed a causal abstraction of BERT on a significant number of examples in our dataset. These subsets are much smaller for the BiLSTM model.
