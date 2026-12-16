@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"
-authors: [Adam Karvonen, Can Rager, Johnny Lin, Curt Tigges, Joseph Bloom, David Chanin, Yeu-Tong Lau, Eoin Farrell, Callum McDougall, Kola Ayonrinde, Demian Till, Matthew Wearden, Arthur Conmy, Samuel Marks, Neel Nanda]
+authors: [Adam Karvonen, Can Rager, Johnny Lin, Curt Tigges, Joseph Isaac Bloom, David Chanin, Yeu-Tong Lau, Eoin Farrell, Callum Stuart Mcdougall, Kola Ayonrinde, Demian Till, Matthew Wearden, Arthur Conmy, Samuel Marks, Neel Nanda]
 year: 2025
 venue: "International Conference on Machine Learning (ICML), 2025"
 arxiv: "2503.09532"
