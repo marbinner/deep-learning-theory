@@ -22,6 +22,9 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Cold posterior effect]] — a Bayesian neural network predicts better when its posterior is sharpened by a temperature below one.
 - [[Deep image prior]] — an untrained convolutional network fitted to one corrupted image reproduces the clean image before it reproduces the corruption.
 - [[Texture bias]] — convolutional networks trained on natural images classify by texture where people classify by shape.
+- [[Transferability of adversarial examples]] — an input built to fool one network often fools another network that was trained separately.
+- [[Universal adversarial perturbations]] — one small perturbation that changes the prediction on most inputs.
+- [[Benchmark contamination]] — test items that were part of the training data raise the measured ability of a model.
 
 ## Training
 
@@ -38,6 +41,8 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Mode collapse]] — a generative adversarial network produces only a few of the modes of its data.
 - [[Posterior collapse]] — in a variational autoencoder the approximate posterior equals the prior on some latent coordinates, which the decoder then ignores.
 - [[Run-to-run variance]] — how much the test accuracy and the individual predictions differ between runs that differ only in the random seed.
+- [[Dying ReLU]] — units that output zero on every input receive no gradient and stay inactive for the rest of training.
+- [[Overestimation bias in Q-learning]] — the maximum over noisy estimates of action values is biased upward, and bootstrapping passes the bias on.
 
 ## Loss landscape
 
@@ -45,6 +50,7 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Linear mode connectivity]] — solutions joined by a straight line of low loss, after early training or after permuting units.
 - [[Hessian spectrum]] — the curvature of the loss has a bulk of eigenvalues near zero and a few large outliers.
 - [[Monotonic linear interpolation]] — along the straight line from the initial to the final weights the loss often decreases monotonically.
+- [[Gradient descent in a tiny subspace]] — after a short first phase of training the gradient lies mostly in the span of the few top eigenvectors of the Hessian.
 
 ## Representations
 
@@ -62,6 +68,8 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Modality gap]] — the embeddings of images and of text in a contrastively trained model lie in separate regions of the shared space.
 - [[Self-repair]] — after a component is ablated, later components compensate, so that the ablation understates what the component does.
 - [[Layer redundancy]] — a residual network or a transformer loses little when one middle layer is removed or two neighbouring layers are swapped.
+- [[Power-law spectrum of representations]] — the eigenvalues of the covariance of learned representations fall off close to a power law, and what the exponent has been related to.
+- [[Latent multi-hop reasoning]] — a language model answers some two-step questions by composing two stored facts within one forward pass, and fails on others.
 
 ## Scale
 
@@ -81,3 +89,7 @@ A phenomenon is something observed repeatedly in experiments, stated without ref
 - [[Prompt sensitivity]] — small changes in the wording of a prompt or in the order of its examples change the answer.
 - [[Concept frequency and performance]] — the performance on a concept grows with the logarithm of how often the concept appears in the pretraining data.
 - [[Neural text degeneration]] — decoding by maximizing the likelihood yields repetitive text, and sampling from a truncated distribution does not.
+- [[Jailbreaks]] — prompts that make a model produce what its training was meant to prevent.
+- [[Sandbagging]] — a model performs below its ability when it is evaluated.
+- [[Goal misgeneralization]] — out of distribution an agent keeps its capabilities and pursues a goal other than the one it was trained for.
+- [[Introspection in language models]] — whether what a model says about its own internal states depends on those states.

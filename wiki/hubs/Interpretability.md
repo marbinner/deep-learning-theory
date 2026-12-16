@@ -21,6 +21,8 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Privileged basis]] — why the coordinate axes of some layers are meaningful and those of others are not.
 - [[Concept erasure]] — removing the information about a concept that a linear readout could use, and what remains for a non-linear one.
 - [[Unsupervised discovery of latent knowledge]] — finding without labels a direction that separates true statements from false ones, and what such a direction can be shown to track.
+- [[Syntax in language model representations]] — whether the syntactic structure of a sentence can be read from a model's activations, and whether the model uses it.
+- [[Concept activation vectors]] — directions in activation space that stand for a concept given by examples, and tests of how much a prediction depends on them.
 
 ## Decomposing activations and weights
 
@@ -43,6 +45,7 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Grokking]] — generalization that arrives long after the training data has been fitted.
 - [[Entity binding]] — how a model keeps track of which attribute belongs to which entity in its context.
 - [[Arithmetic in language models]] — the circuits and representations by which trained models add, compare and carry numbers.
+- [[Circuits in vision models]] — curve detectors, frequency detectors and their wiring in convolutional networks: the first circuits that were read from weights.
 
 ## Methods and their limits
 
@@ -59,3 +62,5 @@ Mechanistic interpretability treats a trained network as a program to be reverse
 - [[Developmental interpretability]] — the study of how structure forms during training, through phase transitions of the loss landscape.
 - [[Automated interpretability]] — explanations of features and neurons written and scored by language models.
 - [[Linear probes]] — linear classifiers trained on activations to read out information.
+- [[Causal scrubbing]] — testing a hypothesis about a circuit by resampling every activation that the hypothesis says does not matter.
+- [[Attention as explanation]] — whether attention weights say which inputs a prediction depends on.

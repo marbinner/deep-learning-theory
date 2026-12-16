@@ -22,6 +22,10 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Surrogate losses]] — convex losses that stand in for the classification error, and when minimizing the one minimizes the other.
 - [[Smoothness classes]] — the classes of Hölder, Sobolev and Besov, the targets for which rates of approximation and estimation are stated.
 - [[Variational inference]] — approximating a posterior by the best member of a tractable family, and the evidence lower bound that training maximizes.
+- [[Maximum likelihood estimation]] — fitting a model by the probability it gives the data: consistency, asymptotic normality, and what the estimate converges to when the model is misspecified.
+- [[Cross-validation and model selection]] — estimating the test error from held-out data and choosing among models by it.
+- [[Markov decision processes]] — states, actions, rewards and the Bellman equations: the setting of reinforcement learning.
+- [[Multi-armed bandits]] — the simplest problem of exploring against exploiting, with its regret bounds.
 
 ## Linear algebra and probability
 
@@ -38,6 +42,10 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Divergences between distributions]] — total variation, Kullback-Leibler, Wasserstein and others: what each measures and the inequalities between them.
 - [[Compressed sensing]] — recovering a sparse vector from few linear measurements: the conditions on the measurements and the algorithms.
 - [[Stochastic approximation]] — iterations driven by noisy estimates, the conditions on their step sizes and the differential equation that they follow.
+- [[Principal component analysis]] — the directions of largest variance of data, and how well a sample recovers them.
+- [[Exponential families]] — distributions with finitely many sufficient statistics, the setting of generalized linear models and of the softmax output.
+- [[Hidden Markov models]] — sequences emitted by a Markov chain that is not observed, and how the hidden state is inferred.
+- [[Markov chain Monte Carlo]] — sampling from a distribution by running a Markov chain whose stationary distribution it is, and how long the chain has to run.
 
 ## Tools from other fields
 
@@ -56,3 +64,5 @@ Foundation pages are short and self-contained. They exist so that articles can l
 - [[Communication complexity]] — how many bits two parties must exchange to compute a function of their inputs, a source of lower bounds for attention.
 - [[Kolmogorov complexity]] — the length of the shortest program that prints an object, and the universal prior built on it.
 - [[Kac-Rice formula]] — counting the critical points of a random function by an integral, the tool behind the complexity of spin-glass landscapes.
+- [[Structural causal models]] — variables generated as functions of their causes and of noise, and what interventions and counterfactuals mean in such a model.
+- [[Spectral graph theory]] — the eigenvalues and eigenvectors of the Laplacian of a graph and what they say about its connectivity: the background of the analyses of graph neural networks.
