@@ -1,7 +1,9 @@
 //! How to cite a page: as a sentence and as a BibTeX entry. A wiki changes, so a citation
-//! names the version that was read: the commit that the site was built from, with its day and
-//! the address at which the page stays as it was then. For the box "Cite this page" at the
-//! end of every article and statement.
+//! names the version that was read: the newest commit that changed the page or a statement
+//! that the page shows, with its day and the address at which the page stays as it was then.
+//! The page reads the same from that commit until the next one that changes it, so its
+//! citation does not change when another page does. For the box "Cite this page" at the end of
+//! every article and statement.
 
 use dlt_core::bib::escape;
 use dlt_core::config::Config;
@@ -28,7 +30,9 @@ fn short(id: &str) -> &str {
     &id[..id.len().min(7)]
 }
 
-pub fn citation(cfg: &Config, history: &History, note: &Note) -> Citation {
+/// How to cite the page of `note`, which shows the notes `shown` in it (its embedded
+/// statements, and theirs).
+pub fn citation(cfg: &Config, history: &History, note: &Note, shown: &[&Note]) -> Citation {
     // Work that was first published here has an author. Everything else is the work of
     // whoever wrote and corrected it, and the history of the page names them.
     let author = match (&note.author, note.is_original()) {
@@ -36,7 +40,16 @@ pub fn citation(cfg: &Config, history: &History, note: &Note) -> Citation {
         _ => format!("{} contributors", cfg.title),
     };
     let address = format!("{}wiki/{}/", cfg.base_url, note.slug);
-    let version = history.head.as_ref().map(|(id, time)| (id.as_str(), Moment::of(*time)));
+    // A note that no commit has touched yet is read in a checkout that is ahead of the history:
+    // the version is then the commit that the site was built from.
+    let version = history
+        .newest_change(
+            std::iter::once(note)
+                .chain(shown.iter().copied())
+                .map(|shown| shown.display_path.as_str()),
+        )
+        .map(|commit| (commit.id.as_str(), Moment::of(commit.time)))
+        .or_else(|| history.head.as_ref().map(|(id, time)| (id.as_str(), Moment::of(*time))));
     // The file as it was at that commit, which no later change touches.
     let kept = version
         .as_ref()

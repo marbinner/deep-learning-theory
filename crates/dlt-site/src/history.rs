@@ -256,6 +256,15 @@ impl History {
         self.last.get(path).map(|&n| &self.commits[n])
     }
 
+    /// The newest of the commits that last touched the notes at these paths: the version of a
+    /// page that shows them all. Nothing if the history does not know one of the notes, as in
+    /// a checkout with a note that no commit holds yet.
+    pub fn newest_change<'a>(&self, paths: impl IntoIterator<Item = &'a str>) -> Option<&Commit> {
+        // The commits are in the order of the log, the newest first.
+        let last: Option<Vec<usize>> = paths.into_iter().map(|path| self.last.get(path).copied()).collect();
+        last?.into_iter().min().map(|n| &self.commits[n])
+    }
+
     /// The oldest commit that touched the note at this path, under that path: when the page was
     /// published, as search engines are told it.
     pub fn first_change(&self, path: &str) -> Option<&Commit> {
@@ -418,6 +427,11 @@ mod tests {
             ]
         );
         assert_eq!(history.last_change("wiki/Home.md").unwrap().author, "Ada");
+        // A page that shows two notes is as new as the newer of the two, and a page that shows a
+        // note that the history does not know has no version in it.
+        assert_eq!(history.newest_change(["wiki/Home.md", "wiki/concepts/New.md"]).unwrap().id, "bbb");
+        assert!(history.newest_change(["wiki/Home.md", "wiki/concepts/Unwritten.md"]).is_none());
+        assert!(history.newest_change([]).is_none());
         assert_eq!(history.last_change("wiki/concepts/Old.md").unwrap().subject, "Start");
         assert!(
             history.last_change("wiki/concepts/Gone.md").is_none(),

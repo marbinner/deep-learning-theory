@@ -17,6 +17,10 @@ use crate::vault::Vault;
 /// One declared symbol.
 #[derive(Clone, Debug)]
 pub struct Entry {
+    /// The name by which a page refers to the symbol and under which the site keeps its
+    /// preview: made of the note that declares it and its spelling, so that it is the same in
+    /// every build, whatever else the wiki declares. See [`tag`].
+    pub tag: String,
     /// The note that declares it.
     pub note: usize,
     pub line: usize,
@@ -77,6 +81,36 @@ impl Notation {
 const ENTRY_FORM: &str = "write a notation entry as `- $symbol$ — what it stands for.`";
 
 /// Split `$a$, $b$ — meaning` into its formulas and its meaning.
+/// The name of a symbol: ten letters and digits from the address of the note that declares it
+/// and the spelling that formulas are matched against. A page that shows the symbol carries
+/// the name in its markup, so a name that depended on how many symbols the wiki has, as a
+/// running number does, would change nearly every page whenever a symbol is added anywhere.
+///
+/// Two symbols get the same name once in 10^14 pairs. `taken` holds the names in use: the later
+/// of two such symbols is named again, from its first name.
+fn tag(slug: &str, key: &str, taken: &mut BTreeSet<String>) -> String {
+    const DIGITS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    let mut source = format!("{slug}\u{1f}{key}");
+    loop {
+        // FNV-1a, folded to 48 bits.
+        let mut print = 0xcbf2_9ce4_8422_2325_u64;
+        for byte in source.bytes() {
+            print = (print ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        let mut rest = (print ^ (print >> 48)) & 0xffff_ffff_ffff;
+        let mut name = [b'0'; 10];
+        for digit in name.iter_mut().rev() {
+            *digit = DIGITS[(rest % 36) as usize];
+            rest /= 36;
+        }
+        let name = String::from_utf8_lossy(&name).into_owned();
+        if taken.insert(name.clone()) {
+            return name;
+        }
+        source = name;
+    }
+}
+
 fn parse_entry(item: &str) -> Result<(Vec<String>, String), String> {
     let mut formulas = Vec::new();
     let mut rest = item;
@@ -124,6 +158,7 @@ pub fn load(vault: &Vault, diags: &mut Vec<Diagnostic>) -> Notation {
         scopes: vec![BTreeMap::new(); vault.notes.len()],
         ..Notation::default()
     };
+    let mut tags = BTreeSet::new();
     // Notation notes first, so that a clash is reported on the note that redefines a symbol.
     let mut order: Vec<usize> = (0..vault.notes.len()).collect();
     order.sort_by_key(|&i| vault.notes[i].kind != NoteType::Notation);
@@ -259,6 +294,7 @@ pub fn load(vault: &Vault, diags: &mut Vec<Diagnostic>) -> Notation {
                 }
                 let entry = notation.entries.len();
                 notation.entries.push(Entry {
+                    tag: tag(&note.slug, &key, &mut tags),
                     note: idx,
                     line,
                     key: key.clone(),
@@ -387,6 +423,20 @@ mod tests {
         assert!(parse_entry("$n$ —").is_err());
         assert!(parse_entry("n — number").is_err());
         assert!(parse_entry("$n — number").is_err());
+    }
+
+    #[test]
+    fn a_symbol_is_named_by_its_note_and_its_spelling() {
+        let mut taken = BTreeSet::new();
+        let name = tag("ridge-regression", r"\hat{\beta}", &mut taken);
+        // The same in every build: a page that shows the symbol carries this name.
+        assert_eq!(name, "2pyxhxfd7f");
+        assert_ne!(tag("ridge-regression", r"\lambda", &mut taken), name);
+        assert_ne!(tag("lasso", r"\hat{\beta}", &mut taken), name);
+        // Two symbols never share a name: the later one is named again.
+        let again = tag("ridge-regression", r"\hat{\beta}", &mut taken);
+        assert_ne!(again, name);
+        assert!(again.len() == 10 && again.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()));
     }
 
     #[test]

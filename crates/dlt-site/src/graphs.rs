@@ -334,10 +334,9 @@ fn lens_options() -> Markup {
 /// The whole graph, over the whole window. The page's script draws it with WebGL from the two
 /// files beside the page, with the module of the site; without them, it shows the small
 /// picture and leads to the list of all pages.
-pub fn graph_page(ctx: &Ctx) -> String {
+pub fn graph_page(ctx: &Ctx, stamp: &str) -> String {
     let graph = &ctx.graph.graph;
     let tables = &graph.tables;
-    let stamp = ctx.stamp;
     // What the reader can leave out: the types and the groups of relations that occur.
     let kinds: BTreeSet<usize> = graph.kind.iter().map(|&k| k as usize).collect();
     let groups: BTreeSet<usize> = graph.relation.iter().map(|&r| tables.relations[r as usize].group).collect();

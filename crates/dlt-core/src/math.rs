@@ -224,8 +224,8 @@ fn clean_error(raw: &str) -> String {
 pub struct Mark {
     /// The symbol with its subscripts and superscripts, as a range of the formula's source.
     pub extent: Range<usize>,
-    /// What the mark refers to; it becomes the `data-sym` attribute.
-    pub id: usize,
+    /// What the mark refers to, in letters and digits; it becomes the `data-sym` attribute.
+    pub id: String,
     /// The symbol is a script written without braces (`x_i`) and needs braces to be marked.
     pub braced: bool,
     /// The symbol may be the argument of a command (`\frac a b`), where a mark cannot stand.
@@ -407,7 +407,7 @@ mod tests {
             .enumerate()
             .map(|(id, atom)| Mark {
                 extent: atom.extent,
-                id,
+                id: id.to_string(),
                 braced: atom.bare_script,
                 risky: atom.after_command,
             })
