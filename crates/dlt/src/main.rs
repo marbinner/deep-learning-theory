@@ -129,6 +129,15 @@ enum Command {
         /// part of the setup, each with the parts it leaves out.
         #[arg(long)]
         unrecorded: bool,
+        /// List instead the pairs of conditions on one part of the setup that read alike, by
+        /// the words of their names and summaries, and between which the wiki records no
+        /// order: the most alike first. A pair is one condition under two names, a condition
+        /// and a weaker one, or two that only sound alike.
+        #[arg(long, conflicts_with = "unrecorded")]
+        alike: bool,
+        /// With `--alike`, how many pairs to print. `--json` gives all of them.
+        #[arg(long, default_value_t = 40)]
+        limit: usize,
         #[arg(long)]
         json: bool,
     },
@@ -748,7 +757,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::Conditions { part, unrecorded, json } => {
+        Command::Conditions {
+            part,
+            unrecorded,
+            alike,
+            limit,
+            json,
+        } => {
             use dlt_core::model::Axis;
             use dlt_site::conditions::{self, Node, Statements};
             let (_, vault, an) = load(&cli)?;
@@ -793,6 +808,61 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         "{} of {} results and conjectures leave a part of the setup unrecorded. For each part, name a condition in `assumes`, or list the part under `independent-of` if the statement holds whatever is chosen there, or under `unreported` if it is an observation whose source does not say.",
                         listed.len(),
                         statements.notes.len()
+                    );
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            if *alike {
+                let likeness = dlt_site::alike::Likeness::new(&vault, &an);
+                // Every part is asked for by naming none: a pair is listed once, under the
+                // first part that both conditions restrict.
+                let asked: &[Axis] = if part.is_some() { &axes } else { &[] };
+                let pairs = likeness.pairs(&vault, asked, dlt_site::alike::LISTED);
+                let used = |condition: usize| statements.under(condition).len();
+                if *json {
+                    let side = |condition: usize| {
+                        json!({
+                            "name": notes[condition].name,
+                            "type": notes[condition].kind.key(),
+                            "path": notes[condition].display_path,
+                            "summary": notes[condition].summary,
+                            "statements": used(condition),
+                        })
+                    };
+                    let list: Vec<_> = pairs
+                        .iter()
+                        .map(|pair| {
+                            json!({
+                                "part": pair.axis.key(),
+                                "likeness": (f64::from(pair.likeness) * 100.0).round() / 100.0,
+                                "first": side(pair.first),
+                                "second": side(pair.second),
+                            })
+                        })
+                        .collect();
+                    println!("{}", serde_json::to_string_pretty(&list)?);
+                } else {
+                    let line = |condition: usize| {
+                        let under = used(condition);
+                        format!(
+                            "{} ({}; {under} {})",
+                            notes[condition].title,
+                            notes[condition].kind.key(),
+                            if under == 1 { "statement" } else { "statements" }
+                        )
+                    };
+                    for pair in pairs.iter().take(*limit) {
+                        println!("{:.2}  {}: {}", pair.likeness, pair.axis.key(), line(pair.first));
+                        println!("      {}{}", " ".repeat(pair.axis.key().len() + 2), line(pair.second));
+                    }
+                    println!(
+                        "{} pairs of conditions read alike and have no order between them{}. Read both notes of a pair. If every setup that meets one meets the other, name the weaker one in `implies` of the stronger. If the two are one condition, keep the one that more statements hold under: add the other name to its `aliases`, name it in the statements of the other, and delete the other. If they only sound alike, leave them",
+                        pairs.len(),
+                        if pairs.len() > *limit {
+                            format!("; the {limit} most alike are shown (`--limit` shows more)")
+                        } else {
+                            String::new()
+                        }
                     );
                 }
                 return Ok(ExitCode::SUCCESS);
@@ -1315,24 +1385,23 @@ fn run(cli: Cli) -> Result<ExitCode> {
             if !vault.outline(kind).is_empty() {
                 println!("  sections to write: {}", vault.outline(kind).join(", "));
             }
-            // A condition is written once: the ones that restrict the same part of the setup.
-            for axis in &axes {
-                let same: Vec<&str> = vault
-                    .notes
-                    .iter()
-                    .filter(|note| note.axes.contains(axis))
-                    .map(|note| note.name.as_str())
-                    .collect();
-                if !same.is_empty() {
-                    let shown = same.iter().take(60).copied().collect::<Vec<_>>().join("; ");
-                    let more = if same.len() > 60 {
-                        format!("; and {} more", same.len() - 60)
-                    } else {
-                        String::new()
-                    };
+            // A condition is written once: the ones on the same part of the setup whose
+            // names and summaries have the words of this name.
+            if !axes.is_empty() {
+                let likeness = dlt_site::alike::Likeness::new(&vault, &an);
+                let mut near = likeness.nearest(&vault, &name, "", &axes, 8);
+                near.retain(|&(_, alike)| alike >= dlt_site::alike::WORTH_READING);
+                if !near.is_empty() {
                     println!(
-                        "  conditions on the {} that the wiki has, in case yours is one of them: {shown}{more}",
-                        axis.key()
+                        "  conditions on the {} that read most like it. If yours is one of them, delete the file and name that one; if one of them is weaker than yours, name it in `implies`:",
+                        Axis::keys(&axes)
+                    );
+                    for (condition, _) in near {
+                        let note = &vault.notes[condition];
+                        println!("    {} ({}): {}", note.title, note.kind.key(), note.summary);
+                    }
+                    println!(
+                        "    `dlt conditions <part>` lists all of them in their order, and `dlt search <words> --type assumption` finds one by other words"
                     );
                 }
             }

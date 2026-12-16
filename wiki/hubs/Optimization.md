@@ -22,6 +22,7 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Saddle points in high dimensions]] — why critical points of high-dimensional losses are mostly saddles.
 - [[Permutation symmetry and model merging]] — aligning the hidden units of two networks so that they can be averaged.
 - [[Ill-conditioning and preconditioning]] — how the spread of curvature across directions limits gradient descent, and what normalization, preconditioning and adaptive methods change about it.
+- [[Gauss-Newton and Fisher matrices]] — the two positive semidefinite stand-ins for the Hessian of a network: when they coincide, and what each leaves out.
 
 ## Convergence guarantees
 
@@ -35,6 +36,8 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Convergence of SGD under interpolation]] — when the model fits every sample the gradient noise vanishes at the optimum, and a constant step size converges at the rate of full gradient descent.
 - [[Generalized smoothness]] — objectives whose curvature is bounded by the size of the gradient, the condition under which clipping and adaptive methods are analysed.
 - [[SGD without replacement]] — why passing through the data in shuffled epochs converges faster than sampling with replacement.
+- [[Nonsmooth optimization of ReLU networks]] — what a gradient is at the kinks of a ReLU network, what automatic differentiation returns there, and which convergence guarantees hold without smoothness.
+- [[Implicit acceleration by overparameterization]] — replacing a linear layer by a product of layers changes the path of gradient descent and can shorten it, with no gain in expressivity.
 
 ## Trainability and signal propagation
 
@@ -71,3 +74,5 @@ Training minimizes a non-convex loss in millions of dimensions with a first-orde
 - [[Adam versus SGD on transformers]] — adaptive methods train language transformers where plain stochastic gradient descent makes slow progress, and the explanations offered for the gap.
 - [[Variance reduction in deep learning]] — why methods that provably speed up finite-sum optimization bring little in the training of deep networks.
 - [[Learning without backpropagation]] — feedback alignment, forward gradients and local rules: what each computes in place of the gradient and how it scales with the size of the network.
+- [[Zeroth-order optimization]] — training from values of the loss alone, without backpropagation, and how the cost grows with the number of parameters.
+- [[Bilevel optimization]] — optimizing through the solution of another optimization problem, as hyperparameter tuning and meta-learning do, and how the outer gradient is computed or approximated.

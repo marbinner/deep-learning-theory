@@ -5,16 +5,30 @@ use std::collections::HashMap;
 use std::io::Write as _;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 use crate::tex;
 
 /// Rendered formulas by (display mode, marks allowed, source).
 type Cache = HashMap<(bool, bool, String), Result<String, String>>;
 
+/// The formulas that have been typeset, for every thread of the program: the same source gives
+/// the same markup wherever it is typeset, so a formula that one thread has typeset is not
+/// typeset again by another.
+static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+// Whether formulas are typeset, judged or left as their source is said for a thread and not for
+// the program, so that a command sets it for the vault it reads and for nothing else. A thread
+// that takes over a part of that work takes the setting over with [`adopt`].
 thread_local! {
-    static CACHE: RefCell<Cache> = RefCell::new(HashMap::new());
     static UNTYPESET: Cell<bool> = const { Cell::new(false) };
-    static VERDICTS: RefCell<Option<Verdicts>> = const { RefCell::new(None) };
+    static VERDICTS: RefCell<Option<Arc<Mutex<Verdicts>>>> = const { RefCell::new(None) };
+}
+
+/// What a lock guards, also after a thread stopped while it held the lock: both the typeset
+/// formulas and the verdicts are whole after every change.
+fn locked<T>(lock: &Mutex<T>) -> MutexGuard<'_, T> {
+    lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 /// The version of KaTeX that typesets the formulas. A file of verdicts carries it in its
@@ -25,6 +39,9 @@ const KATEX: &str = "0.4";
 /// message. Kept in a file, one line for a formula, to which a new verdict is added at once.
 struct Verdicts {
     file: PathBuf,
+    /// The file, open to be added to, from the first new verdict on: where the checkout is on
+    /// another machine, opening and closing it for every formula takes longer than judging.
+    open: Option<std::fs::File>,
     known: HashMap<u128, Option<String>>,
 }
 
@@ -42,6 +59,7 @@ impl Verdicts {
         }
         Verdicts {
             file: file.to_path_buf(),
+            open: None,
             known,
         }
     }
@@ -49,14 +67,21 @@ impl Verdicts {
     /// Notes a verdict and adds it to the file. A file that cannot be written is no error:
     /// the next run then judges the formula again.
     fn keep(&mut self, print: u128, verdict: Option<String>) {
+        // Two threads may have judged the same formula at the same time: it is written once.
+        if self.known.contains_key(&print) {
+            return;
+        }
         let line = match &verdict {
             None => format!("{print:032x} ok\n"),
             Some(message) => format!("{print:032x} no {}\n", message.replace('\n', "\\n")),
         };
-        if let Some(folder) = self.file.parent() {
-            let _ = std::fs::create_dir_all(folder);
+        if self.open.is_none() {
+            if let Some(folder) = self.file.parent() {
+                let _ = std::fs::create_dir_all(folder);
+            }
+            self.open = std::fs::OpenOptions::new().create(true).append(true).open(&self.file).ok();
         }
-        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(&self.file) {
+        if let Some(file) = &mut self.open {
             let _ = file.write_all(line.as_bytes());
         }
         self.known.insert(print, verdict);
@@ -83,7 +108,29 @@ fn fingerprint(tex: &str, display: bool, marks: bool) -> u128 {
 /// the one that the checks of a pull request run in, judges every formula.
 pub fn judge_only(folder: &Path) {
     let file = folder.join(format!("formulas-katex-{KATEX}.txt"));
-    VERDICTS.with(|v| *v.borrow_mut() = Some(Verdicts::read(&file)));
+    VERDICTS.with(|v| *v.borrow_mut() = Some(Arc::new(Mutex::new(Verdicts::read(&file)))));
+}
+
+/// What a thread does with a formula: typesets it, judges it or leaves it as its source.
+#[derive(Clone)]
+pub struct Mode {
+    untypeset: bool,
+    verdicts: Option<Arc<Mutex<Verdicts>>>,
+}
+
+/// What this thread does with a formula, to hand to a thread that works beside it.
+pub fn mode() -> Mode {
+    Mode {
+        untypeset: UNTYPESET.get(),
+        verdicts: VERDICTS.with(|v| v.borrow().clone()),
+    }
+}
+
+/// From now on this thread does with a formula what the thread that `mode` is from does, and
+/// the two keep their verdicts together.
+pub fn adopt(mode: &Mode) {
+    UNTYPESET.set(mode.untypeset);
+    VERDICTS.with(|v| v.borrow_mut().clone_from(&mode.verdicts));
 }
 
 fn judging() -> bool {
@@ -129,16 +176,13 @@ fn compile(tex: &str, display: bool, marks: bool) -> Result<String, String> {
     if UNTYPESET.get() {
         return Ok(untypeset(tex));
     }
-    if judging() {
+    if let Some(verdicts) = VERDICTS.with(|v| v.borrow().clone()) {
         let print = fingerprint(tex, display, marks);
-        let known = VERDICTS.with(|v| v.borrow().as_ref().and_then(|v| v.known.get(&print).cloned()));
+        let known = locked(&verdicts).known.get(&print).cloned();
+        // KaTeX is not asked while the verdicts are locked: the other threads go on meanwhile.
         let verdict = known.unwrap_or_else(|| {
             let verdict = typeset(tex, display, marks).err();
-            VERDICTS.with(|v| {
-                if let Some(verdicts) = v.borrow_mut().as_mut() {
-                    verdicts.keep(print, verdict.clone());
-                }
-            });
+            locked(&verdicts).keep(print, verdict.clone());
             verdict
         });
         return match verdict {
@@ -147,11 +191,13 @@ fn compile(tex: &str, display: bool, marks: bool) -> Result<String, String> {
         };
     }
     let key = (display, marks, tex.to_string());
-    if let Some(hit) = CACHE.with(|c| c.borrow().get(&key).cloned()) {
+    if let Some(hit) = locked(&CACHE).get(&key).cloned() {
         return hit;
     }
+    // Nor while the typeset formulas are locked. Two threads may then typeset the same formula
+    // at the same time, and both get the same markup.
     let result = typeset(tex, display, marks);
-    CACHE.with(|c| c.borrow_mut().insert(key, result.clone()));
+    locked(&CACHE).insert(key, result.clone());
     result
 }
 
@@ -178,8 +224,8 @@ fn clean_error(raw: &str) -> String {
 pub struct Mark {
     /// The symbol with its subscripts and superscripts, as a range of the formula's source.
     pub extent: Range<usize>,
-    /// What the mark refers to; it becomes the `data-sym` attribute.
-    pub id: usize,
+    /// What the mark refers to, in letters and digits; it becomes the `data-sym` attribute.
+    pub id: String,
     /// The symbol is a script written without braces (`x_i`) and needs braces to be marked.
     pub braced: bool,
     /// The symbol may be the argument of a command (`\frac a b`), where a mark cannot stand.
@@ -361,7 +407,7 @@ mod tests {
             .enumerate()
             .map(|(id, atom)| Mark {
                 extent: atom.extent,
-                id,
+                id: id.to_string(),
                 braced: atom.bare_script,
                 risky: atom.after_command,
             })

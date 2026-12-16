@@ -9,7 +9,7 @@ authors:
   - Difan Zou
   - Udaya Ghai
   - Dean Foster
-  - Sham M. Kakade
+  - Sham Kakade
 year: 2025
 venue: "International Conference on Learning Representations (ICLR) 2025"
 arxiv: "2410.21676"

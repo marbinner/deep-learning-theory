@@ -45,7 +45,7 @@ The identity holds for any convex combination of predictors and any input and la
 
 Two things are worth separating in the statement. The first is that it is an identity and not a bound: for squared loss there is no inequality and no remainder, and the ensemble error is exactly the average member error minus the ambiguity. The second is that it is pointwise. It holds at each input, so it holds after averaging over any distribution of inputs and labels, but it does not by itself say how large the ambiguity is for the predictors a training procedure produces. That is the empirical question of the next section.
 
-[[audhkhasi2013generalized]] extend the decomposition to any loss that is twice differentiable in the prediction, but there, in Theorem 1 of the source, it is an upper bound with a curvature term that does not vanish in general; the exact identity is the squared-loss case (Lemma 2, Eq. (15) of the source).
+[[audhkhasi2013generalized]] extend the decomposition to a loss that is twice differentiable in its prediction with continuous second derivative over the smallest closed interval containing the label and all the members' predictions, with the members' predictions finite and with the supremum of the second derivative at the ensemble prediction over that interval finite and strictly positive, but there, in Theorem 1 of the source, it is an upper bound with a curvature term that does not vanish in general; the exact identity is the squared-loss case (Lemma 2, Eq. (15) of the source).
 
 ## Evidence and limits
 
@@ -61,7 +61,7 @@ The average is also used for uncertainty rather than for accuracy, and there the
 
 On ImageNet with an Inception network, the top-1 error falls from 22.166% for one network to 18.675% for ten, and the negative log likelihood and the Brier score fall with the number of networks (Table 5 of the source). The result is a classification experiment: the members are averaged on their predicted probabilities and the training criterion is a [[Proper scoring rule|proper scoring rule]], not the squared loss of the identity. What the table measures is the error and the two scoring rules of the averaged predictor, not the ambiguity of the members.
 
-Two limits of the evidence are worth stating. The identity says nothing about where the ambiguity comes from; it holds for any members, including members that are copies of one another, for which it is zero. And [[fort2019deep]] and [[lakshminarayanan2017simple]] report disagreement and error separately, and neither computes the ambiguity of a deep ensemble or checks the identity on one.
+A limit of the evidence is worth stating. The identity says nothing about where the ambiguity comes from; it holds for any members, including members that are copies of one another, for which it is zero.
 
 [[garipov2018loss]] collect members differently, at points on a curve between two independently trained networks rather than at checkpoints of one run or at fresh initializations.
 
@@ -77,7 +77,7 @@ The decomposition is the ensemble form of the [[bias and variance of a predictor
 
 [[lakshminarayanan2017simple]] contrast an ensemble with Bayesian model averaging: the latter performs soft model selection within the hypothesis class, while an ensemble combines the models to obtain a more powerful one (Section 1). The [[Bayesian deep learning|Bayesian]] predictive averages the function over a posterior distribution over the parameters, while a deep ensemble averages the functions that several training runs reached. The two averages are over different objects, and the identity above is about the second.
 
-What the disagreement says about the solutions that training finds is the other half of the subject. Independent runs reach functions that are about as dissimilar as any pair, while the checkpoints of one run stay together. [[Mode connectivity]] records that the solutions themselves are not isolated: two independently trained networks are joined by a curve of nearly constant loss ([[garipov2018loss]]). The two facts are about different things, the functions in prediction space and the parameter vectors in weight space, and the sources of each measure them separately.
+What the disagreement says about the solutions that training finds is the other half of the subject. Independent runs reach functions that are about as dissimilar as any pair, while the checkpoints of one run stay together. [[Mode connectivity]] records that the solutions themselves are not isolated: two independently trained networks are joined by a curve of nearly constant loss ([[garipov2018loss]]).
 
 The hub that plans this page asks why independently trained networks disagree usefully. The identity answers what the disagreement is worth at one input; the measurements answer that independent initializations produce it. What the statements here do not answer is why the training procedure reaches several solutions at all; that is the subject of the [[Loss landscape]] and of [[Implicit bias of gradient descent]].
 

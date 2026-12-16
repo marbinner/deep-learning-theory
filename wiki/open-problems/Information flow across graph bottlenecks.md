@@ -14,7 +14,7 @@ review: draft
 
 Take a finite undirected connected graph $G$ with a narrow cut: a partition of its nodes into two sides with few edges crossing between them, measured by a small [[Cheeger constant]] $\mathrm{Ch}(G)$ or by a small number of cut edges relative to the volume of the smaller side. Put a source node $u$ on one side and a target node $v$ on the other at graph distance $r$. The feature at $u$ carries a distant signal, and the graph or its features are noisy, so the signal reaching $v$ is corrupted by noise along the cut and on the paths between the two nodes. The question asks how the width $m$ of a message-passing network of depth $L$ ([[Message-passing network with residual and aggregation weights]]) must scale with the cut, the distance $r$, the noise level and the depth for the representation at $v$ to recover the signal from $u$ rather than the noise.
 
-No source opened for this page states this question as a formal conjecture or theorem. The sensitivity theory of [[digiovanni2023oversquashing]] is noise-free, has no noise model, and bounds the Jacobian of any message-passing network in its class rather than the error or information recovered by a trained network; its topology bounds hold in expectation over activation patterns. A precise statement is missing two ingredients: a noise model, such as random edge deletion, additive feature noise or label noise, and a criterion for recovery, such as an upper bound on the output error at $v$ under that noise, or a lower bound on the sensitivity that holds uniformly over the noise. Without them, "a narrow cut" is only a qualitative condition on the [[Cheeger constant]] or the cut size, and "recover a distant signal" is not a quantitative property.
+No source opened for this page states this question as a formal conjecture or theorem. The sensitivity theory of [[digiovanni2023oversquashing]] is noise-free, has no noise model, and bounds the Jacobian of any message-passing network in its class rather than the error or information recovered by a trained network; its Jacobian bounds of Section 3 hold for every network in the class, while its topology bounds of Section 5, on the access time, the commute time and the Cheeger constant, hold in expectation over activation patterns. A precise statement is missing two ingredients: a noise model, such as random edge deletion, additive feature noise or label noise, and a criterion for recovery, such as an upper bound on the output error at $v$ under that noise, or a lower bound on the sensitivity that holds uniformly over the noise. Without them, "a narrow cut" is only a qualitative condition on the [[Cheeger constant]] or the cut size, and "recover a distant signal" is not a quantitative property.
 
 ## What is known
 
@@ -35,6 +35,20 @@ The next two results show that depth does not remove the obstruction: with $A = 
 Together they leave only an intermediate range of depth in which depth might help, and the source states the following conjecture about the limit of that range.
 
 ![[A topology-dependent distance threshold for message-passing networks]]
+
+Two later papers bear on the conjecture from either side, without resolving it. [[digiovanni2024power]] measures over-squashing by the second-order mixing an MPNN induces between two nodes and proves a necessary condition on the depth: a network that produces the mixing a task requires between two nodes has depth at least the commute time of the pair over four times a bound on the message function, plus a term in the required mixing, and at least a multiple of the commute time when that mixing is large enough, which is the source's own reading.
+
+![[A message-passing network mixing distant nodes is at least a constant times their commute time deep]]
+
+The bound grows with the commute time of the pair, and the source draws out one case of it: on a [[Cut-edge|cut-edge]], two nodes at distance one whose commute time is $2\lvert E \rvert$, it says MPNNs may need a depth of the order of the number of edges of the graph to mix their features.
+
+![[A cut-edge forces a message-passing network to be as deep as the graph has edges]]
+
+Neither result states a distance beyond which no number of layers suffices: the first lets the depth grow with the graph, and the source never names a threshold uniform in the depth. [[mishayev2025short]] gives an example on the other side: for every $r$ the ring transfer task at radius $r$ needs at least $r$ iterations, yet for every $r$ there is an MPNN whose feature dimension does not depend on $r$ that solves it exactly. Neither paper mentions the conjecture, and this article reads the example as bearing on it: the conjecture is stated per graph, with a threshold that depends on the topology of that graph, so a result that holds at every radius of a family of graphs says nothing about the threshold of a given graph.
+
+![[A ring transfer task needs r iterations but a feature dimension independent of r]]
+
+The source reads its family as separating two mechanisms it calls distinct: the bottleneck effect, which it shows arises at short range, and the vanishing gradient, which it associates with long-range tasks. Its Two-Radius problem carries the bottleneck to radius two. The conjecture concerns the distance threshold at bounded width and Lipschitz regularity, and neither paper mentions it; what this article takes from the two is that the topology that matters is the commute time of the pair, from [[digiovanni2024power]], and that a task at large distance can still be solved by a network whose feature dimension does not grow with it, from [[mishayev2025short]].
 
 The remainder of the source's theory concerns the graph topology. It defines the [[access time of a random walk]] and the [[commute time of a random walk]], and bounds the [[Jacobian obstruction]] of a pair of nodes by them.
 

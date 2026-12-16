@@ -73,6 +73,31 @@ const FIELD: char = '\u{1f}';
 /// subject, and the co-authors that its message names, with commas between them.
 pub const FORMAT: &str = "%H\u{1f}%ct\u{1f}%an\u{1f}%s\u{1f}%(trailers:key=Co-authored-by,valueonly,separator=%x2C)";
 
+/// The most processes of git that search the history at once.
+const MOST_SEARCHES: usize = 8;
+
+/// The history that ends at `tip`, cut into at most `parts` stretches that together hold every
+/// commit once: each stretch as the arguments that name it to `git log`. `line` is the line of
+/// first parents from the tip back, the newest first. Each of them has the ones after it among
+/// its ancestors, so "what the one reaches and the other does not" cuts the history cleanly,
+/// with the commits of a merged branch in the stretch of the commit that merged it.
+fn stretches(line: &[&str], tip: &str, parts: usize) -> Vec<Vec<String>> {
+    if line.is_empty() {
+        return vec![vec![tip.to_string()]];
+    }
+    let mut cuts: Vec<&str> = (1..parts.max(1)).map(|part| line[part * line.len() / parts]).collect();
+    cuts.dedup();
+    cuts.retain(|cut| line.first() != Some(cut));
+    let mut found = Vec::new();
+    let mut newer = tip.to_string();
+    for cut in cuts {
+        found.push(vec![newer, format!("^{cut}")]);
+        newer = cut.to_string();
+    }
+    found.push(vec![newer]);
+    found
+}
+
 impl History {
     /// The history of the vault of this configuration. Empty when git cannot say.
     pub fn read(cfg: &Config) -> History {
@@ -102,16 +127,38 @@ impl History {
         let mut arguments = vec!["log", "--name-status", "-M", format.as_str()];
         arguments.extend(commit);
         arguments.extend(["--", cfg.vault.as_str()]);
-        let Some(log) = git(&arguments) else {
+        // The commits that changed who checked a note, with those lines of their patches. For
+        // these git compares every version of every note with the one before, which takes
+        // longer than all else that is read of the history. So the history is cut into
+        // stretches, and git searches each in a process of its own while the log is read.
+        let tip = commit.unwrap_or("HEAD");
+        let parts = std::thread::available_parallelism().map_or(1, usize::from).min(MOST_SEARCHES);
+        let line = git(&["rev-list", "--first-parent", tip]).unwrap_or_default();
+        let stretches = stretches(&line.lines().collect::<Vec<_>>(), tip, parts);
+        let (log, patches) = std::thread::scope(|scope| {
+            let searches: Vec<_> = stretches
+                .iter()
+                .map(|stretch| {
+                    let git = &git;
+                    let vault = cfg.vault.as_str();
+                    scope.spawn(move || {
+                        let mut arguments = vec!["log", "-G^checked-by:", "-p", "-U0", "--format=\u{1e}%H"];
+                        arguments.extend(stretch.iter().map(String::as_str));
+                        arguments.extend(["--", vault]);
+                        git(&arguments)
+                    })
+                })
+                .collect();
+            let log = git(&arguments);
+            let patches: Vec<Option<String>> = searches.into_iter().map(|search| search.join().ok().flatten()).collect();
+            (log, patches)
+        });
+        let Some(log) = log else {
             return History::default();
         };
         let mut history = History::parse(&log);
-        // The commits that changed who checked a note, with those lines of their patches.
-        let mut arguments = vec!["log", "-G^checked-by:", "-p", "-U0", "--format=\u{1e}%H"];
-        arguments.extend(commit);
-        arguments.extend(["--", cfg.vault.as_str()]);
-        if let Some(patches) = git(&arguments) {
-            history.read_checks(&patches);
+        for patches in patches.iter().flatten() {
+            history.read_checks(patches);
         }
         history.complete = git(&["rev-parse", "--is-shallow-repository"]).is_some_and(|answer| answer.trim() == "false");
         history.head = git(&["log", "-1", "--format=%H\u{1f}%ct", commit.unwrap_or("HEAD")]).and_then(|line| {
@@ -207,6 +254,15 @@ impl History {
     /// The newest commit that touched the note at this path.
     pub fn last_change(&self, path: &str) -> Option<&Commit> {
         self.last.get(path).map(|&n| &self.commits[n])
+    }
+
+    /// The newest of the commits that last touched the notes at these paths: the version of a
+    /// page that shows them all. Nothing if the history does not know one of the notes, as in
+    /// a checkout with a note that no commit holds yet.
+    pub fn newest_change<'a>(&self, paths: impl IntoIterator<Item = &'a str>) -> Option<&Commit> {
+        // The commits are in the order of the log, the newest first.
+        let last: Option<Vec<usize>> = paths.into_iter().map(|path| self.last.get(path).copied()).collect();
+        last?.into_iter().min().map(|n| &self.commits[n])
     }
 
     /// The oldest commit that touched the note at this path, under that path: when the page was
@@ -332,6 +388,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_history_is_cut_into_stretches_that_hold_every_commit_once() {
+        let line = ["f", "e", "d", "c", "b", "a"];
+        // Three stretches: what f reaches and d does not, what d reaches and b does not, and
+        // what b reaches.
+        assert_eq!(
+            super::stretches(&line, "HEAD", 3),
+            vec![
+                vec!["HEAD".to_string(), "^d".to_string()],
+                vec!["d".to_string(), "^b".to_string()],
+                vec!["b".to_string()]
+            ]
+        );
+        // One stretch is the whole history, and so is the history of a checkout without one.
+        assert_eq!(super::stretches(&line, "HEAD", 1), vec![vec!["HEAD".to_string()]]);
+        assert_eq!(super::stretches(&[], "HEAD", 4), vec![vec!["HEAD".to_string()]]);
+        // More stretches than commits: no stretch is empty, and none begins where it ends.
+        let short = super::stretches(&["b", "a"], "HEAD", 8);
+        assert_eq!(short, vec![vec!["HEAD".to_string(), "^a".to_string()], vec!["a".to_string()]]);
+    }
+
+    #[test]
     fn a_log_is_read_into_commits_and_the_last_change_of_each_note() {
         let log = "\u{1e}bbb\u{1f}200\u{1f}Ada\u{1f}Rename a page\n\nR096\twiki/concepts/Old.md\twiki/concepts/New.md\nM\twiki/Home.md\nA\twiki/assets/picture.svg\nM\twiki/meta/templates/concept.md\n\
                    \u{1e}aaa\u{1f}100\u{1f}Bo\u{1f}Start\n\nA\twiki/concepts/Old.md\nA\twiki/Home.md\nD\twiki/concepts/Gone.md\n\
@@ -350,6 +427,11 @@ mod tests {
             ]
         );
         assert_eq!(history.last_change("wiki/Home.md").unwrap().author, "Ada");
+        // A page that shows two notes is as new as the newer of the two, and a page that shows a
+        // note that the history does not know has no version in it.
+        assert_eq!(history.newest_change(["wiki/Home.md", "wiki/concepts/New.md"]).unwrap().id, "bbb");
+        assert!(history.newest_change(["wiki/Home.md", "wiki/concepts/Unwritten.md"]).is_none());
+        assert!(history.newest_change([]).is_none());
         assert_eq!(history.last_change("wiki/concepts/Old.md").unwrap().subject, "Start");
         assert!(
             history.last_change("wiki/concepts/Gone.md").is_none(),

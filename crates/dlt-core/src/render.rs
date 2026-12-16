@@ -1017,9 +1017,9 @@ fn math_event(
         .into_iter()
         .filter(|atom| atom.known)
         .filter_map(|atom| {
-            notation.resolve(idx, &atom.key).map(|id| math::Mark {
+            notation.resolve(idx, &atom.key).map(|entry| math::Mark {
                 extent: atom.extent,
-                id,
+                id: notation.entries[entry].tag.clone(),
                 braced: atom.bare_script,
                 risky: atom.after_command,
             })
