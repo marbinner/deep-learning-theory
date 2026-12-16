@@ -1,6 +1,6 @@
 ---
 type: result
-summary: Across the layers of AlexNet, VGG and ResNet networks, the intrinsic dimension of the representations first rises in the early layers and then falls to low values in the final hidden layers.
+summary: Across the layers of AlexNet, VGG and ResNet networks, the intrinsic dimension of the representations first rises in the early layers, reaches a peak or a plateau, and then falls to low values in the final hidden layers.
 rigor: empirical
 provenance: published
 source: "[[ansuini2019intrinsic]]"
