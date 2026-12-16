@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[busbridge2025distillationlaws]]"
 locator: "Equation 8, Section 4.3, Section 4.4"
-assumes: ["[[C4]]", "[[Next-token prediction on text]]", "[[Knowledge distillation (definition)]]", "[[Cross-entropy of the next token]]"]
+assumes: ["[[C4]]", "[[Next-token prediction on text]]", "[[Knowledge distillation (definition)]]", "[[The objective is pure distillation at temperature one]]"]
 unreported: [initialization, algorithm]
 architectures: ["[[Transformers]]"]
 about: ["[[Distillation scaling laws]]"]
@@ -22,6 +22,22 @@ where $N_{\mathrm{S}}$ is the number of the student's non-embedding parameters, 
 Together, we propose that student cross-entropy follows a broken power law in $L_{T}$ and a power law in $N_{S}$ and $D_{S}$: [...] where $\{c_{0},c_{1},d_{1},f_{1},\alpha^{\prime},\beta^{\prime},\gamma^{\prime}\}$ are positive coefficients to be fitted following the procedure outlined in Section F.2 on the data produced in Section 4.2. [...] Our supervised and distillation scaling laws fit the observations at the level of $\lesssim 1\%$ relative prediction error, including when extrapolated from weaker to stronger models (see Figure 5b).
 ```
 
+```figure
+id: distillation-scaling-law
+title: Distilled student cross-entropy *L*_S against teacher cross-entropy *L*_T
+about: Equation 8 of Busbridge, Shidani, Weers, Ramapuram, Littwin and Webb, Distillation Scaling Laws (ICML 2025), L_S = L_T + L_T^(−c0) (1 + (L_T/(L̃_S d1))^(1/f1))^(−c1 f1) (A/N_S^α′ + c2/D_S^β′)^γ′, with L̃_S given by the supervised scaling law of their Equation 1 and the coefficients fitted in their Table 6. Drawn for teacher cross-entropy L_T from 1.3 to 4.0, with student size and distillation tokens set by the controls; the grey lines are the teacher cross-entropy L_T and the supervised student cross-entropy L̃_S, and the vertical rule is the transition L_T = d1 L̃_S of Section 4.3.
+x: teacher cross-entropy *L*_T | 1.3 .. 4.0
+y: cross-entropy | 1.8 .. 4.2
+control: lns | student parameters, log₁₀ *N*_S | 8, 9, 10 | 9
+control: lds | distillation tokens, log₁₀ *D*_S | 9, 10, 11 | 10
+let: tilde = 1.220 + (3355/(10^lns)^0.408 + 18186/(10^lds)^0.431)^0.452
+let: mimic = 2243/(10^lns)^0.321 + 24181/(10^lds)^0.637
+series: distilled student *L*_S | x + x^(-2.549) * (1 + (x/(tilde * 1.315))^(1/0.090))^(-522.6 * 0.090) * mimic^0.764
+series: teacher *L*_T | x | grey
+series: supervised student *L̃*_S | tilde | grey
+rule: x = 1.315 * tilde | transition *L*_T = *d*₁ *L̃*_S
+```
+
 > [!notation]
 > - $L_{\mathrm{S}}$ — the validation cross-entropy of the distilled student under the data, as a function of the student's size, the tokens it is distilled on and the teacher's cross-entropy.
 > - $L_{\mathrm{T}}$ — the cross-entropy of the teacher under the data, itself estimated from the teacher's size and training tokens by the supervised scaling law.
@@ -33,7 +49,7 @@ Together, we propose that student cross-entropy follows a broken power law in $L
 
 ## Method
 
-All models are [[Transformers|transformers]] of the paper's Appendix I design (multi-headed attention, pre-normalization with RMSNorm, rotary position embeddings, sequence length 4096), trained with the simple maximal-update parameterization, decoupled weight decay and the English-only subset of the C4 corpus. The objective is pure distillation: the cross-entropy against the teacher's next-token distribution at temperature one, with no weight on the hard-label term, a choice the paper verifies against the optimal weight (its Section G.1) and against temperature one (Section G.2); a $10^{-4}$ Z-loss is used for stability (its Appendix I). The teacher is trained on a different split of the data from the student's. The data for the fit comes from three protocols: six Chinchilla-optimal teachers (tokens-per-parameter ratio about 20) from 198 million to 7.75 billion parameters, with students varied along isoflop profiles; students at a fixed ratio, with teachers varied along isoflop profiles; and teachers and students both at the fixed ratio, at several student ratios. The distillation runs cover student compute budgets up to $3 \times 10^{21}$ floating-point operations, a few at $3 \times 10^{21}$. The coefficients are fitted in the paper's Appendix F.
+All models are [[Transformers|transformers]] of the paper's Appendix I design (multi-headed attention, pre-normalization with RMSNorm, rotary position embeddings, sequence length 4096), trained with the simple maximal-update parameterization, decoupled weight decay and the English-only subset of the C4 corpus. The objective is pure distillation: the cross-entropy against the teacher's next-token distribution at temperature one, with no weight on the hard-label term, a choice the paper verifies against the optimal weight (its Section G.1) and against temperature one (Section G.2); a $10^{-4}$ Z-loss is used for stability (its Appendix I). The teacher is trained on a different split of the data from the student's. The data for the fit comes from three protocols: six Chinchilla-optimal teachers (tokens-per-parameter ratio about 20) from 198 million to 7.75 billion parameters, with students varied along isoflop profiles; students at a fixed ratio, with teachers varied along isoflop profiles; and teachers and students both at the fixed ratio, at several student ratios. In the fixed-teacher/student-IsoFLOP protocol, the student compute budgets are $3 \times 10^{19}$, $10^{20}$, $3 \times 10^{20}$ and $10^{21}$ floating-point operations, with a few additional runs at $3 \times 10^{21}$. The coefficients are fitted in the paper's Appendix F.
 
 ## Remarks
 
