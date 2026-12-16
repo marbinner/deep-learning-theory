@@ -17,7 +17,7 @@ review: draft
 
 ## Intuition
 
-A kernel method is linear in its features, so what it can learn is fixed before training starts. On the sphere, a rotationally invariant kernel breaks the space of functions into the harmonics of each degree, and acts on each by one number that depends on the degree alone. With $n$ samples the method sees the data through the kernel evaluated at those $n$ points, and Theorem 3 of the source says how far it can reach: for $n \le d^{k+1-\delta}$ with $\delta > 0$, the error of the best fit in the span of the kernel at the training inputs equals, up to a term that vanishes in probability, the squared norm of the part of the target above degree $k$ — the fit resolves the target only up to degree $k$, and the rest of the target stays in the error. The projection is not small for a single neuron: $\varphi(w^\top x)$ has an expansion in every degree, so the error stays bounded away from zero until the sample size grows as a power of $d$ that any fixed $k$ eventually allows.
+A kernel method is linear in its features, so what it can learn is fixed before training starts. On the sphere, a rotationally invariant kernel breaks the space of functions into the harmonics of each degree, and acts on each by one number that depends on the degree alone. With $n$ samples the method sees the data through the kernel evaluated at those $n$ points, and Theorem 3 of the source says how far it can reach: for $n \le d^{k+1-\delta}$ with $\delta > 0$, the error $R_K$ of the best fit in the span of the kernel at the training inputs is the error of the best fit to the degree-$k$ part of the target plus the squared norm of the part of the target above degree $k$, up to a term of order $\varepsilon$ times the product of the target's $L_2$ norm and the norm of its part above degree $k$ — the fit resolves the target only up to degree $k$, and the rest of the target stays in the error. The projection is not small for a single neuron: $\varphi(w^\top x)$ has an expansion in every degree, so the error stays bounded away from zero until the sample size grows as a power of $d$ that any fixed $k$ eventually allows.
 
 The network side of the same separation is an optimization fact: the target is the output of one neuron, so gradient descent on the weights of a one-neuron network has the target in its own family, and with $n \ge C\,d\log d$ samples it reaches an error of order $(d\log d)/n$, which goes to zero as $n$ grows, while the error of any rotationally invariant kernel method stays bounded away from zero below a power of $d$.
 
@@ -55,9 +55,17 @@ The second is the source's conjecture for the case neither theorem covers, a fin
 
 ![[The limiting factor in the random features model is the smaller of the number of samples and the number of neurons]]
 
+Later work computes the test error of the same model in the polynomial scaling of [[hu2024asymptotics]]. When the sample size and the width scale as distinct powers of the input dimension and the smaller exponent is not an integer, the fit reaches the degree set by the smaller size for typical targets with noiseless labels:
+
+![[Random features ridge regression matches polynomial regression when the sample size and the width scale at different powers of the dimension]]
+
+When the two scale as the same non-integer power of the input dimension, the test error instead depends on the penalty, the ratio of the two sizes and the activation, and has a peak at the interpolation threshold:
+
+![[At equal power scaling the test error of random features ridge regression peaks at interpolation and differs from the projection]]
+
 ## Evidence and limits
 
-- **What is proved.** The separation of the first section is a theorem pair about the sphere: a lower bound for every rotationally invariant kernel method and an upper bound attained by kernel ridge regression, against a reported result on gradient descent for the network side. The diagonal-model result is proved exactly, with the penalty $Q_\alpha$ in closed form. The sample-complexity comparison on the sparse target is stated in the source with a reference to its Figure 1(c), and the $\ell_1$ side is reported from Corollary 2 of Gunasekar, Woodworth and Kakade as the source reports it.
+- **What is proved.** The separation of the first section is a theorem pair about the sphere: a lower bound for every rotationally invariant kernel method and an upper bound attained by kernel ridge regression, against a reported result on gradient descent for the network side. The diagonal-model result is proved exactly, with the penalty $Q_\alpha$ in closed form. The sample-complexity comparison on the sparse target is stated in the source with a reference to its Figure 1(c), and the $\ell_1$ side is reported from Corollary 2 of Gunasekar, Woodworth, Bhojanapalli, Neyshabur and Srebro as the source reports it.
 - **What the conditions cost.** The lower bound needs rotationally invariant kernels, so it does not cover a convolutional kernel, and inputs uniform on the sphere. The network-side bound needs $n \ge C\,d\log d$ and technical conditions on the activation that the source states for the reported result; it says nothing about a network of finite width at a smaller sample size. The diagonal result is about gradient flow to an exact fit, and the source notes that the parameters at zero are a saddle point, so an exponentially small $\alpha$ makes escape from near zero slow: the regime that generalizes best is the one that is hardest to reach.
 - **What is measured.** The lazy regime is not only a limit: [[chizat2019lazy]] measure the accuracy of large-scale convolutional networks on CIFAR-10, and [[arora2019exact]] measure the gap between the exact convolutional kernel and the finite network.
 
@@ -65,9 +73,9 @@ The second is the source's conjecture for the case neither theorem covers, a fin
 
 ![[The convolutional neural tangent kernel falls a few points short of the network on CIFAR-10]]
 
-Both are empirical: two architectures on one dataset for the first, one architecture and one dataset for the second. They are evidence that the kernel regime is a weak description of a practically trained network, not a theorem.
+Both are empirical: two architectures on one dataset for the first, and two architectures (vanilla CNN and CNN with global average pooling) on one dataset for the second. They are evidence that the kernel regime is a weak description of a practically trained network, not a theorem.
 
-- **What is conjectured.** The degree that a random features model reaches at a finite $n$ and a finite $m$ is conjectured, not proved, in the statement above; the source leaves it to future work.
+- **What is conjectured.** The degree that a random features model reaches at a finite $n$ and a finite $m$ is conjectured in the statement above, which its source leaves to future work. [[hu2024asymptotics]] proves it for typical random high-degree targets when the two sizes have distinct exponents and the smaller is not an integer; when both exponents are non-integer, pointwise convergence for every fixed target sequence is already proved in [[mei2022hypercontractivity]], and the pointwise statement otherwise (including the equal-exponent case) is still open.
 - **What the separation does not say.** It is a statement about approximation and sample size in a limit, not about optimization at finite width, and it does not say that every trained network beats every kernel method at every sample size: the network-side bound needs $n \ge C\, d \log d$, and the kernel-side bound is the best error available to the span of the kernel, which kernel ridge regression attains. What it proves is that no rotationally invariant kernel method closes the gap below a power of $d$, while a network trained by gradient descent does.
 
 ## Relation to other ideas
