@@ -16,7 +16,7 @@ On the [[A5 state-tracking task]], the source trains non-universal transformers 
 
 $$L = 4.8\log_2 N^\star - 15.8,$$
 
-with coefficient of determination $0.93$, and
+with coefficient of determination $0.93$,
 
 and across width it is
 
@@ -36,9 +36,9 @@ All width experiments used a fixed depth of 6. We launched 5 runs at widths 128,
 
 ```figure
 id: a5-depth-width-log-fit
-title: The fitted width $N^\star = 7.2\log_2 m - 41.7$ and the fitted depth $L = 4.8\log_2 N^\star - 15.8$ of the A5 sweeps, against $\log_2 m$
-about: The two fitted relationships of the empirical finding on the A5 state-tracking task, from Figure 2 and Section 7 of Merrill and Sabharwal, "A Little Depth Goes a Long Way: The Expressive Power of Log-Depth Transformers" (arXiv:2503.03961), drawn in the symbols of this note. The source plots the two fits on two separate axes — depth against $\log_2 N^\star$ and width against $\log_2 m$ — and this figure joins them on one axis, the base-2 logarithm of the width, from 2 to 10, that is widths from 4 to 1024, although the sweep the fit comes from measured only widths 128 to 1024. The rising curve is the width fit $N^\star = 7.2\log_2 m - 41.7$ ($r^2 = 0.98$): the effective context length grows only linearly in $\log_2 m$, which the source reads as the width growing as $\exp(\Theta(N^\star))$; the figure shows the fit only over the widths the sweep measured, where $N^\star$ runs from $8.7$ to $30.3$ and the line looks nearly straight. The flat curve is the source's depth fit $L = 4.8\log_2 N^\star - 15.8$ ($r^2 = 0.93$) inverted, as the context length $N^\star = 2^{(L+15.8)/4.8}$ that a depth $L$ reaches; the source states it the other way, as depth against $\log N^\star$, and the inversion is not a value the sweep measured: it leaves the plotted range from the second step of the control on, and the source reports the original depth-$24$ runs as being at the ceiling $N^\star = 128$. It does not depend on the width, because the depth sweep fixed the width at 512 and never varied it; the vertical rule marks that one width, and belongs to the width curve alone, where the fit gives $N^\star = 23.1$. Both are the formulas the source fitted, not simulations of trained models.
-x: $\log_2 m$, the width *m* on a logarithmic axis | 2 .. 10
+title: Effective context length *N*⋆ of the width fit and of the depth fit on A5, against log₂ of the width *m*
+about: The two fitted relationships of the empirical finding on the A5 state-tracking task, from Figure 2 and Section 7 of Merrill and Sabharwal, "A Little Depth Goes a Long Way: The Expressive Power of Log-Depth Transformers" (arXiv:2503.03961), drawn in the symbols of this note. The source plots the two fits on two separate axes — depth against log₂ *N*⋆ and width against log₂ *m* — and this figure joins them on one axis, the base-2 logarithm of the width, from 2 to 10, that is widths from 4 to 1024, although the sweep the fit comes from measured only widths 128 to 1024. The rising curve is the width fit *N*⋆ = 7.2 log₂ *m* − 41.7 (*r*² = 0.98): the effective context length grows only linearly in log₂ *m*, which the source reads as the width growing as exp(Θ(*N*⋆)); the figure shows the fit only over the widths the sweep measured, where *N*⋆ runs from 8.7 to 30.3 and the line looks nearly straight. The flat curve is the source's depth fit *L* = 4.8 log₂ *N*⋆ − 15.8 (*r*² = 0.93) inverted, as the context length *N*⋆ = 2^((*L* + 15.8)/4.8) that a depth *L* reaches; the source states it the other way, as depth against log *N*⋆, and the inversion is not a value the sweep measured: it leaves the plotted range from the second step of the control on, and the source reports the original depth-24 runs as being at the ceiling *N*⋆ = 128. It does not depend on the width, because the depth sweep fixed the width at 512 and never varied it; the vertical rule marks that one width, and belongs to the width curve alone, where the fit gives *N*⋆ = 23.1. Both are the formulas the source fitted, not simulations of trained models.
+x: log₂ *m*, the width *m* on a logarithmic axis | 2 .. 10
 y: effective context length *N*⋆ | 0 .. 34
 control: dep | the depth *L* of the depth fit | 6, 9, 12, 15, 18, 21, 24 | 6
 let: n = 2^((dep + 15.8) / 4.8)
