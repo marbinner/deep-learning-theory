@@ -1,10 +1,10 @@
 ---
 type: result
-summary: "In decoder-only transformers trained on text, the in-context learning score jumps from below 0.15 to about 0.4 nats in a narrow early-training window where induction heads form and the loss bumps; one-layer models form neither."
+summary: "In decoder-only transformers trained on text, the in-context learning score jumps from below 0.15 to about 0.4 nats in a narrow early-training window where induction heads form and the loss bumps; the one-layer model forms neither."
 rigor: empirical
 provenance: published
 source: "[[olsson2022induction]]"
-locator: "Argument 1; Model Analysis Table"
+locator: "Argument 1; Model Details, Small models"
 about: ["[[Induction heads]]", "[[In-context learning]]"]
 assumes: ["[[Filtered web-text corpus]]", "[[Autoregressive next-token prediction]]", "[[Autoregressive next-token objective]]"]
 unreported: [initialization, algorithm]
@@ -12,7 +12,7 @@ architectures: ["[[Transformers]]"]
 review: draft
 ---
 
-The phase change appears at roughly 2.5 to 5 billion tokens in the large models of the paper's Argument 1 and at approximately 1 to 3 billion tokens in the small models of its Model Analysis Table. During it, the [[In-context learning score|in-context learning score]] of a decoder-only transformer develops abruptly and is then roughly constant for the rest of training: before the window there is less than 0.15 nats of in-context learning, after it roughly 0.4 nats. During exactly this window, heads that score as [[Induction head|induction heads]] form, the training loss shows a bump, and the model's trajectory changes abruptly in the space of per-token losses. The exception is the one-layer model, where induction heads never form and in-context learning never substantially develops.
+The phase change appears at roughly 2.5 to 5 billion tokens in the models of the paper's Argument 1, which the paper says the pattern holds for across architectures and sizes, and at approximately 1 to 3 billion tokens in the small models the paper describes under Model Details. During it, the [[In-context learning score|in-context learning score]] of a decoder-only transformer develops abruptly and is then roughly constant for the rest of training: before the window there is less than 0.15 nats of in-context learning, after it roughly 0.4 nats. During exactly this window, heads that score as [[Induction head|induction heads]] form, the training loss shows a bump, and the model's trajectory changes abruptly in the space of per-token losses. The exception is the one-layer model, where induction heads never form and in-context learning never substantially develops.
 
 ```quote
 Our first observation is that if we measure in-context learning for transformer models over the course of training (defined as the 50th token loss minus the 500th token loss as described in Key Concepts), it develops abruptly in a narrow window early in training (roughly 2.5 to 5 billion tokens) and then is constant for the rest of training [...] Before this window there is less than 0.15 nats of in-context learning, after it there is roughly 0.4 nats, an amount that remains constant for the rest of training and is also constant across many different model sizes (except for the one layer model where not much in-context learning ever forms). [...] The exception is the one-layer model, where induction heads never form – just as in-context learning never substantially develops for the one-layer model. [...] Collectively these results suggest that some important transition is happening during the 2.5e9 to 5e9 token window early in training (for large models this is maybe 1-2% of the way through training). We call this transition "the phase change" [...] We observe a "phase change" phenomenon that appears at approximately 1-3 billion tokens in the small models.
@@ -26,4 +26,4 @@ Empirical. [[olsson2022induction]] measure the in-context learning score and a p
 
 - The evidence is correlational: the co-occurrence of the score jump and of induction-head formation is an observation, not a demonstration that the heads cause the jump. The paper says so, and presents the observation as its first of six arguments.
 - The window does not correspond to a scheduled change in the learning rate or the weight decay; the paper notes that the only hyperparameter change inside the range of the phase change is the learning-rate warm-up, which ramps up over the first 1.5 billion tokens. Small models trained on a different dataset (internet books only) show the phase change in the same way.
-- The result says that induction heads and in-context learning co-occur and that both fail to appear in one-layer models; it does not by itself say that induction heads are the mechanism behind the in-context learning.
+- The result says that induction heads and in-context learning co-occur and that neither forms in the one-layer model the paper measured; it does not by itself say that induction heads are the mechanism behind the in-context learning.
