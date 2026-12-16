@@ -8,7 +8,7 @@ locator: "Section 2"
 review: draft
 ---
 
-Let $\theta^\star$ be a [[Critical point|critical point]] of the training objective $\mathcal{L}$ on a $p$-dimensional parameter space, and $H(\theta^\star)$ its Hessian. The **index** of $\theta^\star$ is the number of eigenvalues of $H(\theta^\star)$ that are negative, and the **index fraction** is that number divided by $p$, the fraction of directions in which the objective falls at $\theta^\star$. A critical point is a local minimum when its index is $0$, a local maximum when the index is $p$, and a saddle when it lies between the two.
+Let $\theta^\star$ be a [[Critical point|critical point]] of the training objective $\mathcal{L}$ on a $p$-dimensional parameter space, and $H(\theta^\star)$ its Hessian. The **index** of $\theta^\star$ is the number of eigenvalues of $H(\theta^\star)$ that are negative, and the **index fraction** is that number divided by $p$, the fraction of directions in which the objective falls at $\theta^\star$; the source calls that fraction the index. For a non-degenerate critical point (all eigenvalues nonzero), index $0$ is a local minimum, index $p$ is a local maximum, and an index strictly between $0$ and $p$ is a saddle; a degenerate critical point can have index $0$ and still be a saddle, as $\theta^3$ at $0$.
 
 ```quote
 One particular result by Bray and Dean (2007) derives how critical points are distributed in the $\epsilon$ vs $\alpha$ plane, where $\alpha$ is the index, or the fraction of negative eigenvalues of the Hessian at the critical point, and $\epsilon$ is the error attained at the critical point.
