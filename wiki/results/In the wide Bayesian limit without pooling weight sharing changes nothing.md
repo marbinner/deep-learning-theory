@@ -5,10 +5,10 @@ summary: In the infinite-channel limit without pooling, the Gaussian process of 
 rigor: proved
 provenance: published
 source: "[[novak2019bayesian]]"
-locator: "Section 5.1"
-assumes: ["[[Convolutional network (definition)]]"]
+locator: "Section 2.2.3, Eq. (11); Section 5.1; Appendix F.4, Theorem F.6"
+assumes: ["[[Convolutional network (definition)]]", "[[Infinitely many channels]]"]
 uses: ["[[Neural network Gaussian process (definition)]]"]
-independent-of: [data, target, algorithm, regime]
+independent-of: [data, target, algorithm]
 architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
@@ -30,6 +30,6 @@ In the source, Section 5.1, from the derivation of Sections 2 and 3. Without poo
 ## Remarks
 
 - The statement is about the Bayesian infinite-channel limit with no pooling: the equivariance of the layers is a property of the intermediate representations only, and the outputs of the network are not translation equivariant, which is why the limit cannot see it. The source says so plainly (Section 5.3).
-- The source confirms the same equivalence experimentally in trained networks in the limit of large width (Figures 2 and 6(b)), and by the convergence of Monte Carlo estimates of the kernel of the two architectures to the same Gaussian process, modulo a scaling of the output (Figures 5 and 10); it adds that a locally connected network with pooling gives the same Gaussian process as a convolutional network with pooling and the top layer vectorized, up to a scaling of the output.
-- The equivalence is not a claim that the two architectures train the same way. The source reports that carefully tuned finite stochastic-gradient-trained convolutional networks do beat their Gaussian process on CIFAR-10, where the same comparison shows no gap for fully connected or locally connected networks, and conjectures that equivariance is the reason (Section 5.3); that conjecture is [[Equivariance may explain why a finite convolutional network beats its infinite-channel limit]].
+- The source confirms the same equivalence experimentally in trained networks in the limit of large width (Figures 2 and 6(b)), and by the convergence of Monte Carlo estimates of the kernel of the two architectures to the same Gaussian process, modulo a scaling of the output (Figures 5 and 10); it adds that a locally connected network with pooling gives the same Gaussian process as a convolutional network whose top layer is vectorized, up to a scaling of the output.
+- The equivalence is not a claim that the two architectures train the same way. The source reports that carefully tuned finite stochastic-gradient-trained convolutional networks do beat their Gaussian process on CIFAR-10, an observation specific to CNNs and not FCNs or LCNs (Section 5.3), and conjectures that equivariance is the reason; that conjecture is [[Equivariance may explain why a finite convolutional network beats its infinite-channel limit]].
 - The source's symbols are `LCN` for the locally connected network, `CNN` for the convolutional one, `$K^L_\infty$` for the limiting activation covariance and `$\alpha,\alpha'$` for the spatial indices of two pixels; this wiki keeps `LCN` and writes the covariance as in the quote above, and reads the set of inputs and an element of it with the wiki's own symbols.

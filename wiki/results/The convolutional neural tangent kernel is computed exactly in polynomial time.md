@@ -8,7 +8,7 @@ source: "[[arora2019exact]]"
 locator: "Section 4; Appendix I"
 assumes: ["[[Gaussian filters at initialization]]", "[[Infinitely many channels]]"]
 uses: ["[[Convolutional neural tangent kernel]]"]
-independent-of: [data, target, objective, algorithm]
+independent-of: [data, target, objective]
 architectures: ["[[Convolutional networks]]"]
 review: draft
 ---
@@ -30,6 +30,6 @@ In the source. The recursion is the CNTK formula of Section 4, with the changes 
 ## Remarks
 
 - The bound counts the cost of the kernel matrix alone, not the cost of the kernel regression that is fitted with it. The source reports that it scales the exact computation to the full CIFAR-10 training set and a 20-layer network with global average pooling, where earlier work had resorted to Monte Carlo approximations of the kernel (Section 4).
-- The source gives the cost for the architecture with global average pooling, which is the one it uses in its experiments; for the vanilla architecture the final value is the trace of the tensor instead of the mean over its entries (Section 4).
+- The source gives the cost for the architecture with global average pooling, one of the two architectures it tests; it also tests the vanilla architecture, whose final value is the trace of the tensor instead of the mean over its entries.
 - The closed forms of Appendix I are for the rectified linear unit; the recursion itself is stated for any activation whose Gaussian expectations can be evaluated.
 - The kernel is the one of the limit of [[infinitely many channels]]; the statement is about computing it, not about training a network of finitely many channels.
