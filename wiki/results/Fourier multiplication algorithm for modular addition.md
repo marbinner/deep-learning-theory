@@ -19,6 +19,18 @@ Consider a one-layer ReLU transformer trained on a [[Modular addition task]] wit
 We claim that the learned networks use the following algorithm (Figure 1): Given two one-hot encoded tokens $a,b$ map these to $\sin({w_{k}a})$, $\cos(w_{k}a)$, $\sin(w_{k}b)$, and $\cos({w_{k}b})$ using the embedding matrix, for various frequencies $w_{k}=\frac{2k\pi}{P},k\in\mathbb{N}$. [...] We refer to this algorithm as Fourier multiplication, and will justify our claim in detail in Section 4. [...] In this section, we describe four lines of evidence that our transformers are using the Fourier multiplication algorithm described in Section 3.1.
 ```
 
+```figure
+id: fourier-multiplication-logit
+title: Unweighted sum of cosine terms against output symbol *c* for the five key frequencies
+about: The unweighted schematic sum of cos(ω_k(a+s−c)) over the five key frequencies *k* ∈ {14, 35, 41, 42, 52} with ω_k = 2πk/113, from the unembedding step of the Fourier multiplication algorithm in Section 3.1, Eq. (1), and the key frequencies in Section 4.1 of Nanda, Chan, Lieberum, Smith and Steinhardt (2023), "Progress measures for grokking via mechanistic interpretability"; it is not the fitted weighted logit approximation of Section 4.2, where the coefficients α_k are fitted separately by least squares. Drawn for output symbol *c* from 0 to 112 with *P* = 113 and the target residue *a* + *s* mod *P* set by the control.
+x: output symbol *c* | 0 .. 112
+y: unweighted sum of cosine terms | -4 .. 5.2
+control: target | target residue *a* + *s* mod *P* | 0 .. 112 step 1 | 56
+let: w = 2 * pi * (x - target) / 113
+series: sum of cosines | cos(14 * w) + cos(35 * w) + cos(41 * w) + cos(42 * w) + cos(52 * w)
+rule: x = target | the target residue *a* + *s* mod *P*
+```
+
 > [!notation]
 > - $J$ — the set of key frequencies of a trained model.
 > - $\omega_k$ — the angular frequency of index $k$, $\omega_k = 2\pi k/P$.
