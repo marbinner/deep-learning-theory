@@ -11,14 +11,15 @@ review: draft
 
 ## What it shows
 
-- Studies a shallow nonlinear autoencoder with tied weights, more hidden units than features, no biases and the standard basis vectors as data, so that a monosemantic solution exists.
-- Shows that an $\ell_1$ penalty on the hidden activations induces a winner-take-all dynamic: by chance some features start with their largest weight in the same neuron, and training strengthens the overlap.
+- Studies a shallow nonlinear autoencoder with tied weights, at least as many hidden units as features ($m\ge N$), no biases and the standard basis vectors as data, so that a monosemantic solution exists.
+- Shows that an $\ell_1$ penalty on the hidden activations induces a winner-take-all dynamic: by chance the largest coordinates of some encodings share a neuron (not necessarily the largest weights at initialization), and training strengthens the overlap.
 - Predicts and measures about $N^2/(4m)$ polysemantic neurons when there are $N$ features and $m$ hidden units, a trend confirmed for $N=256$ and $m$ from 256 to 4096.
-- Shows that hidden-layer noise with negative excess kurtosis also pushes the encodings towards sparsity and produces polysemanticity, while normal noise does not.
+- Shows that with the $\ell_1$ penalty removed, hidden-layer noise whose distribution is symmetric around $0$, has variance $\sigma^2$ and fourth central moment $\mu_4$, and has negative excess kurtosis pushes the encodings towards sparsity through an implicit regularization-like term when the encodings are fully learned, have unit norm, no interference and sufficiently negative pairwise dot products; in experiments bipolar noise pushes them towards sparsity while normal noise has no observable effect on sparsity, and polysemanticity appears in one example under bipolar noise.
 - Presents this as a second, non-mutually exclusive origin story of polysemanticity, which it calls incidental polysemanticity.
 
 > [!notation]
 > - $N$ — the number of features.
+> - $\mu_4$ — the fourth central moment of the hidden-layer noise distribution.
 
 ## Limits
 
