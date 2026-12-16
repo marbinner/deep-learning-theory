@@ -3,7 +3,7 @@ type: paper
 title: "Addressing Function Approximation Error in Actor-Critic Methods"
 authors: ["Scott Fujimoto", "Herke van Hoof", "David Meger"]
 year: 2018
-venue: "International Conference on Machine Learning (ICML) 2018"
+venue: "Proceedings of the 35th International Conference on Machine Learning, PMLR 80:1587-1596, 2018"
 arxiv: "1802.09477"
 summary: "Shows that overestimation of action values persists in actor-critic methods and introduces twin delayed DDPG (TD3), which takes the smaller of two critics' targets, delays the policy updates and smooths the target policy."
 review: draft
