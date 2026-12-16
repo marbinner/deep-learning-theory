@@ -20,9 +20,9 @@ We find strong evidence that autoregressive language models heavily rely on line
 
 ## Method
 
-The experiments use the validation split of [[The Pile]] for Pythia 160M, 1.4B, 6.9B and 12B and the RedPajama replication of the LLaMA pretraining corpus for LLaMA 7B, 13B and 30B, with slices of 2 to the power 22 tokens for fitting the erasure parameters and another slice of the same size for evaluation. Coarse part-of-speech tags are generated with the SpaCy tagger, the erasure is applied to the input of each transformer block before attention, and perplexity is reported in bits per UTF-8 byte; the control erases a random subspace of the same rank, sampled fresh for each minibatch and applied at each layer (Sections 6.1 and 6.2, Table 1).
+The experiments use the validation split of [[The Pile]] for Pythia 160M, 1.4B, 6.9B and 12B and the RedPajama replication of the LLaMA pretraining corpus for LLaMA 7B, 13B and 30B, with slices of 2 to the power 22 tokens for fitting the erasure parameters and another slice of the same size for evaluation. Coarse part-of-speech tags are generated with the SpaCy tagger, the erasure is applied to the input of each transformer block immediately after normalization is applied (LayerNorm or RMSNorm), and perplexity is reported in bits per UTF-8 byte; the control erases a random subspace of the same rank, sampled fresh for each minibatch and applied at each layer (Sections 6.1 and 6.2, Table 1).
 
 ## Remarks
 
-- The effect is an average over the seven models of Table 1 and is reported there as perplexity in bits per byte; the source also compares with full-rank Spectral Attribute Removal, which raises perplexity more (Section 6.2).
+- Table 1 reports the effect separately for each of the seven models, in bits per UTF-8 byte; the source also compares with full-rank Spectral Attribute Removal, which raises perplexity more (Section 6.2).
 - The source's Section 6.2 finding is about the effect of erasing part-of-speech information on language-model loss, not a demonstration that a behavioral task changes; the authors call for tests on narrower concepts and behavioral outcomes (Section 7).

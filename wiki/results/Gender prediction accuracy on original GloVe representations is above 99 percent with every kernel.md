@@ -5,8 +5,8 @@ rigor: empirical
 provenance: published
 source: "[[ravfogel2022kernelized]]"
 locator: "Section 1 and Section 5"
-assumes: ["[[Gender-labelled word representations]]", "[[Erasure function is linear]]"]
-unreported: [architecture, initialization, objective, regime]
+assumes: ["[[Gender-labelled word representations]]", "[[Kernel SVM and MLP adversaries]]"]
+unreported: [initialization, objective, regime]
 about: ["[[Concept erasure]]"]
 review: draft
 ---
@@ -16,6 +16,9 @@ On gender-labelled GloVe representations, gender prediction accuracy on the orig
 ```quote
 Empirically, we experiment with gender erasure from GloVe and BERT representations. We show that a kernelized adversary can classify the gender of the representations with over 99% accuracy if $r(\cdot)$ is taken to be a linear function. This gives us concrete evidence that gender is indeed encoded non-linearly in the representations. [...] As a baseline, we note that gender prediction accuracy on the original representations, prior to any intervention, is above 99% with every kernel, including the linear kernel. This means that the gender concept is linearly separable in the original input space.
 ```
+
+> [!notation]
+> - $r$ — an erasure function from a representation to an edited representation.
 
 ## Method
 
