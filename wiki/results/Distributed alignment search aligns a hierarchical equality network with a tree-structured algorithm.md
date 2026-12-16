@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[geiger2024finding]]"
 locator: "Section 4, with Table 1 and Appendix A.2"
-assumes: ["[[Hierarchical equality task]]", "[[Cross-entropy loss]]"]
+assumes: ["[[Hierarchical equality task]]", "[[Balanced class sizes]]", "[[Cross-entropy loss]]"]
 architectures: ["[[Multilayer perceptron]]"]
 unreported: [initialization]
 shows: ["[[Constructive abstraction]]"]
@@ -21,7 +21,7 @@ The best alignments found are with the ‘Both Equality Relations’ model that 
 
 ## Method
 
-The network has three layers with ReLU activations, a softmax output, and each input object is represented by a randomly initialized vector of dimension $d$. It is trained on 1.92 million input–output pairs for ten epochs, reaching 100% accuracy on the training set and on a held-out set of unseen pairs. For each high-level model, 640 thousand base–source–intervention pairs are generated and 19.2 thousand are held out, with batch size 6.4 thousand, learning rate $10^{-3}$, and early stopping with a patience of 10 thousand steps. The rotation is learned with the objective of Definition 4, the cross entropy between the output distribution of the intervened network and the output of the intervened high-level model; it starts from PyTorch's default initialization of the orthogonal matrix, which the paper says matters for finding a good local optimum (Appendix D), and the reported numbers are the best of three runs with distinct seeds.
+The network has three layers with ReLU activations, a softmax output, and each input object is represented by a randomly initialized vector of dimension $d$. It is trained on 1.92 million input–output pairs for ten epochs, reaching 100% accuracy on the training set and on a held-out set of unseen pairs. All datasets were balanced across the two labels during standard and interchange intervention training. For each high-level model, 640 thousand base–source–intervention pairs are generated and 19.2 thousand are held out, with batch size 6.4 thousand, learning rate $10^{-3}$, and early stopping with a patience of 10 thousand steps. The rotation is learned with a differentiable training objective (Definition 4); in the experiments the loss is the cross entropy between the high-level output distribution and the push-forward under the translation of the low-level output distribution. It starts from PyTorch's default initialization of the orthogonal matrix, which the paper says matters for finding a good local optimum (Appendix D), and the reported numbers are the best of three runs with distinct seeds.
 
 ## Remarks
 
