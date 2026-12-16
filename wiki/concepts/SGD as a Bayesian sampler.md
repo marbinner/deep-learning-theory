@@ -78,6 +78,14 @@ The comparison covers the functions of low generalization error. Functions with 
 
 ![[The exponential bias of the Bayesian posterior extends to the whole range of generalisation error]]
 
+A later theorem proves that, for a finite hypothesis class with a prior and a realizable task, the posterior probability of interpolating hypotheses with large classification error is small, with a failure probability that decays exponentially in the sample size, and specializes this to quantized fully connected and convolutional networks with a narrow teacher ([[buzu2024uniform]]). It concerns the Bayesian posterior over hypotheses, not the optimizer; the paper leaves the relation to SGD open (Section 7).
+
+![[The volume of bad interpolating hypotheses is exponentially small in the sample size]]
+
+A later measurement on binary-weight convolutional networks finds that, at small training-set sizes, SGD reaches atypical regions that generalize better than typical random interpolating weights, and that the generalization advantage of gradient training over random sampling generally diminishes as the training set grows ([[pakman2026revisiting]]).
+
+![[The typical interpolating weight approaches SGD as the training set grows]]
+
 The agreement is not universal. When a fraction of the training labels is randomised, the posterior becomes less strongly biased towards low-error functions, and the agreement between the optimizer and the posterior weakens.
 
 ![[Randomising the training labels weakens the agreement between SGD and the posterior]]
