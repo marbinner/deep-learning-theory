@@ -45,7 +45,7 @@ The trade-off says that moving the penalty towards the sparse, $\ell_1$-like end
 
 ### A nonzero pretrained predictor and its signed support
 
-A different starting point keeps the pretrained predictor nonzero. The diagonal linear network is written with one product weight per coordinate, and fine-tuning is initialized at a fixed pretrained predictor $\beta^0$ with a layer imbalance that is sent to zero. The conserved imbalance makes the end-to-end predictor follow a mirror flow; if the flow converges to an interpolator, that interpolator minimizes the Bregman divergence from $\beta^0$.
+A different starting point keeps the pretrained predictor nonzero. The diagonal linear network is written with one product weight per coordinate, and fine-tuning is initialized at a fixed pretrained predictor $\beta^0$ with a layer imbalance that is sent to zero. The conserved imbalance makes the end-to-end predictor follow a mirror flow; if the flow converges to an interpolator, that interpolator minimizes the Bregman divergence from $\beta^0$ ([[decleves2026statistical]], Section 3.2). The potential of that divergence is the hyperbolic entropy, with its scale set by the layer imbalance:
 
 ![[Hyperbolic entropy]]
 

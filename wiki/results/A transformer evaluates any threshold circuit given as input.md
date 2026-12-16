@@ -25,6 +25,6 @@ Lemma 3 and Theorem 3 of [[merrill2023parallelism]]. The construction uses two t
 
 ## Remarks
 
-- The transformer is given the circuit as part of its input, so this is a lower bound for instruction following, not a proof that a transformer recognizes every language in [[TC0]] on its own. The source says that whether the upper bound of [[Log-precision transformers recognize only languages in uniform TC0]] is tight is open (Section 7).
+- The transformer is given the circuit as part of its input, so this is a lower bound for instruction following, not a proof that a transformer recognizes every language in [[TC0]] on its own. The source asks whether the upper bound of [[Log-precision transformers recognize only languages in uniform TC0]] is tight and says that it does not answer the question there (Section 7).
 - The construction uses saturated attention, fractional positional embeddings and thresholded linear pooling functions, and its weights are constructed rather than learned. The source does not claim that training finds such a transformer.
 - The result is about a circuit whose depth is fixed while its size grows; the transformer's depth is twice that fixed depth, so the construction stays within a constant depth as the input length grows.

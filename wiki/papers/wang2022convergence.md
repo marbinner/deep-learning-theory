@@ -3,7 +3,7 @@ type: paper
 title: "On the Convergence and Robustness of Adversarial Training"
 authors: [Yisen Wang, Xingjun Ma, James Bailey, Jinfeng Yi, Bowen Zhou, Quanquan Gu]
 year: 2021
-venue: arXiv preprint
+venue: "Proceedings of the 36th International Conference on Machine Learning (ICML 2019), PMLR 97:6586-6595"
 arxiv: "2112.08304"
 summary: Proposes a first-order stationarity criterion (FOSC) for the inner maximization of adversarial training and proves that training on gradually stronger adversarial examples converges to a stationary point.
 review: draft

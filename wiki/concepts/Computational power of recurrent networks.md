@@ -39,7 +39,7 @@ The results below are about language acceptance, not about a training run. The f
 
 The theorem is an equality, not only an upper bound: every regular language is accepted by some simple recurrent network, and every language such a network accepts is regular. The source proves the upper bound from the constant state complexity and the lower bound by a construction for an arbitrary regular language ([[merrill2019sequential]], Theorem 3.2 and Lemma B.1).
 
-**Counter memory.** The LSTM escapes the finite-state bound because its cell state can grow ([[merrill2019sequential]], Theorem 3.3):
+**Counter memory.** The LSTM escapes the finite-state bound because its cell state can hold a count that grows with the input length ([[merrill2019sequential]], Theorem 3.3):
 
 ![[Long short-term memory networks have unbounded counter state]]
 

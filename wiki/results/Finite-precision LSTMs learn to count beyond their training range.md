@@ -6,7 +6,7 @@ provenance: published
 source: "[[weiss2018practical]]"
 locator: "Section 5"
 assumes: ["[[Counting languages]]", "[[Stochastic gradient descent (definition)]]", "[[Training on shorter sequences than tested]]"]
-unreported: ["initialization", "objective"]
+unreported: ["initialization"]
 shows: ["[[Counting behavior]]"]
 architectures: ["[[Recurrent networks]]"]
 review: draft
@@ -20,7 +20,7 @@ On $a^{n}b^{n}$, the LSTM generalizes well up to $n=256$, after which it accumul
 
 ## Method
 
-The networks have one layer and a hidden or cell state of 10 dimensions. They are trained in DyNet with the SGD optimizer, on positive examples sampled from the language and negative examples whose block lengths differ in at least one place, until 100% development accuracy (Section 5). The training range is $n\le 100$ for the two-block language and $n\le 50$ for the three-block language; the test strings are longer. The paper reports accuracies on 1,000-sample test sets: 100% and 98.6% for the LSTM on the two- and three-block languages, against 87.0% and 86.9% for the GRU (Section 5). The initialization and the loss are not reported.
+The networks have one layer and a hidden or cell state of 10 dimensions. They are trained in DyNet with the SGD optimizer, on positive examples sampled from the language and negative examples whose block lengths differ in at least one place, until 100% development accuracy (Section 5). The training range is $n\le 100$ for the two-block language and $n\le 50$ for the three-block language; the test strings are longer. The paper reports accuracies on 1,000-sample test sets: 100% and 98.6% for the LSTM on the two- and three-block languages, against 87.0% and 86.9% for the GRU (Section 5). The objective — classify the words of the two languages, with positive examples sampled from the language and negative ones whose block lengths differ — is the footnote 6 of Section 5. The initialization and the loss function are not reported; the words "loss" and "objective" do not occur in the paper.
 
 ## Remarks
 

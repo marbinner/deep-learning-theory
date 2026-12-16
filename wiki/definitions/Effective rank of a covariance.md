@@ -12,6 +12,10 @@ Let $\Sigma$ be a covariance with eigenvalues $\nu_1 \ge \nu_2 \ge \cdots \ge 0$
 
 $$r_k(\Sigma) = \frac{\sum_{i>k}\nu_i}{\nu_{k+1}}, \qquad s_k(\Sigma) = \frac{\left(\sum_{i>k}\nu_i\right)^2}{\sum_{i>k}\nu_i^2}.$$
 
+```quote
+For the covariance operator $\Sigma$, define $\lambda_{i}=\mu_{i}(\Sigma)$ for $i=1,2,\ldots$. If $\sum_{i=1}^{\infty}\lambda_{i}<\infty$ and $\lambda_{k+1}>0$ for $k\geq 0$, define [...] $\displaystyle r_{k}(\Sigma)$ $\displaystyle=\frac{\sum_{i>k}\lambda_{i}}{\lambda_{k+1}},$ $\displaystyle R_{k}(\Sigma)$ $\displaystyle=\frac{\left(\sum_{i>k}\lambda_{i}\right)^{2}}{\sum_{i>k}\lambda_{i}^{2}}.$
+```
+
 > [!notation]
 > - $\nu_i$ — the $i$-th largest eigenvalue of the covariance $\Sigma$.
 > - $r_k$ — the effective rank of the tail: the total variance in the tail divided by its largest eigenvalue.

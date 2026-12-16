@@ -1,38 +1,34 @@
 ---
 type: definition
 kind: object
-aliases: [Hyperbolic entropy potential]
-summary: The convex potential of the mirror flow of a two-layer diagonal linear network, whose Bregman divergence from the initialization selects the fine-tuning interpolant.
-source: "[[decleves2026statistical]]"
-locator: "Section 3.2, Eq. (3)"
-assumes: ["[[Pretrained predictor with vanishing layer imbalance]]"]
+summary: A one-parameter convex potential on coefficient vectors whose scale interpolates between a weighted l1 norm at small scale and a weighted l2 norm at large scale.
+source: "[[papazov2024leveraging]]"
+locator: "Section 3.1, Eq. (6)"
+about: ["[[Implicit bias of gradient descent]]"]
 review: draft
 ---
 
-For the layer imbalance parameter $\mu > 0$ of [[Pretrained predictor with vanishing layer imbalance]] and a vector $\beta \in \mathbb{R}^d$, the **hyperbolic entropy** is
+For a vector $\delta \in \mathbb{R}_{>0}^d$, the **hyperbolic entropy** at scale $\delta$ is the function $\psi_\delta : \mathbb{R}^d \to \mathbb{R}$ defined coordinatewise on a coefficient vector $z \in \mathbb{R}^d$ by
 
-$$\psi_\mu(\beta) = \frac{1}{2} \sum_{j=1}^{d} \left[ \beta_j \operatorname{arcsinh}\!\left(\frac{\beta_j}{\mu}\right) - \sqrt{\beta_j^2 + \mu^2} \right] .$$
+$$\psi_\delta(z) = \frac{1}{4} \sum_{j=1}^{d} \left( 2 z_j \operatorname{arcsinh}\!\left(\frac{2 z_j}{\delta_j}\right) - \sqrt{4 z_j^2 + \delta_j^2} + \delta_j \right).$$
 
-Its Bregman divergence from a reference vector $\beta^0 \in \mathbb{R}^d$ is
-
-$$G_{\psi_\mu}(\beta, \beta^0) := \psi_\mu(\beta) - \psi_\mu(\beta^0) - \langle \nabla \psi_\mu(\beta^0), \beta - \beta^0 \rangle .$$
-
-> [!notation]
-> - $\psi$ — the hyperbolic entropy potential; $\psi_\mu$ is its value at layer imbalance $\mu$.
-> - $G$ — the Bregman divergence of the hyperbolic entropy; $G_{\psi_\mu}$ is its value from a reference predictor.
-> - $\operatorname{arcsinh}$ — the inverse hyperbolic sine.
+It is the potential of the Bregman divergence $D_{\psi_\delta}(z, z') = \psi_\delta(z) - \psi_\delta(z') - \langle \nabla \psi_\delta(z'), z - z' \rangle$ used to characterize the bias of gradient flow and momentum gradient flow on a diagonal linear network.
 
 ```quote
-$$\frac{\mathrm{d}}{\mathrm{d}t}\nabla\phi_{\mu}(\beta^{\mu}(t))=-\nabla L(\beta^{\mu}(t)),\quad\text{where}\quad\phi_{\mu}(\beta)\coloneqq\frac{1}{2}\sum_{i=1}^{d}\Big[\beta_{i}\operatorname{arcsinh}\!\Big(\frac{\beta_{i}}{\mu}\Big)-\sqrt{\beta_{i}^{2}+\mu^{2}}\Big]$$
-(3)
-is the hyperbolic entropy (Ghai et al., 2020). The mirror flow structure provides a direct characterization of the implicit bias of gradient flow and makes the role of initialization explicit. If the flow converges to an interpolator $\beta_{\infty}^{\mu}$, the mirror identity implies
-$$\beta_{\infty}^{\mu}=\argmin_{\beta\in\mathbb{R}^{d}:\mathbf{X}\beta=\mathbf{y}}D_{\phi_{\mu}}(\beta,\beta^{0}),$$
-(4)
-where $D_{\phi_{\mu}}(\beta,\beta^{0})\coloneqq\phi_{\mu}(\beta)-\phi_{\mu}(\beta^{0})-\langle\nabla\phi_{\mu}(\beta^{0}),\beta-\beta^{0}\rangle$ is the associated Bregman divergence.
-Thus initialization affects the selected interpolator through the reference point of the divergence.
+where for ${\Delta}\in{\mathbb{R}}_{>0}^{d}$, $\psi_{{\Delta}}:{\mathbb{R}}^{d}\to{\mathbb{R}}$ denotes the hyperbolic entropy function (Ghai et al., 2020) at scale ${\Delta}$:
+
+$\psi_{\Delta}({\theta})=\frac{1}{4}\sum_{i=1}^{d}\left(2{\theta}_{i}\arcsinh\left(\frac{2{\theta}_{i}}{{\Delta}_{i}}\right)-\sqrt{4{\theta}_{i}^{2}+{\Delta}_{i}^{2}}+{\Delta}_{i}\right),$
+
+(6)
 ```
+
+> [!notation]
+> - $\delta$ — the positive scale vector of the entropy, one coordinate per input coordinate; the source writes it `\Delta`.
+> - $z$ — a vector of coefficients of the linear predictor.
+> - $\psi_\delta$ — the hyperbolic entropy at scale $\delta$.
+> - $D_{\psi_\delta}$ — its Bregman divergence.
+> - $\operatorname{arcsinh}$ — the inverse hyperbolic sine.
 
 ## Remarks
 
-- The source writes the potential as `\phi_{\mu}` and the divergence as `D_{\phi_{\mu}}`, and indexes coordinates by $i$; this note uses $\psi_\mu$ and $G_{\psi_\mu}$ because the wiki reserves $\varphi$ for an activation function and $D$ for the depth of a diagonal network, and it uses the coordinate index $j$ of [[Notation for data and models]].
-- The source's mirror identity says that if gradient flow converges to an interpolator, that interpolator minimizes the Bregman divergence from the initialization $\beta^0$ among all interpolants.
+- As the magnitude of $\delta$ goes from $0$ to $+\infty$, $\psi_\delta$ interpolates between a weighted $\ell_1$ norm and a weighted squared $\ell_2$ norm ([[papazov2024leveraging]], Section 3.1, citing Theorem 2 of the source it follows). In the diagonal linear network, the scale of the initialization or the asymptotic balancedness sets where on this interpolation the selected interpolator lies.
