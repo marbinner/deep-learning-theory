@@ -21,7 +21,7 @@ The setup is the one [[finn2017model]] states: a distribution over tasks, each w
 
 $$\min_{\theta}\; \mathbb{E}_{\tau_{\mathrm{task}}}\left[ \ell_{\tau_{\mathrm{task}},\mathrm{test}}\left(U_{\tau_{\mathrm{task}},\mathrm{train}}(\theta)\right) \right].$$
 
-Two things follow from the two levels. The outer level moves the initialization $\theta$ across tasks, and its gradient passes through the inner-loop update: it is a gradient through a gradient, which is what makes MAML cost an extra backward pass. The inner level adapts to one task: [[finn2017model]] aim to optimize the parameters such that "one or a small number of gradient steps on a new task will produce maximally effective behavior on that task" (Section 2.1), and the source of the min-max formulation says its assumptions on the per-task losses are needed "due to the nested structure of $\hat{F}_{i}$".
+Two things follow from the two levels. The outer level moves the initialization $\theta$ across tasks, and its gradient passes through the inner-loop update: it is a gradient through a gradient, which is what makes MAML cost an extra backward pass. The inner level adapts to one task: [[finn2017model]] aim to optimize the parameters such that "one or a small number of gradient steps on a new task will produce maximally effective behavior on that task" (Section 2.2), and the source of the min-max formulation says its assumptions on the per-task losses are needed "due to the nested structure of $\hat{F}_{i}$".
 
 The three papers answer three different questions. [[collins2020task]] replaces the average meta-objective by the min-max objective — minimize the maximum task loss over the meta-training tasks, with the task weights as the maximizer — because the solution of the average objective "may perform arbitrarily poorly on tasks that differ significantly from the average task instance", and it proves rates for its algorithm on the min-max objective. [[nichol2018first]] ask what the meta-gradient of MAML actually does, and answer: to leading order it is the gradient of the expected loss minus a term that maximizes the alignment of the gradients on different minibatches of one task. [[finn2017model]] ask whether the procedure works in practice, and answer on two few-shot benchmarks.
 
@@ -37,7 +37,7 @@ The proved statements are of [[collins2020task]], which reformulate meta-trainin
 
 ![[TR-MAML converges to an stationary point of the min-max objective at a rate of epsilon to the minus five in the nonconvex setting]]
 
-Both hold under the source's task-loss assumptions: the convex theorem under [[Per-task losses bounded, Lipschitz and with Hessian bounded below]] alone, the nonconvex one under that assumption and [[Train-batch losses smooth and Hessian-Lipschitz]]. What the min-max solution does on tasks it has not seen is the question of the generalization theorem, which bounds the loss of a new task whose distribution is a mixture of the meta-training task distributions:
+Both hold under the source's task-loss assumptions: the convex theorem under [[Per-task losses bounded, Lipschitz and with Hessian bounded below]] with each per-task meta-loss $\hat F_i$ convex (and the parameters in a ball), the nonconvex one under that assumption and [[Train-batch losses smooth and Hessian-Lipschitz]], with the parameters in all of $\mathbb{R}^d$ (Theorem 2) or in a compact convex set (Theorem 3). What the min-max solution does on tasks it has not seen is the question of the generalization theorem, which bounds the loss of a new task whose distribution is a mixture of the meta-training task distributions:
 
 ![[A new task inside the convex hull of the meta-training tasks has loss bounded by the min-max objective plus a Rademacher term]]
 
@@ -55,7 +55,7 @@ The definitions behind all of them are the ones the statements use:
 
 ## Evidence and limits
 
-The evidence for the procedure is empirical and comes from [[finn2017model]]: on 5-way few-shot image classification the model MAML learns achieves results the source calls comparable to or outperforming the state of the art on held-out Omniglot characters and on MiniImagenet, with the source noting that the Omniglot comparison is not strictly comparable because the prior work's splits were not available.
+The evidence for the procedure is empirical and comes from [[finn2017model]]: on 5-way few-shot image classification the model MAML learns achieves results the source calls comparable to or outperforming the state of the art on held-out Omniglot characters and on MiniImagenet, with the source noting that the Omniglot comparison may not be strictly comparable because the prior work's splits were not available.
 
 ![[MAML matches or outperforms state-of-the-art few-shot classifiers on Omniglot and MiniImagenet]]
 
@@ -63,7 +63,7 @@ The limits of the wiki's theory are the limits of its sources, which are three a
 
 - The rates are for the min-max objective and the TR-MAML algorithm of [[collins2020task]], not for the average objective of [[finn2017model|Finn et al. 2017]]; what the solution of the average objective does on new tasks is not bounded by this page. The convex rate is proved for convex per-task meta-losses; the nonconvex one reaches an $(\varepsilon,\delta)$-stationary point, which is the right notion without convexity but not a global minimum. The generalization bound is for a new task inside the convex hull of the meta-training task distributions: the source's own framing is that the average solution "may perform arbitrarily poorly on tasks that differ significantly from the average task instance", and the bound says only that the min-max solution covers the full convex hull.
 - The meta-gradient expansion of [[nichol2018first]] is a Taylor approximation and holds only for small inner step sizes times the number of inner steps; the source states this where it derives it. It is a reading of what the meta-gradient does, not a statement about the loss of the learned initialization.
-- The empirical finding is two benchmarks with the protocol their sources follow: the MAML numbers are table entries, the Omniglot splits are not the ones of the prior work, and the source reports no theory. What the meta-objective does on tasks outside these two benchmarks is not measured here.
+- The empirical finding is two benchmarks with the protocol their sources follow: the MAML numbers are table entries, the Omniglot results may not be strictly comparable since the prior work's splits were not available, and the source reports no theory. What the meta-objective does on tasks outside these two benchmarks is not measured here.
 
 What this page does not hold is a bound on the meta-objective of the average objective itself, any statement about how the number of meta-training tasks, the number of inner steps or the inner step size enters the loss on a new task, and any theorem for the deep nonlinear models that the experiments use. The wiki has no figure of meta-learning, so the page shows none.
 
