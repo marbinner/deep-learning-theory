@@ -118,6 +118,20 @@ Finally, annealing the temperature to zero removes the bias of the entropy. If t
 
 ![[Annealed mean-field Langevin dynamics converge to the unregularized minimum]]
 
+The source [[suzuki2023convergence]] tightens all of this for the algorithm as it is actually run — discretized in time, run with finitely many particles, and driven by stochastic gradients — and supplies the log-Sobolev constant that the rate theorems above assume. Its Theorem 1 verifies the [[Uniform log-Sobolev inequality along the dynamics|uniform log-Sobolev inequality]] from a strongly convex regularizer and a bounded first variation, for any regularization strength and with no weak-interaction or large-noise condition:
+
+![[A strongly convex regularizer gives an explicit log-Sobolev constant for the proximal Gibbs measures]]
+
+Its Theorem 2 is the one-step recursion of the discretized, finite-particle, stochastic-gradient dynamics: at every step the per-particle free-energy gap contracts, up to a discretization error, an $O(1/N)$ particle-approximation error and a gradient-variance term, which is what makes the bound uniform in time and what turns the finite-particle error of the discussion below into an explicit $O(1/N)$ term:
+
+![[A one-step recursion bounds the free-energy gap of the discretized mean-field Langevin dynamics]]
+
+Summing the recursion gives the iteration complexity of the full-gradient and mini-batch stochastic versions, which reach an excess free energy of order epsilon plus $O(1/N)$ in a stated number of iterations, and the variance-reduced SVRG version, whose total gradient complexity on a finite-sum loss beats the full-gradient method by a stated factor:
+
+![[Full-gradient and stochastic mean-field Langevin dynamics reach a target accuracy with a stated iteration complexity]]
+
+![[SVRG mean-field Langevin dynamics beats the full-gradient method in total gradient complexity]]
+
 ## Evidence and limits
 
 The convergence theory rests on assumptions that split by part of the setup. On the objective, [[hu2021mean]] assumes convexity, boundedness from below and smoothness of the first variation together with bounded Lipschitz gradient, and a confining smooth reference potential in the relative entropy; [[chizat2022mean]] and [[nitanda2022convex]] take the reference measure to be Lebesgue, so the confinement comes from weight decay or from a quadratic term in the objective. On the initialization, the qualitative $W_2$ convergence of [[hu2021mean]] needs a finite moment of order strictly above two ([[Initial distribution with a finite moment above order two]]), while the exponential rate needs an initial law with finite second moment (a density with finite entropy and second moment in the Nitanda setting) whose initial free energy is finite ([[Initial distribution with finite entropy and second moment]]; [[Initial distribution with finite second moment and finite free energy]]). On the algorithm, the continuous-time exponential theorem needs no discretization, whereas the discrete theorem needs the uniform one-step error bound [[Bounded one-step discretization error]]. The log-Sobolev condition [[Uniform log-Sobolev inequality along the dynamics]] is the substantive isoperimetric hypothesis: it holds for the linear case when the Gibbs measure satisfies the usual inequality, and for the two-layer risks above when the feature is bounded and smooth, the weight decay is positive, and (for the squared loss) the conditional mean of the label is bounded.
