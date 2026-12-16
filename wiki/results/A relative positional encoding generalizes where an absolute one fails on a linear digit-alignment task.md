@@ -1,0 +1,33 @@
+---
+type: result
+summary: On a linear seq-to-seq task that captures the digit alignment of addition, relative position encoding learns the adjacency structure and generalizes, while absolute encodings, with or without augmentation, do not.
+rigor: proved
+provenance: published
+source: "[[sabbaghi2024]]"
+locator: "Proposition 5.1"
+assumes: ["[[A one-layer linear transformer with factored linear attention]]", "[[Gradient descent (definition)]]", "[[Gradient flow (definition)]]", "[[Infinite amounts of training data]]", "[[A sequence-to-sequence regression task on Gaussian inputs with zero padding]]", "[[Gaussian inputs on a window of positions and zeros after it]]", "[[Squared loss]]"]
+architectures: ["[[Transformers]]"]
+excludes: ["[[Length generalization (definition)]]"]
+about: ["[[Length generalization]]"]
+review: draft
+---
+
+On a one-layer linear transformer for a seq-to-seq regression task that captures the relative-position alignment of digit-wise addition, trained with gradient descent and infinitesimal weight decay on the positional vectors in the population regime, the source proves three things. With absolute positional encodings the positional vectors of the padded positions are zero after training, so the model fails to generalize. With absolute encodings and zero-shifting augmentation the second part is proved for the case of a zero neighbour coefficient: the expected loss at every position stays $\Omega(n/d)$ under gradient flow on the augmented loss, so the model does not generalize. With relative positional encodings the inner products of positions $-1$, $0$ and $1$ take the values the task requires and all others vanish, and the model generalizes.
+
+```quote
+For the seq-to-seq regression task, the transformer model after training with GD with infinitesimal weight-decay on the positional vectors in the population regime: (APE) After training we have $p_{k}\approx 0$ for all $k\not\in[n_{1}]$. Hence, APE fails at generalization. (APE with augmentation) For $\beta=0$, after training $|p_{i}^{\top}p_{j}|$ is large for all $i\neq j$ and $p_{i}^{\top}p_{i}=\alpha$. Hence, APE with augmentation fails to generalize. (RPE) After training $\langle v,\theta\rangle p_{0}^{T}W^{T}Wu=\alpha,\langle v,\theta\rangle p_{-1}^{T}W^{T}Wu=\langle v,\theta\rangle p_{1}^{T}W^{T}Wu=\beta$, and $p_{j}\approx 0$ for all $j\not\in\{-1,0,1\}$, thus the model generalizes.
+```
+
+## Proof
+
+The source proves the three parts in its Appendix D (D.1 for absolute encodings, D.2 for absolute encodings with augmentation, D.3 for relative encodings), with the formal statement at the head of each. The first and third parts are proved for gradient descent with infinitesimal weight decay in the population regime; the second part is proved for gradient *flow* with infinitesimal weight decay in the population regime on the augmented loss (the source's equation D.4), with the inputs of every position drawn independently from the standard Gaussian, and the informal statement restricts it to the case of a zero neighbour coefficient. The mechanism, which the source gives as the key idea rather than as part of the statement, is that the padded positions receive no useful signal under absolute encodings, so their positional vectors are unconstrained; under augmentation the inner products of a positional vector with its adjacent vectors match the task, while those further apart are unsupervised and may behave unpredictably; relative encodings remove that undesirable trajectory of inner products, and training fixes the relevant ones to the task's values.
+
+## Remarks
+
+- The three parts do not all hold under the same conditions, and the note does not state them as one result: the initialization condition below is needed only for the two negative parts, and the second part is proved for gradient flow rather than gradient descent. What the third part proves, without any initialization condition, is the RPE part.
+- The result is for a one-layer linear model in a population regime on a simplified task that captures the alignment structure of addition, not for the trained transformers of the paper's experiments; the source presents it as elucidating why the encodings behave as they do in those experiments.
+- The experiments behind the proposition are on arithmetic with a fixed-width left-padded digit format and an encoder-only model; the positive results are generalization from 5-digit to 50-digit addition and from 3-by-5-digit to 3-by-20-digit multiplication, and the negative ones are that absolute encodings fail even with augmentation, whose accuracy on the shifted test data is above 0.999.
+- The result is about the positional encoding, not about a program language: it neither assumes nor tests any claim about RASP programs, and it says nothing about the [[RASP generalization conjecture]].
+- The source states the proposition's conditions: a one-layer linear transformer with factored linear attention and no softmax bottleneck (the architecture), gradient descent with infinitesimal weight decay in the population regime on the positional vectors (the algorithm and the regime), and the seq-to-seq digit-alignment regression task with its Gaussian inputs on the first $n_1$ positions and zero padding after (the target and the data). The architecture and the objective are recorded here in the statement rather than as conditions: the architecture the note names is [[Transformers]], and the loss is the [[Squared loss]] the task defines. The source trains the positional encodings alone, with the attention weights absorbed into them, which is a choice inside the model rather than a condition on the algorithm.
+- For the two negative parts the source adds an initialization it states before its proofs: the query direction is set equal to the task direction at initialization, so that the model need not explore any other direction. The source says this alignment assumption holds only for its two proofs of negation and that it makes those proofs stronger. The third part has no such condition: the source proves there that the query direction becomes aligned with the task direction for any initialization of it (its Lemma D.2, Appendix D.3). The initialization is therefore not recorded as a condition of the whole result, because the source does not state it for the part that generalizes.
+- The abstract states the necessity claim as a proof of its own: "we prove that explicit incorporation of structure via positional encodings is necessary for out-of-distribution generalization". What Proposition 5.1 proves is about the three settings of this one simplified task, and the paper states no theorem of that general form.

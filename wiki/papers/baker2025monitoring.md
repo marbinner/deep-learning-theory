@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
-authors: [Bowen Baker, Joost Huizinga, Leo Gao, Zehao Dou, Melody Y. Guan, Aleksander Mądry, Wojciech Zaremba, Jakub Pachocki, David Farhi]
+authors: [Bowen Baker, Joost Huizinga, Leo Gao, Zehao Dou, Melody Y. Guan, Aleksander Madry, Wojciech Zaremba, Jakub Pachocki, David Farhi]
 year: 2025
 venue: "arXiv preprint"
 arxiv: "2503.11926"
