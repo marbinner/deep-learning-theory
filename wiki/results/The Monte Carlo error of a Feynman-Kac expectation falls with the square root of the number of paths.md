@@ -23,8 +23,8 @@ the **time integration error** $\varepsilon_{\Delta t}$ of the scheme and the **
 ```figure
 id: monte-carlo-pde-error-rates
 title: Error and cost of one pointwise evaluation of a Feynman-Kac expectation against the number of paths *M*
-about: The rates the theorem states, drawn as the straight lines they are on logarithmic axes: the Monte Carlo error of the mean of M paths falls as M^(-1/2); the time integration error of the Euler-Maruyama scheme falls as Delta t^(1/2) under differentiability assumptions on the boundary and as Delta t with the boundary corrections, with the step tied to the samples by Delta t = c/sqrt(M), which the control c moves; and the cost of one pointwise evaluation at precision eps is eps^(-4), or eps^(-3) with the corrections, with eps taken as the Monte Carlo error, so that it rises as M^2 and M^(3/2). The exponents are the ones the statement states, the constants are set to one, and nothing is simulated. The paths axis runs over five powers of ten.
-x: paths *M* | 1e-2 .. 1e3 | log
+about: Three of the rates the theorem states, drawn as the straight lines they are on logarithmic axes. The Monte Carlo error of the mean of M paths falls as M^(-1/2). The time integration error of the Euler-Maruyama scheme is drawn at the rate with the boundary corrections, Delta t, with the step tied to the samples by Delta t = c/sqrt(M), which the control c moves. The cost of one pointwise evaluation at precision eps is drawn with the corrections, eps^(-3), with eps taken as the Monte Carlo error, so that it rises as M^(3/2). Without the corrections the statement gives Delta t^(1/2) for the time error and eps^(-4) for the cost; those two lines are not drawn. The exponents are the ones the statement states, the constants are set to one, and nothing is simulated. The paths axis runs from 1 to 100,000.
+x: paths *M* | 1 .. 1e5 | log
 y: error or cost | 1e-4 .. 1e8 | log
 control: c | step scale, Delta t = *c*/sqrt(*M*) | 0.05 .. 5 step 0.05 | 0.5
 series: Monte Carlo error | x^(-0.5)
