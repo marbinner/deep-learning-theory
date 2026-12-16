@@ -20,7 +20,7 @@ review: draft
 ## Limits
 
 - The measurement is of the loss landscape in the update direction at points of a training run, and the paper argues from it to the speed of convergence; it does not prove that a lower directional sharpness implies a faster global rate for these models.
-- The tasks are one machine-translation model and one code model, both small, and the paper reports that on ResNet image classification the directional sharpness of adaptive methods can be worse than that of SGD, so the finding is tied to the transformer setting it measures.
+- The tasks are one small machine-translation model and one code model, and the paper reports that on ResNet image classification the directional sharpness of adaptive methods can be worse than that of SGD, so the finding is tied to the transformer setting it measures.
 - The positive correlation between the coordinates of the gradient and of the Hessian is stated as a conjecture, supported by the measured landscapes and by a Gauss-Newton approximation of the Hessian (Section 4.2, Appendix D).
 - The theorem is a local statement about one step and about the worst case over functions that satisfy the coordinate-wise smoothness condition; its formal version also assumes that the gradient is not too imbalanced and is large relative to the clipping threshold. It does not give a convergence rate for Adam.
-- [[sreckovic2025batch]] reports that carefully tuned SGD at a small batch size matches Adam. This paper measures the directional sharpness at the batch sizes it uses and does not measure at small batch sizes, so — the wiki's reading, not a statement of either paper — the sharpness gap it measures is not by itself a statement about every batch size.
+- [[sreckovic2025batch]] reports that carefully tuned SGD at a small batch size matches Adam. The paper measures the directional sharpness at batch sizes 1024 and 1000 (Table 2).

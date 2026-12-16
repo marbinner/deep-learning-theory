@@ -29,8 +29,6 @@ The three properties of the problem that the accounts isolate are:
 - **the gradient of a class is proportional to the frequency of the class.** In text, token frequencies are heavy-tailed, and a gradient step scales the progress on a rare token by its frequency, while a sign step is blind to it ([[kunstner2024heavytailed]], Sections 2 and 3).
 - **the batch size changes the mean update of signed methods but not that of unclipped SGD.** At fixed parameters and learning rate, the mean update of SGD does not depend on the batch size, while the mean update of a signed method grows with the signal-to-noise ratio of the batch, so a larger batch accelerates the signed method and not SGD ([[sreckovic2025batch]], Section 5).
 
-Each of these is a property of the update direction or of the data, and each is silent on why the other two are not the explanation; the accounts each leave part of the evidence unexplained, so no one of them is complete.
-
 ## The smallest model that shows it
 
 The smallest model is the diagonal quadratic of [[pan2023toward]], Section 1. Let the training objective be
