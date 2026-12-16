@@ -2,7 +2,7 @@
 type: assumption
 summary: "The activation is continuously differentiable with globally Lipschitz derivative, vanishes at zero, and has positive finite slope at zero."
 axis: architecture
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Appendix D.2.1, Eq. (D.54)"
 review: draft
 ---

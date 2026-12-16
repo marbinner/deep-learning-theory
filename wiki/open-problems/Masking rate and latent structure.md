@@ -18,13 +18,13 @@ review: draft
 
 [[kong2023understanding]] formulates a hierarchical latent-variable model of images, states two identifiability theorems, and shows how the masking ratio and patch size affect which latent variables are recovered, with extremely large or small masking ratios leading to low-level representations ([[Each mask selects a minimal shared latent variable set]]; [[Masked-autoencoder encoders identify the shared latent variables]]; [[Masking ratio and patch size change the abstraction level of masked-autoencoder representations]]).
 
-[[medinamoreira2026hidden]] studies a high-dimensional spiked model with heterogeneous coordinate noise and states a proved linear recovery result, a replica weak-signal prediction about the number of masks per sample, and an empirical comparison of mask resampling without stochastic cropping or flipping ([[Masked linear reconstruction recovers a latent direction that PCA misses]]; [[Mask diversity lowers the weak-signal recovery threshold of masked reconstruction]]; [[Mask resampling improves downstream accuracy without image augmentation]]).
+[[medina2026hidden]] studies a high-dimensional spiked model with heterogeneous coordinate noise and states a proved linear recovery result, a replica weak-signal prediction about the number of masks per sample, and an empirical comparison of mask resampling without stochastic cropping or flipping ([[Masked linear reconstruction recovers a latent direction that PCA misses]]; [[Mask diversity lowers the weak-signal recovery threshold of masked reconstruction]]; [[Mask resampling improves downstream accuracy without image augmentation]]).
 
 [[zhang2021inductive]] models a sequence as a Gaussian graphical model with a shared latent variable and studies masked regression of each coordinate from the others ([[Masked regression recovers the latent-variable regression subspace]]).
 
 ## What is known
 
-The embedded statements below come from [[kong2023understanding]], [[medinamoreira2026hidden]], [[he2022masked]] and [[zhang2021inductive]]. Each statement carries its own setting, and the article's table by setting collects them from their properties.
+The embedded statements below come from [[kong2023understanding]], [[medina2026hidden]], [[he2022masked]] and [[zhang2021inductive]]. Each statement carries its own setting, and the article's table by setting collects them from their properties.
 
 ### Masks select shared latent variables in a hierarchy
 
@@ -36,11 +36,11 @@ The two identifiability theorems of [[kong2023understanding]] concern a fixed ma
 
 ![[Masking ratio and patch size change the abstraction level of masked-autoencoder representations]]
 
-The first two statements hold under the hierarchical latent-variable data-generating process recorded in [[Hierarchical latent-variable data-generating process]], where observable blocks have no direct edges between them and every variable is generated from its parents by an invertible function, together with the encoder-decoder invertibility condition in [[Invertible masked-autoencoder encoder and decoder]]. The third statement records the reconstruction metrics and linear-probing results in its note.
+The first two statements hold under the hierarchical latent-variable data-generating process recorded in [[Hierarchical latent variable data-generating process]], where observable blocks have no direct edges between them and every variable is generated from its parents by an invertible function, together with the encoder-decoder invertibility condition in [[Invertible masked-autoencoder encoder and decoder]]. The third statement records the reconstruction metrics and linear-probing results in its note.
 
 ### The masked objective and the diversity of masks
 
-[[medinamoreira2026hidden]] distinguishes static masking, where each sample is assigned one random mask reused throughout training, from dynamic masking, where the mask is independently resampled each time a sample is used during pretraining, and studies a fixed collection of masks per sample between those extremes (Section 2).
+[[medina2026hidden]] distinguishes static masking, where each sample is assigned one random mask reused throughout training, from dynamic masking, where the mask is independently resampled each time a sample is used during pretraining, and studies a fixed collection of masks per sample between those extremes (Section 2).
 
 ![[Masked linear reconstruction recovers a latent direction that PCA misses]]
 
@@ -74,7 +74,7 @@ The paper says masked regression is similar to the two-step process of first rec
 
 **Hierarchical latent-variable identifiability and masked-autoencoder experiments** ([[kong2023understanding]]). The paper models images with a directed acyclic graph of observable pixel blocks and latent variables, proves identifiability of the shared latent variables selected by a mask under its assumptions, and studies the effect of masking ratio and patch size on ImageNet-1K with a ViT-Base masked autoencoder (Sections 2–3 and Appendix C). The experiments report reconstruction similarities, attention visualizations, linear separability, linear probing, robustness and transfer (Sections 3.1–3.5 and Appendix C).
 
-**A solvable spiked model of masked reconstruction and mask resampling** ([[medinamoreira2026hidden]]). The paper analyzes masked and unmasked reconstruction in a high-dimensional spiked model with heterogeneous coordinate noise, proves that linear dynamic masked reconstruction recovers the latent direction where PCA fails under its stated conditions (Theorem 3.1), derives a weak-signal threshold through replica calculations (Eq. (7), Section 4 and Appendix D), and tests mask resampling on CIFAR-10 CNNs, ImageNet-100 ViT-Base and a BERT-Medium pilot (Section 5 and Appendix H). The paper reports that it establishes the masked-prediction benefit rigorously in the linear model and quantifies mask resampling through replica calculations that agree with simulations (Section 6).
+**A solvable spiked model of masked reconstruction and mask resampling** ([[medina2026hidden]]). The paper analyzes masked and unmasked reconstruction in a high-dimensional spiked model with heterogeneous coordinate noise, proves that linear dynamic masked reconstruction recovers the latent direction where PCA fails under its stated conditions (Theorem 3.1), derives a weak-signal threshold through replica calculations (Eq. (7), Section 4 and Appendix D), and tests mask resampling on CIFAR-10 CNNs, ImageNet-100 ViT-Base and a BERT-Medium pilot (Section 5 and Appendix H). The paper reports that it establishes the masked-prediction benefit rigorously in the linear model and quantifies mask resampling through replica calculations that agree with simulations (Section 6).
 
 **Spatial redundancy and the high masking ratio in images** ([[he2022masked]]). The paper introduces the asymmetric masked autoencoder, motivates random patch masking with a high masking ratio by the heavy spatial redundancy of images, and reports a masking-ratio ablation on ImageNet-1K with a ViT (Section 3, Figure 5 and Appendix A.1).
 

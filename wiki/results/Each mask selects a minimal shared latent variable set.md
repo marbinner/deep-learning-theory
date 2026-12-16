@@ -6,14 +6,14 @@ kind: theorem
 provenance: published
 source: "[[kong2023understanding]]"
 locator: "Theorem 1, Section 2.3"
-assumes: ["[[Hierarchical latent-variable data-generating process]]"]
+assumes: ["[[Hierarchical latent variable data-generating process]]"]
 independent-of: [target, architecture, initialization, objective, algorithm, regime]
 shows: []
 uses: []
 review: draft
 ---
 
-Under the [[Hierarchical latent-variable data-generating process]], fix a mask $\mathcal{M}$ of observable blocks and its visible complement $\overline{\mathcal{M}}$. There exists a set $c$ of latent variable blocks and variables $s_{\mathcal{M}},s_{\overline{\mathcal{M}}}$ such that:
+Under the [[Hierarchical latent variable data-generating process]], fix a mask $\mathcal{M}$ of observable blocks and its visible complement $\overline{\mathcal{M}}$. There exists a set $c$ of latent variable blocks and variables $s_{\mathcal{M}},s_{\overline{\mathcal{M}}}$ such that:
 
 1. There are invertible functions $g_{\mathcal{M}}$ and $g_{\overline{\mathcal{M}}}$ with $v_{\mathcal{M}}=g_{\mathcal{M}}(c,s_{\mathcal{M}})$ and $v_{\overline{\mathcal{M}}}=g_{\overline{\mathcal{M}}}(c,s_{\overline{\mathcal{M}}})$, where $v_{\mathcal{M}}$ and $v_{\overline{\mathcal{M}}}$ are the masked and visible observable blocks.
 2. $s_{\mathcal{M}}$ is independent of $(c,s_{\overline{\mathcal{M}}})$.

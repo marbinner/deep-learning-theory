@@ -20,5 +20,5 @@ Mask sampling: random masks $\mathbf{m}$ are sampled from a distribution $p_{\ma
 
 ## Remarks
 
-- The source defines the ratio on pixels when the minimal unit is a pixel; with patch masking the number of units is the number of patches, so the same ratio can refer to a different number of model inputs. [[medinamoreira2026hidden]] writes the expected masking ratio as $\rho$.
+- The source defines the ratio on pixels when the minimal unit is a pixel; with patch masking the number of units is the number of patches, so the same ratio can refer to a different number of model inputs. [[medina2026hidden]] writes the expected masking ratio as $\rho$.
 - In [[he2022masked]] and [[kong2023understanding]] the ratio is the fraction of patches removed from the encoder input. [[zhang2021inductive]] defines uniform masking as masking each input token with a fixed, uniform probability chosen as a hyperparameter.

@@ -2,7 +2,7 @@
 type: assumption
 summary: "The masked pretraining protocol uses AdamW without stochastic cropping or flipping: ViT inputs are resized and center-cropped deterministically, while CIFAR-10 CNN inputs are scaled and standardized at their original resolution."
 assumes: ["[[AdamW]]", "[[Masked pretraining without stochastic cropping or flipping]]"]
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 5, Figure 1 and Appendix H.1"
 review: draft
 ---
@@ -15,5 +15,5 @@ Images are scaled to $[0,1]$ and standardized using channel statistics from the 
 
 ## Remarks
 
-- This named set collects two conditions on the training algorithm that the source uses together in the masked comparisons of [[medinamoreira2026hidden]]; it has no axis of its own because it only lists conditions.
+- This named set collects two conditions on the training algorithm that the source uses together in the masked comparisons of [[medina2026hidden]]; it has no axis of its own because it only lists conditions.
 - The ViT runs use a different AdamW learning rate and schedule from the CNN runs; both use AdamW and no stochastic geometric augmentation.

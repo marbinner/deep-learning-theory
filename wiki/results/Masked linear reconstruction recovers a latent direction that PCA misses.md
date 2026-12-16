@@ -4,7 +4,7 @@ summary: "In the heteroscedastic spiked model, linear dynamic masked reconstruct
 rigor: proved
 kind: theorem
 provenance: published
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Theorem 3.1, Section 3; Assumption E.1"
 assumes: ["[[Heteroscedastic spiked covariance data]]", "[[Gaussian latent priors and bounded positive variance support]]", "[[Tied single-unit autoencoder]]", "[[Linear activation of the single-unit autoencoder]]", "[[Masked reconstruction objective]]", "[[No explicit regularization]]", "[[Exact minimizer of the training objective]]", "[[Proportional growth of the sample and the input dimension]]"]
 independent-of: [initialization]
@@ -31,10 +31,10 @@ Under (A1) and (A2), there exist finite $A_{\rm suff}(a,\beta,\rho)$ and $\eta(a
 
 ## Proof
 
-Proved in Appendix E of [[medinamoreira2026hidden]]. The proof shows that the population masked objective rewards off-diagonal covariance between visible and hidden coordinates and favors the shared direction over directions with sufficiently small overlap, then controls empirical fluctuations uniformly over candidate directions relative to the noise penalty, so the preference survives above a finite sample load for every global minimizer. The PCA failure follows from the PCA obstructions in Appendix E.1.2–E.1.3, and the unmasked linear autoencoder is equivalent to PCA via the leading empirical covariance direction.
+Proved in Appendix E of [[medina2026hidden]]. The proof shows that the population masked objective rewards off-diagonal covariance between visible and hidden coordinates and favors the shared direction over directions with sufficiently small overlap, then controls empirical fluctuations uniformly over candidate directions relative to the noise penalty, so the preference survives above a finite sample load for every global minimizer. The PCA failure follows from the PCA obstructions in Appendix E.1.2–E.1.3, and the unmasked linear autoencoder is equivalent to PCA via the leading empirical covariance direction.
 
 ## Remarks
 
 - The guarantee is for linear activation, exact averaging over masks, and every global minimizer of the exact mask-averaged empirical objective; it gives a non-sharp sufficient sample load and does not locate the sharp recovery transition.
 - Under homogeneous noise with Gaussian latent priors, PCA recovers above sample load $\omega=\beta^{-2}$, and the replica-symmetric prediction for linear dynamic masking gives the same threshold and asymptotic alignment.
-- Because the source writes the sample load as `\alpha=n/d` and the noise variance as `\gamma_j^\star`, this note uses the wiki's $\omega$ and $\nu_j^\star$; the statement of Theorem 3.1 holds under the Gaussian prior and bounded positive-support specialisation recorded in Assumption E.1 of [[medinamoreira2026hidden]].
+- Because the source writes the sample load as `\alpha=n/d` and the noise variance as `\gamma_j^\star`, this note uses the wiki's $\omega$ and $\nu_j^\star$; the statement of Theorem 3.1 holds under the Gaussian prior and bounded positive-support specialisation recorded in Assumption E.1 of [[medina2026hidden]].

@@ -3,7 +3,7 @@ type: definition
 kind: object
 summary: "A one-hidden-unit autoencoder whose encoder and decoder share one weight vector and whose output applies an activation to the visible linear projection."
 axis: architecture
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 2, Eqs. (2)–(3)"
 review: draft
 ---
@@ -29,4 +29,4 @@ The learner is a single-hidden-unit autoencoder with tied encoder and decoder we
 ## Remarks
 
 - The source writes the activation as $\sigma$; this note writes $\varphi$, which the wiki reserves for activations, and keeps $\sigma$ for a standard deviation.
-- The definition fixes the architecture and not the objective; the masked and unmasked objectives are trained on this same architecture in [[medinamoreira2026hidden]].
+- The definition fixes the architecture and not the objective; the masked and unmasked objectives are trained on this same architecture in [[medina2026hidden]].

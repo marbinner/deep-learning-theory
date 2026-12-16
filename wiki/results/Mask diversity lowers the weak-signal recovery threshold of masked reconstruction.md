@@ -3,7 +3,7 @@ type: result
 summary: "In a weak-signal replica expansion, the weak recovery threshold load tends to the noise-variance scale kappa-two over beta-squared; its leading excess falls as 1/k and is smallest at masking ratio one half."
 rigor: heuristic
 provenance: published
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 4, Eq. (7); Appendix D.2.1"
 assumes: ["[[Heteroscedastic spiked covariance data]]", "[[Tied single-unit autoencoder]]", "[[Activation vanishing at zero with nonzero slope]]", "[[Masked reconstruction objective]]", "[[No explicit regularization]]", "[[Weak-signal asymptotics of masked reconstruction]]"]
 independent-of: [initialization, algorithm]
@@ -27,7 +27,7 @@ The replica equations describe learning at finite signal strength $\beta$. A wea
 
 ## Derivation
 
-Derived in Appendix D.2 of [[medinamoreira2026hidden]] by a replica calculation: the high-dimensional saddle-point equations for feature recovery are expanded in the weak-signal limit $\beta\downarrow0$ with $\lambda=0$, fixed masking ratio $\rho\in(0,1)$ and fixed $k$, giving Eq. (7). The paper compares the predicted learning curves and threshold ordering with finite-dimensional numerical training across linear, ReLU, ELU and tanh activations in Figure 3.
+Derived in Appendix D.2 of [[medina2026hidden]] by a replica calculation: the high-dimensional saddle-point equations for feature recovery are expanded in the weak-signal limit $\beta\downarrow0$ with $\lambda=0$, fixed masking ratio $\rho\in(0,1)$ and fixed $k$, giving Eq. (7). The paper compares the predicted learning curves and threshold ordering with finite-dimensional numerical training across linear, ReLU, ELU and tanh activations in Figure 3.
 
 ## Remarks
 

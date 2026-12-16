@@ -2,7 +2,7 @@
 type: assumption
 summary: "The signal strength tends to zero with sample load $\\omega=O(\\beta^{-2})$ and a fixed number of masks per sample, while the masking ratio stays fixed."
 axis: regime
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Appendix D.2.1, Eq. (D.52)"
 review: draft
 ---

@@ -2,7 +2,7 @@
 type: assumption
 summary: "The activation of the tied single-unit autoencoder is the identity, so the reconstruction is linear in the shared weight vector."
 axis: architecture
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 3"
 review: draft
 ---

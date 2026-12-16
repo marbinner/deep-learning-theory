@@ -26,4 +26,4 @@ As a canonical method of masking-reconstruction learning, MAE [22] randomly mask
 ## Remarks
 
 - In the source the auxiliary variables `\hat{\mathbf{s}}_{\mathbf{m}}` are positional embeddings and mask tokens; the source treats them as random variables in the analysis although they are deterministic in the implementation.
-- [[Masked language modelling]] is a different objective on a discrete vocabulary; this objective predicts continuous masked input entries, as in [[he2022masked]] and [[medinamoreira2026hidden]].
+- [[Masked language modelling]] is a different objective on a discrete vocabulary; this objective predicts continuous masked input entries, as in [[he2022masked]] and [[medina2026hidden]].

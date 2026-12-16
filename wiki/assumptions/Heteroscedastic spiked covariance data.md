@@ -2,7 +2,7 @@
 type: assumption
 summary: "Each input has a rank-one shared latent direction plus independent coordinate noise whose variance varies across coordinates and is drawn once and shared by all samples."
 axis: data
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 2, Eq. (1)"
 review: draft
 ---

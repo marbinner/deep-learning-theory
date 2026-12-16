@@ -2,8 +2,8 @@
 type: paper
 title: "ZipIt! Merging Models from Different Tasks without Training"
 authors: [George Stoica, Daniel Bolya, Jakob Bjorner, Pratik Ramesh, Taylor Hearn, Judy Hoffman]
-year: 2023
-venue: "arXiv preprint"
+year: 2024
+venue: "International Conference on Learning Representations (ICLR) 2024"
 arxiv: "2305.03053"
 summary: Merges models trained on disjoint tasks by zipping correlated features within and across the two models, and reports that permuting one model to the other and averaging fails in that setting.
 review: draft

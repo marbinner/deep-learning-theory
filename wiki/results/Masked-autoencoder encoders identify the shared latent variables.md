@@ -6,14 +6,14 @@ kind: theorem
 provenance: published
 source: "[[kong2023understanding]]"
 locator: "Theorem 2, Section 2.3"
-assumes: ["[[Hierarchical latent-variable data-generating process]]", "[[Invertible masked-autoencoder encoder and decoder]]", "[[Masked reconstruction objective]]", "[[Exact minimizer of the training objective]]"]
+assumes: ["[[Hierarchical latent variable data-generating process]]", "[[Invertible masked-autoencoder encoder and decoder]]", "[[Masked reconstruction objective]]", "[[Exact minimizer of the training objective]]"]
 independent-of: [initialization, regime]
 shows: []
 uses: []
 review: draft
 ---
 
-Under the [[Hierarchical latent-variable data-generating process]], the [[Invertible masked-autoencoder encoder and decoder]] condition, and the [[Masked reconstruction objective]], at an [[Exact minimizer of the training objective|exact global minimizer]] of the objective, fix a mask $\mathcal{M}$. Given the dimensions of the shared latent set $c$ and of the mask-specific variable $s_{\mathcal{M}}$, the encoder $E_{\overline{\mathcal{M}}}$ recovers all information of $c$: there exists a one-to-one mapping $h$ such that
+Under the [[Hierarchical latent variable data-generating process]], the [[Invertible masked-autoencoder encoder and decoder]] condition, and the [[Masked reconstruction objective]], at an [[Exact minimizer of the training objective|exact global minimizer]] of the objective, fix a mask $\mathcal{M}$. Given the dimensions of the shared latent set $c$ and of the mask-specific variable $s_{\mathcal{M}}$, the encoder $E_{\overline{\mathcal{M}}}$ recovers all information of $c$: there exists a one-to-one mapping $h$ such that
 
 $$h(c)=\hat c,$$
 

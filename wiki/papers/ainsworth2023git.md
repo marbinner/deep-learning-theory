@@ -2,8 +2,8 @@
 type: paper
 title: "Git Re-Basin: Merging Models modulo Permutation Symmetries"
 authors: [Samuel K. Ainsworth, Jonathan Hayase, Siddhartha Srinivasa]
-year: 2022
-venue: "arXiv preprint"
+year: 2023
+venue: "International Conference on Learning Representations (ICLR) 2023"
 arxiv: "2209.04836"
 summary: Aligns the hidden units of two independently trained networks before averaging them, reports zero-barrier linear mode connectivity after merging, and gives a counterexample to universal connectivity.
 review: draft

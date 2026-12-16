@@ -2,7 +2,7 @@
 type: assumption
 summary: "Masked pretraining uses no stochastic cropping or flipping: ViT-Base inputs are resized and center-cropped deterministically, while CIFAR-10 CNN inputs are scaled and standardized at their original resolution."
 axis: algorithm
-source: "[[medinamoreira2026hidden]]"
+source: "[[medina2026hidden]]"
 locator: "Section 5, Figure 1 and Appendix H.1"
 review: draft
 ---
@@ -15,4 +15,4 @@ All CNN conditions use the same $854{,}563$-parameter autoencoder. Images are sc
 
 ## Remarks
 
-- This is the condition under which [[medinamoreira2026hidden]] isolates the effect of mask resampling from geometric data augmentation. In the paper's separate augmented condition, random resized crops and horizontal flips are applied.
+- This is the condition under which [[medina2026hidden]] isolates the effect of mask resampling from geometric data augmentation. In the paper's separate augmented condition, random resized crops and horizontal flips are applied.
