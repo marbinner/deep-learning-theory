@@ -1,6 +1,8 @@
 ---
 type: assumption
 summary: The compressed description of the trained model is short enough that the complexity term of the bound leaves the bound below the random-guess value of the loss.
+title: Compressed model whose bound beats random guess
+aliases: [Compressed description shorter than the training set]
 axis: algorithm
 source: "[[lotfi2024languagemodels]]"
 locator: "Section 1 and Section 4.1"

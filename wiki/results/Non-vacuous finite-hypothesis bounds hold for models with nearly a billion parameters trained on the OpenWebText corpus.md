@@ -1,17 +1,19 @@
 ---
 type: result
 summary: GPT-2 variants of 124 million to 849 million parameters pretrained with SubLoRA on OpenWebText have non-vacuous upper bounds on the bits-per-dimension and top-1 error of a new document, computed from a subsample of the corpus.
+title: Non-vacuous finite-hypothesis bounds hold for models with nearly a billion parameters trained on the OpenWebText corpus
+aliases: [Non-vacuous PAC-Bayes bounds hold for models with nearly a billion parameters trained on the OpenWebText corpus]
 rigor: empirical
 provenance: published
 source: "[[lotfi2024languagemodels]]"
 locator: "Section 6.2, Table 1 (124M) and Section 6.4, Table 3 (all sizes)"
-assumes: ["[[Training set drawn independently from the data distribution]]", "[[Bounded loss on one example]]", "[[Compressed description shorter than the training set]]"]
+assumes: ["[[Training set drawn independently from the data distribution]]", "[[Bounded loss on one example]]", "[[Compressed model whose bound beats random guess]]"]
 architectures: ["[[Transformers]]"]
 unreported: [target, initialization, regime]
 review: draft
 ---
 
-A GPT-2 model of 124 million to 849 million parameters, pretrained from scratch on the OpenWebText corpus in the [[SubLoRA]] parameterization, has a non-vacuous upper bound on its expected [[Bits per dimension]] on a new document and on its expected [[Top-k token error]]: the bound of [[The test loss of a language model is bounded by its empirical loss and its compressed size]] is evaluated at the empirical risk on a subsample of $n = 10{,}000$ documents and at the compressed size of the model in bits. At $124$M parameters the bits-per-dimension bound is $12.12$ against a random guess of $15.62$, and the top-1 error bound is $96.41\%$ against a random guess of $99.99\%$ (Table 3); every model from $354$M to $849$M parameters has a bits-per-dimension bound below that of the $124$M model, and the paper says all of the BPD bounds are non-vacuous and tighter than the GPT-2 small bounds. The training documents are drawn independently from the corpus distribution, as the bound requires; the tokens within a document are not independent of one another, and the paper lists this as a limitation.
+A GPT-2 model of 124 million to 849 million parameters, pretrained from scratch on the OpenWebText corpus in the [[SubLoRA]] parameterization, has a non-vacuous upper bound on its expected [[Bits per dimension]] on a new document and on its expected [[Top-k token error]]: the bound of [[The test loss of a language model is bounded by its empirical loss and its compressed size]] is evaluated at the empirical risk on a subsample of $n = 10{,}000$ documents and at the compressed size of the model in bits. At $124$M parameters the bits-per-dimension bound is $12.12$ against a random guess of $15.62$, and the top-1 error bound is $96.41\%$ against a random guess of $99.99\%$ (Tables 1 and 3); every model from $354$M to $849$M parameters has a bits-per-dimension bound below that of the $124$M model, and the paper says all of the BPD bounds are non-vacuous and tighter than the GPT-2 small bounds. The training documents are drawn independently from the corpus distribution, as the bound requires; the tokens within a document are not independent of one another, and the paper treats the documents as the unit of sampling, saying that the token-level dependence is structure that a bound could exploit to significantly increase the effective number of training samples (Section 8).
 
 ```quote
 We use SubLoRA to obtain generalization bounds for much larger variants of GPT-2 of sizes $354$M (GPT-2 medium), $458$M, $773$M (GPT-2 large), and $849$M parameters. [...] we see that the smallest model, where we previously performed experiments and tuned our hyperparameters, actually achieves the worst bound on bits per dimension as we scale the models up.

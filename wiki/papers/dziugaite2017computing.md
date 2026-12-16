@@ -3,7 +3,7 @@ type: paper
 title: "Computing Nonvacuous Generalization Bounds for Deep (Stochastic) Neural Networks with Many More Parameters than Training Data"
 authors: [Gintare Karolina Dziugaite, Daniel M. Roy]
 year: 2017
-venue: "Conference on Uncertainty in Artificial Intelligence (UAI 2017)"
+venue: "Conference on Uncertainty in Artificial Intelligence (UAI 2016, held 2017)"
 arxiv: "1703.11008"
 summary: Optimizes a PAC-Bayes bound to compute the first non-vacuous numerical generalization bounds for deep networks with more parameters than training data, and finds Rademacher bounds vacuous on SGD solutions.
 review: draft
