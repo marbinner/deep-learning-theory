@@ -5,8 +5,8 @@ rigor: heuristic
 provenance: published
 source: "[[berthier2026multiple]]"
 locator: "Result 3.2"
-assumes: ["[[Sharp valley loss with a vanishing perturbation]]", "[[The limiting rescaled gradient descent trajectory stays in the stable valley]]", "[[Gradient descent (definition)]]"]
-independent-of: [data, target, architecture, initialization, regime]
+assumes: ["[[Sharp valley loss with a vanishing perturbation]]", "[[The perturbative regime of the vanishing parameter]]", "[[The limiting rescaled gradient descent trajectory stays in the stable valley]]", "[[Gradient descent (definition)]]"]
+independent-of: [data, target, architecture, initialization]
 about: ["[[Central flow]]"]
 uses: ["[[Central flow of gradient descent]]"]
 review: draft
@@ -33,10 +33,11 @@ where for all $t_{3}$, $\langle\Sigma(t_{3}),2\Id_{X}-\eta S(0,y_{0}(t_{3}))\ran
 
 ## Derivation
 
-The source writes the parameter as code `z=(x,y)` in orthogonal subspaces `X` and `Y`, puts the loss as code `f=g+\varepsilon h`, and expands the gradient descent update in powers of $\varepsilon$ with three timescales: the iteration count $t_1=k$, the intermediate scale $t_2=\varepsilon^{1/2}k$, and the slow scale $t_3=\varepsilon k$. The method of multiple scales matches terms of each order and removes secular terms; at order $\varepsilon$ it gives the constrained gradient flow above for the slow component (Sections 4.2 and 6, Appendix C). The method assumes, rather than proves, convergence of the rescaled iterates and that the limit stays in the stable valley.
+The source writes the parameter as code `z=(x,y)` in orthogonal subspaces `X` and `Y`, puts the loss as code `f=g+\varepsilon h`, and expands the gradient descent update in powers of $\varepsilon$ with three timescales: the iteration count $t_1=k$, the intermediate scale $t_2=\varepsilon^{1/2}k$, and the slow scale $t_3=\varepsilon k$. The method of multiple scales matches terms of each order and removes secular terms, and gives the constrained gradient flow above as the leading-order slow-timescale dynamics (Section 4.2 for the minimal example, Section 6 and Appendix C for the general case). The method assumes, rather than proves, convergence of the rescaled iterates and that the limit stays in the stable valley.
 
 ## Remarks
 
 - The source writes the parameter space as `Z=X\oplus Y`, the components as `x` and `y`, the valley as `V`, the perturbation as `h`, the small parameter as `\varepsilon`, the sub-Hessian as `S(x,y)`, and the multiplier as `\Sigma(t_3)`. The wiki writes $\mathcal{Z}=\mathcal{U}\oplus\mathcal{W}$, $\theta=(\xi,\zeta)$, $\mathcal{M}$, $Q$, and $C(t)$ to avoid the wiki's symbols for the input matrix, the training sample, the sharpness and the input covariance.
-- The source states the result as Result 3.2 for $X$ of arbitrary codimension; Result 3.1 is the codimension-one case, and Result 6.1 adds the next-order self-stabilization system.
+- The source states the result as Result 3.2 for $X$ of arbitrary codimension; Result 3.1 is the codimension-one case, and Result 6.1 gives the next-order self-stabilization system, as do Results 4.1 and 5.1 in their settings.
+- The source needs the assumption that the limit stays in the stable valley and says it does not know how to obtain it as a by-product of the method; it builds artificial examples where the condition breaks and the central flow prediction fails, and conjectures that a perturbation across the valley (transversal gradient of $h$, noise, numerical errors) is necessary for the prediction to hold (Section 3 and Remark 4.3).
 - The source says the valley structure is a modeling assumption and that why training losses have it remains largely open (Section 8).
