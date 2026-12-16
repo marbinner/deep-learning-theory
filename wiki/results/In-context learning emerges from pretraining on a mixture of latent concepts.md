@@ -4,24 +4,28 @@ summary: Transformers and LSTMs pretrained on a synthetic mixture of hidden Mark
 rigor: empirical
 provenance: published
 source: "[[xie2022explanation]]"
-locator: "Section 4 and Figures 3 and 4"
+locator: "Section 4, Figures 3, 4 and 6, Table 6"
 assumes: ["[[GINC dataset]]", "[[The pretraining is by AdamW with a linear learning-rate schedule]]"]
 uses: ["[[In-context learning is implicit Bayesian inference over latent concepts]]"]
 about: ["[[In-context learning]]"]
 unreported: [initialization, objective]
-architectures: ["[[Transformers]]"]
+architectures: ["[[Transformers]]", "[[Recurrent networks]]"]
 review: draft
 ---
 
 Pretrain transformers and LSTMs on GINC ([[GINC dataset]]), a synthetic dataset in which each document is generated from one of five hidden Markov model concepts, with about 10 million tokens in total. In-context accuracy improves as the number of examples in the prompt grows and as the length of each example grows, for both architectures. The dataset is built at vocabulary sizes 50, 100 and 150.
 
-Three ablations remove parts of the latent concept structure:
+Two ablations and an extrapolation test on 4-layer Transformers with vocabulary size 50 show the role of the latent concept structure:
 
-- pretraining on data from a single concept gives flat in-context curves;
-- pretraining on data with random transitions, which contains all token transitions but no concepts, gives no in-context learning;
-- prompts generated from concepts outside the five used in pretraining also fail.
+- with pretraining on data from a single concept, in-context learning curves are flat;
+- with pretraining on data with random transitions, which contains all possible token transitions, in-context learning also fails;
+- with prompts generated from concepts outside the five used in pretraining, in-context learning also fails.
 
-Increasing the depth of the transformer improves in-context accuracy even when the pretraining loss stays the same.
+Increasing the depth of the Transformer (4, 12 and 16 layers) steadily improves in-context accuracy; larger Transformers may have the same pretraining loss while the in-context accuracy still improves.
+
+```quote
+We train GPT-2-based Transformers (Radford et al., 2019) and LSTMs on three versions of the GINC dataset with vocabulary sizes 50, 100, and 150. [...] Figure 3 shows that for both Transformer and LSTMs, in-context accuracy improves as the number of prompt examples $n$ and the example length $k$ increase, verifying our theory. [...] In Figure 4 (left), we pretrain a 4 layer Transformer on data with only one concept (removing the prior) from $\Theta$, resulting in flat in-context learning curves. Figure 4 (middle) shows that pretraining on random pretraining data, which contains all possible token transitions, in-context learning also fails. [...] When prompts are from random unseen concepts, in-context learning fails to extrapolate. [...] Table 6 shows that even though larger Transformers may have the same pretraining loss (e.g., 12 and 16 layer Transformers both get 1.33 validation loss for vocab size 50), the in-context accuracy still improves (81% to 85% from 12 to 16 layers).
+```
 
 ## Method
 
@@ -30,5 +34,4 @@ Empirical. [[xie2022explanation]] generate 1000 pretraining documents from a uni
 ## Remarks
 
 - The target token is chosen as the most likely output under the prompt distribution, so the intrinsic error is zero and the measured error is the model's.
-- The `architectures` property names only Transformers: the vault has no page for the LSTMs the source also trains, so the finding covers LSTMs as well as transformers and the property cannot say so.
 - The dataset is small and synthetic. The source says that its experiments bring up open questions that go beyond its theory, which only studies the pretraining distribution, and that it leaves the effect of model scaling and model architecture open.
