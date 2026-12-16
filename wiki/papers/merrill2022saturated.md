@@ -5,6 +5,7 @@ authors: [William Merrill, Ashish Sabharwal, Noah A. Smith]
 year: 2022
 venue: "Transactions of the Association for Computational Linguistics"
 arxiv: "2106.16213"
+doi: "10.1162/tacl_a_00493"
 summary: Shows that saturated transformers over the rationals with size-preserving internal functions recognize every formal language, while saturated transformers over floats are simulated by constant-depth threshold circuits.
 review: draft
 ---

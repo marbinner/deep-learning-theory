@@ -6,7 +6,6 @@ provenance: published
 source: "[[deletang2023neural]]"
 locator: "Abstract and Section 5.1, Table 2"
 assumes: ["[[Chomsky hierarchy sequence tasks]]", "[[Adam]]", "[[Cross-entropy loss]]", "[[No explicit regularization]]", "[[Training on shorter sequences than tested]]"]
-unreported: ["initialization"]
 about: ["[[Computational power of recurrent networks]]"]
 architectures: ["[[Recurrent networks]]"]
 review: draft
