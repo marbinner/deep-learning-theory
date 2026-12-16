@@ -7,7 +7,7 @@
 //! the setup in their order, for the pages "Conditions" and the command `conditions`; and the
 //! statements on one subject by the part of the setup, for its article and the command `known`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dlt_core::analyze::Analysis;
 use dlt_core::model::{Axis, NoteType, link_prop};
@@ -392,28 +392,41 @@ pub struct Node {
 /// implies two others stands under both.
 pub fn tree(vault: &Vault, an: &Analysis, axis: Axis) -> Vec<Node> {
     let all = conditions(vault, axis);
+    // Where each condition stands among those on the part: the conditions under one stand in
+    // that order.
+    let place: BTreeMap<usize, usize> = all.iter().enumerate().map(|(at, &c)| (c, at)).collect();
     let implies = link_prop("implies");
-    let weaker = |c: usize| -> Vec<usize> {
-        an.relations
-            .iter()
-            .filter(|r| r.from == c && r.prop == implies && all.contains(&r.to))
-            .map(|r| r.to)
-            .collect()
-    };
-    fn grow(note: usize, all: &[usize], weaker: &dyn Fn(usize) -> Vec<usize>, path: &mut BTreeSet<usize>) -> Node {
+    // The relations are read once, for the conditions that have a weaker one on the part and
+    // for the stronger ones on the part under each: there are many times more relations than
+    // conditions, and most of them say something else.
+    let mut has_weaker: BTreeSet<usize> = BTreeSet::new();
+    let mut above: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for r in &an.relations {
+        if r.prop == implies && place.contains_key(&r.from) && place.contains_key(&r.to) {
+            has_weaker.insert(r.from);
+            above.entry(r.to).or_default().push(r.from);
+        }
+    }
+    for stronger in above.values_mut() {
+        stronger.sort_by_key(|c| place[c]);
+        stronger.dedup();
+    }
+    fn grow(note: usize, above: &BTreeMap<usize, Vec<usize>>, path: &mut BTreeSet<usize>) -> Node {
         path.insert(note);
-        let above: Vec<usize> = all
-            .iter()
+        let next: Vec<usize> = above
+            .get(&note)
+            .into_iter()
+            .flatten()
             .copied()
-            .filter(|&c| !path.contains(&c) && weaker(c).contains(&note))
+            .filter(|c| !path.contains(c))
             .collect();
-        let stronger = above.into_iter().map(|c| grow(c, all, weaker, path)).collect();
+        let stronger = next.into_iter().map(|c| grow(c, above, path)).collect();
         path.remove(&note);
         Node { note, stronger }
     }
     all.iter()
-        .filter(|&&c| weaker(c).is_empty())
-        .map(|&c| grow(c, &all, &weaker, &mut BTreeSet::new()))
+        .filter(|c| !has_weaker.contains(c))
+        .map(|&c| grow(c, &above, &mut BTreeSet::new()))
         .collect()
 }
 

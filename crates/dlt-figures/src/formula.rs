@@ -1164,6 +1164,21 @@ pub fn defined() -> Vec<&'static Figure> {
     DEFINED.with(|defined| defined.borrow().iter().map(|(figure, _)| *figure).collect())
 }
 
+/// The figures that blocks have defined on one thread, for a thread that works beside it.
+#[derive(Clone)]
+pub struct Defined(Vec<(&'static Figure, String)>);
+
+/// The figures that blocks have defined on this thread, to hand to another one.
+pub fn share() -> Defined {
+    DEFINED.with(|defined| Defined(defined.borrow().clone()))
+}
+
+/// Makes the figures of another thread the figures of this one: a thread that takes over a
+/// part of the work on a vault finds the figures that the vault's notes define.
+pub fn adopt(shared: &Defined) {
+    DEFINED.with(|defined| defined.borrow_mut().clone_from(&shared.0));
+}
+
 /// Forgets every figure that a block defined, before a vault is read again.
 pub fn forget() {
     DEFINED.with(|defined| defined.borrow_mut().clear());

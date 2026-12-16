@@ -209,7 +209,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     let n = vault.notes.len();
     let mut diags = vault.diagnostics.clone();
     // First pass: read every note for its links, embeds and formulas.
-    let mut rendered: Vec<Rendered> = (0..n).map(|i| render(vault, i, prefix_for(&vault.notes[i]), None)).collect();
+    let mut rendered: Vec<Rendered> = crate::parallel::map(n, |i| render(vault, i, prefix_for(&vault.notes[i]), None));
 
     let mut backlinks: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
     let mut cites: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
@@ -941,9 +941,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     notation::check(vault, &mut notation, &builds_on, &formulas, &mut diags);
 
     // Second pass: write the pages, now that every symbol has its meaning.
-    let mut rendered: Vec<Rendered> = (0..n)
-        .map(|i| render(vault, i, prefix_for(&vault.notes[i]), Some(&notation)))
-        .collect();
+    let mut rendered: Vec<Rendered> = crate::parallel::map(n, |i| render(vault, i, prefix_for(&vault.notes[i]), Some(&notation)));
     for r in &mut rendered {
         diags.append(&mut r.diagnostics);
     }
