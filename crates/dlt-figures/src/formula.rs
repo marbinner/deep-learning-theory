@@ -1011,7 +1011,11 @@ fn read(spec: &str, file: &str) -> Result<Figure, (usize, String)> {
     };
     // At its defaults the figure has to show something.
     let chart = figure.chart(&figure.defaults()).expect("a figure of formulas has data");
-    if chart.series.iter().all(|series| series.curve.iter().all(|(_, y)| !y.is_finite())) {
+    // A series of dots has no curve: its values are at the columns of the table.
+    let empty = |series: &crate::chart::Series| {
+        series.curve.iter().all(|(_, y)| !y.is_finite()) && series.values.iter().flatten().all(|y| !y.is_finite())
+    };
+    if chart.series.iter().all(empty) {
         return Err((
             last,
             "at the defaults of the controls no series has a value anywhere on the axis".to_string(),
@@ -1462,6 +1466,13 @@ rule: x = s | the threshold
                 .1
                 .contains("no series has a value")
         );
+        // A figure of dots alone shows something: dots have their values at the columns and
+        // no curve.
+        let dots = base
+            .replace("series: limit | if(b > 1, 1 - 1/b^2, 0)\n", "")
+            .replace("k / 10 | grey", "k / 10 | dots");
+        assert!(read(&dots, "f.md").is_ok());
+        assert!(wrong(&dots.replace("k / 10", "nan")).1.contains("no series has a value"));
         assert!(
             wrong(&format!("{base}series: a | 1\nseries: b | 2\nseries: c | 3\n"))
                 .1
