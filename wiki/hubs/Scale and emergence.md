@@ -39,6 +39,7 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Induction heads]] — an attention circuit that completes repeated patterns, whose formation coincides with a jump in in-context ability.
 - [[In-context versus in-weights learning]] — properties of the training distribution decide whether a model learns from context or memorizes in its weights.
 - [[Many-shot in-context learning]] — in-context learning with hundreds or thousands of examples.
+- [[In-context reinforcement learning]] — a sequence model improves its policy within its context, by trial and error and with no change of its weights.
 
 ## Pretraining, transfer and language models
 
@@ -55,3 +56,4 @@ Much of the progress in deep learning has come from making models and datasets l
 - [[Error accumulation in autoregressive generation]] — errors of next-token prediction compound over a long generation.
 - [[Overtraining small models]] — training past the compute-optimal point to lower the cost of inference.
 - [[Language generation in the limit]] — whether an algorithm that sees strings of an unknown language can eventually produce only new valid strings, and what that costs in breadth.
+- [[Knowledge capacity of language models]] — how many bits of factual knowledge a language model stores for each parameter, and what the count depends on.

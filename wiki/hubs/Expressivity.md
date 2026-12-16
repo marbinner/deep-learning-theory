@@ -26,6 +26,7 @@ Expressivity asks what a network *can* compute, leaving aside whether training f
 - [[Tensor decompositions and network expressivity]] — convolutional arithmetic circuits as tensor decompositions, where the benefit of depth becomes a statement about tensor rank.
 - [[Topological complexity of decision regions]] — how the number of connected components and holes that a network can separate grows with depth and with width.
 - [[Depth-to-width tradeoff in transformers]] — when depth can and cannot be traded for width in self-attention networks.
+- [[Tropical geometry of ReLU networks]] — ReLU networks as tropical rational functions, and what this view gives for counting linear regions and describing decision boundaries.
 
 ## Capacity and memorization
 
@@ -56,3 +57,4 @@ Expressivity asks what a network *can* compute, leaving aside whether training f
 
 - [[Representation cost]] — the smallest parameter norm needed to represent a function, which turns weight decay into a penalty in function space.
 - [[Hardness of learning neural networks]] — functions that small networks represent but that no efficient algorithm, or no gradient-based one, can learn.
+- [[Identifiability of network parameters]] — when the function that a network computes determines its weights up to the known symmetries.

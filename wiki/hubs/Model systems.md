@@ -18,6 +18,7 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Spiked covariance model]] — data whose covariance is the identity plus a few strong directions, the basic model of a signal in noise.
 - [[Generalized linear model]] — a label that depends on the input through one projection and a known link, phase retrieval included.
 - [[Tensor PCA]] — recovering a planted rank-one tensor from noise, a model of a gap between what is possible and what is efficient.
+- [[Spiked Wigner model]] — a rank-one signal in a symmetric noise matrix, with a sharp threshold below which the signal cannot be detected.
 
 ## Networks with a product structure
 
@@ -50,6 +51,7 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Dyck languages]] — balanced brackets as a probe of hierarchical structure.
 - [[XOR Gaussian mixture]] — four clusters labelled by the exclusive or of two directions, which no linear classifier separates: a test of feature learning beyond kernels.
 - [[Contextual stochastic block model]] — a graph with communities and node features that both carry the label, the model in which graph convolutions are analysed.
+- [[Multi-view data model]] — each class has several features and each example shows some of them: the setting in which ensembles and distillation are analysed.
 
 ## Sequence and memory models
 
@@ -62,3 +64,4 @@ Almost every precise statement in deep learning theory is proved in a simplified
 - [[Linear recurrent networks]] — recurrent networks without non-linearity as solvable sequence models.
 - [[Probabilistic context-free grammar data]] — synthetic languages with hierarchical syntax drawn from a grammar, a testbed for what sequence models learn of structure.
 - [[Reservoir computing]] — a fixed random recurrent network with a trained linear readout, the counterpart of random features for sequences.
+- [[Topic model data]] — documents as mixtures of topics, a generative model of text in which pretraining objectives are analysed.

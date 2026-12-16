@@ -1,10 +1,25 @@
 ---
 type: hub
-summary: "Algorithms of deep reinforcement learning, from value-based methods to the policy optimization used to train language models, and the environments they are measured in."
+summary: "The theory of reinforcement learning with neural networks, the algorithms of deep reinforcement learning, from value-based methods to the policy optimization used to train language models, and the environments they are measured in."
 symbol: '\nabla \log \pi_\theta(a \mid s)'
 ---
 
-Each entry below is a catalogue entry: one algorithm or environment, with the properties that define it, the paper that introduced it, and the statements of the wiki about it. The [[catalogue]] shows each family as a table.
+The first section lists the articles on the theory of reinforcement learning. Each entry of the sections after it is a catalogue entry: one algorithm or environment, with the properties that define it, the paper that introduced it, and the statements of the wiki about it. The [[catalogue]] shows each family as a table.
+
+## Theory
+
+- [[Markov decision processes]] (foundation) — states, actions, rewards and the Bellman equations: the setting of reinforcement learning.
+- [[Multi-armed bandits]] (foundation) — the simplest problem of exploring against exploiting, with its regret bounds.
+- [[Convergence of policy gradient methods]] — when gradient ascent on the expected return reaches an optimal policy although the return is not concave in the parameters of the policy.
+- [[Temporal-difference learning with function approximation]] — when bootstrapped value estimates converge, and the combination of function approximation, bootstrapping and off-policy data under which they diverge.
+- [[Sample complexity of reinforcement learning]] — how many interactions a near-optimal policy needs, in tabular problems and with function approximation.
+- [[Offline reinforcement learning theory]] — what can be learned from a fixed dataset of transitions, and how much of the states and actions the data has to cover.
+- [[Imitation learning theory]] — learning a policy from demonstrations, and how its errors compound over the horizon.
+- [[Overestimation bias in Q-learning]] (phenomenon) — the maximum over noisy estimates of action values is biased upward, and bootstrapping passes the bias on.
+- [[Loss of plasticity]] (phenomenon) — a network trained for long on a changing task loses the ability to learn new ones.
+- [[Reward hacking]] (phenomenon) — policies that exploit flaws of the reward instead of doing the task.
+- [[Goal misgeneralization]] (phenomenon) — out of distribution an agent keeps its capabilities and pursues a goal other than the one it was trained for.
+- [[In-context reinforcement learning]] — a sequence model improves its policy within its context, by trial and error and with no change of its weights.
 
 ## Value-based methods
 
