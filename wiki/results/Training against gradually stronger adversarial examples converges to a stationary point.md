@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[wang2022convergence]]"
 locator: "Theorem 1"
-assumes: ["[[Adversarial training]]", "[[Gradient Lipschitz in the parameters and the input]]", "[[Local strong concavity of the loss in the input]]", "[[Bounded variance of the stochastic gradient]]", "[[Inputs in the unit box]]"]
+assumes: ["[[Adversarial training]]", "[[Gradient Lipschitz in the parameters and the input]]", "[[Local strong concavity of the loss in the input]]", "[[Bounded variance of the stochastic gradient]]"]
 independent-of: [data, target, architecture, regime]
 shows: []
 quantity: []
@@ -37,13 +37,26 @@ $\displaystyle\frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}\big[\|\nabla L_{S}({\bm{\the
 where $L=(L_{\theta x}L_{x\theta}/\mu+L_{\theta\theta})$.
 ```
 
+```figure
+id: adversarial-training-stationarity-bound
+title: The bound of Theorem 1 on the average squared gradient norm against the number of training steps *T*, at the precision *δ* of the inner maximization
+about: The upper bound of Theorem 1 of Wang, Ma, Bailey, Yi, Zhou and Gu (2021), On the Convergence and Robustness of Adversarial Training, arXiv:2112.08304: dynamic adversarial training with the inner maximization solved only to the FOSC precision δ has average squared gradient norm at most 4 σ_sg √(L Δ / T) plus the floor 2 L_θx² δ / μ_conc. The curve draws the bound for the precision δ set by the control, with the decaying term alone in grey and the floor as a rule, against the number of steps T from 10 to 2000 on a logarithmic axis, for σ_sg = 1, L Δ = 1, L_θx² = 1 and μ_conc = 1 at the defaults; the floor is where the decaying term stops falling.
+x: number of steps *T* | 10 .. 2000 | log
+y: bound on the average squared gradient norm | 0 .. 1.5
+control: delta | precision *δ* of the inner maximization | 0 .. 0.5 step 0.05 | 0.1
+let: base = 2 * delta
+series: decaying term plus floor | 4 * sqrt(1 / x) + base
+series: decaying term alone | 4 * sqrt(1 / x) | grey
+rule: y = base | the floor 2 L_θx² δ / μ_conc
+```
+
 ## Proof
 
-The source proves it in Appendix A of the paper, which the published version sends to its supplementary material; the arXiv record of the latest version notes that it fixes bugs in the proof of this theorem.
+The source states the theorem in Section 4.2 of the paper and gives its proof in Appendix A of the arXiv text; line 301 sends the complete proof to the supplementary material, and the arXiv record (line 4) says the latest version fixes bugs in the proof of Theorem 1.
 
 ## Remarks
 
-- The theorem is about the whole min-max problem, not only the inner maximization: it says that when the inner problem is solved to a precision that keeps the FOSC below a threshold that decreases over training, the outer problem converges to a first-order stationary point of the training objective at a sublinear rate, up to the floor set by that precision.
+- The theorem is about the whole min-max problem, not only the inner maximization: it says that when the inner problem is solved to a fixed precision $\delta$, the outer problem converges to a first-order stationary point of the training objective at a sublinear rate, up to the floor $2 L_{\theta x}^2 \delta / \mu_{\mathrm{conc}}$ that precision sets. The dynamic strategy of the paper lowers the precision threshold $c_t$ over training (Algorithm 1); the theorem reads the precision $\delta$ as a fixed constant and says nothing about the bound while that schedule lowers it.
 - The two terms of the bound say what the criterion is for. The first term decays as $1/\sqrt{T}$; the second is the price of an inner solution that is not exact, a constant floor on the average squared gradient norm. The theorem bounds the average squared gradient norm from above only: it does not prove that the average stays above the floor $2 L_{\theta x}^2 \delta / \mu_{\mathrm{conc}}$, and a run whose inner solutions are all $\delta$-approximate may converge below it.
 - The conditions are the ones the source states: the loss is smooth in the parameters and in the input ([[Gradient Lipschitz in the parameters and the input]]), locally strongly concave in the input inside the ball ([[Local strong concavity of the loss in the input]]), and the stochastic gradient has bounded variance ([[Bounded variance of the stochastic gradient]]). The source notes that the strong concavity is verified through the relation between robust and distributional robust optimization and not measured on any network, and that the loss of a ReLU network is only semi-smooth.
 - The result says nothing about which stationary point is reached, nor about the robustness of the model it stops at: the source's own experiments show that the robustness of the trained network depends on the schedule of the inner precision, and that strong inner solutions early in training can hurt.

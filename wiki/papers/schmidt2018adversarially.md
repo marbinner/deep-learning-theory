@@ -1,7 +1,7 @@
 ---
 type: paper
 title: "Adversarially Robust Generalization Requires More Data"
-authors: [Ludwig Schmidt, Shibani Santurkar, Dimitris Tsipras, Kunal Talwar, Aleksander Madry]
+authors: [Ludwig Schmidt, Shibani Santurkar, Dimitris Tsipras, Kunal Talwar, Aleksander Mądry]
 year: 2018
 venue: "Advances in Neural Information Processing Systems 31 (NeurIPS 2018)"
 arxiv: "1804.11285"
@@ -16,7 +16,7 @@ review: draft
 - Proves the matching lower bound for every learning algorithm: for a noise variance of order the square root of the dimension and a class mean drawn from the standard normal, the expected robust error is at least one half, up to a factor $1 - 1/d$, whenever the number of samples is at most of order the perturbation radius squared times the square root of the dimension, divided by the logarithm of the dimension (Theorem 6, proved as Corollary 23). The two bounds leave a factor of at most the logarithm of the dimension.
 - Proves that the same gap does not have to occur: in the Bernoulli model on the hypercube a linear classifier needs a number of samples of order the perturbation radius squared times the dimension, divided by the logarithm of the dimension, for robustness, while thresholding each coordinate and then applying the classifier learned from a single sample is robust for every radius below one (Theorems 9 and 10).
 - Reports on MNIST, CIFAR-10 and SVHN that, for a fixed robust test accuracy, the number of training samples needed is larger than for the same standard accuracy, and that a fixed thresholding layer reduces the number of samples needed on MNIST (Section 5, Figures 2 and 3).
-- Reports that on CIFAR-10 a wide ResNet trained against a projected gradient descent adversary fits the training set robustly but reaches only 47% robust test accuracy, about 50 points below its robust training accuracy, while its standard test accuracy is about 87%, which the source's sentence states as a standard test error of about 87% (Section 1.1, Figure 1).
+- Reports on CIFAR-10 that a wide residual network trained against a projected gradient descent adversary still fully fits the training set robustly, but the robust test error is far below it: the model reaches only 47% adversarial test accuracy, about 50% lower than its training accuracy, while its standard test error is about 87%, so the failure of generalization occurs primarily in the robust setting (Section 1.1, Figure 1).
 
 ## Limits
 
