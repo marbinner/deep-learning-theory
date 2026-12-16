@@ -1,0 +1,67 @@
+---
+type: open-problem
+summary: "Which training examples teach a model to recover from mistakes it makes itself when those mistakes differ from the ones in the examples?"
+home: "[[Open problems]]"
+prerequisites: ["[[Test-time compute scaling]]"]
+status: open
+review: draft
+---
+
+> [!open]
+> Given a training set of problems and oracle answers, what traces of a model's own attempts — and what fine-tuning rule on them — teach it to turn an incorrect first attempt into a correct second attempt, when the errors it makes on test problems differ from the errors in the traces?
+
+## The question
+
+A model attempts a problem and gets it wrong. At test time it may be asked to revise: the model sees its own first attempt together with an instruction to look for a mistake and improve, and produces a second attempt. This page asks what training teaches that revision to work. The setting is [[Intrinsic self-correction|intrinsic self-correction]]: at test time the model gets no answer label and no external feedback; the revision is the model's own judgement of its own attempt.
+
+The question is about the examples, not the model. A training set of pairs — a problem and its oracle answer — can be turned into correction traces in several ways: by pairing each incorrect response with a correct one into a synthetic repair trace ([[kumar2024training]], Section 4); by collecting the model's own attempts, scoring them, and keeping or relabelling them ([[qu2024recursive]], Section 4.2); or by prompting a more capable model to write corrections of the learner's responses. The two papers this page rests on, [[kumar2024training]] and [[qu2024recursive]], each measured one of these choices and report that it matters: training on traces whose first attempts are the learner's own, and fitting them with a rule that does not discard the failed attempts, turns a negative self-correction delta positive, while the offline variants do not.
+
+No paper states the question as a conjecture — this page's own reading of the two papers: neither contains a theorem or a conjecture at all — and the wiki holds no conjecture that states it. Each paper names a version of the same concern: SCoRe reads its SFT failures as a distribution mismatch between the mistakes of the data-collection policy and the model's own responses ([[kumar2024training]], Section 4), and RISE says that "multi-turn data from a different model would not show improvements in the kinds of errors the learner would make" ([[qu2024recursive]], Section 1). What a precise statement would add, and what no source fixes: a measure of how far the errors in the training traces are from the errors the learner makes at test time, a class of fine-tuning rules over which the comparison is made, and a guarantee or a separation rather than two measured contrasts. The hub's own wording keeps the open part: the mistakes the model makes when the question is asked "when those mistakes differ from the ones in the examples".
+
+```figure
+id: learning-to-correct-errors
+title: The same oracle answer, two training traces
+about: A schematic, not data. The top box is a training set of problems with their oracle answers. Two ways of turning it into correction traces are drawn below it: the offline way, which pairs incorrect responses of a data-collection model with correct ones (grey), and the on-policy way, which trains on the learner's own attempts and relabels them (blue). The question asks which of the two transfers to the errors the learner makes at test time.
+frame: 0 .. 16 | 0 .. 8
+box: (5.0,6.4) (11.0,7.6) | training set, oracle answers | grey center
+arrow: (5.0,6.4) (3.0,4.2) | offline | grey
+arrow: (11.0,6.4) (13.0,4.2) | on-policy | second
+box: (0.6,2.6) (5.6,4.0) | traces of another model | grey center
+box: (10.4,2.6) (15.4,4.0) | the learner's own attempts | second center
+text: (8.0,1.5) | which transfers to the errors the learner makes at test time? | center
+```
+
+## What is known
+
+The starting point is a negative result. With [[Intrinsic self-correction]] and no oracle labels, prompting models to review and revise their answers lowers accuracy: on GSM8K, CommonSenseQA and HotpotQA, four models — GPT-3.5-Turbo, GPT-4, GPT-4-Turbo and Llama-2-70b-chat — all drop for up to two rounds of revision across several correction prompts ([[huang2023correct]], Sections 3.2 and 3.3; the paper reads the drop as the model's inability to judge the correctness of its own reasoning):
+
+![[Intrinsic self-correction lowers accuracy on reasoning benchmarks]]
+
+The same paper reports that with oracle labels deciding when to stop, the same setup improves accuracy markedly, which the paper attributes to the oracle rather than to the model ([[huang2023correct]], Section 3.2). Both training papers cite Huang et al. (2023) for this negative starting point and train in the intrinsic self-correction setting: SCoRe "situate[s] [itself] in the intrinsic self-correction setting (Huang et al., 2023)" ([[kumar2024training]], Section 3), and RISE cites it for the infeasibility of self-improvement without training ([[qu2024recursive]], Sections 2 and 6.6).
+
+[[kumar2024training]] (SCoRe) reports that supervised fine-tuning on offline correction traces fails in two named ways: a distribution mismatch between the mistakes of the data-collection policy and the model's own responses, and behaviour collapse, in which learning prefers producing a good first attempt and making no or superficial edits at the second. The measured contrast, on MATH with Gemini 1.5 Flash, is the net gain of accuracy between the first and the second attempt, the paper's `Δ`(t1, t2):
+
+![[SCoRe turns the negative self-correction delta of Gemini models into a positive one]]
+
+The setting of that result is [[Correction traces built from the learner's own attempts]] — the first attempts of the traces are the learner's own — with [[At most two rounds of intrinsic self-correction]] and a [[Correctness reward from a deterministic verifier]] in training only. (The paper also reports mixing in base-model first attempts as offline prompts in some experiments, to amplify the coverage of states used for on-policy RL, [[kumar2024training]], Section 5.3.) The ablations of the same paper lower the gain by removing each part of the procedure in turn: without Stage I the gain falls to 2.2, without the progress bonus to 2.6, with STaR-style filtering instead of the policy gradient to 2.2, and single-turn training leaves it negative at $-2.4$ ([[kumar2024training]], Table 4).
+
+[[qu2024recursive]] (RISE) reports the same contrast at five turns rather than two, on open 7B models: iterative fine-tuning on on-policy multi-turn rollouts, relabelled with improved responses and fitted by reward-weighted regression, lifts the five-turn majority-vote accuracy above the first-turn accuracy, while single-turn supervised fine-tuning on the same data does not. Its stated desideratum for the data is that it "must illustrate the mistakes that the learner is likely to make and showcase how to improve upon them in the next attempt" ([[qu2024recursive]], Section 4.2); the paper reads the gain of on-policy over expert data as addressing "the train-test mismatch between the distribution of context tokens" (Section 6.4).
+
+Two further observations bound what the two papers establish. Sequential revision beats parallel sampling at a fixed budget of samples — 16 parallel samples each revised once gains 10.5% against 7.4% for 32 parallel samples at a budget of 32 solutions per problem under [[kumar2024training]], Section 6.2, and at an equal number of samples the five-turn accuracy of the RISE model beats five parallel samples at the first turn by 4 to 8 points on GSM8K under [[qu2024recursive]], Section 6.1.1. And RISE's account of why multi-turn conditioning helps — that a sequence of conditionals induces a more flexible marginal distribution over the answer than one conditional on the prompt alone — is what the paper itself offers: it names the account a hypothesis and supports it "with empirical evidence", the training loss on the oracle answer falling further under multi-turn conditioning ([[qu2024recursive]], Section 5).
+
+## What a solution would have to show
+
+The question as the hub states it is comparative: which examples teach the recovery, and which do not. A solution would answer it in one of two forms, and the papers above leave both open.
+
+A guarantee would need a measure of the difference between the errors in the training traces and the errors the learner makes at test time — the papers name the mismatch without measuring it — and a bound on the net self-correction gain of a fine-tuning rule in terms of that difference and of the coverage of the learner's own states. The natural quantity is the net gain itself: the accuracy of the second attempt minus the accuracy of the first, over the same problems, as both papers measure it ([[kumar2024training]], Section 3; [[qu2024recursive]], Section 4.3). A bound would have to say when this quantity is positive: under what condition on the traces, and under what condition on the rule, does training on the traces produce a positive gain, and what is lost when the traces hold errors the learner does not make?
+
+A separation would need the converse: two training sets of the same problems and oracle answers, one built from the learner's own attempts and one from another model's, on which the same fine-tuning rule reaches a positive net gain on the first and a zero or negative one on the second, with the difference attributed to the errors rather than to the quantity of data or the scoring. The measured contrasts above are single instances of such a separation, each holding one side fixed; this page's reading of the two papers is that none holds the rule and the data fixed while varying only whose errors the traces hold. The closest experiments are RISE's on-policy versus expert data, which change the source of the responses improved but also the supervision used ([[qu2024recursive]], Section 6.4, Figure 8, Left), and its weak-to-strong runs, which change the generating model but also the model being trained (Appendix A.2, Table 5).
+
+An experiment would report, on one model and one fine-tuning rule, the net self-correction gain as a function of the source of the first attempts — the learner itself, an earlier checkpoint, a different model, a prompted model — and of how the second attempts are scored and selected. Both papers run the experiment at one point of that space: SCoRe at one round on two closed models ([[kumar2024training]], Section 6), RISE at five turns on three 7B models with at most two iterations ([[qu2024recursive]], Sections 6 and 7).
+
+## Approaches tried
+
+- **Pair incorrect responses with correct ones offline.** [[kumar2024training]] (Section 4) builds synthetic repair traces by pairing incorrect base-model responses with correct ones (Pair-SFT), and [[qu2024recursive]] compares with the same idea through expert data. Pair-SFT gains 1.8 points on MATH and loses 1.8 on HumanEval in the self-correction setting; "Pair-SFT works nearly as well on the static repair task MBPP-R, but actually degrades the base model when evaluated in the self-correction setting, thus underscoring the importances of on-policy sampling for self-correction" ([[kumar2024training]], Section 6.1). SCoRe addresses the same failure by training on the model's own responses.
+- **Filter the learner's own traces and fine-tune on the successes.** [[zelikman2022star]] (STaR, cited by [[kumar2024training]], Section 4) keeps only the attempts that successfully revise and fine-tunes on them; the variant with the successful revisions kept gains 0.4 on MATH and the ablation that replaces SCoRe's policy gradient with this filtering lowers the gain to 2.2. Fine-tuning on the successes alone discards the failed attempts, which is where the signal about the learner's own errors lives.
+- **Reinforcement learning on the learner's own traces.** [[kumar2024training]] (SCoRe, Sections 5 and 6) trains two stages on self-generated traces with a KL penalty holding the first attempt near the base model and a bonus on the change of correctness between the attempts: the gain turns positive at 4.4 on MATH and 12.2 on HumanEval, and the ablations show each part contributes. It stopped at two attempts: over up to ten turns the model improves slightly past two and then plateaus, which the paper attributes to the distribution over responses shifting quickly (Appendix A.1, Figure 8).
+- **Iterative on-policy fine-tuning over several turns.** [[qu2024recursive]] (RISE, Sections 4 and 6) collects on-policy rollouts, relabels each state with an improved response — best-of-N from the learner itself, or from a more capable model — and fits with reward-weighted regression, iterating the collection. It lifted five-turn accuracy above one-turn accuracy on three 7B models; the self-distillation variant, where the improved responses come only from the learner, ran for one iteration and did not yet outperform best-of-N at the first turn, which the paper says would take more iterations or fully online reinforcement learning (Section 6.1.3). It stopped at two iterations, attributed to computational constraints (Section 7).
