@@ -1,7 +1,7 @@
 ---
 type: definition
 kind: procedure
-summary: EAP-IG scores the edges of a model's computational graph by the average gradient along the straight line from the corrupted to the clean input embeddings, which stays non-zero where the gradient at the clean input vanishes.
+summary: EAP-IG scores the edges of a model's computational graph by the average gradient along the line from the corrupted to the clean input embeddings, which stays non-zero where the gradient at the clean input vanishes.
 axis: [algorithm]
 source: "[[hanna2024faithfulness]]"
 locator: "Section 3, Eq. (3)"
@@ -12,7 +12,7 @@ review: draft
 $$
 (a_u' - a_u)\,\frac{1}{J}\sum_{j=1}^{J}\frac{\partial \Phi\!\left(r' + \frac{j}{J}(r - r')\right)}{\partial a_v},
 $$
-where $J$ is the number of steps that approximate the integral. The procedure keeps the edges with the largest absolute score, as edge attribution patching does. Because the model is run on blended inputs, the gradient is not zero where it is zero at the clean input alone, so the score can be used with the KL divergence as the metric.
+where $J$ is the number of steps that approximate the integral. The score is an absolute score, and as in edge attribution patching the paper selects edges by its magnitude and not by its sign; which edges a circuit of a given size keeps is a separate choice, which the paper makes with a greedy search over these scores (Appendix E). The model is run on blended inputs of the two prompts, and the gradient along the path is not zero where the gradient at the clean input alone is zero; EAP-IG therefore allows the use of losses like the KL divergence, whose gradient is zero at the clean input and so gives every edge the score zero in EAP.
 
 ```quote
 We can then combine EAP and IG into a new method, edge attribution patching with integrated gradients (EAP-IG). [...] The EAP-IG score of an edge $(u,v)$ is $(z^{\prime}_{u}-z_{u})\frac{1}{m}\sum_{k=1}^{m}\frac{\partial L(z^{\prime}+\frac{k}{m}(z-z^{\prime}))}{\partial z_{v}}$.
@@ -28,4 +28,4 @@ We can then combine EAP and IG into a new method, edge attribution patching with
 
 ## Remarks
 
-[[hanna2024faithfulness]] select $J = 5$ and justify it in their Appendix C; the procedure costs $J$ backward passes, so $J$ times as much as edge attribution patching, which the paper says is not a significant slowdown at that value. The paper writes the input embeddings as `z` and `z'`, the node output as `z_u`, the metric as `L` and the number of steps as `m`; this note translates them into $r$, $a_u$, $\Phi$ and $J$, because $m$ is the width elsewhere in this wiki. EAP-IG is one of the algorithms on [[Automated circuit discovery]].
+[[hanna2024faithfulness]] select $J = 5$ and justify it in their Appendix C; in theory the procedure costs $J$ times as much as edge attribution patching, since it needs a gradient at each of the $J$ steps, and the paper says that in practice this is only 5 forward and backward passes over the data and is not a significant slowdown at that value. The paper writes the input embeddings as `z` and `z'`, the node output as `z_u`, the metric as `L` and the number of steps as `m`; this note translates them into $r$, $a_u$, $\Phi$ and $J$, because $m$ is the width elsewhere in this wiki. EAP-IG is one of the algorithms on [[Automated circuit discovery]].
