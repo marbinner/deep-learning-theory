@@ -14,7 +14,7 @@ uses: ["[[Label memorization (definition)]]"]
 review: draft
 ---
 
-Let the setting of [[Point frequencies drawn independently from a prior]] hold, with marginal frequency distribution $\bar\rho^N$ of a single point. Then the cost coefficient $\tau_1$ of multiplicity $1$ satisfies
+Let the setting of [[Point frequencies drawn independently from a prior]] hold, with marginal frequency distribution $\bar\rho^N$ of a single point. Then for sufficiently large $n$ and $N$, the cost coefficient $\tau_1$ of multiplicity $1$ satisfies
 
 $$\tau_1 \ge \frac{1}{5n}\,\mathtt{weight}\bigl(\bar\rho^N, [1/(3n), 2/n]\bigr),$$
 

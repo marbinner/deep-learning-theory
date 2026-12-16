@@ -6,7 +6,7 @@ kind: theorem
 provenance: published
 source: "[[lu2022importance]]"
 locator: "Theorem 2"
-assumes: ["[[Homogeneous model trained by gradient flow below the loss threshold]]", "[[Importance tempering]]", "[[Groups given by label and spurious attribute]]"]
+assumes: ["[[Homogeneous model trained by gradient flow below the loss threshold]]", "[[Importance tempering]]", "[[Groups are the classes under label shift]]"]
 independent-of: [initialization]
 models: []
 architectures: []
@@ -15,7 +15,7 @@ quantity: ["[[Worst-group risk]]"]
 review: draft
 ---
 
-Let $\mathcal{F}$ be the function class of two-layer 2-homogeneous neural networks and $\mathcal{C}(\mathcal{F})$ a proper complexity measure of it, and let the data come from $N_i$ points of class $i$ drawn from $\varpi_i$ (the label shift setting, groups equal to classes). If the temperatures sum to a constant, then with high probability over the training data the worst-group classification error of the trained network satisfies
+Let $\mathcal{F}$ be the function class of two-layer 2-homogeneous neural networks and $\mathcal{C}(\mathcal{F})$ a proper complexity measure of it, and let the data come from $N_i$ points of class $i$ drawn from $\varpi_i$ — the label shift setting, the groups of [[Groups are the classes under label shift]], the classes. If the temperatures sum to a constant, then with high probability over the training data the worst-group classification error of the trained network satisfies
 
 $$\max_i \mathbb{P}_{x \sim \varpi_i}\bigl[ y_i\, q(x, \theta) \le 0 \bigr] \;\lesssim\; \max_i \vartheta_i \sqrt{\frac{\mathcal{C}(\mathcal{F})}{N_j}},$$
 
