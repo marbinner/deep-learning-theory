@@ -30,6 +30,17 @@ Theorem 5.3 .
 Suppose the observational data and interventional data are generated from Eq. 1 and Eq. 2 respectively under Assumptions 4.1 and 4.2, where $\mathbb{P}_{Z}^{(i)}$ follows Eq. 4. The autoencoder that solves Eq. 3 under Constraint 4.3, Constraint 5.1 identifies the intervened latent $z_{i}$ up to shift and scaling, i.e., $\hat{z}_{k}=ez_{i}+b$, where $e\in\mathbb{R},b\in\mathbb{R}$.
 ```
 
+```figure
+id: intervention-shift-and-scale
+title: Encoder coordinate *ẑ*_k against the intervened latent *z*_i
+about: The shift-and-scaling relation of Theorem 5.3 of Ahuja, Mahajan, Wang and Bengio, Interventional Causal Representation Learning (arXiv:2209.11924): the encoder coordinate ẑ_k equals a z_i + β, where a is the scale and β the shift, written e and b in the paper. The figure draws the straight line ẑ_k = a z_i + β for z_i from −3 to 3, with controls a from −2 to 2 and β from −3 to 3, defaulting to a = 1.5 and β = 1; this is the formula of the theorem, not a simulation.
+x: intervened latent *z*_i | -3 .. 3
+y: encoder coordinate *ẑ*_k | -9 .. 9
+control: a | scale *a* | -2 .. 2 step 0.1 | 1.5
+control: beta | shift *β* | -3 .. 3 step 0.1 | 1
+series: shift and scaling | a * x + beta
+```
+
 > [!notation]
 > - $a$ — the scale relating the encoder coordinate to the intervened latent; the source writes `e`.
 > - $\beta$ — the shift relating the encoder coordinate to the intervened latent; the source writes `b`.
