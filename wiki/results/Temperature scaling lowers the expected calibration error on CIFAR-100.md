@@ -8,7 +8,7 @@ locator: "Section 5 and Table 1"
 assumes: ["[[CIFAR-100]]", "[[Temperature scaling]]", "[[Training, validation and test sets drawn from the same distribution]]"]
 architectures: ["[[Convolutional networks]]"]
 quantity: ["[[Expected calibration error]]"]
-unreported: [initialization, objective, regime]
+unreported: [initialization, regime]
 about: ["[[Calibration]]"]
 review: draft
 ---
