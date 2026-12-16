@@ -8,7 +8,7 @@ source: "[[zhang2020why]]"
 locator: "Theorem 3, Theorem 4 and Remark 5"
 assumes: ["[[Curvature growing at most linearly with the gradient norm]]", "[[Objective bounded below by its smallest value]]", "[[The gradient norm is bounded on the sublevel set]]", "[[Gradient clipping (definition)]]"]
 independent-of: [data, target, architecture, regime]
-about: ["[[Gradient clipping]]"]
+about: ["[[Gradient clipping]]", "[[Generalized smoothness]]"]
 quantity: ["[[Gradient norm of the iterates]]"]
 review: draft
 ---
