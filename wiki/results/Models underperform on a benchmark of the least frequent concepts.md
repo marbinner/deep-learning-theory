@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[udandarao2024zero]]"
 locator: "Section 6, Figure 6, Appendix O, Table 9"
-assumes: ["[[CC-3M]]", "[[CC-12M]]", "[[YFCC-15M]]", "[[OpenAI-WIT]]", "[[WebLI]]", "[[DataComp]]", "[[DataComp-DFN]]", "[[CommonPool]]", "[[LAION-400M]]", "[[LAION-2B]]", "[[MetaCLIP-400M]]", "[[MetaCLIP-FullCC]]", "[[SynthCI-30M]]"]
+assumes: ["[[Conceptual Captions]]", "[[CC-12M]]", "[[YFCC-15M]]", "[[OpenAI-WIT]]", "[[WebLI]]", "[[DataComp]]", "[[DataComp-DFN]]", "[[CommonPool]]", "[[LAION-400M]]", "[[LAION-2B]]", "[[MetaCLIP-400M]]", "[[MetaCLIP-FullCC]]", "[[SynthCI-30M]]"]
 unreported: [initialization, objective, algorithm, regime]
 shows: ["[[Concept frequency and performance]]"]
 architectures: ["[[Convolutional networks]]", "[[Transformers]]"]
