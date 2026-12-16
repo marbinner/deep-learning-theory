@@ -7,10 +7,14 @@ assumes: ["[[Inputs in the unit ball]]", "[[ReLU target network with bounded wei
 review: draft
 ---
 
-What is asked of the problem, as distinct from the network that is pruned:
+The assumption consists of two conditions:
 
 - the inputs are [[inputs in the unit ball]];
 - the target is a [[ReLU target network with bounded weights]].
+
+```quote
+We introduce some notations that will be used in the sequel. We denote by $\mathcal{X}=\{x\in\mathbb{R}^{d}~:~\|x\|_{2}\leq 1\}$ [...] Let $F$ be some target network of depth $l$ such that for every $i\in[l]$ we have $\|W^{F(i)}\|_{2}\leq 1$,$\|W^{F(i)}\|_{\max}\leq\frac{1}{\sqrt{n_{in}}}$ (where $n_{in}=d$ for $i=1$ and $n_{in}=n$ for $i>1$).
+```
 
 ## Remarks
 
