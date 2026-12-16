@@ -18,7 +18,7 @@ review: draft
 - Formalizes influence functions as the static gradient-based estimator of [[koh2017understanding]], states their assumptions (twice differentiability and strict convexity, stationarity, a positive-definite Hessian), their Hessian-vector-product implementation and their cost, and notes that the assumptions often fail for deep models (Section 5.1.1).
 - Reviews the follow-on work: group influence, Arnoldi-based and tree-specific estimators, the representer point method, and the dynamic estimators TracIn and HyDRA (Sections 5.1 and 5.2).
 - Reports the critique of Bae et al. that the influence function estimates a prediction-constrained leave-one-out effect, the proximal Bregman response function, rather than exact leave-one-out influence (Section 5.1.1.2).
-- States that for a coherent group the group influence often exceeds the sum of the pointwise influences, so summing pointwise estimates underestimates it (Sections 3.2 and 5.1.1.3).
+- States that for a coherent group the magnitude of the group influence is often bounded below by the sum of the magnitudes of its pointwise influences, so summing pointwise estimates tends to underestimate the true group influence (Sections 3.2 and 5.1.1.3).
 
 ## Limits
 
