@@ -55,6 +55,14 @@ The source states the trend as a property of a pair of distributions and a famil
 
 ![[Conjecture 1 of Miller et al - ERM models have the approximate correlation property on common shifts]]
 
+The conjecture is open: the source's experiments "give evidence for these conjectures, but are not ultimate proof", and neither of the two later results below names the conjecture or claims to prove or refute it. Two later results bear on it, on this reading of them, from different sides. [[mania2021linear]] give a sufficient condition for the trend to occur at all: when a set of models is ordered on the original distribution and the two distributions are close on the correctness events of model triples, the accuracies under the shifted distribution lie near a line. They measure that condition on the 66 ImageNet models of Recht et al., where the dominance probabilities are below $0.09$, and their empirical evaluation suggests ImageNet and ImageNetV2 are $(0.31, 0.38, 0.005, 0.008)$-close — one of the shifts the conjecture names. The condition is a sufficient condition on a given set of models, not a proof about empirical risk minimizers, and the source states no connection to the conjecture.
+
+![[An ordered set of models under a close shift has approximately collinear accuracies]]
+
+The other result reports a setting in which the trend does not hold: on the FMoW-CS dataset, built with a spurious region–label correlation and label noise of $0.5$, models that interpolate the noisy labels have inversely correlated in- and out-of-distribution accuracy, "accuracy on the wrong line". The conjecture concerns models trained with empirical risk minimization on the respective training distribution, and Miller et al. stress the restriction to models trained on in-distribution data; the FMoW models here are fine-tuned from ImageNet checkpoints on deliberately corrupted labels. The source makes no statement about the conjecture, and this article reads the result as a setting the conjecture does not cover.
+
+![[Noisy interpolation of spurious labels gives accuracy on the wrong line on FMoW]]
+
 ## How robust is it?
 
 The trend is robust across the testbeds of the source and fragile across others.
