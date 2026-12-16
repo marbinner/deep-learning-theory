@@ -17,5 +17,5 @@ The Random–Random–XOR (RRXOR) process, shown in Figure 7A, has these types o
 ## Remarks
 
 - The token-labeled transition matrices of the process used in the source's experiments are given in its Appendix A.3.
-- The process has infinite Markov order: no finite window of past tokens determines the next-token distribution, which is why its belief states carry information beyond the next token ([[shai2024belief]], Section 4.4).
+- The process has infinite Markov order ([[shai2024belief]], Section 4.4), and distinct belief states can share the same optimal next-token distribution ([[shai2024belief]], Section 3.2).
 - The source cites Riechers and Crutchfield (2018), reference [28], for the process and its degeneracies; the source also reports that the RRXOR and Mess3 processes have infinite Markov order (Section 4.4).
