@@ -42,7 +42,7 @@ control: v | vocabulary size V | 1000, 10000, 50257 | 10000
 control: delta | confidence delta (log10) | -4, -3, -2, -1 | -3
 control: n | documents in the sample n (log10) | 3, 4, 5, 6 | 4
 let: delta_range = ln(1 + (1 - alpha) * v / alpha) / ln(2)
-series: complexity term | delta_range * sqrt((x * ln(2) + 2 * ln(x) + ln(1 / delta)) / (2 * n))
+series: complexity term | delta_range * sqrt((x * ln(2) + 2 * ln(x) + ln(1 / 10^delta)) / (2 * 10^n))
 series: random guess, log2 V | ln(v) / ln(2) | grey
 ```
 
