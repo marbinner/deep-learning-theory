@@ -17,6 +17,6 @@ review: draft
 
 ## Limits
 
-- The proof rests on hypotheses (H1), (H2), (H3) and a technical Assumption 1; the paper notes that later work removed the technical assumption.
+- The proof rests on hypotheses (H1), (H2), (H3) and a technical Assumption 1; the paper's own footnote says that a later improvement of the adaptive interpolation method for finite-rank models circumvents this hypothesis (refs [35, 36]).
 - The computational gap is argued from the failure of AMP, which is conjectured to be optimal among polynomial algorithms, not proved against all algorithms.
-- The scaling of the number of hidden neurons with the input dimension beyond a constant is left open.
+- The scaling $K/n = \Theta(1)$, the hidden layer of the same order as the input dimension, is left open, and the source says it is challenging even for the non-rigorous replica method.
