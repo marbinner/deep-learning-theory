@@ -3,7 +3,7 @@ type: definition
 kind: object
 family: dataset
 summary: "A dataset of about 3.3 million image-caption pairs, harvested from the alt-text of images on the web and filtered and hypernymized by an automatic pipeline."
-aliases: [CC3M]
+aliases: [CC3M, CC-3M]
 axis: [data, target]
 source: "[[Sharma 2018]]"
 locator: "Sections 1, 3 and 6; Table 3"
