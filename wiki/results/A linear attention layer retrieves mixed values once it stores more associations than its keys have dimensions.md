@@ -8,6 +8,7 @@ locator: "Section 4.1, Capacity Limitation"
 assumes: ["[[Linear attention model (definition)]]", "[[Associations exceed the key-space dimension]]"]
 independent-of: [data, target, objective, algorithm, initialization]
 models: ["[[Linear attention model]]"]
+about: ["[[Memory for selective recall]]"]
 review: draft
 ---
 

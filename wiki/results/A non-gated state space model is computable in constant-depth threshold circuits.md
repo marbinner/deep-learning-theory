@@ -8,11 +8,11 @@ source: "[[merrill2024illusion]]"
 locator: "Theorem 4.2 and Corollary 4.3"
 assumes: ["[[State space model layer]]", "[[Non-gated state space model]]", "[[Bounded-precision state]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
-about: ["[[Expressivity of state space models]]"]
+about: ["[[Expressivity of state space models]]", "[[Memory for selective recall]]"]
 review: draft
 ---
 
-Let a [[state space model layer]] be given whose gate, increment, output map and skip map do not depend on the position, and so is [[non-gated state space model|non-gated]], and let its values be held to [[bounded-precision state|logarithmic precision]]. Then for every input length there is a log-space-uniform family of constant-depth threshold circuits of polynomial size that computes the convolutional form of the layer on that input, and a stack of such layers is computed by such a family. S4 is an instance of the condition.
+Let a [[state space model layer]] be given whose gate, increment, output map and skip map do not depend on the position, and so is [[non-gated state space model|non-gated]], and let its values be held to [[bounded-precision state|logarithmic precision]]. Then for every input length there is a log-space-uniform family of constant-depth threshold circuits of polynomial size that computes the convolutional form of the layer on that input. S4 is an instance of the condition.
 
 ```quote
 Let $M$ be a log-precision generalized linear SSM such that, for any $i$,

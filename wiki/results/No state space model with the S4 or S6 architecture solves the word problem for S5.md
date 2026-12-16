@@ -8,7 +8,7 @@ source: "[[merrill2024illusion]]"
 locator: "Corollary 4.7"
 assumes: ["[[State space model layer]]", "[[Bounded-precision state]]"]
 independent-of: [data, target, initialization, objective, algorithm, regime]
-about: ["[[Expressivity of state space models]]"]
+about: ["[[Expressivity of state space models]]", "[[Memory for selective recall]]"]
 review: draft
 ---
 
