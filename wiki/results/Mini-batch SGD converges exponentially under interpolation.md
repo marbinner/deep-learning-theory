@@ -20,7 +20,7 @@ Let the training objective be $\mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^{n}\e
 
 $$\eta^\star(B) = \frac{B}{\Lambda + U(B - 1)},$$
 
-where each step draws $B \ge 1$ training indices independently and uniformly with replacement. Then for every $t \ge 0$,
+where each step draws $B \ge 1$ training indices independently and uniformly with replacement. Then,
 
 $$\mathbb{E}\bigl[\mathcal{L}(\theta_t)\bigr] \le \frac{U}{2}\bigl(1 - \eta^\star(B)\mu\bigr)^t \lVert \theta_0 - \theta^\star \rVert^2,$$
 
@@ -64,6 +64,18 @@ $$\begin{split}\underset{{\boldsymbol{w}}_{t}}{\mathbb{E}}\left[\mathcal{L}({\bo
 (2)
 ```
 
+```figure
+id: interpolation-exponential-rate
+title: Bound on the expected training loss of mini-batch SGD under interpolation, against the number of steps *t*, at batch size *B*
+about: The bound of Eq. (2) of Theorem 1 of Ma, Bassily and Belkin (2018), Section 3, in the symbols of the statement: the expected training loss is at most (U/2)(1 − η⋆(B)μ)^t times the squared distance from the start to the minimizer. The curve is that factor (U/2)‖θ₀ − θ⋆‖²(1 − η⋆(B)μ)^t at its default ‖θ₀ − θ⋆‖² = 1, for t from 0 to 20 on a logarithmic axis, with U = μ = 1 and Λ = 2, where the per-step contraction is η⋆(B)μ = B/(q + B) with q = Λ/U − 1. It is the bound, not a simulation: the expected loss of a run lies on or under it.
+x: steps *t* | 0 .. 20
+y: expected training loss | 0.0000001 .. 1 | log
+control: q | Λ/*U* − 1 | 0 .. 5 step 0.5 | 1
+control: batch | batch size *B* | 1, 2, 4, 8, 16, 32, 64 | 2
+let: rate = (q / (q + batch)) ^ x
+series: bound (U/2)(*q*/(*q* + *B*))^*t* | rate / 2
+```
+
 ## Proof
 
 The source proves this in Section 3. Writing the update as a recursion for the squared distance to $\theta^\star$, it uses strong convexity of $\mathcal{L}$ and the smoothness of each $\ell_i$ together with interpolation and non-negativity, which give $\ell_i(\theta) \ge \lVert \nabla_\theta \ell_i(\theta) \rVert^2/(2\Lambda)$, to bound the expected squared gradient of the mini-batch. Choosing the interpolation parameter $p$ to minimize the contraction factor gives $\eta^\star(B)$, and smoothness of $\mathcal{L}$ at $\theta^\star$ turns the distance bound into the stated objective bound.
@@ -71,5 +83,5 @@ The source proves this in Section 3. Writing the update as a recursion for the s
 ## Remarks
 
 - The source writes the parameters as `w`, the batch size as `m`, the per-example smoothness as `\beta`, the objective smoothness as `\lambda`, the strong-convexity constant as `\alpha`, the minimizer as `w^*` and the step size as `\eta^*`; the wiki writes $\theta$, $B$, $\Lambda$, $U$, $\mu$, $\theta^\star$ and $\eta^\star$.
-- The guarantee is for the training objective in expectation, not for the test risk, which the source says its analysis does not address. It uses per-example non-negativity and convexity, and the step size depends on the unknown constants $\Lambda$, $U$ and $\mu$.
+- The guarantee is for the training objective in expectation, not for the test risk, which the source says its analysis does not address. It uses per-example non-negativity and convexity, and the step size depends on the smoothness and strong-convexity constants of the objective.
 - The source also discusses the critical batch size and the linear-scaling and saturation regimes (Section 3) and analyses the quadratic loss (Section 4); this note states the general theorem.

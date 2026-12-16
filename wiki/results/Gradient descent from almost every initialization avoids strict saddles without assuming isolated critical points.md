@@ -21,7 +21,7 @@ Let $\mathcal{L}$ be a twice continuously differentiable training objective on $
 
 ## Proof
 
-The source proves it in Section 3 with the centre-stable manifold theorem. Under the bound on the Hessian the map of one step is a diffeomorphism, and at a strict saddle it has an unstable direction: the set of points that converge to the saddle under the map is a stable manifold of measure zero, and the argument does not use that the saddle is an isolated point of the critical set.
+The source proves it in Section 3 with the centre-stable manifold theorem. Under the bound on the Hessian the map of one step is a diffeomorphism, and at a strict saddle its Jacobian has an eigenvalue greater than one, so the local set that converges to the saddle is a centre-stable manifold of measure zero, and its countable union of preimages under the diffeomorphism is the set of initial points that converge to the saddle; the argument does not use that the saddle is an isolated point of the critical set.
 
 ## Remarks
 
@@ -29,4 +29,4 @@ The source proves it in Section 3 with the centre-stable manifold theorem. Under
 - The statement is about the *set of initializations* of measure zero, not about the probability of an event: it holds for every initialization outside that set, and a distribution that puts no mass on the set draws from it almost surely, while a distribution concentrated on it does not.
 - The theorem says nothing about how long the escape takes. [[Gradient descent takes exponential time to escape a chain of strict saddles]] is a function on which it holds and on which the escape nonetheless takes exponentially many steps, so the measure-zero statement and a polynomial time guarantee are different claims.
 - The source's Theorem 3 is the same statement on an open convex set that one step of gradient descent maps into itself, where the Hessian need not be bounded outside that set; its Theorem 4 gives a necessary condition on the step size for convergence to local minima from almost every initialization.
-- The result is a first-order statement: it holds for every [[Strict saddle]], of whatever index, and says nothing about the [[Index of a critical point|index]], about degenerate critical points at which the Hessian is singular, or about which local minimum is reached.
+- The result is a first-order statement: it holds for every [[Strict saddle]], of whatever index, even when the Hessian is singular, and says nothing about the rate, about the [[Index of a critical point|index]] of the saddle avoided, about which local minimum is reached, or about degenerate critical points with no negative eigenvalue ($\lambda_{\min} = 0$).

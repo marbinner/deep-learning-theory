@@ -15,6 +15,21 @@ review: draft
 
 Concept erasure is the post hoc editing of a representation so that a specified concept, such as gender or part of speech, can no longer be recovered from it. The representation can be a static word vector, an activation at one layer of a network, or the input to every layer in turn; the edit is generally a function applied to the vector without retraining the model, and the concept is given by labels on a sample. The intended uses are fairness, by removing a protected attribute from a classifier's features, and interpretability, by removing a concept to observe how a model's behaviour changes. [[ravfogel2020null]] introduced the iterative nullspace projection procedure for the linear case, [[belrose2023leace]] derived the closed-form least-squares erasure [[belrose2023leace|LEACE]], and [[ravfogel2022kernelized]] and [[quirke2025slowing]] extend the question to nonlinear and quadratic predictors.
 
+```figure
+id: concept-erasure-equal-means
+title: An affine erasure equalizes class means but classes can still differ in spread
+about: A schematic of linear concept erasure in a plane of representation coordinates. The two dots on the left are the class-conditional means of *x* for classes *z* = e₁ and *z* = e₂, which differ along the cross-covariance direction drawn as the line between them. The arrow is an affine erasure that annihilates the cross-covariance direction, as [[An affine erasure produces linearly guarded features if and only if it annihilates the cross-covariance]] and [[Least-squares concept erasure]] say, and the dot on the right is the common mean that [[Linear guardedness is equivalent to equal class-conditional means]] requires. The two circles of different radii around that mean are the different spreads or covariances of the two classes that remain, which a nonlinear or quadratic predictor can still use, as the Intuition and the smallest model of the article say.
+frame: 0 .. 12 | 0 .. 5.2
+dot: (1.7, 3.55) | mean of class 1 | above
+dot: (4.7, 1.65) | mean of class 2 | below
+line: (1.7, 3.55) (4.7, 1.65) | cross-covariance | left
+arrow: (5.5, 2.55) (8.05, 2.55) | affine erasure | below
+dot: (9.7, 2.55) |
+circle: (9.7, 2.55) | 1.25 | class 2 spread | right
+circle: (9.7, 2.55) | 0.5 | class 1 spread | left
+text: (9.7, 0.95) | equal class means
+```
+
 ## Intuition
 
 A concept is encoded in a representation when some function of the vector predicts the concept label. Which functions are allowed to count determines what erasure has to achieve. If only affine predictors are allowed, the question reduces to the first two moments of the representation and it is enough to remove the directions in which the class-conditional means differ. A linear probe can then do no better than a predictor that ignores the representation and outputs the class frequencies; the representation is said to [[Linear guardedness|linearly guard]] the concept.
@@ -72,7 +87,7 @@ The linear theory is exact under its moment and label assumptions, but its guara
 
 ![[Gender prediction accuracy on original GloVe representations is above 99 percent with every kernel]]
 
-Protecting against a nonlinear adversary also does not generalize completely across predictor classes. In the experiments of [[ravfogel2022kernelized]], an erasure fitted against one kernel family can fail against another kernel family or an MLP, while some transfer to sigmoid and linear kernel adversaries is reported, and the authors conclude that exhaustive concept erasure against a diverse set of nonlinear adversaries remains open. The experiments there remove binary gender labels, which the authors note is not binary as a concept, and the gender-classification experiments use English GloVe word vectors, while the extrinsic evaluation uses BERT biography representations for profession prediction.
+Protecting against a nonlinear adversary also does not generalize completely across predictor classes. In the experiments of [[ravfogel2022kernelized]], an erasure fitted against one kernel family can fail against another kernel family or an MLP, while some transfer to sigmoid and linear kernel adversaries is reported, and the authors conclude that exhaustive concept erasure against a diverse set of nonlinear adversaries remains open. The experiments there remove binary gender labels, which the authors note is not binary as a concept, and the gender-classification experiments use uncased GloVe word vectors, while the extrinsic evaluation uses BERT biography representations for profession prediction.
 
 The empirical effect of erasure on a model's own task is separate from whether a probe can read the concept. [[belrose2023leace]] reports that scrubbing part-of-speech directions from every layer raises perplexity in the language models tested, while erasing a random subspace of the same rank has little effect, and interprets this as evidence that autoregressive language models rely on linearly encoded part-of-speech information.
 
@@ -86,6 +101,6 @@ The evidence also has a scope limit in the concepts studied. [[belrose2023leace]
 
 ## Relation to other ideas
 
-Concept erasure is an edit of a representation followed by measurement of what changes in the model or in other predictors. The linear case is closely tied to the [[Linear representation hypothesis]], since linearly encoded concepts are directions or subspaces that affine predictors can read. [[Iterative nullspace projection]] was an early data-driven procedure for removing such directions, and [[Least-squares concept erasure]] replaces its iterative projections with a closed-form optimum on the same linear notion of guardedness.
+Concept erasure is an edit of a representation followed by measurement of what changes in the model or in other predictors. For the hypothesis that concepts are encoded as linear directions or subspaces, see [[Linear representation hypothesis]]. In the linear case, [[Iterative nullspace projection]] removes the directions of a linear classifier that predicts the concept, iteratively, until no linear classifier does better than the majority class ([[ravfogel2020null]], Section 3). [[Least-squares concept erasure]] is a closed-form affine erasure whose output [[Linear guardedness|linearly guards]] the concept; its source defines linear guardedness against affine predictors for all nonnegative convex losses and notes that this definition is slightly more general than Ravfogel et al.'s, equivalent for cross-entropy ([[belrose2023leace]], Section 2 and Appendix G).
 
 The source of [[belrose2023leace]] motivates concept erasure for interpretability as estimating the causal effect of a concept by attempting to remove it from a model's internal activations, and calls for experiments on narrower concepts and behavioural metrics in validating concept scrubbing (Sections 1 and 7). The source of [[ravfogel2022kernelized]] notes that neural networks need not encode concepts linearly and finds that erasure fitted in one kernel does not transfer to different nonlinear adversaries or an MLP, though it reports transfer to sigmoid and linear kernel adversaries (Sections 1 and 5.2). The source of [[quirke2025slowing]] explains that class-dependent quadratic erasure can inject higher-order information about the class label that networks may exploit, and its experiments on image classification display a backfiring effect (Sections 2.3 and 4).

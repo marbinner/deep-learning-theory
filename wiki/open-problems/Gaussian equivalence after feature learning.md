@@ -22,11 +22,20 @@ The second conjecture concerns the small-step regime and the spectrum of the [[G
 
 ![[Conjecture on the spectrum and label alignment of the conjugate kernel after a small gradient step]]
 
+The spike eigenvalue and its alignment with the test labels are proved under narrower single-index and Gaussian assumptions by [[wang2024nonlinear]].
+
+![[The conjugate kernel after fixed first-layer gradient steps has a spike with the predicted eigenvalue and label alignment]]
+
 ## What is known
 
 The positive baseline is the untrained random features model, for which Gaussian equivalence is a theorem in the proportional limit; the [[Gaussian equivalence|framework page]] records its assumptions and the statement [[Gaussian equivalence of the training error of random features]]. [[ba2022highdimensional]] extend the comparison to a first layer trained for a fixed number of full-batch gradient steps at learning rate of order one, with an odd smooth centered activation and a single-index teacher. Their theorem below shows that the trained feature map remains Gaussian equivalent to its surrogate, in the sense that the two limiting population risks agree in probability.
 
 ![[Gaussian equivalence of the test risk after a fixed number of first-layer gradient steps]]
+
+The spectral conjecture above is supported in a narrower setting by the spike calculation of [[wang2024nonlinear]]: after a fixed number of first-layer gradient steps with fixed learning rates, under a single-index teacher with isotropic Gaussian covariates and Gaussian label noise and a normalized smooth activation and link, the conjugate kernel has a spike at the predicted location and its leading eigenvector has the predicted positive overlap with the test labels when $\theta_1 > \gamma_0^{1/4}$ and $z'(-1/\lambda_1) > 0$.
+
+> [!notation]
+> - $z$ — the first auxiliary function defined by Eq. (2.7) of [[wang2024nonlinear]] for the limiting width-to-sample ratio and the measure of Theorem 5, as in [[The conjugate kernel after fixed first-layer gradient steps has a spike with the predicted eigenvalue and label alignment]]; not the pre-activation of a network or a test input.
 
 The Gaussian equivalent model of the theorem can only read off the linear part of the target. [[ba2022highdimensional]] prove the following lower bound, which is the precise sense in which the small-step trained kernel stays in the linear regime even though its risk improves over the untrained random features model.
 
@@ -60,7 +69,7 @@ For a first-layer step whose size grows as a power of the sample size, [[moniri2
 
 ## What a solution would have to show
 
-The known results leave several gaps that a proof would have to close. [[ba2022highdimensional]] require the number of first-layer steps to stay fixed and the learning rate to be of order one, and report that the equivalence can fail when the first layer is trained longer; their spectral conjecture [[Conjecture on the spectrum and label alignment of the conjugate kernel after a small gradient step]] is open even in that regime. [[dandi2023how]] require the proportional scaling with both exponents equal to one, assume the second-layer minimizer is bounded in the sup norm, and prove a conditional rather than unconditional equivalence for a single learned direction; their general conjecture for polynomial scalings remains open beyond the bounded-width case proved as Proposition 8 and the proportional case with exponents equal to one proved as Corollary 11. [[moniri2023theory]] prove an equivalence to the spike approximation for step sizes in the windows $\frac{\ell-1}{2\ell} < \alpha < \frac{\ell}{2\ell+2}$ and apply Gaussian equivalence only to the untrained features, leaving the case of a boundary exponent and the case where both stages use the same data open ([[moniri2023theory]]).
+The known results leave several gaps that a proof would have to close. [[ba2022highdimensional]] require the number of first-layer steps to stay fixed and the learning rate to be of order one, and report that the equivalence can fail when the first layer is trained longer; their spectral conjecture [[Conjecture on the spectrum and label alignment of the conjugate kernel after a small gradient step]] remains open in general even in that regime, although [[wang2024nonlinear]] prove its spike-eigenvalue and label-alignment part under narrower single-index, Gaussian-covariate and Gaussian-label-noise assumptions. [[dandi2023how]] require the proportional scaling with both exponents equal to one, assume the second-layer minimizer is bounded in the sup norm, and prove a conditional rather than unconditional equivalence for a single learned direction; their general conjecture for polynomial scalings remains open beyond the bounded-width case proved as Proposition 8 and the proportional case with exponents equal to one proved as Corollary 11. [[moniri2023theory]] prove an equivalence to the spike approximation for step sizes in the windows $\frac{\ell-1}{2\ell} < \alpha < \frac{\ell}{2\ell+2}$ and apply Gaussian equivalence only to the untrained features, leaving the case of a boundary exponent and the case where both stages use the same data open ([[moniri2023theory]]).
 
 The general lower bound is the conjectured statement of [[dandi2023how]], with the bounded-width case proved as its Proposition 8 and the proportional case as its Corollary 11.
 

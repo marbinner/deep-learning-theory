@@ -42,6 +42,21 @@ $\displaystyle\xrightarrow{K\rightarrow\infty}$
 $\displaystyle\ \frac{\bar{\alpha}LM}{\mu}.$
 ```
 
+```figure
+id: constant-step-average-squared-gradient-bound
+title: Constant-step bound on the average squared gradient against the number of steps *T*
+about: The bound of Theorem 4.8 of Bottou, Curtis and Nocedal (2018), Eq. (4.28b), in the special case of an unbiased stochastic gradient with variance bound ν² (their μ = 1, M = ν², M_V = 0, M_G = 1): the expected average squared gradient over T steps is at most ηUν² + 2(ℒ(θ₀) − L_inf)/(Tη). The coloured curve is this bound and the grey curve is the noiseless case ν = 0; the horizontal rule marks the noise floor ηUν². T runs from 1 to 100 on a logarithmic axis and the bound from 0.02 to 6 on a logarithmic axis; the controls are the step size η with 0 < η ≤ 1/U, the smoothness U, the noise scale ν and the initial gap ℒ(θ₀) − L_inf.
+x: number of steps *T* | 1 .. 100 | log
+y: bound on the average squared gradient | 0.02 .. 6 | log
+control: eta | step size *η* | 0.02 .. 0.5 step 0.01 | 0.1
+control: u | smoothness *U* | 0.5 .. 2 step 0.25 | 1
+control: nu | gradient noise scale *ν* | 0 .. 2 step 0.05 | 1
+control: gap | initial gap *ℒ*(*θ*₀) − *L*inf | 0.05 .. 1 step 0.05 | 0.2
+series: bound | eta * u * nu^2 + 2 * gap / (x * eta)
+series: noiseless bound (*ν* = 0) | 2 * gap / (x * eta) | grey
+rule: y = eta * u * nu^2 | noise floor *ηUν*²
+```
+
 > [!notation]
 > - $T$ — the number of steps of the run.
 

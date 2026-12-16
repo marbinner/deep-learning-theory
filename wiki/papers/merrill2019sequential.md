@@ -5,7 +5,7 @@ authors: ["William Merrill"]
 year: 2019
 venue: "Proceedings of the Workshop on Deep Learning and Formal Languages: Building Bridges"
 arxiv: "1906.01615"
-doi: "10.18653/v1/w19-3901"
+doi: "10.18653/v1/W19-3901"
 summary: Defines real-time bounded-precision language acceptance for sequential networks and characterizes the languages accepted by simple recurrent networks, LSTMs, GRUs, attention and convolutional networks.
 review: draft
 ---

@@ -1,0 +1,92 @@
+---
+type: model
+summary: "One activation applied to a linear function of the input: the simplest non-convex problem, with exact results for realizable and for agnostic data."
+home: "[[Model systems]]"
+prerequisites: []
+frameworks: []
+explains: []
+review: draft
+---
+
+> [!claim]
+> Learning a single neuron is fitting one fixed activation of an affine function of the input, the simplest non-convex learning problem: exact results separate the realizable Gaussian ReLU case, where projected gradient descent from zero recovers the weight at a linear rate, from agnostic data, where strict monotonicity or marginal spread decides what gradient descent can guarantee and where general statistical query algorithms outperform correlational ones.
+
+The **single neuron** is the model system in which a learner fits one activation of an affine function of its input: a weight vector, an optional bias, and a fixed nonlinearity. [[yehudai2020learning]] call it the simplest possible nonlinear neural network. It is a proving ground for learning theory because it keeps the non-convexity and non-smoothness of neural-network training while removing depth and width. The four sources on this page analyze it in different regimes: [[soltanolkotabi2017learning]] in the realizable, Gaussian, bias-free ReLU setting; [[frei2020agnostic]] in the agnostic setting with bounded inputs and labels; [[yehudai2020learning]] in the realizable setting with random initialization and conditions on the distribution and activation; and [[guo2024agnostic]] for ReLU with arbitrary bias under Gaussian marginals, from the point of view of statistical query algorithms. There is no interactive figure of this wiki that plots the quantities of this model, so the page shows none.
+
+## Definition
+
+![[Learning a single neuron (definition)]]
+
+The definition fixes one unit with a fixed activation; when the bias is absent the weight vector is the only learned parameter. The sources differ in which form of the model they study. [[soltanolkotabi2017learning]], [[frei2020agnostic]] and [[yehudai2020learning]] use the bias-free neuron ([[Bias-free single neuron]]), whereas [[guo2024agnostic]] allows an arbitrary bias. For the activation, [[soltanolkotabi2017learning]], [[frei2020agnostic]] in its ReLU results, [[yehudai2020learning]] and [[guo2024agnostic]] use the ReLU ([[Rectified linear activation of a single neuron]]), while [[frei2020agnostic]] also analyzes activations satisfying a strictly increasing Lipschitz condition ([[Strictly increasing Lipschitz activation]]). The target is a single neuron in the realizable results ([[Labels from a single-neuron teacher]]) and arbitrary in the agnostic results ([[Agnostic labels]]); the objective throughout is the squared loss ([[Squared loss]]).
+
+## Why theory uses it
+
+- **It keeps the difficulties of neural-network optimization.** A single neuron is non-convex and, for the ReLU, non-smooth, so it poses the same two obstacles as deep training in the smallest possible architecture ([[frei2020agnostic]], Section 1; [[soltanolkotabi2017learning]], Section 1). What a theorem proves here cannot be an artifact of over-parametrization or of one hidden layer, because neither is present.
+- **The realizable Gaussian case has an exact answer.** With Gaussian inputs and noiseless ReLU labels, the empirical loss concentrates along the descent cone of the regularizer, and the sample threshold is written through the Gaussian width of that cone ([[soltanolkotabi2017learning]], Section 2 and Theorem 3.1). The analysis covers both convex and non-convex regularizers and gives a linear convergence rate from zero.
+- **The agnostic case makes the approximation error explicit.** With arbitrary labels, no relation between input and label is assumed, and the best-fitting neuron can have positive risk ([[frei2020agnostic]], Section 1). The source states guarantees relative to that optimal risk: a constant multiple of the optimal risk plus a term of order $n^{-1/2}$ for strictly increasing activations satisfying Assumption 3.1, and a constant multiple of the square root of the optimal risk plus terms of order $n^{-1/4}$ and $n^{-1/2}$ for the ReLU, which further requires the marginal spread condition of Assumption 3.2 ([[frei2020agnostic]], Theorem 3.3).
+- **Assumptions are visible and nearly tight.** In the realizable setting, [[yehudai2020learning]] show that bounded support alone does not make gradient methods learn a ReLU neuron, and then identify marginal spread, weak monotonicity, boundedness and an initialization close to the target under which population gradient methods converge (Theorems 3.1 and 5.3). The negative result and the positive result use the same objective, so the assumptions can be read as answering which conditions are responsible for convergence.
+- **It separates statistical query models.** With Gaussian input marginals and arbitrary bias, [[guo2024agnostic]] gives a polynomial-time statistical query algorithm with a constant-factor approximation and proves a lower bound for correlational statistical query algorithms. Since many gradient-descent variants on the squared loss are correlational statistical query algorithms, the model is arguably the simplest setting, and the first agnostic setting, with a separation between statistical query and correlational statistical query learning ([[guo2024agnostic]], Section 1).
+
+## What it reproduces
+
+**Exact recovery in the realizable Gaussian ReLU case.** In the noiseless model with standard Gaussian inputs and a bias-free ReLU target, [[soltanolkotabi2017learning]] studies projected gradient descent from zero on the empirical squared loss. The theorem gives linear convergence of the iterates to the target weight once the sample size exceeds a constant times the squared Gaussian width of the descent cone. The statement below is the source's Theorem 3.1.
+
+![[Projected gradient descent from zero learns a ReLU neuron from Gaussian inputs]]
+
+The result is for exact Gaussian inputs, realizable ReLU labels, zero initialization and unit step size, with projection onto the sublevel set of a regularizer at the target ([[soltanolkotabi2017learning]], Theorem 3.1). It recovers the target parameter rather than only the regression function, and the rate is linear in the number of projected gradient steps; the source notes that reaching relative error $\varepsilon$ therefore takes $O(\log(1/\varepsilon))$ iterations ([[soltanolkotabi2017learning]], Section 3). It says nothing about noisy labels, arbitrary input distributions, non-zero bias or other activations.
+
+**Agnostic learning with a strictly increasing activation.** For an arbitrary joint distribution of inputs and labels with bounded support, [[frei2020agnostic]] runs full-batch gradient descent from zero on the empirical squared loss and bounds the population risk relative to the best single-neuron risk. When the activation satisfies Assumption 3.1 (continuous, non-decreasing, differentiable almost everywhere, with derivatives and subderivatives bounded below by a positive constant on every compact interval, and Lipschitz), the risk bound is a constant multiple of the optimal risk plus a statistical term of order $n^{-1/2}$.
+
+![[Gradient descent learns an agnostic single neuron with a strictly increasing activation]]
+
+The guarantee is agnostic: the optimal risk may be positive, and the multiplicative constant in front of it need not be one. The theorem is stated directly for the iterates of full-batch gradient descent on the empirical risk, run for the number of steps $T$ displayed in Theorem 3.3 ([[frei2020agnostic]], Theorem 3.3). No distributional assumption on the input is needed beyond boundedness for this activation class.
+
+**Agnostic learning of the ReLU under marginal spread.** The ReLU is excluded by the strictly increasing condition because it has a flat region. For this activation, [[frei2020agnostic]] assumes instead that every two-dimensional marginal of the input has a density bounded below by a positive constant on a neighborhood of the origin ([[Marginal spread of the input distribution]]). Under that condition, gradient descent from zero attains a population risk bounded by a constant times the square root of the optimal risk plus a statistical term of order $n^{-1/4}$.
+
+![[Gradient descent learns an agnostic ReLU neuron at a square-root multiplicative factor]]
+
+The square-root factor is weaker than the linear factor of the strictly increasing case, and the source states that it is unsure whether this factor is an artifact of the analysis or necessary ([[frei2020agnostic]], Section 3). The marginal spread assumption holds for log-concave distributions such as the Gaussian and uniform distributions with constants of order one ([[frei2020agnostic]], Assumption 3.2).
+
+**A noisy single-neuron teacher.** If the labels have conditional mean equal to a target single neuron and a sub-Gaussian residual around it, [[frei2020agnostic]] improves the agnostic rate. The noise is not required to be independent of the input; only the conditional mean and the sub-Gaussian tail are assumed ([[Sub-Gaussian label noise around a single-neuron teacher]]). For a strictly increasing Lipschitz activation, gradient descent from zero on bounded inputs reaches the optimal risk plus a statistical term of order $n^{-1/2}$ up to logarithmic factors in the dimension.
+
+![[Gradient descent learns a single neuron against sub-Gaussian noise at its optimal risk]]
+
+The theorem in the source states this guarantee for both strictly increasing activations and the ReLU under marginal spread; the note above records the strictly increasing branch, which uses only bounded inputs and the activation condition ([[frei2020agnostic]], Theorem 4.1). The source also notes that when the noise is bounded rather than sub-Gaussian, the logarithmic dependence on the dimension can be removed ([[frei2020agnostic]], Section 4).
+
+**Necessity of assumptions in the realizable ReLU case.** [[yehudai2020learning]] analyze gradient flow, gradient descent and stochastic gradient descent on the population squared risk, with the target being another bias-free neuron of unit weight. For the ReLU activation and any product initialization, the source constructs a distribution supported on the unit ball and a unit target on which all three methods remain at a loss gap of order one over $d$ with high probability over the initialization.
+
+![[Gradient methods fail on a ReLU neuron under a product initialization for some bounded input distributions]]
+
+The negative example is supported on the signed coordinate axes, and each coordinate that starts inactive under the ReLU has zero gradient and never changes ([[yehudai2020learning]], Section 3.1). The source notes that a mixture of smooth distributions concentrated around those support points gives the same conclusion without discreteness. Thus bounded support alone is insufficient; the source says that, at least for the ReLU neuron, the problem appears to be that the distribution is supported on a small number of well-separated regions ([[yehudai2020learning]], Section 3.1).
+
+**Positive convergence under marginal spread and weak monotonicity.** With a marginal spread condition on the two-dimensional planes spanned by an iterate and the target, a non-decreasing activation whose derivative is bounded below on an interval away from zero, bounded inputs and bounded derivative, and an initialization within distance one of the target, gradient descent on the population risk converges exponentially to the target weight.
+
+![[Gradient descent on a single neuron converges under marginal spread from a nearby initialization]]
+
+The result is conditional on the initialization being close to the target. The source proves separately that a zero-mean Gaussian initialization with sufficiently small variance satisfies the distance condition with probability close to one half ([[yehudai2020learning]], Lemma 5.1), proves convergence of gradient flow and stochastic gradient descent under the same conditions ([[yehudai2020learning]], Theorem 5.3), and proves high-probability convergence for spherically symmetric inputs with the ReLU activation when Assumption 4.1(1) also holds ([[yehudai2020learning]], Theorem 6.4). In the non-symmetric case the source observes numerically that the angle between the iterate and the target can increase before convergence, so an angle-monotonicity proof does not extend to all distributions ([[yehudai2020learning]], Section 6.2).
+
+**A statistical query algorithm for arbitrary-bias ReLU.** For Gaussian input marginals and squared loss, [[guo2024agnostic]] gives a polynomial-time statistical query algorithm that learns an arbitrary-bias ReLU neuron to a constant-factor approximation of the optimal risk. The algorithm is proper and does not fit the correlational statistical query framework; it combines a thresholded principal component analysis initializer with a reweighted projected gradient descent stage.
+
+![[A statistical query algorithm learns an arbitrary-bias ReLU neuron at a constant approximation factor]]
+
+The guarantee is a constant-factor approximation rather than an arbitrary $(1+\varepsilon)$-approximation ([[guo2024agnostic]], Theorem 1.1). The source completes the finite-sample analysis and the polynomial dependence on the weight-norm bound in Appendix F, and notes that previous polynomial-time algorithms handled only zero or restricted bias ([[guo2024agnostic]], Section 1).
+
+**A correlational statistical query lower bound.** Against that upper bound, [[guo2024agnostic]] proves that no correlational statistical query algorithm can achieve a constant-factor approximation in polynomial time on every distribution with Gaussian inputs. For every constant factor and every accuracy there is a family of distributions whose optimal ReLU loss is at most the accuracy divided by that factor, and on which any such algorithm must use exponentially many queries or queries of superpolynomially small tolerance.
+
+![[No polynomial-time correlational statistical query algorithm learns an arbitrary-bias ReLU neuron to constant approximation]]
+
+The lower bound is specific to correlational statistical query algorithms, where each query is an expectation of the label times a function of the input ([[Correlational statistical query algorithm (definition)]]). The source emphasizes that many gradient-descent variants under the squared loss lie in this framework, and interprets the bound as evidence for the suboptimality of such methods on the single ReLU neuron and for the need for hybrid algorithms ([[guo2024agnostic]], Section 1). It does not rule out all polynomial-time algorithms.
+
+## What it leaves out
+
+- **Input distributions.** The exact Gaussian results are stated for standard Gaussian inputs ([[soltanolkotabi2017learning]], Theorem 3.1; [[guo2024agnostic]], Theorem 1.1). The agnostic strictly increasing result of [[frei2020agnostic]] needs only bounded inputs and labels, while its ReLU result needs the marginal spread condition; the realizable positive results of [[yehudai2020learning]] also assume marginal spread, on the planes spanned by an iterate and the target, and its negative result constructs one distribution supported on the unit ball. No result on this page covers a general non-Gaussian input distribution without such a condition.
+- **Bias and activation choices.** [[soltanolkotabi2017learning]], [[frei2020agnostic]] and [[yehudai2020learning]] study the bias-free neuron, and [[guo2024agnostic]] studies the ReLU with arbitrary bias. The strictly increasing results exclude the ReLU, while the ReLU results require either the specific marginal spread condition or a Gaussian input marginal; mixed activations, target and student with different activations, and non-ReLU unbounded bias cases are not covered by the statements collected here.
+- **Population versus empirical risk, and the algorithms.** [[yehudai2020learning]] analyzes gradient flow, gradient descent and stochastic gradient descent on the population risk, not on a fixed empirical sample. [[frei2020agnostic]] analyzes full-batch gradient descent on the empirical squared loss from zero, and [[soltanolkotabi2017learning]] analyzes projected gradient descent from zero with unit step size on the empirical loss. The upper bound of [[guo2024agnostic]] is a statistical query algorithm, not a gradient method, and its lower bound applies only to correlational statistical query algorithms.
+- **Optimal rates and matching lower bounds.** The source of the agnostic results states that it is unsure whether the square-root factor for the ReLU is an artifact of its analysis or necessary ([[frei2020agnostic]], Section 3), and that whether gradient descent, or another algorithm, can achieve the optimal risk plus an additive accuracy for non-ReLU single neurons remains open ([[frei2020agnostic]], Section 5). The source of the realizable results leaves high-probability convergence for non-spherically symmetric distributions open ([[yehudai2020learning]], Section 6.2). The page states no lower bound on the population risk achievable by gradient descent in the agnostic setting.
+- **Depth and multi-neuron networks.** Every statement here is about one neuron with one weight vector and a fixed activation. Nothing on this page extends to multilayer networks, feature learning or neural tangent kernels; the one-neuron target does appear in a separate separation between gradient-trained one-neuron networks and kernel methods ([[A single-neuron target that a linearized network cannot learn without many samples]]), which is not part of the optimization results stated above.
+
+## Relation to other ideas
+
+- **Single-index models.** A realizable single neuron, such as the realizable ReLU neuron, is a special case of a [[Single-index models|single-index model]], where the label depends on a single unknown direction ([[guo2024agnostic]], Appendix A).
+- **Teacher-student setups.** The realizable sources on this page are instances of a [[Teacher-student setup]] with one teacher unit and one student unit of the same form ([[frei2020agnostic]], Section 4; [[yehudai2020learning]], Section 1).
+- **Generalized linear models.** The noisy teacher setting on this page is the [[Generalized linear model]] with the activation as inverse link function ([[frei2020agnostic]], Section 4).

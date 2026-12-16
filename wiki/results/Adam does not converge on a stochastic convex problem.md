@@ -6,8 +6,8 @@ kind: theorem
 provenance: published
 source: "[[reddi2018convergence]]"
 locator: "Theorem 3"
-assumes: ["[[Adam]]", "[[Convex loss in the parameters]]"]
-independent-of: [data, target, architecture, initialization, regime]
+assumes: ["[[Adam]]", "[[Convex loss in the parameters]]", "[[Non-negative starting point]]"]
+independent-of: [data, target, architecture, regime]
 uses: ["[[Regret of an online optimizer]]"]
 about: ["[[Convergence of adaptive methods]]"]
 review: draft
@@ -24,7 +24,7 @@ Theorem 3. For any constant $\beta_{1},\beta_{2}\in[0,1)$ such that $\beta_{1}<\
 
 ## Proof
 
-The source proves it in its Appendix C: the gradient observed at a step is $C$ with probability $p = (1+\delta)/(C+1)$ and $-1$ otherwise, for a constant $C$ large enough as a function of $\delta, \beta_1, \beta_2$; a lemma shows the expected step is non-negative, so by induction the expected iterate stays at or above its start, and, if the starting point satisfies $x_1 \ge 0$, the expected iterate stays at or above zero; since the expected objective $\delta x$ is increasing, the expected suboptimality gap is always $\delta > 0$.
+The source proves it in its Appendix C: the gradient observed at a step is $C$ with probability $p = (1+\delta)/(C+1)$ and $-1$ otherwise, for a constant $C$ large enough as a function of $\delta, \beta_1, \beta_2$; a lemma shows the expected step is non-negative, so by induction the expected iterate stays at or above its start, and, if the starting point satisfies $x_1 \ge 0$, the expected iterate stays at or above zero; since the expected objective $\delta x$ is increasing, the expected suboptimality gap is always $\delta > 0$. The proof also assumes, as is routinely done in practice, that Adam performs no projection steps; the source notes that projections can be handled with a little bit of work.
 
 ## Remarks
 

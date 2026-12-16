@@ -18,13 +18,25 @@ $$\frac{\mathrm{d}\sigma_1^k}{\mathrm{d}t} = \sigma_1^k (\sigma_2^k)^2 \, {v_1^k
 
 where $v_1^k$ is the $k$-th right singular vector of $W^{(1)}$ and $M$ the update matrix of the gradient flow.
 
-> [!notation]
-> - $\sigma_1^k$, $\sigma_2^k$ — the $k$-th singular values of $W^{(1)}$ and of $W^{(2)}$.
-> - $v_1^k$ — the $k$-th right singular vector of $W^{(1)}$.
-
 ```quote
 Theorem 3. If $W_{2}$ and $W_{1}$ are aligned (i.e., $V_{2}=U_{1}^{T}$), then the singular values of the weight matrices $W_{1}$ and $W_{2}$ under InfoNCE loss evolve by:
 ```
+
+```figure
+id: two-layer-singular-value-rates
+title: Growth rates of a singular-value pair against *σ*₁ᵏ
+about: Theorem 3, equations (10) and (11), of Jing, Vincent, LeCun and Tian, "Understanding Dimensional Collapse in Contrastive Self-supervised Learning" (arXiv:2110.09348): when the two weight matrices of the two-layer linear contrastive model are aligned, dσ₁ᵏ/dt = σ₁ᵏ (σ₂ᵏ)² (v₁ᵏ)ᵀ M v₁ᵏ and dσ₂ᵏ/dt = σ₂ᵏ (σ₁ᵏ)² (v₁ᵏ)ᵀ M v₁ᵏ. The figure draws both rates against σ₁ᵏ from 0 to 3, with σ₂ᵏ and the coefficient (v₁ᵏ)ᵀ M v₁ᵏ set by the controls and defaulting to 1; each rate is proportional to its own singular value.
+x: singular value *σ*₁ᵏ | 0 .. 3
+y: rate of growth | 0 .. 10
+control: s2 | partner singular value *σ*₂ᵏ | 0.2 .. 2 step 0.1 | 1
+control: c | coefficient (*v*₁ᵏ)ᵀ *M* *v*₁ᵏ | 0.2 .. 2 step 0.1 | 1
+series: rate of *σ*₁ᵏ | c * x * s2^2
+series: rate of *σ*₂ᵏ | c * s2 * x^2
+```
+
+> [!notation]
+> - $\sigma_1^k$, $\sigma_2^k$ — the $k$-th singular values of $W^{(1)}$ and of $W^{(2)}$.
+> - $v_1^k$ — the $k$-th right singular vector of $W^{(1)}$.
 
 ## Remarks
 

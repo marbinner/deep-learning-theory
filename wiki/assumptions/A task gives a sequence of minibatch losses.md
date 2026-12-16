@@ -16,5 +16,5 @@ Unlike in the discussion and analysis of MAML, we won't consider a training set 
 ## Remarks
 
 - The condition restricts the data part of the setup: what one task contributes to the meta-gradient is a sequence of minibatch losses, not a support and a query set.
-- The source also takes the inner loop to be plain gradient descent (SGD) in these expressions; it notes that with Adam the gradients are rescaled elementwise, which it says does not change the conclusions ([[nichol2018first]], Section 3). The result that holds under this condition states the optimizer in its text.
+- The source also takes the inner loop to be plain gradient descent (SGD) in these expressions; it notes that with Adam the gradients are rescaled elementwise, which it says does not change the conclusions ([[nichol2018first]], Section 2). The result that holds under this condition states the optimizer in its text.
 - The condition is stated at the start of Section 5.1, just before the definitions the derivations use.

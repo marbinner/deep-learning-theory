@@ -1192,6 +1192,35 @@ pub fn define(spec: &str, file: &str) -> Result<&'static Figure, (usize, String)
     })
 }
 
+/// The series of a figure that are out of sight when the figure opens: at the defaults of the
+/// controls they have no value within the axes anywhere. With each, the line of the block that
+/// writes it, from 0, and its name. A figure opens on its defaults, and they are the picture
+/// that pages show of it, so a curve that is not in it is nearly always a mistake: in its
+/// formula, in a default or in the range of an axis. Nothing for a diagram.
+pub fn out_of_sight(spec: &str, figure: &Figure) -> Vec<(usize, String)> {
+    if !matches!(figure.build, Build::Formula(_)) {
+        return Vec::new();
+    }
+    let Some(chart) = figure.chart(&figure.defaults()) else {
+        return Vec::new();
+    };
+    // A value that rounding puts a hair outside an end of the axis is on the axis.
+    let slack = 1e-9 * (chart.y.max - chart.y.min).abs();
+    let within = |y: f64| y.is_finite() && y >= chart.y.min - slack && y <= chart.y.max + slack;
+    let lines = spec
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.split_once(':').is_some_and(|(key, _)| key.trim() == "series"))
+        .map(|(k, _)| k);
+    chart
+        .series
+        .iter()
+        .zip(lines)
+        .filter(|(series, _)| !series.curve.iter().any(|&(_, y)| within(y)) && !series.values.iter().flatten().any(|&y| within(y)))
+        .map(|(series, k)| (k, series.name.clone()))
+        .collect()
+}
+
 /// The block that defines a figure, for the page that hands it to the browser.
 pub fn spec_of(id: &str) -> Option<String> {
     DEFINED.with(|defined| {
@@ -1439,5 +1468,30 @@ rule: x = s | the threshold
                 .contains("at most three")
         );
         assert!(read(&base.replace("id: test-wrong", "id: least-squares-risk"), "f.md").is_ok());
+    }
+
+    #[test]
+    fn a_series_that_shows_nothing_at_the_defaults_is_found() {
+        let sight = |spec: &str| {
+            let figure = read(spec, "f.md").unwrap();
+            out_of_sight(spec, &figure)
+        };
+        let base = SPEC.replace("id: test-overlap", "id: test-sight");
+        // Every series of the example is in the picture.
+        assert!(sight(&base).is_empty());
+        // A control that holds a logarithm, used as the number itself: the logarithm of a
+        // negative number is not a number, and the curve is empty beside one that is drawn.
+        let log = base
+            .replace(
+                "control: k | order *k* | 4, 6, 8 | 6",
+                "control: k | confidence (log10) | -4, -3, -2 | -3",
+            )
+            .replace("series: order | k / 10 | grey", "series: order | ln(1 / k) / 10 | grey");
+        assert_eq!(sight(&log), vec![(9, "order".to_string())]);
+        assert!(sight(&log.replace("ln(1 / k)", "ln(1 / 10^k)")).is_empty());
+        // A curve that lies above the axis everywhere is not in the picture either.
+        assert_eq!(sight(&base.replace("k / 10 | grey", "k | grey")), vec![(9, "order".to_string())]);
+        // Dots have their values at the columns and no curve.
+        assert!(sight(&base.replace("k / 10 | grey", "k / 10 | dots")).is_empty());
     }
 }

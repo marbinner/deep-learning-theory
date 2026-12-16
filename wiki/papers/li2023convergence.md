@@ -19,4 +19,4 @@ review: draft
 
 - The result is for a non-convex stochastic objective, and what it bounds is the average squared gradient norm, not the distance to a minimizer and not the direction of the iterates.
 - The gradient noise is assumed almost surely bounded or sub-Gaussian with a known scale; the paper leaves the standard bounded-variance assumption as future work (Section 3.2.2).
-- The step size and the first-moment decay rate must be chosen of order the square of the accuracy, and the rate depends explicitly on the constant in the denominator of Adam, unlike earlier analyses that depend polynomially on the dimension instead.
+- The step size and the weight on the new gradient must be chosen of order the square of the accuracy, and the rate depends explicitly on the constant in the denominator of Adam, unlike earlier analyses that depend polynomially on the dimension instead.

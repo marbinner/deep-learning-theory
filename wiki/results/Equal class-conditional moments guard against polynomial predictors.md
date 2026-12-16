@@ -24,5 +24,5 @@ The source proves it in Appendix A.1 by applying Jensen's inequality conditional
 
 ## Remarks
 
-- The result generalizes the first part of [[Linear guardedness is equivalent to equal class-conditional means]] from degree-one predictors to polynomial predictors of degree $N$, and the companion Theorem 2.3 of the source gives the converse for a class of losses with bounded nonvanishing off-category derivatives.
+- The result generalizes the first part of [[Linear guardedness is equivalent to equal class-conditional means]] from degree-one predictors to polynomial predictors of degree $N$, and the companion Theorem 2.3 of the source gives the converse for a class of losses with bounded partial derivatives that never vanish off-category and do not depend on the category.
 - The bound is against the class of polynomial predictors of degree at most $N$; it does not guard against predictors that use higher-order moments or other nonlinear functions, as the source discusses in its empirical results.
