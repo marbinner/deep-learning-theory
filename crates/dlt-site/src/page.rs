@@ -1310,6 +1310,23 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
     layout(ctx, &page, main)
 }
 
+/// The notes that the page of a note shows in it: the statements it embeds, and those that
+/// they embed in turn.
+fn shown_in<'a>(ctx: &Ctx<'a>, i: usize) -> Vec<&'a Note> {
+    let mut seen = BTreeSet::from([i]);
+    let mut waiting = vec![i];
+    let mut shown = Vec::new();
+    while let Some(next) = waiting.pop() {
+        for embed in &ctx.an.rendered[next].embeds {
+            if seen.insert(embed.to) {
+                shown.push(&ctx.vault.notes[embed.to]);
+                waiting.push(embed.to);
+            }
+        }
+    }
+    shown
+}
+
 pub fn article(ctx: &Ctx, i: usize) -> String {
     let note = &ctx.vault.notes[i];
     if note.kind == NoteType::Home {
@@ -1381,7 +1398,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 }
             }
             @if crate::cite::has_citation(note) {
-                @let citation = crate::cite::citation(ctx.cfg, ctx.history, note);
+                @let citation = crate::cite::citation(ctx.cfg, ctx.history, note, &shown_in(ctx, i));
                 details.bibtex.cite-page {
                     summary { "Cite this page" }
                     p { (citation.text) }

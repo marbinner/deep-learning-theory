@@ -43,10 +43,15 @@ const MARKER: &str = ".dlt-site";
 /// Where the script looks for the WebAssembly module.
 const MODULE: &str = "assets/dlt.wasm";
 
-/// What every page adds to the address of the stylesheet, the script, the module and the index
-/// of the search: a number that changes whenever one of them does. A browser keeps such files for a while after
-/// it has fetched them. A page that names the files it was written for is never shown with
-/// those of an earlier build, which can leave it in pieces.
+/// What a page adds to the address of a file that it loads: a number that changes whenever the
+/// file does. A browser keeps such files for a while after it has fetched them. A page that
+/// names the files it was written for is never shown with those of an earlier build, which can
+/// leave it in pieces.
+///
+/// Every page loads the stylesheet, the script and the module, and has the stamp of the three.
+/// It has no stamp of what changes with every note, as the index of the search and the graph
+/// do: a page is then the same file from one build to the next until what it shows changes,
+/// and the site can be published by sending only the files that changed.
 fn stamp_of(parts: &[&[u8]]) -> String {
     // FNV-1a over all the bytes: enough to tell two builds apart.
     let hash = parts
@@ -71,15 +76,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     // front page shows it small.
     let whole = graphs::Whole::of(vault, an);
     let (numbers, names) = (whole.graph.to_bytes(), whole.graph.names());
-    let stamp = stamp_of(&[
-        STYLE.as_bytes(),
-        SCRIPT.as_bytes(),
-        module.unwrap_or_default(),
-        index.as_bytes(),
-        &numbers,
-        names.as_bytes(),
-    ]);
+    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default()]);
     let stamp = stamp.as_str();
+    // The page of the graph loads the two files of the graph, and has their stamp.
+    let graph_stamp = stamp_of(&[&numbers, names.as_bytes()]);
     let write = |rel: &str, content: &[u8]| -> Result<()> {
         let path = out.join(rel);
         if let Some(parent) = path.parent() {
@@ -156,7 +156,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         prefix: "../",
     };
     write("all/index.html", page::all_pages(&one_up).as_bytes())?;
-    write("graph/index.html", graphs::graph_page(&one_up).as_bytes())?;
+    write("graph/index.html", graphs::graph_page(&one_up, &graph_stamp).as_bytes())?;
     write("graph/graph.bin", &numbers)?;
     write("graph/names.txt", names.as_bytes())?;
     write("graph/sketch.svg", graphs::sketch_file(&whole.graph).as_bytes())?;
@@ -250,7 +250,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         }
     }
     for e in 0..an.notation.entries.len() {
-        write(&format!("cards/s/{e}.html"), page::symbol_card(&from_root, e).as_bytes())?;
+        write(
+            &format!("cards/s/{}.html", an.notation.entries[e].tag),
+            page::symbol_card(&from_root, e).as_bytes(),
+        )?;
     }
     for wanted in an.wanted.values() {
         write(

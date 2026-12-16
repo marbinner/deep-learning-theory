@@ -157,19 +157,43 @@ fn part<'a>(text: &'a str, open: &str, close: &str) -> &'a str {
 }
 
 #[test]
+fn a_page_is_the_same_file_until_what_it_shows_changes() {
+    let site = Site::new("stable");
+    let pages = [
+        "wiki/margin/index.html",
+        "wiki/risk/index.html",
+        "wiki/main-theorem/index.html",
+        "wiki/article/index.html",
+    ];
+    let before: Vec<String> = pages.iter().map(|page| site.page(page)).collect();
+    // A note that none of them names, with a symbol of its own. It changes the index of the
+    // search and the graph, and it comes before every other symbol in the order of the notes.
+    site.write(
+        "definitions/Aardvark width.md",
+        "---\ntype: definition\nkind: quantity\nsummary: A width.\nreview: draft\n---\nThe **aardvark width** $\\zeta$ is a width.\n\n> [!notation]\n> - $\\zeta$ — the aardvark width.\n",
+    );
+    site.build("out", None);
+    assert!(site.page("wiki/aardvark-width/index.html").contains("data-sym=\""));
+    for (page, before) in pages.iter().zip(&before) {
+        assert!(site.page(page) == *before, "{page} changed with a note that it does not show");
+    }
+}
+
+#[test]
 fn the_graph_shows_every_linked_page_once() {
     let site = Site::new("graph");
     let page = site.page("graph/index.html");
     // The graph is drawn with WebGL by the page's script and the module, from two files beside
-    // the page that carry the number of the build.
+    // the page. They carry a number of their own, which changes when the graph does: the number
+    // that every page carries is that of the stylesheet, the script and the module.
     assert!(page.contains("<canvas class=\"gx\" tabindex=\"0\" role=\"img\""));
     assert!(page.contains("aria-label=\"The graph of all pages: 8 pages and "));
     assert!(page.contains("<canvas class=\"gx-names\" aria-hidden=\"true\">"));
-    let stamp = part(&page, "data-stamp=\"", "\">").trim_start_matches("data-stamp=\"").to_string();
-    assert!(
-        page.contains(&format!("data-numbers=\"graph.bin?v={stamp}\" data-names=\"names.txt?v={stamp}\"")),
-        "{page}"
-    );
+    let stamp = part(&page, "data-numbers=\"graph.bin?v=", "\" ")
+        .trim_start_matches("data-numbers=\"graph.bin?v=")
+        .to_string();
+    assert!(page.contains(&format!("data-names=\"names.txt?v={stamp}\"")), "{page}");
+    assert!(stamp.len() == 10 && !page.contains(&format!("data-stamp=\"{stamp}\"")), "{page}");
     let script = site.page("assets/site.js");
     assert!(script.contains("wasm.gx_load(") && script.contains("canvas.getContext(\"webgl2\""));
     let numbers = fs::read(site.dir.join("out/graph/graph.bin")).unwrap();

@@ -613,7 +613,9 @@ const searchIndex = (() => {
   let asked = null;
   return () =>
     asked ||
-    (asked = fetch((document.body.dataset.prefix || "") + "search-index.txt?v=" + (document.body.dataset.stamp || ""))
+    // The index changes with every note, so the page does not name a version of it: the browser
+    // asks whether the one it has is still the newest, and fetches it again only if it is not.
+    (asked = fetch((document.body.dataset.prefix || "") + "search-index.txt", { cache: "no-cache" })
       .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))))
       .then((index) =>
         wasmModule
