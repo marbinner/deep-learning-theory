@@ -19,6 +19,21 @@ with a single scalar parameter $T > 0$, the temperature, and predicts the class 
 Temperature scaling, the simplest extension of Platt scaling, uses a single scalar parameter $T>0$ for all classes. [...] Because the parameter $T$ does not change the maximum of the softmax function, the class prediction $\hat{y}_{i}^{\prime}$ remains unchanged. In other words, temperature scaling does not affect the model's accuracy.
 ```
 
+```figure
+id: temperature-scaling-probability
+title: Class probabilities under temperature scaling against the temperature *T*
+about: The softmax q(x) = softmax(z(x)/T) of Eq. (9), Section 4.2, of Guo, Pleiss, Sun and Weinberger, On Calibration of Modern Neural Networks (2017), for C classes whose logits have one largest entry and C − 1 equal smaller entries, the gap set by the control. The top class has probability 1/(1 + (C − 1) exp(−gap/T)) and each other class exp(−gap/T)/(1 + (C − 1) exp(−gap/T)). Drawn for T from 0.1 to 10 on a logarithmic axis, with C = 10 and gap = 2 by default; the grey line is the uniform limit 1/C and the vertical line is T = 1, the original distribution.
+x: temperature *T* | 0.1 .. 10 | log
+y: predicted probability | 0 .. 1
+control: c | number of classes *C* | 2, 3, 10, 100 | 10
+control: gap | top logit minus the others | 0.5 .. 5 step 0.5 | 2
+let: r = exp(-gap/x)
+series: top class | 1/(1+(c-1)*r)
+series: each other class | r/(1+(c-1)*r)
+series: uniform limit 1/*C* | 1/c | grey
+rule: x = 1 | *T* = 1, the original distribution
+```
+
 > [!notation]
 > - $T$ — the temperature, a positive scalar fitted on a validation set.
 > - $z(x)$ — the vector of logits that the trained classifier gives to the input $x$.
