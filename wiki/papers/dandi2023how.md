@@ -3,9 +3,9 @@ type: paper
 title: "How Two-Layer Neural Networks Learn, One (Giant) Step at a Time"
 authors: [Yatin Dandi, Florent Krzakala, Bruno Loureiro, Luca Pesce, Ludovic Stephan]
 year: 2024
-venue: "Journal of Machine Learning Research 25 (349): 1-65"
+venue: "Journal of Machine Learning Research 25 (2004): 1-65"
 arxiv: "2305.18270"
-summary: Shows that one large gradient step on the first layer learns the directions of a multi-index target once the batch reaches the dimension to the leap index, and none of them below that.
+summary: Shows that one large gradient step on the first layer aligns with the target's index subspace once the batch reaches the dimension to the leap index, and none of it below that batch size.
 review: draft
 ---
 
@@ -27,8 +27,8 @@ review: draft
 
 ## Limits
 
-- The analysis holds for Gaussian inputs and a target that depends on a fixed number of orthonormal directions; the source says the low-dimensional structure of the target is what makes the setting informative and that Gaussian data is what makes it solvable.
-- The first and second layers are trained on separate data: the second layer is fitted on an independent batch, and for several steps a fresh batch is drawn at each step. The source expects the picture to hold without resampling at a slightly worse sample complexity but does not prove it (Section 3.2).
-- The generalization statements are a lower bound for a bounded width (Proposition 8), an equivalence with a linear model in the proportional regime (Theorem 10), and a conjecture in between (Conjecture 3.5). The source says that turning weak recovery of the subspace into a vanishing generalization error needs more work (Section 3.3).
+- The analysis holds for Gaussian inputs and a target that depends on a fixed number of orthonormal directions. The source says that in this model the features are isotropic, with all the structure in the data being in the target, and that kernel methods do not adapt to targets depending on low-dimensional projections, which makes the model an ideal playground for quantifying the adaptivity of neural networks in the feature-learning regime (Section 1).
+- The first and second layers are trained on separate data: the second layer is fitted on an independent batch by ridge regression, and for several steps a fresh batch is drawn at each step. The source assumes the resampling of the second layer's own batch for convenience and expects the general picture to hold without resampling at a slightly worse sample complexity, without proving it (Section 3.2).
+- The generalization statements are a lower bound for a bounded width (Proposition 8), an equivalence with a linear model in the proportional regime (Theorem 10), and a conjecture in between (Conjecture 3.5). The source says that the weak recovery of Theorem 5 alone does not give a vanishing generalization error, because the learned subspace may be a strict subspace of the index subspace, and that it believes the translation to perfect recovery is possible when the two coincide, with a sample size of the order of the dimension to the leap index times a factor that grows without bound and a suitable activation (Section 3.3); it defers the discussion to Section 3.5.
 - Theorems 4 and 5 are proved under the technical assumptions of Appendix B: the activation has zero Gaussian mean, and the activation and the link are continuous, differentiable except on a finite set, with bounded derivatives (Assumptions 4 and 5).
 - The source writes the width as `p`, the leap index as `\ell` and the number of relevant directions as `r`; this note writes the width $m$ and the leap index $q$, because $p$ is the number of parameters and $\ell$ the loss in this wiki's notation.
