@@ -9,6 +9,7 @@ pub mod config;
 pub mod math;
 pub mod model;
 pub mod notation;
+pub mod parallel;
 pub mod quote;
 pub mod render;
 pub mod schema;

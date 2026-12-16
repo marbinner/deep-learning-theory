@@ -22,6 +22,17 @@ where $x$ is the input, $\theta$ the parameters of the layer, and $z^\star$ the 
 We present a new approach to modeling sequential data: the deep equilibrium model (DEQ). Motivated by an observation that the hidden layers of many existing deep sequence models converge towards some fixed point, we propose the DEQ approach that directly finds these equilibrium points via root-finding. Such a method is equivalent to running an infinite depth (weight-tied) feedforward network, but has the notable advantage that we can analytically backpropagate through the equilibrium point using implicit differentiation.
 ```
 
+```figure
+id: deep-equilibrium-fixed-point
+title: The equilibrium *z*⋆ where the layer *f*θ meets the diagonal
+about: A schematic of the [[Deep equilibrium model]] definition in the plane of hidden state *z* across and layer output up. The diagonal line is where the output equals the state, the rising line is the layer *f*θ(*z*; *x*), and their crossing is the equilibrium *z*⋆. The arrow follows the weight-tied iteration *z*^[i+1] = *f*θ(*z*^[i]; *x*) toward the crossing, as the definition states.
+frame: 0 .. 12 | 0 .. 8
+line: (0, 0) (8, 8) | output = state | right
+line: (0, 1.5) (9.2857, 8) | *f*θ(*z*; *x*) | above
+arrow: (1, 1) (1, 2.2) (2.2, 2.2) (2.2, 3.04) (3.04, 3.04) (3.04, 3.628) (3.628, 3.628) (3.628, 4.0396) (4.0396, 4.0396) (4.0396, 4.32772) (4.32772, 4.32772) | iteration | right
+dot: (5, 5) | *z*⋆, equilibrium | right
+```
+
 ## Remarks
 
 - The source writes the hidden state in bold as `\mathbf{z}`, the layer as $f^{[i]}_\theta$ when it is layer-dependent, and the input sequence as `\mathbf{x}_{1:T}`; this note writes $z$, $f_\theta$ and $x_{1:T}$.

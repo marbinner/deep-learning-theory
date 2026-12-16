@@ -30,6 +30,10 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Generalization bounds for transformers]] — capacity bounds for attention layers, and how they depend on the length of the sequence.
 - [[Generalization of graph neural networks]] — bounds on the error of message-passing networks, by the size and the structure of the graphs.
 - [[Test-set reuse]] — how much the repeated use of one test set overstates progress, in theory and on benchmarks that were built a second time.
+- [[Universal rates of learning]] — how fast the error falls with the sample size for one fixed distribution, where the classical theory takes the worst distribution at each sample size.
+- [[Multi-task learning theory]] — when learning several tasks through a shared representation needs fewer samples for each task than learning it alone.
+- [[Active learning theory]] — how many labels a learner saves by choosing which examples are labelled, and when it saves none.
+- [[Conformal prediction]] — prediction sets that contain the label with a chosen probability for any model, under exchangeability of the data alone.
 
 ## Implicit bias: what the algorithm selects
 
@@ -56,6 +60,10 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Differential privacy and memorization]] — what private training costs in accuracy, and what memorizing rare examples buys.
 - [[Influence functions and data attribution]] — tracing a prediction back to the training examples that caused it.
 - [[Multiple descent]] — test-error curves with more than one peak.
+- [[Membership inference]] — telling from a model's outputs whether an example was in its training set, and what the success of the test says about memorization.
+- [[Machine unlearning]] — removing the influence of chosen training examples from a trained model without training again, and how removal is defined and verified.
+- [[Dataset distillation]] — a small synthetic set on which training reaches close to the accuracy of the full dataset, and what such a set encodes.
+- [[Data poisoning and backdoors]] — training examples placed by an adversary that change what the model learns, and what can be guaranteed against them.
 
 ## Flatness and simplicity
 
@@ -98,3 +106,4 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Adversarial training theory]] — min-max training against worst-case perturbations: what it optimizes, when it converges and what it costs in accuracy on clean inputs.
 - [[Certified robustness]] — classifiers with a proved radius inside which the prediction cannot change, by randomized smoothing or by bounds propagated through the network.
 - [[Robustness-accuracy tradeoff]] — whether robustness to small perturbations has to cost accuracy, by the model of the data.
+- [[Continual learning theory]] — what can be guaranteed when tasks arrive one after another and the data of earlier tasks is gone.

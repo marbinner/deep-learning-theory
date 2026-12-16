@@ -25,6 +25,8 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Chaos in recurrent networks]] — random recurrent networks undergo a transition to chaotic dynamics as the weight scale grows.
 - [[Computational power of recurrent networks]] — recurrent networks as automata and, with idealized precision, as Turing machines.
 - [[Deep equilibrium models]] — networks defined by the fixed point of one layer, an infinitely deep network with tied weights.
+- [[State space models]] (architecture) — sequence layers defined by a linear recurrence on a hidden state, from structured initializations for long memory to input-dependent selection.
+- [[Hypernetworks]] (architecture) — networks whose weights are the output of another network.
 
 ## Transformers
 
@@ -64,6 +66,7 @@ Most results in this wiki are stated for generic networks. The pages listed here
 - [[Normalizing flows]] — invertible networks whose likelihood is exact by the change-of-variables formula.
 - [[Flow matching]] — generative models trained to regress a velocity field that carries noise to data.
 - [[Energy-based models]] (architecture) — a density defined up to its normalizing constant by a network, and the training methods that avoid computing the constant.
+- [[Classifier-free guidance]] — combining the conditional and the unconditional score to sharpen samples, and which distribution the guided sampler draws from.
 
 ## Functions, fields and operators
 

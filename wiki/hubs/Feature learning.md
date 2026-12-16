@@ -27,6 +27,7 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Neuron alignment and condensation]] — from small initialization, hidden units align to a few directions before they grow.
 - [[Average gradient outer product]] — the claim that trained first-layer weights match the expected outer product of input gradients, and the kernel machines built on it.
 - [[Hierarchical learning and backward feature correction]] — deep networks learn hierarchical targets by refining lower layers once higher ones exist.
+- [[Feature learning versus noise memorization]] — the analysis that follows through training how much each neuron grows along the signal and along the noise of single examples, and what decides which of the two wins.
 
 ## Structure of learned representations
 
@@ -44,6 +45,8 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Effective dimension of representations]] — how many directions a representation uses, measured by the decay of its spectrum, and what that predicts about robustness and transfer.
 - [[Causal representation learning]] — recovering the causal variables behind observations, and the interventions or structure that make them identifiable.
 - [[Learned equivariance]] — when and how a network learns a symmetry of the data that its architecture does not impose.
+- [[Disentangled representations]] — representations in which each coordinate follows one factor of variation of the data, and why they cannot be identified without assumptions on the data or the model.
+- [[Model stitching]] — joining the lower layers of one network to the upper layers of another by a simple map, as a test of whether the two represent the same things.
 
 ## Subnetworks and circuits
 
@@ -61,3 +64,4 @@ A kernel method uses features fixed in advance; a neural network changes its fea
 - [[Algorithmic alignment]] — a network learns a reasoning task from fewer samples when its structure matches the steps of the algorithm.
 - [[Masked prediction theory]] — why reconstructing hidden parts of the input yields features that transfer, in models where this can be analysed.
 - [[Multimodal contrastive learning]] — what aligning the representations of two modalities learns, and why the result transfers without labels.
+- [[Greedy layerwise training]] — training a deep network one layer at a time, and what it keeps or loses against training all layers together.

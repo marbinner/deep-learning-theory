@@ -108,7 +108,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;
 
     let cache = page::Cache::default();
-    for (i, note) in vault.notes.iter().enumerate() {
+    // The page of a note, its Markdown and its pack depend on the vault and on no other page,
+    // so the notes are shared out among the cores of the machine.
+    let pages = dlt_core::parallel::map(vault.notes.len(), |i| -> Result<()> {
+        let note = &vault.notes[i];
         let ctx = Ctx {
             cfg,
             vault,
@@ -138,7 +141,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
                 write(&format!("wiki/{old}/index.html"), page::moved(&note.title, &note.slug).as_bytes())?;
             }
         }
-    }
+        Ok(())
+    });
+    pages.into_iter().collect::<Result<()>>()?;
 
     let one_up = Ctx {
         cfg,

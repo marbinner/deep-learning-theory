@@ -3,8 +3,8 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
-use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
 
 use dlt_core::analyze::{Analysis, NavEntry, Wanted};
 use dlt_core::bib::{self, Author, Name};
@@ -40,8 +40,8 @@ pub struct Ctx<'a> {
 /// each page, it made the build take time in the square of the number of notes.
 #[derive(Default)]
 pub struct Cache {
-    topics: OnceCell<Vec<Topic>>,
-    statements: OnceCell<crate::conditions::Statements>,
+    topics: OnceLock<Vec<Topic>>,
+    statements: OnceLock<crate::conditions::Statements>,
 }
 
 impl<'a> Ctx<'a> {

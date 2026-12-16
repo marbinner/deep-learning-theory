@@ -332,6 +332,8 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
     // The new statements that keep no words of their source: warnings of the change, like those
     // of the linter, to mend or to explain.
     let mut unquoted: Vec<Diagnostic> = Vec::new();
+    // The words of every condition, read once if the change adds a condition.
+    let mut likeness: Option<dlt_site::alike::Likeness> = None;
     let cites_of = |i: usize| {
         let note = &vault.notes[i];
         let is_paper = |to: &usize| vault.notes[*to].kind == NoteType::Paper;
@@ -405,6 +407,28 @@ pub fn examine(cfg: &Config, vault: &Vault, an: &Analysis, change: &Change, desc
                             "a statement from a paper keeps the words in which the paper states it: add a `quote` block after the statement, with the passage copied from what `dlt source {key}` prints. If the paper states it in no one passage, as in a figure or a table, say so in the pull request"
                         ),
                     ));
+                }
+                // A condition is written once, and is placed in the order of the conditions.
+                if !note.axes.is_empty() {
+                    let likeness = likeness.get_or_insert_with(|| dlt_site::alike::Likeness::new(vault, an));
+                    let like: Vec<String> = likeness
+                        .nearest(vault, &note.title, &note.summary, &note.axes, 3)
+                        .into_iter()
+                        .filter(|&(other, alike)| alike >= dlt_site::alike::POINTED_OUT && !likeness.ordered(i, other))
+                        .filter(|&(other, _)| !(note.family.is_some() && vault.notes[other].family.is_some()))
+                        .map(|(other, _)| format!("[[{}]]", vault.notes[other].name))
+                        .collect();
+                    if !like.is_empty() {
+                        unquoted.push(Diagnostic::warning(
+                            "condition-alike",
+                            path,
+                            Some(1),
+                            format!(
+                                "this condition reads like {} on the same part of the setup, and no order is recorded between them. Read the other note. If every setup that meets one meets the other, name the weaker one in `implies` of the stronger. If the two are one condition, delete this note and name the other in its place, with this name in its `aliases` if it is worth finding. If they only sound alike, say how they differ under \"Warnings that remain\"",
+                                like.join(" and ")
+                            ),
+                        ));
+                    }
                 }
                 // A result says where it holds, so that the tables of what is known can place it.
                 if dlt_site::known::claim(vault, an, i).is_some_and(|claim| claim.settings.is_empty()) {
@@ -836,6 +860,72 @@ mod tests {
         // A new page cannot say that it has been checked.
         fixture.article("source-checked", "checked-by: A model 1.0\n");
         assert_eq!(codes(&fixture.examine(added(), Some(GOOD))), ["new-page-not-draft"]);
+    }
+
+    #[test]
+    fn a_new_condition_that_reads_like_another_is_pointed_out() {
+        let condition = |name: &str, summary: &str, more: &str| {
+            (
+                format!("assumptions/{name}.md"),
+                format!("---\ntype: assumption\naxis: data\nsummary: {summary}\n{more}review: draft\n---\n{summary}\n"),
+            )
+        };
+        let fixture = Fixture::new("condition-alike");
+        for (name, summary) in [
+            (
+                "Inputs uniform on the unit sphere",
+                "The inputs are drawn uniformly from the unit sphere.",
+            ),
+            (
+                "Isotropic Gaussian covariates",
+                "The inputs are independent standard normal vectors.",
+            ),
+            ("Bounded inputs", "Every input has norm at most a constant."),
+            (
+                "Images of handwritten digits",
+                "The examples are grey images of digits written by hand.",
+            ),
+            (
+                "Sequences of tokens of a fixed length",
+                "Every example is a sequence of as many tokens as every other.",
+            ),
+            ("Two classes with equal frequency", "Half of the examples belong to each class."),
+        ] {
+            let (path, text) = condition(name, summary, "");
+            fixture.write(&path, &text);
+        }
+        let new = "Inputs uniform on the unit sphere in d dimensions";
+        let summary = "The inputs are drawn uniformly from the unit sphere of the input space.";
+        let added = || vec![file(&format!("wiki/assumptions/{new}.md"), Status::Added, None)];
+        // The wiki has a condition with these words on the same part, and no order is recorded.
+        let (path, text) = condition(new, summary, "");
+        fixture.write(&path, &text);
+        let report = fixture.examine(added(), None);
+        assert_eq!(codes(&report), ["condition-alike"]);
+        assert!(
+            report.diagnostics[0].message.contains("[[Inputs uniform on the unit sphere]]"),
+            "{:?}",
+            report.diagnostics
+        );
+        // It is a warning of the change: the description explains it, or the note says which
+        // of the two is the weaker.
+        let unexplained = GOOD
+            .replace("- smith2020result, arXiv:2001.00001", "none")
+            .replace("`no-picture`: there is no figure for this yet.", "None.");
+        assert_eq!(
+            codes(&fixture.examine(added(), Some(&unexplained))),
+            ["condition-alike", "warnings-not-explained"]
+        );
+        let explained = unexplained.replace("None.", "`condition-alike`: the other fixes the dimension.");
+        assert_eq!(codes(&fixture.examine(added(), Some(&explained))), ["condition-alike"]);
+        let (path, text) = condition(new, summary, "implies: [\"[[Inputs uniform on the unit sphere]]\"]\n");
+        fixture.write(&path, &text);
+        assert!(codes(&fixture.examine(added(), None)).is_empty());
+        // A condition that reads like no other is not pointed out.
+        let (path, text) = condition("Labels in a finite set", "Every label is one of finitely many values.", "");
+        fixture.write(&path, &text);
+        let other = vec![file("wiki/assumptions/Labels in a finite set.md", Status::Added, None)];
+        assert!(codes(&fixture.examine(other, None)).is_empty());
     }
 
     #[test]
