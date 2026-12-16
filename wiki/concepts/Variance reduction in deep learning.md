@@ -50,6 +50,10 @@ Finally, the variance-reduced adaptive method MARS is reported to improve traini
 
 ![[MARS-AdamW reaches a lower validation loss with fewer tokens than AdamW on GPT-2 large]]
 
+The statement below is a proved gain: on a finite-sum [[Mean-field Langevin dynamics|measure-valued objective]], the SVRG control variate of the first variation lowers the total gradient complexity of the discretized dynamics below the full-gradient method by a stated factor when the step size is at most the temperature, under convexity of the loss and of the regularizer and boundedness and Lipschitz continuity of the per-observation first variations:
+
+![[SVRG mean-field Langevin dynamics beats the full-gradient method in total gradient complexity]]
+
 ## Evidence and limits
 
 The evidence is of two kinds and comes from different settings, which is why the subject is recorded as contested.
