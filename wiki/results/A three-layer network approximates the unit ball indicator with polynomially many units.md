@@ -6,8 +6,8 @@ kind: theorem
 provenance: published
 source: "[[safran2017depth]]"
 locator: "Theorem 2"
-assumes: ["[[Indicator of an ellipsoid]]", "[[Universal activation]]"]
-independent-of: [data, initialization, objective, algorithm, regime]
+assumes: ["[[Indicator of an ellipsoid]]", "[[Universal activation]]", "[[Inputs with a density]]"]
+independent-of: [initialization, objective, algorithm, regime]
 quantity: ["[[Approximation error (definition)]]"]
 architectures: ["[[Multilayer perceptron]]"]
 about: ["[[Depth separation]]"]
@@ -29,6 +29,20 @@ distribution $\mu$ on $\mathbb{R}^{d}$, there exists a constant $c_{\sigma}$ dep
 width at most $\frac{2c_{\sigma}}{\sqrt{\delta}}\cdot\max\left\{2c_{\mu}d^{2},1\right\}$, such that the following holds:
 
 $$\int_{\mathbb{R}^{d}}\left(g\left(\mathbf{x}\right)-\mathbbm{1}\left\{\left\|\mathbf{x}\right\|_{2}\leq 1\right\}\right)^{2}\mu\left(\mathbf{x}\right)d\mathbf{x}~\leq~\delta.$$
+```
+
+```figure
+id: three-layer-ball-width
+title: Width bound of the three-layer network against the dimension *d*
+about: The width bound of Theorem 2 of Safran and Shamir, "Depth-Width Tradeoffs in Approximating Natural Functions with Neural Networks" (2017): a three-layer network approximates the unit ball indicator to squared error δ with width at most (2κ/√δ) max{2χd^2, 1}, where κ depends only on the activation and χ only on the distribution. Drawn for the input dimension d from 1 to 20, with the controls moving δ from 0.001 to 0.1, κ from 1 to 2 and χ from 0.01 to 0.5; at the defaults δ = 0.01, κ = 1 and χ = 0.05 the curve is flat at 20 until d = √10 and then grows as d^2 to 800 at d = 20.
+x: input dimension *d* | 1 .. 20
+y: width bound | 0 .. 1000
+control: delta | accuracy *δ* | 0.001 .. 0.1 step 0.001 | 0.01
+control: kappa | activation constant *κ* | 1 .. 2 step 0.1 | 1
+control: chi | distribution constant *χ* | 0.01 .. 0.5 step 0.01 | 0.05
+let: factor = 2 * kappa / sqrt(delta)
+series: width bound | factor * max(2 * chi * x^2, 1)
+rule: x = sqrt(1 / (2 * chi)) | crossover of the two terms
 ```
 
 > [!notation]
