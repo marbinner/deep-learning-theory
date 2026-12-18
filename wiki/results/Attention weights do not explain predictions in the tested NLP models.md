@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[jain2019attention]]"
 locator: "Sections 4.1, 4.2, 4.2.1, 4.2.2 and 6"
-assumes: ["[[English text classification corpora]]", "[[Supervised learning problem]]", "[[Attention map]]"]
+assumes: ["[[English text classification corpora]]", "[[Attention map]]"]
 unreported: [initialization, objective, algorithm, regime]
 shows: ["[[Interpretability illusions]]"]
 models: []
