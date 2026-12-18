@@ -71,7 +71,7 @@ pub struct Report {
     pub diagnostics: Vec<Diagnostic>,
 }
 
-fn git(root: &Path, args: &[&str]) -> Result<String> {
+pub(crate) fn git(root: &Path, args: &[&str]) -> Result<String> {
     let output = Command::new("git")
         .args(["-c", "core.quotepath=false"])
         .args(args)
@@ -85,22 +85,21 @@ fn git(root: &Path, args: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+/// Prefer the branch as the remote has it, or the local one if there is no such record.
+pub(crate) fn main_branch(cfg: &Config) -> String {
+    let remote = format!("origin/{}", cfg.branch);
+    if git(&cfg.root, &["rev-parse", "--verify", "--quiet", &remote]).is_ok() {
+        remote
+    } else {
+        cfg.branch.clone()
+    }
+}
+
 /// Reads the change from git: everything that differs from the point where the work left
 /// `base`, whether it is committed or not.
 pub fn read(cfg: &Config, base: Option<&str>) -> Result<Change> {
     let root = &cfg.root;
-    let base = match base {
-        Some(base) => base.to_string(),
-        None => {
-            // The branch as the remote has it, or the local one if there is no such record.
-            let remote = format!("origin/{}", cfg.branch);
-            if git(root, &["rev-parse", "--verify", "--quiet", &remote]).is_ok() {
-                remote
-            } else {
-                cfg.branch.clone()
-            }
-        }
-    };
+    let base = base.map(str::to_owned).unwrap_or_else(|| main_branch(cfg));
     let start = git(root, &["merge-base", &base, "HEAD"]).with_context(|| {
         format!(
             "cannot compare with `{base}`; fetch it first, for example with `git fetch origin {}`",

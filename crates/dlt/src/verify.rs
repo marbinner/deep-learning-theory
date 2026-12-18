@@ -1,8 +1,7 @@
 //! `dlt verify`: ask the DOI registry what each cited paper is, and compare the answers with
 //! the paper notes; and read each paper that a statement quotes, as arXiv renders it or, for an
 //! article published on a research site, as its page shows it, and look for the quote in it.
-//! This is the only part of the tool that uses the network. It sends the identifiers and
-//! addresses of papers and nothing else, through the `curl` program.
+//! This command sends only paper identifiers and addresses through the `curl` program.
 
 use std::collections::BTreeMap;
 use std::fs;

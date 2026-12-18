@@ -16,6 +16,7 @@ use dlt_core::vault::{Vault, norm};
 use dlt_site::{serve, site};
 
 mod change;
+mod discover;
 mod inbox;
 mod search;
 mod verify;
@@ -232,6 +233,9 @@ enum Command {
         /// every paper and every quote is checked.
         papers: Vec<String>,
     },
+    /// Ask OpenRouter for possible links between notes. Sends note text and spends API
+    /// credits. Requires OPENROUTER_API_KEY in the environment or the repository's .env.
+    Discover(discover::Options),
     /// List the papers that are new on arXiv and may belong on a page of the wiki: those with
     /// the name of an article that a hub lists, written or planned, in their title or their
     /// abstract, and no note in the wiki. Nobody has judged them. Needs the network and `curl`.
@@ -362,6 +366,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
             dlt_core::math::leave_untypeset();
             let (cfg, vault, an) = load(&cli)?;
             search::run(&cfg, &vault, &an, &words.join(" "), kind.as_deref(), *limit, *json)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Discover(options) => {
+            dlt_core::math::leave_untypeset();
+            let (cfg, vault, an) = load(&cli)?;
+            discover::run(&cfg, &vault, &an, options)?;
             Ok(ExitCode::SUCCESS)
         }
         Command::Inbox {
