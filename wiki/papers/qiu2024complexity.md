@@ -19,6 +19,7 @@ review: draft
 
 ## Limits
 
+- The arXiv record (2403.03375) carries the title "Complexity Matters: Dynamics of Feature Learning in the Presence of Spurious Correlations"; the ICML 2024 proceedings print the title without "Dynamics of". This note keeps the published title, as the venue line says, and the arXiv title is quoted here so a reader can find the paper under either.
 - The theoretical analysis is not an end-to-end analysis of the general spurious-parity dynamics: the paper says understanding end-to-end dynamics in the Boolean case is limited and leaves the full case analysis to future work (Section 4).
 - The empirical findings are on the paper's Boolean, semi-synthetic and vision datasets with specified two-layer or multi-layer networks and training setups; the experiments do not establish a general data statistic that predicts learning order in arbitrary architectures. The paper does not state the activation function of the two-layer network of the experiments: the ReLU network appears only in the theoretical analysis of Section 4 and in the one-hidden-layer model of Appendix B.1.2.
 - The paper says its dataset assumes spurious and core features are completely separate, which may not hold in real data (Section 5).
