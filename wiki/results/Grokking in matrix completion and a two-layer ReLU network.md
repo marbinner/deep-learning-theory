@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[boursier2025theoretical]]"
 locator: "Section 5 and Figures 2 and 3"
-about: ["[[Grokking]]"]
+about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 review: draft
 ---
 
@@ -27,4 +27,5 @@ The matrix-completion experiment minimizes the squared error on the observed ent
 
 ## Remarks
 
-These are simulations of the mechanism, not tests of its statistical consequence. The paper says that smaller and larger initializations change the size of the second phase, and that the theorem itself assumes bounded trajectories, so a ReLU network, which is not smooth, is outside its hypotheses.
+- On [[Origin of abrupt capability transitions]]: in the two regression settings of the simulations — low-rank matrix completion and a two-layer ReLU network on ten points — the test loss falls only while the parameter norm falls under weight decay, and the source's theory puts both the plateau and the drop at order $1/\lambda$ in training time, so the apparent abruptness of the grokking drop is a feature of the logarithmic time scale on which it is plotted and of the size of the weight decay, not a change in the model at one instant: the simulations are empirical instances of this account in settings where the theorem's hypotheses do not all hold.
+- These are simulations of the mechanism, not tests of its statistical consequence. The paper says that smaller and larger initializations change the size of the second phase, and that the theorem itself assumes bounded trajectories, so a ReLU network, which is not smooth, is outside its hypotheses.

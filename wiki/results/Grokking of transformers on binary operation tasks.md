@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[power2022grokking]]"
 locator: "Sections 3.1 and 3.2, Figures 1 and 2"
-about: ["[[Grokking]]"]
+about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 review: draft
 ---
 
@@ -31,4 +31,5 @@ The operations are addition, subtraction, multiplication, division and composite
 
 ## Remarks
 
-The observation is about accuracy. The paper also reports the validation loss rising and then falling, a double descent in training time, but says that accuracy does not behave non-monotonically. It does not identify a mechanism, and it reports that some operations, including a degree-three polynomial modulo 97, were memorized without generalizing at any fraction of the data tried.
+- On [[Origin of abrupt capability transitions]]: this is the observation that gives the open problem's second question its setting — a jump during training, on the axis of training steps — in its first instance: in a two-layer transformer on binary operation tables, validation accuracy stays at chance over three orders of magnitude of optimization steps and then rises to near perfect, with the training set size and the optimizer as factors the paper varies, so the jump is real in what a reader measures and not a property of a metric; what the observation does not give is a mechanism or a derivation of the step at which the rise happens.
+- The observation is about accuracy. The paper also reports the validation loss rising and then falling, a double descent in training time, but says that accuracy does not behave non-monotonically. It does not identify a mechanism, and it reports that some operations, including a degree-three polynomial modulo 97, were memorized without generalizing at any fraction of the data tried.

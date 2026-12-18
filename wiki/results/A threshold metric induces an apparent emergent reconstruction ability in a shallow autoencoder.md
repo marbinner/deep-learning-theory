@@ -7,7 +7,7 @@ source: "[[schaeffer2023emergent]]"
 locator: "Section 5 and Figure 7"
 assumes: ["[[CIFAR-100]]", "[[Input reconstruction target]]"]
 unreported: [initialization, objective, algorithm]
-about: ["[[Emergence as a metric artifact]]", "[[Emergent capabilities]]"]
+about: ["[[Origin of abrupt capability transitions]]", "[[Emergence as a metric artifact]]", "[[Emergent capabilities]]"]
 shows: ["[[Emergent capabilities]]"]
 review: draft
 ---
@@ -33,6 +33,7 @@ Empirical. [[schaeffer2023emergent]] train a family of shallow nonlinear autoenc
 
 ## Remarks
 
+- On [[Origin of abrupt capability transitions]]: this settles part of the first part of the question in a vision setting: on a family of shallow nonlinear autoencoders trained on [[CIFAR-100]], with the bottleneck width varied and the squared reconstruction error falling smoothly, an intentionally defined threshold metric $\operatorname{Reconstruction}_{\tau}$ turns the same outputs into a sharp, apparently unpredictable ability, so an abrupt jump in a reported capability can be a property of the measurement and not of what the model computes.
 - The metric is defined for this demonstration and is not the metric of any published benchmark: the paper says it is defined intentionally, to show that the sharpness can be made to come from the metric.
 - The finding is about what a metric does to given outputs, not about what the autoencoders compute: the squared reconstruction error itself falls smoothly under both panels.
 - The paper reports the architecture — a shallow, single-hidden-layer nonlinear autoencoder, with the number of bottleneck units the size that is varied — but not the activation, the initialization, the loss or the optimizer, so `initialization`, `objective` and `algorithm` are listed as not reported.

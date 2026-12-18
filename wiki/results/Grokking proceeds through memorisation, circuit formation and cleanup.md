@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[nanda2023progress]]"
 locator: "Section 5.2 and Figure 7"
-about: ["[[Grokking]]"]
+about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 review: draft
 ---
 
@@ -27,4 +27,5 @@ The progress measures are computed on checkpoints of the mainline model, whose a
 
 ## Remarks
 
-The phase boundaries are read from one training run and differ between seeds. The excluded and restricted losses are defined for a model that already has a small set of key frequencies; they are not a general measure of progress for other tasks. The paper says that the circuit forms before grokking but does not prove that weight decay is what forms it.
+- On [[Origin of abrupt capability transitions]]: in the setting of the open problem's second question — a jump during training on the axis of training steps — the excluded and restricted losses measure an intermediate quantity at the step at which the jump is reported: in a one-layer transformer on modular addition with weight decay, the generalizing Fourier circuit is already formed before test loss falls suddenly, and the sudden drop coincides with the shedding of the memorising solution, so the abruptness is in the model's computed solution changing rather than in a metric, and the change is located between two phases that the progress measures separate.
+- The phase boundaries are read from one training run and differ between seeds. The excluded and restricted losses are defined for a model that already has a small set of key frequencies; they are not a general measure of progress for other tasks. The paper says that the circuit forms before grokking but does not prove that weight decay is what forms it.
