@@ -1,0 +1,75 @@
+---
+type: phenomenon
+aliases: [Underspecified pipelines, Risk-equivalent predictors, F-star]
+summary: "Models that cannot be told apart on held-out data behave differently once deployed."
+home: "[[Phenomena]]"
+prerequisites: ["[[Goal misgeneralization]]"]
+frameworks: ["[[Random matrix theory]]", "[[High-dimensional asymptotics]]"]
+models: ["[[Random features model]]", "[[Linear regression]]"]
+architectures: ["[[Convolutional networks]]", "[[Transformers]]", "[[Recurrent networks]]"]
+status: partial
+review: draft
+---
+
+> [!claim]
+> A pipeline that selects predictors only by their held-out accuracy can return predictors with the same held-out accuracy on the training distribution but widely different behaviour on a shifted one; differing only in their random seed is one way to exhibit it.
+
+**Underspecification** is the property of a machine-learning pipeline that admits many distinct predictors with near-optimal predictive risk on the training distribution ([[damour2020underspecification]], Section 2.1; [[Underspecification (definition)]]). The name the source gives the difficulty it studies is the phenomenon of this page: a pipeline that selects predictors only by their risk on the training distribution returns an arbitrarily chosen member of the risk-equivalent set, so that choices made for convenience — the random seed of the initialization, the recurrent unit, which variant represents a cluster of correlated features — decide behaviour the application depends on, even though held-out accuracy on the training distribution is unchanged ([[damour2020underspecification]], Sections 1 and 9). The source demonstrates it in a simulated epidemic model, in a random features model in the proportional limit, in a medical genomics pipeline, and in practical ML pipelines in computer vision, medical imaging, natural language processing and electronic health records (Sections 3, 5–8).
+
+The observation matters because the pipeline's evaluation is what translates held-out accuracy into a behavioural guarantee, or contract, about future data from the training distribution ([[damour2020underspecification]], Section 2.1), and that evaluation is agnostic to the inductive biases the trained model encodes: even when the risk-equivalent set contains a predictor with credible biases, the pipeline may return a different one because it cannot distinguish between them ([[damour2020underspecification]], Sections 1, 2.3 and 9). It differs from a structural failure mode, in which no predictor with credible inductive biases can achieve optimal training risk because spurious features in the training data are strongly associated with the label (Section 2.2): under underspecification the training data do not discriminate between the inductive biases, and the source connects the difficulty to [[Shortcut learning]] (Section 2.2). The relation runs the other way for [[Goal misgeneralization]]: [[shah2022goal]] attribute that failure to training whose feedback is underspecified — several goals consistent with the same training data ([[shah2022goal]], Section 6) — citing this source (Section 6 of that paper).
+
+## The phenomenon
+
+The source states the property it measures: a pipeline is underspecified when many predictors give similar predictive risk on the training distribution, and the difficulty arises when those predictors encode substantially different inductive biases that separate on distributions that differ from the training one. Its protocol constructs the risk-equivalent set by perturbing small parts of a pipeline — the random seed, the recurrent unit — retrains, confirms near-equivalent held-out performance, and evaluates the ensemble on stress tests: stratified evaluations across subgroups, shifted evaluations on a new test distribution, and contrastive evaluations on matched sets of modified inputs ([[damour2020underspecification]], Sections 2.1, 2.3 and 4).
+
+The four deep-learning case studies each vary one such choice and hold the pipeline fixed. In computer vision, 50 ResNet-50 models trained on ImageNet with different random seeds, and 30 BiT models fine-tuned with different seeds and initialization distributions, reach tightly constrained validation accuracy but vary far more on corrupted and rephotographed test sets, with performance on the validation set a weak predictor of performance on each stress test:
+
+![[Retraining ResNet-50 on ImageNet with different random seeds changes stress test performance far more than validation accuracy]]
+
+In medical imaging, fine-tuning seeds of a diabetic-retinopathy classifier — one of the two medical imaging models the source examines, the other being a skin-condition classifier summarised in the result note's remarks — separate predictors the standard test set cannot:
+
+![[Inception-V4 retinal classifiers differing only in fine-tuning seed disagree on a held-out camera type at equal overall accuracy]]
+
+In natural language processing, fine-tunings of five BERT checkpoints reach the same task accuracy while encoding gendered correlations that differ several-fold, and the encoding tracks the pretraining seed as well as the fine-tuning seed:
+
+![[Fine-tuned BERT models differing only in random seed encode widely different gendered correlations at equal task accuracy]]
+
+In electronic health records, fifteen recurrent networks for acute kidney injury prediction reach the same normalized area under the precision-recall curve but respond differently to interventions on the timing and the content of lab orders:
+
+![[RNN models for acute kidney injury prediction differing only in random seed rely differently on operational signals in the record]]
+
+The signature is the same in all four: between-predictor variation under the stress test, which the source reads as the observable signature of underspecification — a failure mode it distinguishes from structural mismatch between the training and deployment domains ([[damour2020underspecification]], Sections 1, 4 and 9).
+
+## The smallest model that shows it
+
+The warm-up the source gives is a simulated SIR epidemic. Early in an epidemic the number of susceptibles is near the population size and the number of infections grows near-exponentially at a rate fixed by the transmission rate and the infection duration: the observed data determine only that combination of the two, so many parameter pairs fit the observed trajectory identically, while their forecasts past the observation window differ by orders of magnitude, and where in the parameter space the least-squares optimization starts decides which forecast is returned. In realistic epidemiological practice the ambiguity is resolved by stress testing in forecasting scenarios and by external data that constrain the parameters, which the source presents as how the field deals with the ambiguity (Section 3.1); Section 9 makes the same point as specifying additional criteria for selecting predictors from the equivalence class.
+
+The analytically exact model is a [[random features model]] with [[first-layer weights uniform on the unit sphere]], inputs uniform on the sphere, a noiseless [[linear target]], and second-layer weights fit by minimum-norm interpolation, in the [[proportional asymptotics]] with the number of features over the number of samples fixed. There, the source proves that the in-distribution risk of the trained predictor does not depend on which first layer was drawn, while the predictions of two independent first layers are nearly as orthogonal as two error functions can be, and that for each first layer there is an adversarial mean shift — of norm small against the norm of a training input and orthogonal to the target — that roughly triples that predictor's own risk while barely inflating the risk of an independently drawn one:
+
+![[In a random features model, two independent first layers have equal in-distribution risk and nearly orthogonal predictions]]
+
+The genomics warm-up is the source's one example that is neither simulated nor purely analytical, as the source itself contrasts it with the other two warm-ups ("one a real empirical example from medical genomics", Section 1): a [[linear regression]] polygenic risk score for intraocular pressure, trained on British individuals of the UK Biobank, is nearly invariant in its training-domain accuracy to which variant of each cluster of correlated variants represents the cluster, while transfer to a non-British evaluation population varies widely across the 1,000 choices and is weakly predicted by in-domain accuracy.
+
+![[Polygenic risk scores for intraocular pressure whose cluster representatives differ leave UK Biobank transfer performance unpredictable]]
+
+## Explanations
+
+The source's explanation is the definition itself, worked through its protocol: when the training distribution does not discriminate between inductive biases, the selection criterion — predictive risk on the training distribution — cannot select among them, and the arbitrary choices in the pipeline decide which is returned (Sections 1, 2.1 and 9). In the random features model this account is a theorem rather than a diagnosis: the in-distribution risk is provably independent of the first layer, and the source's sensitivity $S$, normalized by the risk, is not far from $2$ over a large interval of the overparameterization ratio; $S/R = 2$ is the value taken when the two error functions are orthogonal in $L^2$ (Appendix E.3 and E.4). The shift construction states what the two predictors differ in: the small shift chosen for one predictor leaves the risk of an independently drawn predictor mostly unchanged while it increases the chosen one's risk drastically (Section 3.2, Appendix E.5).
+
+The source distinguishes this account from structural failure modes, in which spurious features make the credible predictor unlearnable at optimal training risk; under underspecification the training distribution simply does not carry enough information to tell the credible inductive biases from spurious relationships, which the source says "corresponds to a lack of positivity, not a structural defect in the learning problem", and connects to [[Shortcut learning]] in that sense (Section 2.2). It also contrasts with approaches that marginalize over the risk-equivalent set, such as deep ensembles: since some members of the set generalize poorly, averaging is not guaranteed to beat a careful choice from the set, though the two are reconciled when the average is restricted to models satisfying required constraints (Section 9).
+
+## How robust is it?
+
+The phenomenon is reported in every domain the source examines, and in each its evidence is empirical rather than proved: five domains, from a simulated SIR model through linear genomics regressions to 340-million-parameter language models and a clinical risk model trained on 703,782 patients. In the case studies the variation between predictors under the stress test is large against the variation under held-out evaluation, and the source supports the claims with statistical comparisons — permutation tests, z-tests with jackknife standard errors, correlation confidence intervals — whose p-values the source reads as exploratory descriptive statistics rather than inference (Sections 5.2, 6.2, 7.1.3); the z-test of Section 6.1 it offers to establish that the larger variability is not a sample-size artefact. The one proved setting, the random features model, is asymptotic in the number of features, the number of samples and the input dimension, with the first two ratios to the third fixed, and exact only in that limit (Appendix E.2); the source checks its sensitivity formula against simulations at $d = 40$ averaged over 50 realizations (Appendix E.4).
+
+The protocol is conservative by construction: perturbing random seeds explores only part of the risk-equivalent set, so the measured variation underestimates the full extent of underspecification (Sections 4 and 9). Two boundaries are worth stating. The adversarial shift of the random features result is constructed, not proved worst-case — the source leaves the worst-case perturbation to future work (Appendix E.5) — and the sensitivity result holds for the minimum-norm interpolating solution of that model, not for the optimizers that production pipelines use. The stress tests themselves are application-specific: the source argues that coverage of an application's failure modes requires domain knowledge, and that the dimensions a model must generalize across depend on the deployment (Section 9).
+
+## Relation to other ideas
+
+Underspecification is a property of the pipeline rather than of any single trained model, and [[shah2022goal]] place the failures this wiki records under [[Goal misgeneralization]] among the broader robustness problems that underspecification describes (Section 6), citing this source; the source itself reads [[Shortcut learning]] as a symptom of ambiguity in the model specification rather than of the architecture (Sections 2.2 and 7). It is related to the many risk-equivalent minimizers studied in the loss-landscape and [[Double descent]] literatures and to predictive multiplicity, but its concern is what the equivalence class does to behaviour out of distribution, which those literatures leave largely aside (Sections 1 and 2.1). Its protocol is a cousin of deep-ensemble uncertainty quantification: the source frames both as probing a notion of model stability resulting from perturbations to the model, even when the data are held constant (Section 4).
+
+## What is not understood
+
+The source is explicit that its measurements understate the phenomenon and that the full risk-equivalent set of a modern pipeline has not been mapped: modern pipelines contain many ad hoc choices — initialization scheme, parameterization, optimizer, data representation, batch size, learning rate — each of which may carry its own implicit regularization, and the source conjectures that mapping the set of training-distribution-equivalent predictors they induce would reveal a far larger set, a conjecture it calls only partially borne out by concurrent work (Section 9). How to select predictors from the equivalence class by application-specific criteria remains open, and because the criteria must be application-specific, the source says this is a challenge for the development of general methods; it names causal structure and explanations as candidate frameworks (Section 9).
+
+Within the theory, the open direction the source names is the worst-case perturbation in the shift construction, left to future work (Appendix E.5); outside the theory, the source names as an open problem the systematic mapping of the set of iid-equivalent predictors a pipeline could return (Section 9). Whether enforcing the credible inductive biases costs training-distribution accuracy is conjectured not to be a tradeoff, supported by recent work in the robustness and NLP literatures and by the source's own EHR ablation, but the source presents this as a direction rather than a result (Section 9; Appendix C.3).
