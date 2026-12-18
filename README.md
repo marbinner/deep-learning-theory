@@ -45,6 +45,7 @@ cargo run -- compare "<A>" "<B>"   # two results side by side, part by part of t
 cargo run -- conditions            # the conditions that results hold under, by the part of the setup they restrict
 cargo run -- pack "<Name>"         # a page with everything it depends on, as one Markdown file
 cargo run -- open                  # the open problems and open conjectures, with what bears on each
+cargo run -- discover --out <file> # ask OpenRouter for possible links to review (needs the network and spends API credits)
 cargo run -- inbox                 # new papers on arXiv that name a page of the wiki, by hub (needs the network)
 cargo run -- unchecked             # statements that nobody but their writers has checked, most shown first
 cargo run -- verify                # compare the paper notes with arXiv and the DOI registry, and the quotes of statements with their papers (needs the network)
@@ -65,6 +66,20 @@ Open a pull request when `./dlt check` and `./dlt change` report no errors.
 A smaller task works the same way: "Compare the page Double descent with the papers it cites and correct what they do not say."
 
 `cargo run -- wanted` lists the pages that are planned, with their types; give each agent a different one. What the page has to be is fixed before the agent starts: the hub that plans it gives it its type, the template of that type gives it its sections, and the linter holds it to both. Three checks run on the pull request. `Check` runs the linter, the tests and the experiments. `Citations` compares every paper note with the record of its arXiv identifier or DOI. `Pull request` checks that a new page is a draft and that the description lists the sources that were opened and names the model that wrote the text. A page that is merged says *draft* until a different contributor has compared it with its sources.
+
+## Finding connections to check
+
+To look for results and conjectures that bear on one written problem, set `OPENROUTER_API_KEY` in the environment or the repository’s `.env` and run
+
+```sh
+cargo run -- discover --to "Birth of an induction head" --out leads.json
+```
+
+This needs Git, curl, and a vault unchanged from the branch point on main. Choose a new file outside the vault. Keep it out of version control. Omitting `--to` asks about **every** written problem. Use `--relation supports` or `--relation contradicts` to look for evidence bearing on a conjecture instead.
+
+The command sends names and summaries, the opening question and short statement excerpts to OpenRouter. It spends API credits. The default `--model` is `google/gemini-decision-2`. It first scores candidates in batches, skipping links the wiki already has. It then asks about the best eight per target (`--limit`) in both orders, keeping the direction of the relation fixed. `--stop-after-usd` stops the next batch when reported charges reach the given amount. Up to six requests start together, so the last batch can take spending past that amount.
+
+Each lead needs someone to read both notes and their sources. The model selects a reason that includes text from the candidate’s summary. The score averages the probability of a link across both orders. A lead needs a score of at least 0.5 and a positive decision in at least one order. `both_orders` means both decisions favored the link, even if the reasons differed. The wiki never reads this file.
 
 ## Layout
 
