@@ -7,7 +7,7 @@ source: "[[cohen2025understanding]]"
 locator: "Section 3.2.1 and Appendix A.2.2, Eq. (72)"
 assumes: ["[[Three-times differentiable training objective]]", "[[Gradient descent (definition)]]", "[[Central flow of gradient descent]]", "[[One Hessian eigenvalue at the edge of stability]]", "[[Fast oscillations along a slowly changing top eigenvector]]"]
 independent-of: [data, target, architecture, initialization, regime]
-about: ["[[Central flow]]"]
+about: ["[[Central flow]]", "[[Mechanism of the edge of stability]]"]
 uses: ["[[Sharpness (definition)]]"]
 review: draft
 ---
@@ -48,3 +48,4 @@ The source derives the flow in Section 3.2.1 by writing the iterate as its time 
 - The source writes the loss as `L(w)`, the parameters as `w`, the sharpness as `S(w)`, the oscillation variance as `\sigma^{2}(t)`, and the top eigenvector as `u`. The wiki writes $\mathcal{L}$, $\theta$, $\lambda_{\max}(H)$, $v_t$ and avoids a letter for the eigenvector; the wiki's $\sigma$ is a standard deviation.
 - The formula is the source's rank-one case of the semidefinite complementarity problem whose solution sets the oscillation covariance in the general central flow (Appendix A.2.2).
 - The derivation assumes the oscillations are fast relative to the motion of the averaged iterate and that the displacement lies along the top eigenvector; the source says its experiments validate the simplification.
+- On [[Mechanism of the edge of stability]]: the flow's penalty is exactly the term that holds the sharpness at $2/\eta$ — the source sets $v_t$ by requiring the sharpness to stay there — so the note gives, as the source's heuristic account, the mechanism of that problem's self-stabilization half in the case of one unstable eigenvalue.

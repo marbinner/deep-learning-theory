@@ -4,10 +4,10 @@ summary: At several unstable eigenvalues the central flow's oscillation covarian
 rigor: heuristic
 provenance: published
 source: "[[cohen2025understanding]]"
-locator: "Appendix A.2.2, Definitions 3 and 4"
+locator: "Appendix A.2.1–A.2.2, Definitions 3 and 4"
 assumes: ["[[Three-times differentiable training objective]]", "[[Gradient descent (definition)]]", "[[Central flow of gradient descent]]", "[[Critical subspace of the sharpness]]", "[[The oscillations stay in the span of the critical eigenvectors]]", "[[Small-scale networks and datasets in the central flow experiments]]"]
 independent-of: [data, target, architecture, initialization]
-about: ["[[Central flow]]", "[[Interacting unstable directions]]"]
+about: ["[[Central flow]]", "[[Interacting unstable directions]]", "[[Mechanism of the edge of stability]]"]
 uses: ["[[Sharpness (definition)]]"]
 review: draft
 ---
@@ -24,7 +24,7 @@ whose solution is $C(t)$. At each instant the SDCP has a unique solution when $\
 
 > [!notation]
 > - $C(t)$ — the covariance $\mathbb{E}[\delta_t\delta_t^\top]$ of the oscillations of the gradient descent iterates around the central flow, a positive semidefinite matrix supported in the critical subspace; the wiki uses $C(t)$ because $\Sigma$ is the input covariance in the wiki's registry; the source writes it `\Sigma(t)`.
-> - $\alpha(\theta)$ — the image under $\nabla H(\theta)$ of the negative gradient of the loss, the part of the change of the residual due to the loss; the source writes it `\alpha(w)`.
+> - $\alpha(\theta)$ — the image under $\eta\nabla H(\theta)$ of the gradient of the loss, the part of the change of the residual due to the loss; the source writes it `\alpha(w)`.
 > - $\beta(\theta)$ — the linear operator that maps a covariance of the oscillations to the change of the residual it causes; the source writes it `\beta(w)`.
 > - $A(\theta)$ — the residual of the stability constraint, $\tfrac{2}{\eta}I-H(\theta)$; the source writes it `A(w)`.
 > - $\mathcal{U}(\theta)$ — the [[Critical subspace of the sharpness|critical subspace]], the eigenspace of $H(\theta)$ for $2/\eta$.
@@ -36,7 +36,7 @@ We say that $\{(w(t),\Sigma(t))\}_{t\geq 0}$ follow the gradient descent central
 
 ## Derivation
 
-The source decomposes the iterates as $\theta_t = \theta(t) + \delta_t$ with $\mathbb{E}[\delta_t]=0$ and $C(t)=\mathbb{E}[\delta_t\delta_t^\top]$ under [[The oscillations stay in the span of the critical eigenvectors]], Taylor-expands the gradient around the time-averaged iterate, and time-averages: the third-order term becomes an implicit curvature penalty $\tfrac{1}{2}\nabla_\theta\langle H(\theta),C(t)\rangle$ whose strength is the covariance of the oscillations (Section 3.2.2, Eqs. (17)–(19)). Three conditions pin $C(t)$ down: it is positive semidefinite as a covariance, the sharpness stays at most $2/\eta$, and the oscillations live in the critical subspace; these are equivalent to the complementarity relation $0\preceq C\perp A(\theta)\succeq 0$ (Appendix A.2.1, Eq. (63)). Differentiating the complementarity relation turns it into one between $C(t)$ and the time derivative of $A(\theta)$, which is affine in $C(t)$, giving the SDCP of Eq. (70) (Appendix A.2.2). The derivation is a heuristic time-averaging argument, not a proof that the flow approximates the iterates; the source's evidence for that is its experiments.
+The source decomposes the iterates as $\theta_t = \theta(t) + \delta_t$ with $\mathbb{E}[\delta_t]=0$ and $C(t)=\mathbb{E}[\delta_t\delta_t^\top]$ under [[The oscillations stay in the span of the critical eigenvectors]], Taylor-expands the gradient around the time-averaged iterate, and time-averages: the third-order term becomes an implicit curvature penalty $\tfrac{1}{2}\nabla_\theta\langle H(\theta),C(t)\rangle$ whose strength is the covariance of the oscillations (Section 3.2.2, Eqs. (17)–(19)). Three conditions pin $C(t)$ down: it is positive semidefinite as a covariance, the sharpness stays at most $2/\eta$, and the oscillations live in the critical subspace; these are equivalent to the complementarity relation $0\preceq C\perp A(\theta)\succeq 0$ (Appendix A.2.1, Eqs. (63)–(65)). Differentiating the complementarity relation turns it into one between $C(t)$ and the time derivative of $A(\theta)$, which is affine in $C(t)$, giving the SDCP of Eq. (70) (Appendix A.2.2). The derivation is a heuristic time-averaging argument, not a proof that the flow approximates the iterates; the source's evidence for that is its experiments.
 
 ## Remarks
 
@@ -44,3 +44,4 @@ The source decomposes the iterates as $\theta_t = \theta(t) + \delta_t$ with $\m
 - When the critical subspace is one-dimensional the SDCP reduces to the scalar $\sigma^2=\max(-2\nabla\mathcal{L}(\theta)^\top\nabla\lambda_{\max}(H(\theta)) \,/\, \lVert\nabla\lambda_{\max}(H(\theta))\rVert^2,\,0)$ and the flow becomes the sharpness-penalized gradient flow ([[The central flow with one unstable eigenvalue is a sharpness-penalized gradient flow]]).
 - At almost all times the SDCP solution coincides with the unique $C$ that keeps every eigenvalue at $2/\eta$ fixed, found by a linear inverse; but that $C$ may fail to be positive semidefinite and would never let an eigenvalue leave the threshold, so it does not define the flow (Section 3.2.2, footnote 3).
 - The existence and uniqueness of the flow itself is invoked from prior results on differential complementarity problems, not proved in the source (Appendix A.2.2).
+- On [[Mechanism of the edge of stability]]: the problem asks a solution to handle several unstable eigenvalues; the SDCP here is that case of the central-flow account — its solution $C(t)$ constrains every eigenvalue at $2/\eta$ from rising above it — so the note states the multi-eigenvalue mechanism the source proposes, as heuristic reasoning.
