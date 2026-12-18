@@ -10,6 +10,7 @@ assumes: ["[[Second-order regression model (definition)]]", "[[Gradient descent 
 independent-of: ["data", "target"]
 shows: ["[[Edge of stability]]"]
 models: ["[[Quadratic models of training]]"]
+about: ["[[Mechanism of the edge of stability]]"]
 review: draft
 ---
 
@@ -41,3 +42,4 @@ In the source, Appendix B.4, from the two-step dynamics of the model: the dynami
 - The theorem is stated for the two-parameter model and for a neighbourhood of initializations and a band of step sizes whose existence it proves; the source does not give them in closed form.
 - The source reports that in higher dimensions the model shows the same behaviour generically, with a phase diagram of the final $\lambda_{\max}$ against the initialization variances (Section 3.3, Figure 4); that is a numerical observation, not part of this theorem.
 - The edge of stability here is the one of the largest NTK eigenvalue. The source notes that for a twice-differentiable model trained with the squared loss this equals the largest Hessian eigenvalue as the model converges to a stationary point (Section 2.2).
+- On [[Mechanism of the edge of stability]]: this theorem proves both halves of that problem's mechanism together — the sharpening to the threshold and the sharpness ending within $O(\varepsilon)$ below $2/\eta$ — in the two-parameter model, the "model that is not a practical network" whose existence the problem allows a partial result to take.

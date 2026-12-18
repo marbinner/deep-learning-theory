@@ -8,7 +8,7 @@ locator: "Sections 3.1 and 4"
 assumes: ["[[CIFAR-10]]", "[[Squared loss]]", "[[Gradient descent (definition)]]"]
 architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]", "[[Transformers]]"]
 unreported: [initialization, regime]
-about: ["[[Progressive sharpening]]"]
+about: ["[[Progressive sharpening]]", "[[Mechanism of the edge of stability]]"]
 shows: ["[[Progressive sharpening]]"]
 review: draft
 ---
@@ -31,3 +31,4 @@ The paper computes the sharpness as the largest eigenvalue of the Hessian of the
 - With cross-entropy loss the sharpness typically drops at the end of training, while the largest eigenvalue of the neural tangent kernel still rises; the paper explains the drop by the second derivative of the cross-entropy loss becoming small as the margins grow.
 - The rise is to a lesser degree for wider networks, for shallower networks and for easier or smaller datasets, and vanishes in the infinite-width limit under the NTK parameterization.
 - The paper reports the tendency for full-batch gradient descent and gradient flow. Under stochastic gradient descent the sharpness does not settle at a fixed value in the same way.
+- On [[Mechanism of the edge of stability]]: this is the first half of that problem's mechanism as an empirical fact in one architecture — full-batch gradient descent on the tanh network raises the sharpness throughout training while it is below $2/\eta$ — and it is what the problem asks a proof to establish from checkable conditions rather than to measure.

@@ -6,14 +6,14 @@ kind: corollary
 provenance: published
 source: "[[damian2023self]]"
 locator: "Lemma 3 and Corollary 1"
-about: ["[[Self-stabilization]]"]
-assumes: ["[[Gradient descent (definition)]]", "[[No explicit regularization]]"]
-independent-of: [data, target, architecture, initialization, regime]
+about: ["[[Self-stabilization]]", "[[Mechanism of the edge of stability]]"]
+assumes: ["[[Gradient descent (definition)]]"]
+independent-of: [data, target, architecture]
 shows: ["[[Edge of stability]]"]
 review: draft
 ---
 
-Let $\mathcal{L}$ be the training loss, $\eta$ the step size, and let $\theta_t$ be the iterates of full-batch [[Gradient descent (definition)|gradient descent]], with no explicit regularization ([[No explicit regularization]]). Fix a reference point $\theta^\star$ on the constrained trajectory and write $\alpha$ for the progressive sharpening force $-\nabla_\theta\mathcal{L}\cdot\nabla_\theta\lambda_{\max}(H)$ at $\theta^\star$ and $\beta$ for the stabilization force $\lVert\nabla_\theta\lambda_{\max}(H)\rVert^2$ there, with $\alpha>0$. Let $\xi(t)$ be the envelope of the displacement along the top Hessian eigenvector and $\psi(t)$ the envelope of the change in sharpness, which follow the simplified dynamics
+Let $\mathcal{L}$ be the training loss, $\eta$ the step size, and let $\theta_t$ be the iterates of full-batch [[Gradient descent (definition)|gradient descent]]. Fix a reference point $\theta^\star$ on the constrained trajectory and write $\alpha$ for the progressive sharpening force $-\nabla_\theta\mathcal{L}\cdot\nabla_\theta\lambda_{\max}(H)$ at $\theta^\star$ and $\beta$ for the stabilization force $\lVert\nabla_\theta\lambda_{\max}(H)\rVert^2$ there, with $\alpha>0$. The simplified dynamics are the source's, under the assumptions it states for Section 4: that the gradient of the sharpness is orthogonal to the top Hessian eigenvector, that the gradients of the loss and of the sharpness lie in the kernel of the Hessian of the loss, and that higher-order error terms are ignored. Let $\xi(t)$ be the envelope of the displacement along the top Hessian eigenvector and $\psi(t)$ the envelope of the change in sharpness, which follow the simplified dynamics
 
 $$\xi'(t)=\xi(t)\,\psi(t),\qquad \psi'(t)=\alpha-\beta\,\frac{\xi(t)^2}{2},$$
 
@@ -29,10 +29,11 @@ The fluctuations in the sharpness are $\tilde O(\sqrt{\alpha})$ and those in the
 
 > [!notation]
 > - $\alpha$ — the progressive sharpening force at a constrained iterate, $-\nabla_\theta\mathcal{L}\cdot\nabla_\theta\lambda_{\max}(H)$; a constant evaluated at the reference point in the simplified dynamics, and time-varying along the constrained trajectory in the general dynamics.
-> - $\beta$ — the stabilization force at a constrained iterate, $\lVert\nabla_\theta\lambda_{\max}(H)\rVert^2$; a constant in the simplified dynamics, and time-dependent along the constrained trajectory in the general dynamics.
+> - $\beta$ — the stabilization force at a constrained iterate, $\lVert\nabla_\theta\lambda_{\max}(H)\rVert^2$; a constant in the simplified dynamics.
 > - $\delta$ — the deviation scale at a constrained iterate, $\sqrt{2\alpha/\beta}$.
 > - $\xi$ — the envelope of the displacement along the top Hessian eigenvector in the simplified dynamics.
 > - $\psi$ — the envelope of the change in sharpness in the simplified dynamics.
+> - $s$ — a time index, running over the iterates of the constrained trajectory in the sums of the generalized dynamics of Section 5.
 > - $g$ — the conserved quantity of the simplified dynamics.
 > - $h$ — the function $h(z)=z-\log z-1$ of the conserved quantity.
 > - $z$ — the argument of $h$.
@@ -49,4 +50,5 @@ The source proves Lemma 3 by differentiating $g$ along the dynamics: the two ter
 
 - The source writes the sharpness as `S(\theta)`, the loss as `L`, the displacement and sharpness envelopes as `X(t)` and `Y(t)`; the wiki writes the sharpness $\lambda_{\max}(H)$, the loss $\mathcal{L}$ and the envelopes $\xi(t)$ and $\psi(t)$.
 - The source calls the system a Lotka-Volterra predator-prey model after a change of variables, and a classical example of a negative feedback loop: the conserved quantity is the level curve of the predator-prey invariant.
-- The bound holds for the simplified dynamics of Section 4, where $\alpha$ and $\beta$ are constants evaluated at the reference point $\theta^\star$ and $\nabla_\theta\lambda_{\max}(H)$ is constant; the generalized dynamics of Section 5 replace $\beta$ by a time-dependent stabilization force (see [[The predicted dynamics of the edge of stability form a two-dimensional system]]).
+- The bound holds for the simplified dynamics of Section 4, where $\alpha$ and $\beta$ are constants evaluated at the reference point $\theta^\star$, $\nabla_\theta\lambda_{\max}(H)$ is constant, and the Section-4 assumptions of the statement hold; the generalized dynamics of Section 5 make the coefficients time-dependent — $\alpha_t$ and $\beta_{s\to t}$ in its two-dimensional system (see [[The predicted dynamics of the edge of stability form a two-dimensional system]]).
+- On [[Mechanism of the edge of stability]]: the problem's second statement asks that the sharpness stay in a band around $2/\eta$ and asks what the band's width is; this corollary bounds the fluctuations of the simplified dynamics by $\tilde O(\sqrt{\alpha})$ in the sharpness and $\tilde O(\delta)$ in the unstable direction, which is that band's width in the simplified setting.
