@@ -6,16 +6,16 @@ kind: theorem
 provenance: published
 source: "[[digiovanni2023oversquashing]]"
 locator: "Theorem 5.5"
-assumes: ["[[ReLU message-passing network with residual connections]]", "[[Equal activation probability of computation paths]]", "[[Simple non-bipartite graph]]", "[[Residual weight at least aggregation weight]]"]
+assumes: ["[[ReLU message-passing network with residual connections]]", "[[Equal activation probability of computation paths]]", "[[Simple non-bipartite graph]]"]
 independent-of: [target, initialization, objective, algorithm, regime]
 uses: ["[[Jacobian obstruction]]", "[[Commute time of a random walk]]"]
 quantity: ["[[Jacobian obstruction]]"]
 architectures: ["[[Graph neural networks]]"]
-about: ["[[Information flow across graph bottlenecks]]"]
+about: ["[[Information flow across graph bottlenecks]]", "[[Graph rewiring without loss of locality]]"]
 review: draft
 ---
 
-Let a [[ReLU message-passing network with residual connections|ReLU message-passing network with residual connections]] have depth $L$, width $m$, weight matrices with maximal spectral norm $\mu$ and smallest singular value $\nu$, on a [[Simple non-bipartite graph|simple non-bipartite graph]], and assume that all computation paths are activated with common probability $\rho$ ([[Equal activation probability of computation paths]]). Assume also that the residual and aggregation weights satisfy $c_{\mathrm{r}} \ge c_{\mathrm{a}}$, the condition used in the proof ([[Residual weight at least aggregation weight]]). If $\mu (c_{\mathrm{r}} + c_{\mathrm{a}}) \le 1$, then there exists a constant $\varepsilon_G > 0$, independent of the nodes $v$ and $u$, such that in expectation over the activation paths,
+Let a [[ReLU message-passing network with residual connections|ReLU message-passing network with residual connections]] have depth $L$, width $m$, weight matrices with maximal spectral norm $\mu$ and smallest singular value $\nu$, on a [[Simple non-bipartite graph|simple non-bipartite graph]], and assume that all computation paths are activated with common probability $\rho$ ([[Equal activation probability of computation paths]]). If $\mu (c_{\mathrm{r}} + c_{\mathrm{a}}) \le 1$, then there exists a constant $\varepsilon_G > 0$, independent of the nodes $v$ and $u$, such that in expectation over the activation paths,
 
 $$\varepsilon_G \big(1 - o(L)\big)\, \frac{\rho}{\nu c_{\mathrm{a}}}\, \frac{\tau(v,u)}{2 \lvert E \rvert} \le \tilde{J}_{\mathrm{obs}}^{(L)}(v,u) \le \frac{\rho}{\mu c_{\mathrm{a}}}\, \frac{\tau(v,u)}{2 \lvert E \rvert},$$
 
@@ -36,8 +36,10 @@ with $o(m)\rightarrow 0$ exponentially fast with $m$ increasing.
 
 ## Proof
 
-The source proves the theorem in Appendix D by diagonalizing the message-passing matrix in the Laplacian eigenbasis, summing the resulting geometric series, and identifying the remaining spectral sum with the effective resistance and hence with the commute time through the identity that twice the effective resistance times the number of edges equals the commute time; the tail decays exponentially in depth. The proof uses the non-bipartite graph assumption and $c_{\mathrm{r}} \ge c_{\mathrm{a}}$ to make the message-passing matrix positive definite.
+The source proves the theorem in Appendix D by diagonalizing the message-passing matrix in the Laplacian eigenbasis, summing the resulting geometric series, and identifying the remaining spectral sum with the effective resistance and hence with the commute time through the identity that twice the effective resistance times the number of edges equals the commute time; the tail decays exponentially in depth. The proof uses the non-bipartite graph assumption and, "by assumption", $c_{\mathrm{r}} \ge c_{\mathrm{a}}$ ([[Residual weight at least aggregation weight]]) to make the message-passing matrix positive definite; the theorem statement itself does not list this inequality among its hypotheses.
 
 ## Remarks
 
 The source writes the depth as `m` and the symmetric obstruction as `\tilde{\mathsf{O}}^{(m)}`; this note writes $L$ and $\tilde{J}_{\mathrm{obs}}^{(L)}$. The theorem holds in expectation over activation patterns, and the bounds are independent of the depth up to the exponentially small error. The width $m$ does not appear explicitly; the weights enter through $\mu$ and $\nu$, and the graph enters through the commute time $\tau(v,u)$ divided by $2 \lvert E \rvert$, which is the effective resistance of the pair.
+
+- On [[Graph rewiring without loss of locality]]: this theorem names the quantity that bounds the improvement direction of the problem — the symmetric Jacobian obstruction between any two nodes sits between two constants times $\tau(v,u)$ over $2 \lvert E \rvert$ — and the source reads it as an obstruction independent of the depth that rewirings lowering the commute time reduce, which is the reduction of over-squashing the problem's first desideratum asks of the added edges; what the theorem says nothing about is whether those added edges preserve the graph's locality or its sparsity.
