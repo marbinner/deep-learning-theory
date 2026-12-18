@@ -23,4 +23,4 @@ Consider $c$ classes with frequencies $\pi_{1},...,\pi_{c}$ where all samples fr
 
 - The source calls the setting trivial as a learning problem — one large step solves it — and studies it for its dynamics at small step sizes, which already show the separation by class frequencies observed in experiments.
 - Because the inputs are aligned with the basis vectors, the setting is biased towards sign descent, as the source notes; on data with non-orthogonal classes large step sizes lead to training instabilities instead.
-- The source uses it in [[Under heavy-tailed class imbalance gradient descent is slow on the low-frequency classes while sign descent is not]].
+- The source uses it in [[Under heavy-tailed class imbalance gradient descent is slow on the low-frequency classes while sign descent is not]], which states its rates from the zero initialization of [[Weight matrix of the linear softmax model starts at zero]].
