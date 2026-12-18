@@ -6,13 +6,14 @@ kind: theorem
 provenance: published
 source: "[[arora2019exact]]"
 locator: "Theorem 3.2"
-assumes: ["[[Wide hidden layers]]"]
+assumes: ["[[Squared loss]]", "[[Gradient flow (definition)]]"]
 uses: ["[[Neural tangent kernel (definition)]]", "[[The tangent kernel of a wide network converges to a deterministic limit at initialization]]"]
 frameworks: ["[[Neural tangent kernel]]"]
+about: ["[[Predicting the learned function from early training]]"]
 review: draft
 ---
 
-Let $\varphi$ be the rectified linear activation, $\varphi(u) = \max(0, u)$, let the network have $L$ hidden layers of equal width $m$ with the parameterization of the source, and let $\Theta(X, X) \in \mathbb{R}^{n \times n}$ be the limiting neural tangent kernel evaluated on the $n$ training inputs, with smallest eigenvalue $\lambda_{\min}(\Theta(X, X))$. Let $f(x; \theta)$ be the output of the network on input $x$ at parameters $\theta$, trained to convergence by minimizing the squared loss
+Let $\varphi$ be the rectified linear activation, $\varphi(u) = \max(0, u)$, let the network have $L$ hidden layers of equal width $m$ with the parameterization of the source, and let $\Theta(X, X) \in \mathbb{R}^{n \times n}$ be the limiting neural tangent kernel evaluated on the $n$ training inputs, with smallest eigenvalue $\lambda_{\min}(\Theta(X, X))$. The width $m$ is finite and bounded below by a condition the theorem states; no limit of the width is taken. Let $f(x; \theta)$ be the output of the network on input $x$ at parameters $\theta$, trained to convergence by minimizing the squared loss
 
 $$\mathcal{L}(\theta) = \frac{1}{2} \sum_{i=1}^{n} \bigl( f(x_i; \theta) - y_i \bigr)^2$$
 
@@ -54,3 +55,4 @@ In the source, Appendix F: bound the perturbation of the kernel during training 
 - The theorem bounds one test input at a time; a union bound gives the same for finitely many inputs (Section 3).
 - The width is required to grow with $n$ and with the inverse smallest eigenvalue, and the network is scaled by $\kappa$; this is not the standard parameterization at unit output scale.
 - The source's Theorem 3.1, on which this result rests, needs $\min_l m_l \ge \Omega(L^6\varepsilon^{-4}\log(L/\delta))$ for the kernel at initialization to be close to its limit (Section 3).
+- On [[Predicting the learned function from early training]]: For a ReLU network trained to convergence by gradient flow on the squared loss and scaled by $\kappa$, the final prediction $f_{\mathrm{nn}}(x)$ is within $\varepsilon$ of the kernel regression predictor $f_{\mathrm{ntk}}(x)$ built from the limiting neural tangent kernel on the training data and the labels, with probability at least $1-\delta$: for every requested $\varepsilon$ there is a width, tied to $\varepsilon$, $\delta$ and $\kappa$ by the theorem's hypotheses, at which the trained network's prediction on a test input is within $\varepsilon$ of the kernel regression prediction of the limiting kernel. Reading this as bearing on the open problem — which quantities at initialization fix the learned function — is this wiki's own: the source states no such question, and the predictor uses the limiting kernel rather than the empirical kernel at initialization of the finite network.

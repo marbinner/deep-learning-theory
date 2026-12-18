@@ -3,7 +3,7 @@ type: paper
 title: "Wide Neural Networks of Any Depth Evolve as Linear Models Under Gradient Descent"
 authors: ["Jaehoon Lee", "Lechao Xiao", "Samuel S. Schoenholz", "Yasaman Bahri", "Roman Novak", "Jascha Sohl-Dickstein", "Jeffrey Pennington"]
 year: 2020
-venue: "Journal of Statistical Mechanics: Theory and Experiment, 2020(12), 124002"
+venue: "Advances in Neural Information Processing Systems 32 (NeurIPS 2019); Journal of Statistical Mechanics: Theory and Experiment, 2020(12), 124002"
 arxiv: "1902.06720"
 doi: "10.1088/1742-5468/abc62b"
 summary: Shows that the training dynamics of a wide network are those of its first-order Taylor expansion at initialization, and derives closed-form Gaussian-process predictions for the squared loss.
