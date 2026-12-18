@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[thilak2022slingshot]]"
 locator: "Sections 3.1-3.3; Appendices A, B.2 and C"
-about: ["[[Grokking]]"]
+about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 supports: ["[[The adaptive denominator makes the last-layer norm growth stall at high curvature]]"]
 review: draft
 ---
@@ -24,4 +24,5 @@ The main experiment uses a two-layer transformer of width 128 with four attentio
 
 ## Remarks
 
-The mechanism is an empirical observation and the paper does not derive it from the update rule. It reports that weight decay, or normalizing the features and the classifier weights, gives comparable generalization in regimes that do not show a clear slingshot, and suggests that there are likely more efficient ways to reach similar generalization without the instability. The claim is about settings without explicit regularization, and the authors say the effect is not predicted by existing convergence theory for adaptive optimizers.
+- On [[Origin of abrupt capability transitions]]: this bounds one direction of the open problem's second question — what sets the step at which the plateau ends — in its algorithmic-task setting: in a two-layer transformer on modular division trained with [[Adam]] and no weight decay, the rise of validation accuracy occurs at the onset of the cyclic weight-norm phases, and raising the denominator constant of [[Adam]] suppresses the cycles and grokking with them, so an optimizer-induced cyclic instability in the last-layer norm is a necessary-looking condition for the jump in these runs, though the paper derives no step from it.
+- The mechanism is an empirical observation and the paper does not derive it from the update rule. It reports that weight decay, or normalizing the features and the classifier weights, gives comparable generalization in regimes that do not show a clear slingshot, and suggests that there are likely more efficient ways to reach similar generalization without the instability. The claim is about settings without explicit regularization, and the authors say the effect is not predicted by existing convergence theory for adaptive optimizers.
