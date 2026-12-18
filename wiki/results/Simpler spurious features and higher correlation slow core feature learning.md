@@ -9,11 +9,11 @@ assumes: ["[[Boolean spurious feature dataset]]", "[[Online batches from the dat
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
 unreported: []
-about: ["[[Learning order from the data distribution]]"]
+about: ["[[Learning order from the data distribution]]", "[[Competition between a shortcut and a stable feature]]"]
 review: draft
 ---
 
-On the Boolean spurious feature data of [[Boolean spurious feature dataset]], with a two-layer ReLU network of width 100 trained by batch stochastic gradient descent with the [[Cross-entropy loss|cross-entropy loss]] in the online setting, the number of epochs needed to reach $0.95$ core correlation increases when the spurious feature is simpler and when the correlation strength is larger. The dependence on the complexity of the spurious feature is U-shaped: lower-complexity spurious features slow convergence, and even a spurious feature close to the core feature in complexity slows it. The source also reports that the learning time is relatively insensitive to the correlation strength until a threshold, after which the required time jumps sharply, and that slower core-feature convergence leads to poorer performance on limited-size datasets.
+On the Boolean spurious feature data of [[Boolean spurious feature dataset]], with a two-layer network of width 100 trained by batch stochastic gradient descent with the [[Cross-entropy loss|cross-entropy loss]] in the online setting, the number of epochs needed to reach $0.95$ core correlation increases when the spurious feature is simpler and when the correlation strength is larger. The dependence on the complexity of the spurious feature is U-shaped: lower-complexity spurious features slow convergence, and even a spurious feature close to the core feature in complexity slows it. The source also reports that the learning time is relatively insensitive to the correlation strength until a threshold, after which the required time jumps sharply, and that slower core-feature convergence leads to poorer performance on limited-size datasets.
 
 ```quote
 #### (R1) Simpler spurious features and higher correlation strength slow down the convergence rate of core feature learning
@@ -32,5 +32,7 @@ The core correlation of a network $h$ with a feature $f$ is measured by $\mathbb
 ## Remarks
 
 - The measurement is empirical and on the source's Boolean datasets with one architecture and optimizer; the source does not give a formula for the convergence time in terms of the data distribution.
-- The source explains the threshold in correlation by two mechanisms: the gradient signal of a simpler feature can exceed that of the core feature only when the correlation exceeds a threshold, and at high correlation the learned spurious neurons are harder to unlearn (Section 3).
+- The source hypothesises two mechanisms for the threshold, not an explanation it establishes: that "the gradient of a spurious feature can only surpass that of the core feature if the spurious correlation exceeds a certain threshold value", and that at high correlation "it becomes significantly more challenging for gradient descent to 'unlearn' spurious neurons" (Section 3).
 - The source reports in R1 that even correlation strength $0.99$ eventually yields a perfect fit to the core function (footnote 5).
+- The source does not state the activation function of the two-layer network of the experiments: Section 3 and Appendix C.1 give the width, the optimizer and the initialization, and the ReLU appears only in the theoretical analysis of Section 4 and in Appendix B.1.2, which is a separate model.
+- On [[Competition between a shortcut and a stable feature]]: in the setting of this result — the [[Boolean spurious feature dataset]] with a [[Two-layer network|two-layer network]] trained [[Online batches from the data distribution|online]] by batch SGD with the [[Cross-entropy loss|cross-entropy loss]] — it measures one direction of the question: the core feature is the one that completely predicts the label and the spurious feature is the easier, less complex one, and the epochs needed to reach $0.95$ core correlation rise when the spurious feature is simpler and when the correlation strength $\mathrm{q}$ is larger, so ease of learning and correlation set how long the trained model takes to rely on the more predictive feature. The measurement is of the time to reach that correlation, not of a position after the training data is fit, and the source reports that the fit is eventually perfect.

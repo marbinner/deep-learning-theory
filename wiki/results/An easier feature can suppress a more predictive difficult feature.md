@@ -8,7 +8,7 @@ locator: "Section 4.3, Figure 6"
 assumes: ["[[Binary Features dataset with an easy linear feature and a difficult XOR feature]]", "[[Five-layer multilayer perceptron with leaky ReLU activations]]", "[[Cross-entropy loss]]", "[[Full-batch gradient descent with learning rate 0.001]]", "[[Sample size of the Binary Features experiment]]"]
 architectures: ["[[Multilayer perceptron]]"]
 unreported: [initialization]
-about: ["[[Feature discovery under competition]]", "[[Simplicity bias]]"]
+about: ["[[Feature discovery under competition]]", "[[Simplicity bias]]", "[[Competition between a shortcut and a stable feature]]"]
 shows: []
 review: draft
 ---
@@ -26,3 +26,5 @@ The model is a five-layer MLP with layer sizes $256, 128, 64, 64$, leaky ReLU hi
 ## Remarks
 
 The result is empirical and about the reliance measured in this experiment, not a theorem about arbitrary two-feature tasks. The source frames the preference as a trade-off between predictivity and ease of learning, measured by decodability from an untrained model; it also reports that single input units remain decodable while the nonlinear combination is harder to recover.
+
+- On [[Competition between a shortcut and a stable feature]]: in the setting of this result — the [[Binary Features dataset with an easy linear feature and a difficult XOR feature]], a five-layer [[Multilayer perceptron|MLP]] trained by [[Cross-entropy loss]] and full-batch gradient descent — it shows one direction of the question: a five-layer MLP trained on 256 examples relies on the easy linear feature more, and on the more predictive difficult XOR feature less, as the easy feature's predictivity rises past 0.8 against the difficult feature's fixed 0.9, so the trained model does not always rely on the more predictive of the two features.
