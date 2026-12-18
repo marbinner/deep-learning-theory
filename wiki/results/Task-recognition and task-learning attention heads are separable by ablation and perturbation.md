@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[yang2025localizing]]"
 locator: "Section 4.2, Figures 7 and 8"
-about: ["[[Learning a task or recognizing one]]", "[[In-context learning]]"]
+about: ["[[Learning a task or recognizing one]]", "[[In-context learning]]", "[[In-context learning in pretrained language models]]"]
 shows: ["[[Task recognition]]", "[[Task learning]]"]
 assumes: ["[[Seven classification datasets with eight-shot demonstrations]]", "[[Causal language modeling on natural text]]"]
 unreported: [target, initialization, algorithm]
@@ -29,4 +29,5 @@ Empirical. [[yang2025localizing]] compute head scores from the first 50 queries 
 
 - The Task Recognition Ratio measures whether the prediction lies in the in-context label set; accuracy is bounded above by it. Ablating task-recognition heads disrupts both, while ablating task-learning heads mainly disrupts accuracy.
 - The result is about attention heads in classification tasks with eight-shot prompts; the paper notes that in generation tasks the label space is not a fixed finite set, and studies an LLM-generated review-generation task with steering (Section 4.3).
-- The task-learning head score is a heuristic built on the task subspace; the paper's Theorem 1 concerns the task-recognition score only (Section 3.2).
+- The paper gives a theoretical guarantee for the task-recognition score (Theorem 1) but none for the task-learning score, which it defines as the alignment of the projected head output with the average correct-minus-incorrect label direction inside the task subspace (Section 3.2).
+- On [[In-context learning in pretrained language models]]: on six open-weight language models (Llama3-8B, Llama3.1-8B, Llama3.2-3B, Qwen2-7B, Qwen2.5-32B, Yi-34B) prompted with eight-shot demonstrations, the ablations identify a computation these models run on demonstrations — task recognition and task learning carried by separable sets of attention heads — which is part of what is known on the open problem's question of what a pretrained model computes from its prompt; the ablations are on models from 3B to 34B parameters rather than on frontier models, and the paper reads induction heads as task-recognition heads, connecting the result to the induction-head account; the connection is tested on the same six models, not on larger ones.
