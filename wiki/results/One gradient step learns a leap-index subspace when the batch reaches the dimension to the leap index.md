@@ -10,7 +10,7 @@ models: ["[[Two-layer network]]"]
 assumes: ["[[Multi-index model (definition)]]", "[[Noiseless labels]]", "[[Smooth link with bounded derivatives]]", "[[Isotropic Gaussian covariates]]", "[[Smooth activation with zero Gaussian mean]]", "[[Symmetrized initialization with a zero output]]", "[[Squared loss]]", "[[One full-batch gradient step then ridge regression on a fresh batch]]", "[[Sample size at least the dimension to the leap index]]"]
 shows: ["[[Non-vanishing captured fraction]]"]
 quantity: ["[[Captured fraction of a weight]]"]
-about: ["[[Feature learning after one gradient step]]"]
+about: ["[[Feature learning after one gradient step]]", "[[Feature learning in deep non-linear networks]]"]
 review: draft
 ---
 
@@ -29,7 +29,7 @@ Assume that the $\ell$-th Hermite coefficient $\mu_{\ell}$ of $\sigma$ is nonzer
 ```
 
 > [!notation]
-> - $\Xi_i$ — the random lower bound of Theorem 5 for unit $i$ (the source's $X_i$): the squared norm of the target's degree-$q$ tensor contracted with the unit's initial direction, divided by the initial projection to the power $q-1$, with positive mean and independent of the dimension; the captured fraction is bounded below by it, not equal to it in the limit.
+> - $\Xi_i$ — the random lower bound of Theorem 5 for unit $i$ (the source's $X_i$): the squared norm of the target's degree-$q$ Hermite component contracted with the unit's initial direction in $q-1$ of its slots, divided by the squared initial projection to the power $q-1$; it is independent of $d$ and has positive mean; the captured fraction is bounded below by it, not equal to it in the limit.
 > - $\varpi_i$ — the projection of the first-layer weight of unit $i$ onto the target's index subspace.
 > - $\mathrm{polylog}(d)$ — a polynomial in $\log d$.
 
@@ -43,3 +43,4 @@ In the source, by Proposition 28 and the estimates after it: up to an error of o
 - The theorem is about the weights, not about the loss: it says that the step puts every neuron partly inside the target's subspace, and it does not by itself give a bound on the generalization error. [[dandi2023how]] bounds that error separately: in the proportional regime $n, m = \Theta(d)$, when the target's first Hermite component is non-zero, its informal Theorem 10 (full statement in Appendix C.2) says that, under its Assumption 6 on the size of the second-layer minimizer, the training and generalization errors of one step equal those of the conditional Gaussian features, which map to a linear model in the subspace orthogonal to the learned direction, so only the linear part of the target in that subspace is fitted (Theorem 10 and Corollary 11 of the source).
 - The statement is for one step. The source also proves that further steps with a batch of order $d$ add the directions that are linearly connected to those already learned (Theorem 7), which needs the polynomial activation and target of its Assumption 3.
 - The source writes the width as `p`, the leap index as `\ell`, the learning rate exponent as an alpha and the projections as $\pi_i^1$; this note writes the width $m$, the leap index $q$ and the projections $\varpi_i$, because $p$ is the number of parameters, $\ell$ the loss and $\pi$ the circle ratio in this wiki's notation.
+- On [[Feature learning in deep non-linear networks]]: The open problem asks when gradient descent learns a feature that a fixed feature map cannot represent; this theorem proves that, for a two-layer network on an isotropic Gaussian multi-index target with leap index $q$, one full-batch gradient step at learning rate $\eta = m\, d^{(q-1)/2}$ on a batch of $n = \Omega(d^q)$ samples leaves every unit's weight with a captured fraction bounded below by $\Xi_i$ in the target's index subspace — a batch-size threshold for the one-step training rule at $d^{q}$: the source's Theorems 4 and 5 bound the captured fraction from above and from below on either side of $d^{q}$ and call the pair matching, but leave a gap between $d^{q}$ minus any positive power and $d^{q}$; the subspace learned is that of the target's degree-$q$ component, which the source notes might be a strict subspace of the full target subspace, and the negative side is [[One gradient step learns no target direction below a batch of the dimension to the leap index]].
