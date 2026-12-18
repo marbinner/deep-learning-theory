@@ -5,9 +5,10 @@ rigor: heuristic
 provenance: published
 source: "[[bordelon2020spectrum]]"
 locator: "SI Section 4, Eq. (SI.43)"
-assumes: ["[[Kernel ridge regression (definition)]]", "[[Exact minimizer of the training objective]]", "[[Squared loss]]"]
-independent-of: [data, initialization]
-about: ["[[Kernel regression learning curves]]", "[[Neural scaling laws]]"]
+assumes: ["[[Kernel eigenvalues with power-law decay]]", "[[Kernel ridge regression (definition)]]", "[[Exact minimizer of the training objective]]", "[[Squared loss]]"]
+independent-of: [initialization]
+models: ["[[Kernel ridge regression]]"]
+about: ["[[Kernel regression learning curves]]", "[[Neural scaling laws]]", "[[Predicting scaling exponents from data]]"]
 review: draft
 ---
 
@@ -15,7 +16,7 @@ Let the fit be the [[Kernel ridge regression (definition)|kernel ridge regressio
 
 $$\mu_\rho \asymp \rho^{-q}, \qquad \mu_\rho (w_\rho^\star)^2 \asymp \rho^{-a},$$
 
-with $a > 1$ and $q > 0$. Then the total risk $R$ falls as
+with $a > 1$ and $q > 0$, conditions this note's reading of the source's integrals needs but the source does not state. Then the total risk $R$ falls as
 
 $$R \asymp n^{-\min\{a-1,\, 2q\}} \quad \text{for } n < \lambda^{-1/(q-1)}, \qquad R \asymp n^{-\min\{a-1,\, 2q\}/q} \quad \text{for } n > \lambda^{-1/(q-1)},$$
 
@@ -38,8 +39,9 @@ In the source, SI Section 4: the sums over modes in the implicit equation of Pro
 
 ## Remarks
 
-- The source writes the sample size with a lowercase letter, the eigenvalues, the target power and the generalization error each as a symbol of its own; this note writes $n$, $\mu_\rho$, $w_\rho^\star$ and $R$, as in [[The typical generalization error of kernel regression has a closed form]]. The spectrum's decay exponent is `b` in the source, which is the bias vector in this wiki's notation ([[Notation for data and models]]), so this note writes it $q$.
+- The source writes the sample size with a lowercase letter, the eigenvalues, the target power and the generalization error each as a symbol of its own; this note writes $n$, $\mu_\rho$, $w_\rho^\star$ and $R$, as in [[The typical generalization error of kernel regression has a closed form]]. The spectrum's decay exponent is `b` in the source; this note writes it $q$.
 - The statement is asymptotic in the sample size, and the derivation replaces sums by integrals; the source verifies the scalings numerically in Figure SI.1.
-- The ridgeless scaling agrees with an independent derivation by Fourier analysis in the paper of Spigler, Geiger and Wyart that the source cites (SI Section 4 of the source); the source notes that its own earlier preprint had missed the possible $p^{-2q}$ and $p^{-2}$ scalings, corrected after that paper.
+- The ridgeless scaling reproduces, in the regime $n < \lambda^{-1/(q-1)}$ that contains the ridgeless case $\lambda = 0$, the power-law scalings that Spigler, Geiger and Wyart derived with Fourier analysis (SI Section 4 of the source); the source's footnote to that passage says Spigler et al. used its formalism to derive the ridgeless scalings independently, and its own earlier preprint had missed the possible $p^{-2q}$ and $p^{-2}$ scalings, corrected after their paper.
 - The slower decay for $n > \lambda^{-1/(q-1)}$ says that explicit regularization hurts the asymptotic performance; the exponents also say that the spectrum should decay at least as fast as $q^{\star} > (a-1)/2$ for optimal asymptotics (source, SI Section 4).
-- This is the kernel-regression account of the power-law fall of the test loss that [[Neural scaling laws]] describes: the exponent is set by the spectrum of the kernel and by the alignment of the target with it, which is what [[Theory of neural scaling laws]] collects.
+- The source notes that its exponents are consistent with the observed power-law fall of the total generalization error of neural networks and kernel regression, with the exponent dependent on the kernel and the target function (the source cites Hestness et al. (2017) and Spigler et al. (2019) for that observation).
+- On [[Predicting scaling exponents from data]]: in the kernel-regression setting — [[Kernel ridge regression (definition)|kernel ridge regression]] with the [[exact minimizer of the training objective|exact minimizer]] of the penalized [[Squared loss|squared loss]], a kernel whose eigenvalues decay as $\mu_\rho \asymp \rho^{-q}$ and a target whose power in the modes decays as $\mu_\rho (w_\rho^\star)^2 \asymp \rho^{-a}$ — the exponent of the fall of the risk $R$ in the sample size $n$ is a computable function of $q$ and $a$, properties of the kernel and the data and of the target that the open problem asks the exponent to follow from, so this is an answer to the problem's question in one setting. No paper states the relation between this result and the kernel-spectrum proposal of [[bahri2024explaining]]; this wiki records the two as compatible, with the target's power entering through the minimum $\min\{a-1, 2q\}$.
