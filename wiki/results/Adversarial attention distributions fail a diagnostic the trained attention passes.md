@@ -5,7 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[wiegreffe2019attention]]"
 locator: "Sections 3.2, 3.4 and 4"
-assumes: ["[[English text classification corpora]]", "[[Supervised learning problem]]", "[[Cross-entropy loss]]", "[[Stochastic gradient descent (definition)]]", "[[Attention map]]"]
+assumes: ["[[English text classification corpora]]", "[[Stochastic gradient descent (definition)]]", "[[Attention map]]"]
 unreported: [initialization, regime]
 shows: ["[[Interpretability illusions]]"]
 models: []
