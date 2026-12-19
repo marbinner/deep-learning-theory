@@ -34,6 +34,23 @@ $$\mathcal{R}_{k}(\theta;P)=\inf_{\eta\in\mathbb{R}}\left\{c_{k}(\rho)\mathbb{E}
 (8)
 ```
 
+```figure
+id: cressie-read-worst-case-risk
+title: The Cressie-Read worst-case risk against the probability *p* of the high loss
+about: An instance of the tail-norm identity of Lemma 1, Equation (8) of Duchi and Namkoong, Learning models with uniform performance via distributionally robust optimization (2021), drawn for a two-point loss that takes the value one with probability *p* and zero otherwise, so that the expected loss under *P* is *p* and the worst-case risk is the infimum over the threshold *τ* of *c*ₖ(*ρ*) times the *L*^*k*⋆ norm of the positive part of the loss above *τ*, plus *τ*. The infimum is computed at every point by finding the zero of the derivative of the expression in *τ*; where the minimizing threshold lies at the largest loss, the risk is that loss, one. The exponent *κ* runs from 1.2 to 5 and the radius *ρ* from 0.1 to 3, both the figure's own choice; *p* is drawn from 0 to 0.5, past which the worst-case risk is one at every shown setting. At the defaults *κ* = 2 and *ρ* = 1 the curve is the mean *p* plus the square root of 2*ρ* times the variance *p*(1 − *p*), until it reaches one.
+x: probability *p* of the loss one | 0 .. 0.5
+y: worst-case risk | 0 .. 1.05
+control: kappa | exponent *κ* | 1.2 .. 5 step 0.1 | 2
+control: rho | radius *ρ* | 0.1 .. 3 step 0.1 | 1
+let: ks = kappa / (kappa - 1)
+let: cc = (1 + kappa * (kappa - 1) * rho) ^ (1 / kappa)
+let: sat = cc * x ^ (1 / ks) >= 1
+let: tstar = root(t, -10, 0.999999, 1 - cc * ((1 - x) * max(-t, 0) ^ ks + x * max(1 - t, 0) ^ ks) ^ (1 / ks - 1) * ((1 - x) * max(-t, 0) ^ (ks - 1) + x * max(1 - t, 0) ^ (ks - 1)))
+let: val = cc * ((1 - x) * max(-tstar, 0) ^ ks + x * max(1 - tstar, 0) ^ ks) ^ (1 / ks) + tstar
+series: worst-case risk | if(sat, 1, val)
+series: mean *p* | x | grey
+```
+
 > [!notation]
 > - $D$ — the Cressie-Read divergence from $Q$ to $P$, with convex function $g_\kappa$.
 > - $g$ — the convex function of the Cressie-Read divergence, parameterized by $\kappa$.
