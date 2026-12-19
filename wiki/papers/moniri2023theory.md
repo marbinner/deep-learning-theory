@@ -3,7 +3,7 @@ type: paper
 title: "A Theory of Non-Linear Feature Learning with One Gradient Step in Two-Layer Neural Networks"
 authors: [Behrad Moniri, Donghwan Lee, Hamed Hassani, Edgar Dobriban]
 year: 2023
-venue: arXiv preprint
+venue: "Proceedings of the 41st International Conference on Machine Learning (ICML), PMLR 235:36106-36159, 2024"
 arxiv: "2310.07891"
 summary: Shows that one gradient step on the first layer of a two-layer network with a step size growing as a power of the sample size adds one spike per polynomial degree to the feature matrix, and characterizes the error it removes.
 review: draft
