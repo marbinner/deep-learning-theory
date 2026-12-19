@@ -9,6 +9,7 @@ locator: "Theorem 3.1"
 assumes: ["[[XOR cluster data with flipped labels]]", "[[Randomized label flipping]]", "[[Fixed random output layer]]", "[[Full-batch training]]", "[[Logistic loss]]"]
 independent-of: []
 shows: ["[[Grokking]]", "[[Benign overfitting]]"]
+about: ["[[Cost of fitting corrupt labels]]"]
 quantity: ["[[Classification error]]"]
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
@@ -63,6 +64,7 @@ Theorem 3.1 of [[xu2024benign]], proved by a feature-learning analysis: one step
 
 ## Remarks
 
+- On [[Cost of fitting corrupt labels]]: in one further setting the open problem's first reading is answered: on XOR cluster data with a constant fraction of the labels flipped, this two-layer ReLU network fits the whole training set, corruption included, for $1 \le t \le \sqrt n$ steps and has exponentially small test error on the clean distribution while it does so, so the ground-truth labels of the training points are the ones the fitted network predicts there — without early stopping, by grokking, and with no statement about the decision boundary between a clean and a corrupted example or about the distance to the initialization.
 - The theorem needs an upper bound on the number of iterations: it gives no guarantee as $t \to \infty$, because the proof needs the ratio of the sigmoid losses of the samples to stay close to one, which the source shows only for $t \le \sqrt n$; the paper leaves longer training times to future work (Section 3).
 - The source writes the input dimension as `p`; this wiki writes it $d$, the input dimension, and the statement above translates it.
 - The source writes the means in bold and the norm with `\|`; this wiki writes them upright and $\lVert \cdot \rVert$.
