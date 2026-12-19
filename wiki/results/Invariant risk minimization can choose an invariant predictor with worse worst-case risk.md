@@ -8,7 +8,7 @@ source: "[[kamath2021invariant]]"
 locator: "Proposition 6 and Section 4"
 assumes: ["[[The loss is squared or logistic]]", "[[The label space is a subset of the real numbers]]"]
 uses: ["[[Invariant predictor]]"]
-about: ["[[Out-of-distribution generalization]]"]
+about: ["[[Out-of-distribution generalization]]", "[[Environments needed to identify an invariant rule]]"]
 independent-of: [architecture, initialization, algorithm, regime]
 models: []
 architectures: []
@@ -24,7 +24,7 @@ For the squared loss, the risk of the two predictors in every environment $e$ is
 
 $$R^e(f_1) = 0.47, \qquad R^e(f_2) = 0.47 + 0.09\,\tau_e,$$
 
-so if every training environment has $\tau_e < 0$, invariant risk minimization prefers $f_2$ on the training environments, while $f_1$ is the invariant predictor that minimizes the worst-case risk over all environments in $\mathcal{E}$.
+so if every training environment has $\tau_e < 0$, invariant risk minimization prefers $f_2$ on the training environments, while $f_1$ has the smaller worst-case risk over all environments in $\mathcal{E}$ of the two; the source states this comparison between $f_1$ and $f_2$, and the zero predictor $f_0$ of this note has the same worst-case risk as $f_2$ ($0.5$), so $f_1$ is not the unique minimizer of the worst-case risk over all invariant predictors in $\mathcal{I}(\mathcal{E})$.
 
 ```quote
 In Setting A, for $\mathcal{E}$ as above, it holds for Lebesgue-almost all $\mathcal{E}_{\mathrm{tr}}\subseteq\mathcal{E}$ with $|\mathcal{E}_{\mathrm{tr}}|\geq 2$ that
@@ -49,7 +49,7 @@ Thus, if $\mathcal{E}_{\mathrm{tr}}$ only contains environments $e$ correspondin
 
 ## Proof
 
-The source proves Proposition 6 in Appendix D by enumerating the subsets of $\mathcal{X}$ whose conditional label expectation does not depend on the parameter, using the analyticity result of its Proposition 8 for the equality of the invariant-predictor sets. The loss of $f_1$ and $f_2$ is computed in Section 4 from the second moments of the environment distribution.
+The source proves Proposition 6 in Appendix D by enumerating the non-empty subsets $S$ of $\{-1, 0, 1\}^2$, the values of $(X_1, X_2)$, whose conditional expectation of the label does not depend on the parameter $\tau_e$, using the analyticity result of its Proposition 8 for the equality of the invariant-predictor sets. The loss of $f_1$ and $f_2$ is given in Section 4 without derivation: the source states the values of $R^e(f_1)$ and $R^e(f_2)$ and notes that the calculation does not need the specific form of the source's function $g_{\theta_e}$.
 
 ## Remarks
 
@@ -57,3 +57,4 @@ The source proves Proposition 6 in Appendix D by enumerating the subsets of $\ma
 - The environment family is fixed by Section 4 of the source, which gives the marginal law of the first two coordinates and the conditional expectation of the label through an explicit function $g_{\theta_e}$; this note does not repeat that function and refers to the source's construction.
 - The source states the loss formula for the squared loss although Proposition 6 is stated under Setting A, where the loss may also be logistic. The comparison of $f_1$ and $f_2$ by worst-case risk is made for the squared loss.
 - The statement shows that even the exact invariant risk minimization problem, which selects among invariant predictors by their training risk, can prefer a predictor with a worse worst-case risk over all environments, because the risk of an invariant predictor need not be invariant across environments.
+- On [[Environments needed to identify an invariant rule]]: the open problem asks how many training environments identify a shared nonlinear predictor; in this family of finite input and label spaces, constructed in Section 4 of the source and read under [[The loss is squared or logistic]] and [[The label space is a subset of the real numbers]], Proposition 6 shows that Lebesgue-almost all training sets $\mathcal{E}_{\mathrm{tr}}$ of at least two environments identify the whole invariant set $\mathcal{I}(\mathcal{E})$, so two population environments can suffice to identify the invariant-predictor set here. The open-problem page does not model sparse mechanism changes and reads this source as not answering the question; this remark reads the result as a special case of identifying the invariant-predictor set, one of the two goals the page's "What a solution would have to show" names, and this reading is this note's own, not a statement of the source.
