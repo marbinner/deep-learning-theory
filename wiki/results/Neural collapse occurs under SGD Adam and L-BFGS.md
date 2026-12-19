@@ -1,18 +1,19 @@
 ---
 type: result
-summary: With ResNet18 on MNIST and CIFAR10, all four neural-collapse metrics fall to zero under SGD, Adam and L-BFGS.
+summary: With ResNet18 on MNIST and CIFAR10, all four neural-collapse metrics collapse under SGD, Adam and L-BFGS.
 rigor: empirical
 provenance: published
 source: "[[zhu2021geometric]]"
 locator: "Section 4.1 and Figure 3"
-assumes: ["[[CIFAR-10]]", "[[MNIST]]", "[[Cross-entropy loss]]", "[[L2 regularization (definition)]]", "[[Stochastic gradient descent with momentum]]", "[[Adam]]"]
+assumes: ["[[CIFAR-10]]", "[[MNIST]]", "[[Cross-entropy loss]]", "[[L2 regularization (definition)]]", "[[Trained by stochastic gradient descent, Adam or L-BFGS]]"]
 architectures: ["[[Convolutional networks]]"]
 uses: ["[[The four properties of neural collapse]]"]
+about: ["[[Neural collapse under end-to-end training]]"]
 unreported: [initialization]
 review: draft
 ---
 
-Train ResNet18 on MNIST and on CIFAR10 with the cross-entropy loss and weight decay, once each with SGD, Adam and L-BFGS. Then the four measured quantities of [[The four properties of neural collapse|neural collapse]] — the within-class to between-class covariance ratio, the distance of the classifier from a simplex ETF, the distance of the classifier from the centred class means, and the collapse of the bias — all collapse to zero as training proceeds, under all three algorithms.
+Train ResNet18 on MNIST and on CIFAR10 with the cross-entropy loss and weight decay, once each with SGD, Adam and L-BFGS. Then the four measured quantities of [[The four properties of neural collapse|neural collapse]] — the within-class to between-class covariance ratio, the distance of the classifier from a simplex ETF, the distance of the classifier from the centred class means, and the collapse of the bias — all decrease toward zero during the terminal phase of training, under all three algorithms.
 
 ## Method
 
@@ -21,3 +22,5 @@ This is the recipe of Section 4.1 of the source: the networks are trained for 20
 ## Remarks
 
 This is a measurement, not a theorem. It shows that the pattern does not depend on the optimizer in these two settings; it does not show that every optimizer reaches it, and the authors report that the three algorithms produce different test accuracies even though all of them collapse. [[papyan2020prevalence]] report the same phenomenon for SGD with momentum on a larger set of datasets and architectures.
+
+- On [[Neural collapse under end-to-end training]]: In ResNet18 networks trained end-to-end by SGD, Adam and L-BFGS on MNIST and CIFAR10, all four measured quantities of [[The four properties of neural collapse|neural collapse]] decrease toward zero as training proceeds — the first property of the open problem, the vanishing of within-class variability relative to the separation of class means, included — under all three algorithms, and the paper reads this as neural collapse happening regardless of the choice of training methods. That all three algorithms reach the same end state along the same run is what the open problem asks about; the source states no such question. The measurement covers only this architecture, these two datasets and these three algorithms, as a trend and not as a proof.
