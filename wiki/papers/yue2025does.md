@@ -23,7 +23,7 @@ review: draft
 - Reports that the sets of problems the RLVR model solves are nearly subsets of those the base model solves, and that perplexity of RLVR responses under the base model is lower than that of base responses, which the paper reads as the reasoning paths already being present in the base model's distribution (Sections 4.1 and C.7, Table 2).
 - Compares several RLVR algorithms (PPO, GRPO, Reinforce++, RLOO, ReMax, DAPO) and finds similar pass@1 and pass@256 on its evaluation set, with the sampling efficiency gap still large (Section 4.3, Figure 8).
 - Finds that distillation from a stronger teacher expands the pass@$k$ curve beyond the base model, unlike the RLVR models compared (Section 4.2, Figure 7).
-- Reports that increasing the number of rollouts per prompt and matching the RL model's output entropy to the base model's do not remove the large-$k$ gap, while training longer lowers pass@256 as pass@1 rises (Sections 4.4 and 4.5, Figures 1, 16 and 18).
+- Reports that increasing the number of rollouts per prompt improves pass@$k$ slightly but still leaves the RL model behind its base model at large $k$, that matching the RL model's output entropy to the base model's does not remove the large-$k$ gap, and that training longer lowers pass@256 as pass@1 rises (Sections 4.4 and 4.5, Figures 1, 16 and 18).
 
 ## Limits
 
