@@ -8,7 +8,7 @@ source: "[[zhang2026theoretical]]"
 locator: "Theorem 11"
 assumes: ["[[Two-class patch model with shared patches]]", "[[Shared-patch fraction small relative to the number of positions]]", "[[Mask ratio at least one half]]"]
 independent-of: [initialization, algorithm]
-about: ["[[Masked prediction theory]]"]
+about: ["[[Masked prediction theory]]", "[[Masking rate and latent structure]]"]
 review: draft
 ---
 
@@ -35,3 +35,4 @@ The source proves the theorem in Appendix B.4 of [[zhang2026theoretical]] by exp
 - The trade-off is between two quantities in the downstream bound of Theorem 9 of [[zhang2026theoretical]]: a larger mask ratio makes different views more similar, which improves graph connectivity and lowers the residual eigenvalues, but eventually makes views from different classes overlap, which raises the label error.
 - The theorem proves a minimum strictly between one half and one; the source notes that the local minimum for mask ratios below one half does not achieve a lower value of the bound (Section 6.2 of [[zhang2026theoretical]]).
 - The source's empirical estimate on ImageNet-100, using a VQ-VAE patch graph and a fixed weighted sum of the normalized residual eigenvalue energy and the label error, puts the minimum near a mask ratio of 0.8, close to the 0.75 used by MAE (Section 6.3 of [[zhang2026theoretical]]).
+- On [[Masking rate and latent structure]]: this note's own reading of where the theorem stands on the open problem, and not a claim of [[zhang2026theoretical]], which never addresses a question about inferring global latent structure. What Theorem 11 proves is that in the two-class patch model with $r$ raised to the power $T$ below one twelfth and $\rho \ge 1/2$, raising $\rho$ raises the label error $\zeta$ monotonically and lowers the sum of squared residual eigenvalues $\sum_{i}\lambda_i^2$ of the mask-induced augmentation graph monotonically, and that the downstream bound of Theorem 9 is minimized strictly between one half and one. On the open problem the masking ratio is one of the three controls the question names, and in this setting it is the only one computed in closed form: the remark already above states the trade-off the source proves, that a larger mask ratio improves graph connectivity but eventually makes views from different classes overlap. The setting is a discrete two-class patch model with $T$ positions whose classes overlap only through shared patches, so it says nothing about the size of the masked units or about the diversity of masks across presentations.

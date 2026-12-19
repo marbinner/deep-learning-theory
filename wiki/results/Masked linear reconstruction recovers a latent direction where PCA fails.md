@@ -6,9 +6,9 @@ rigor: proved
 provenance: published
 source: "[[medina2026hidden]]"
 locator: "Theorem 3.1"
-assumes: ["[[Heteroskedastic spiked covariance model]]", "[[Gaussian latent spike and coordinate noise in the heteroskedastic spiked model]]", "[[Linear masked autoencoder with no ridge penalty]]", "[[Proportional growth of the sample and the input dimension]]", "[[Unbounded variance support or bounded-noise PCA failure]]"]
-independent-of: [target, architecture, initialization, algorithm]
-about: ["[[Masked prediction theory]]"]
+assumes: ["[[Heteroskedastic spiked covariance model]]", "[[Gaussian latent spike and coordinate noise in the heteroskedastic spiked model]]", "[[Tied single-unit autoencoder]]", "[[Linear activation of the single-unit autoencoder]]", "[[Linear masked autoencoder with no ridge penalty]]", "[[Proportional growth of the sample and the input dimension]]", "[[Unbounded variance support or bounded-noise PCA failure]]"]
+independent-of: [target, initialization, algorithm]
+about: ["[[Masked prediction theory]]", "[[Masking rate and latent structure]]"]
 review: draft
 ---
 
@@ -43,3 +43,4 @@ The source proves the recovery and separation in Appendix E of [[medina2026hidde
 - The two halves of the theorem compare objectives on the same dataset: the masked predictor recovers the spike with $n = O(d)$ samples, while PCA does not align with it for any fixed $\chi > 0$ under the heterogeneous-noise conditions.
 - The sample complexity bound $A_{\mathrm{suff}}$ is deliberately non-sharp; the source notes that replica calculations, which are heuristic, locate sharper weak-recovery thresholds (Section 4 of [[medina2026hidden]]).
 - The theorem concerns every global minimizer of the exact mask-averaged (dynamic masking) objective and makes no claim about convergence of a particular training algorithm.
+- On [[Masking rate and latent structure]]: this note's own reading of where the theorem stands on the open problem, and not a claim of [[medina2026hidden]], which frames its result against the question of why masked prediction learns representations that unmasked reconstruction misses (Section 1). What the theorem proves is that on the same dataset every global minimizer $\hat w$ of the exact mask-averaged objective has squared alignment at least $c_{\mathrm{align}}$ with $u^\star$ once $\chi > A_{\mathrm{suff}}$, while PCA's alignment tends to zero for every fixed $\chi > 0$ under unbounded variance support or the bounded-noise conditions, so that the same dataset contains a recoverable feature that its leading principal component misses. On the open problem this is one setting in which a masked predictor is shown to align with the latent direction $u^\star$ where unmasked reconstruction does not. The separation holds at every masking ratio: $\rho\in(0,1)$ is held fixed as $n,d\to\infty$ and only the constants depend on it, so the theorem locates no transition in $\rho$. What it does not locate is the sharp threshold in $\chi$: the bound $A_{\mathrm{suff}}$ is deliberately non-sharp, and the source says so (Section 3), leaving that threshold to the replica analysis of Section 4.
