@@ -18,11 +18,11 @@ review: draft
 > - $e_{t}$ — the indicator that step $t$ of a chain of thought contains a reasoning error.
 > - $\mu$ — the baseline log-odds of an error at step $t$ in the AR(1) fit.
 - Injects a single arithmetic-operand error into one step of correctly-solved chains of 499 paired problems across six architectures from 7B open-weight to frontier API models (Section 5.4): downstream error rates rise $1.4$–$2.5\times$ (all $p<0.01$), yet 75–95% of injected chains still produce the correct final answer (75% for gemma2:9b, about 80% for qwen2.5:7b/14b, 95% for deepseek-r1:14b, about 94% for claude-sonnet-4 and gemini-2.0-flash).
-- A human audit of 168 injected chains attributes the survival predominantly to genuine self-correction (86% faithful recovery), with unfaithful bridging at 11–13% on frontier models and 5–53% across architectures (Section 6); on AIME 2026 problems, a contamination-resistant benchmark, survival is 80–92% (Section 7, Appendix J).
+- A human audit of 168 injected chains attributes the survival predominantly to genuine self-correction (86% faithful recovery), with unfaithful bridging at 11–13% on frontier models and 5–53% across architectures (Section 6); on AIME 2026 problems, a contamination-resistant benchmark, survival is 80–92% (Appendix J, Table 11; Appendix K).
 
 ## Limits
 
-The injection protocol corrupts arithmetic operands only; generalization to logical, premise or model-native errors is untested (Section 7). The audit is author-performed and unblinded, with wide confidence intervals for some architectures (Section 7). The AR(1) fit is excitatory-only and first-order; multi-lag autocorrelation remains significant (Section 7). Benchmarks are trace-analysis sandboxes and the paper's claims concern error dynamics, not accuracy scores (Section 4); the frontier-model injection results are underpowered at 30 problems on AIME 2026 (Section 7).
+The injection protocol corrupts arithmetic operands only; generalization to logical, premise or model-native errors is untested (Section 7). The audit is author-performed and unblinded, and the per-architecture unfaithfulness rates have wide Wilson confidence intervals and small denominators for some models (Section 7). The AR(1) fit is excitatory-only and first-order; multi-lag autocorrelation remains significant (Section 7). Benchmarks are trace-analysis sandboxes and the paper's claims concern error dynamics, not accuracy scores (Section 4); the frontier-model injection results are underpowered at 30 problems on AIME 2026 (Section 7).
 
 ## What it is cited for here
 
