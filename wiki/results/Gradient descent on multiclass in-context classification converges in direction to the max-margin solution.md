@@ -12,7 +12,7 @@ uses: ["[[Cross-entropy loss]]", "[[Maximum-margin classifier]]", "[[Implicit bi
 shows: ["[[Implicit bias]]"]
 models: ["[[Linear attention model]]"]
 architectures: ["[[Transformers]]"]
-about: ["[[Implicit bias of gradient descent]]"]
+about: ["[[Implicit bias of gradient descent]]", "[[Implicit bias beyond homogeneous models]]"]
 review: draft
 ---
 
@@ -43,3 +43,4 @@ The source proves it in Appendix B: it shows that the residual between the vecto
 - The source writes the key-query matrix `W`, the max-margin solution `W_MM` and the loss `L`; the statement here writes the matrix $A$, since `$W$` and `$K$` name a weight matrix and a kernel throughout the wiki, and the loss $\mathrm{L}$, since `$\mathcal{L}$` names the training objective there; it writes the number of training tasks $\mathrm{N}$ where the source writes `B`.
 - The result is the implicit bias statement of [[yoon2026transformers]]: it is what the generalization results of the paper read off, and it is the multiclass, in-context analogue of [[Gradient descent on separable data converges to the maximum-margin direction]] for binary classification, and of the attention max-margin result of [[vasudeva2024implicit]], which trains a softmax self-attention layer with a linear decoder in binary classification.
 - Both conditions are the standard ones of the implicit bias literature, and the second is verified only numerically here (Appendix B.1.1 of the source); no existence theorem is stated for this model. The first holds with high probability under the data assumptions of the paper, for $W_\star = I_d$.
+- On [[Implicit bias beyond homogeneous models]]: for a one-layer linear self-attention layer with a fixed value block trained by small-constant-step gradient descent with no explicit regularization on realizable multiclass in-context tasks with a multiplier-matching vector, the key-query matrix $A(t)$ converges in direction to the multiclass attention max-margin solution, the matrix of smallest squared Frobenius norm whose score of the true class of every training task beats every other class by at least one.
