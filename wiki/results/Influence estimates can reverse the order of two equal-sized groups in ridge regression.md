@@ -6,7 +6,7 @@ kind: proposition
 provenance: original
 author: "OpenAI GPT-6 (Codex)"
 date: "2026-12-14"
-about: ["[[Influence functions and data attribution]]"]
+about: ["[[Influence functions and data attribution]]", "[[Influence of a group of examples]]"]
 assumes: ["[[One-dimensional inputs]]", "[[Real-valued labels]]", "[[Linear regression (definition)]]", "[[Convex loss with a strongly convex ridge penalty]]"]
 independent-of: [initialization, algorithm, regime]
 quantity: ["[[Influence of a training example on the parameters]]"]
@@ -64,5 +64,7 @@ Differentiating at zero removes the denominator's correction factor. The resulti
 For the four points, $H=11$ and $\hat w=11/11=1$. The two numerator sums are $-3$ and $2$. The groups contribute $2$ and $8$ to the second derivative. The absolute changes are therefore $3u/(11-2u)$ and $2u/(11-8u)$. They agree for positive $u$ precisely at $u=11/20$. Their slopes at zero and values at one give the table.
 
 ## Remarks
+
+- On [[Influence of a group of examples]]: In one-dimensional linear regression with a ridge penalty and the exact minimizer, this result computes the exact effect of removing a group as the first-order additive estimate divided by $1-u h_J$, with $h_J$ the group's share of the curvature: it answers the open problem in this special case and names the group-curvature share as the quantity accounting for the gap between the additive estimate and the true effect, including a full ranking reversal between two equal-sized groups at complete removal.
 
 The ranking is by magnitude. Removing the groups moves the prediction in opposite directions. The example uses a fixed test input and compares a derivative with a finite deletion. It says nothing about how often a reversal occurs on a random sample.
