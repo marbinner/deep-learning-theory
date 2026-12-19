@@ -9,7 +9,7 @@ locator: "Proposition F.1 and Corollary F.2"
 assumes: ["[[Pass-fail problems]]", "[[Fixed-reference binary-reward reweighting]]"]
 independent-of: [data, architecture, initialization, objective, regime]
 quantity: ["[[Coverage of repeated sampling]]"]
-about: ["[[Discovery versus reweighting of solutions]]"]
+about: ["[[Discovery versus reweighting of solutions]]", "[[Diversity under reward optimization]]"]
 review: draft
 ---
 
@@ -29,6 +29,7 @@ In the source, the KL projection is shown in the proof of Proposition F.1 and th
 
 ## Remarks
 
-- The result concerns a fixed reference distribution held throughout; the source notes that RLVR training changes the policy and that its empirical support can shrink, so this reweighting statement alone does not describe arbitrary RLVR training (Sections 2 and F.1).
+- The result concerns a fixed reference distribution held throughout, with the reward tilt applied to it; the statement is about that reweighting and not about training a policy. The paper separately reports, from measurements of RLVR training recipes across models, tasks and checkpoints, that the shrinkage of observed support outweighs its expansion at the stated sampling budgets (Sections 2 and 3).
 - For a target expected reward $\rho$, the tilt parameter is $\beta=\log(\rho(1-c)/(c(1-\rho)))$ when $c<\rho<1$; if $\rho\le c$ the optimizer is the reference distribution itself (Proposition F.1).
 - The source writes the completion as `y` and the tilted distribution as `\pi_\beta`; this note writes $z$ and $\nu_\beta$ because $y$ is a label and $\pi$ is the wiki's circle constant.
+- On [[Diversity under reward optimization]]: this proved proposition bounds one direction of the open problem's question (the connection is this wiki's reading of it, not a claim of the source). In the fixed-reference setting, the tilt preserves the exact support of correct completions and their conditional distribution among correct completions, and cannot lower expected pass@k for independent samples, so no correct completion becomes unsamplable and no coverage is lost by a reweighting of that kind. The bound covers only the fixed-reference tilt and not on-policy training dynamics; the paper's own measurements of RLVR training recipes across models, tasks and checkpoints separately report that the shrinkage of observed support outweighs its expansion (Sections 2 and 3).
