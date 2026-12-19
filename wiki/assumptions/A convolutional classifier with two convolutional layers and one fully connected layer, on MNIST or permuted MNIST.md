@@ -16,5 +16,5 @@ The MNIST networks are trained to minimize the cross-entropy loss using stochast
 ## Remarks
 
 - The training rule, the learning rate and the momentum are recorded in [[A two-convolutional-layer classifier trained by stochastic gradient descent with momentum and dropout]]; this note names the function class, that one the optimizer.
-- The architecture has 50 hidden units in its fully connected layer and no residual connections; it is the "simpler convolutional neural network" of Section 6 when two convolutional and two fully connected layers are used for the transfer measurement, which the source specifies separately in its Appendix 9.
+- The architecture has 50 hidden units in its fully connected layer and no residual connections. It is not the "simpler convolutional neural network" of Section 6: that one has 6 then 16 feature maps, a max pooling layer and fully connected layers of 120 and 84 units, and the source specifies it separately in its Appendix 9 ([[The Section 6 convolutional classifier with two convolutional and two fully connected layers, on CIFAR-10]]); this network takes no part in any transfer measurement.
 - The CIFAR-10 and CIFAR-100 runs use the ResNet18 of [[A ResNet18 with cutout on CIFAR-10 or CIFAR-100]].

@@ -16,5 +16,5 @@ The MNIST networks are trained to minimize the cross-entropy loss using stochast
 ## Remarks
 
 - The source states no epoch count for these MNIST runs; the 200 epochs it gives elsewhere (lines 189, 678) are those of its CIFAR-10 ResNet18 runs, and the Section 6 comparison also reads the ordering at 25, 50 and 75 epochs ([[Forgetting orderings transfer across architectures and epochs]]).
-- The architecture has 50 hidden units in its fully connected layer and no residual connections; it is the "simpler convolutional neural network" of Section 6 when two convolutional and two fully connected layers are used for the transfer measurement, which the source specifies separately in its Appendix 9.
+- The architecture has 50 hidden units in its fully connected layer and no residual connections. It is not the "simpler convolutional neural network" of Section 6: that one has 6 then 16 feature maps, a max pooling layer and fully connected layers of 120 and 84 units, and the source specifies it separately in its Appendix 9 ([[The Section 6 convolutional classifier with two convolutional and two fully connected layers, on CIFAR-10]]); this network takes no part in any transfer measurement.
 - The CIFAR-10 runs use the ResNet18 rule of [[A ResNet18 classifier trained by stochastic gradient descent with Nesterov momentum and a divided learning rate]].
