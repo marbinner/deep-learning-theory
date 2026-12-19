@@ -10,6 +10,7 @@ unreported: [initialization]
 architectures: ["[[Diffusion models]]"]
 shows: ["[[Memorization of the training set]]"]
 quantity: ["[[Memorization ratio]]"]
+about: ["[[Why diffusion models generalize]]"]
 review: draft
 ---
 
@@ -26,5 +27,6 @@ The two models use the same EDM training configuration as the source's CIFAR-10 
 
 - The label does not describe the image content; it identifies the image. The source says the training samples become strongly associated with their input conditions, which makes them easier to retrieve when the same condition is applied (Section 6).
 - The source also reports that random labels raise memorization, and that the number of classes matters (Section 6). Unique labels are a condition of their own in the source, kept apart from random labels (Appendix D).
-- The result is on the full CIFAR-10 training set, where the unconditional model does not memorize. Conditioning changes the target, not the data or the architecture.
+- The result is on the full CIFAR-10 training set, where the unconditional model does not memorize. The two models are trained on the same 50,000 images with the same DDPM++ U-Net; the source changes the input condition, adding a class embedding to the model and adjusting the training objective (Section 6).
 - The source does not report the initialization of the network.
+- On [[Why diffusion models generalize]]: on the full CIFAR-10 training set with the DDPM++ U-Net, the unconditional model's [[Memorization ratio|memorization ratio]] is zero while the model conditioned on [[Unique class labels]] reaches more than $65\%$ within 12,000 epochs, so changing the conditioning moves a trained diffusion model at this size from generating new samples to replicating a large proportion of its training set, more than $65\%$ of 10,000 generated images by the nearest-neighbour criterion; the open problem asks which part of the training decides whether a model reproduces its training set or generates new samples, and this is the reader's connection: at a size where the unconditional model does not memorize, the conditioning is what the source changes between the two models.
