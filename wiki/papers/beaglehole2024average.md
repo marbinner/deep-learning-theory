@@ -3,7 +3,7 @@ type: paper
 title: "Average gradient outer product as a mechanism for deep neural collapse"
 authors: [Daniel Beaglehole, Peter Súkeník, Marco Mondelli, Mikhail Belkin]
 year: 2024
-venue: "arXiv preprint (published in Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Main Conference Track, DOI 10.52202/079017-4156)"
+venue: "Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Main Conference Track, DOI 10.52202/079017-4156"
 arxiv: "2402.13728"
 summary: "Shows that projection onto the average gradient outer product induces deep neural collapse in the Deep Recursive Feature Machine, proves it in a high-dimensional limit, and finds the collapse of trained networks in their weight structure."
 review: draft

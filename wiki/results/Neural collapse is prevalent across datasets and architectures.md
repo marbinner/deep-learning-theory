@@ -5,8 +5,10 @@ rigor: empirical
 provenance: published
 source: "[[papyan2020prevalence]]"
 locator: "Sections 2–4 and Figures 2–7"
-assumes: ["[[Balanced class sizes]]"]
+assumes: ["[[Balanced class sizes]]", "[[MNIST]]", "[[Fashion-MNIST]]", "[[SVHN]]", "[[CIFAR-10]]", "[[CIFAR-100]]", "[[ImageNet]]", "[[Cross-entropy loss]]", "[[Stochastic gradient descent with momentum]]"]
+architectures: ["[[Convolutional networks]]"]
 uses: ["[[The four properties of neural collapse]]"]
+about: ["[[Neural collapse under end-to-end training]]"]
 review: draft
 ---
 
@@ -19,3 +21,5 @@ The authors train 480 models: three architectures on each of seven datasets, wit
 ## Remarks
 
 The result is a measurement, not a theorem: it does not say that every architecture or dataset shows the pattern, and it does not derive the pattern from the training objective. The paper reports the four properties as trends over training, not as exact limits. [[zhu2021geometric]] later report the same pattern with ResNet18 on MNIST and CIFAR10 under three optimization algorithms.
+
+- On [[Neural collapse under end-to-end training]]: Across VGG, ResNet and DenseNet classifiers trained end-to-end by SGD with momentum on seven datasets, the first property of the open problem — within-class variability vanishing relative to the separation of class means — appears together with the other three properties once the training error reaches zero and training continues, as a trend over snapshots and not as an exact limit. The paper reports the properties as a continuing process of training, not as a statement about which training procedures drive the collapse; that connection is this wiki's reading of the measurement. The measurement covers only the architectures, datasets and optimizer tried.
