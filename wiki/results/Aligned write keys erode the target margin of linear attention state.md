@@ -5,8 +5,9 @@ rigor: empirical
 provenance: published
 source: "[[lee2026linear]]"
 locator: "Section 4.2, Figures 7 and 8"
-unreported: [data, target, initialization, objective, algorithm]
-models: ["[[Linear attention model]]"]
+unreported: [initialization, objective, algorithm]
+about: ["[[Interference between similar keys]]"]
+models: []
 architectures: ["[[Transformers]]"]
 review: draft
 ---
@@ -31,3 +32,5 @@ The source builds contexts of one or more key-value associations embedded in sou
 - The result measures behaviour in pretrained models, not a theorem: the numbers are point estimates of the source's experiments, with source-bootstrap confidence intervals, and they hold for the tested checkpoints and loads.
 - Collateral damage does not track the other two failure modes: the gated delta rule of [[Gated DeltaNet]] keeps the non-target break rate below 2% through $N=32$ where gated linear attention exceeds a 5% criterion from low load. The source offers the update rule as one possible explanation, not a settled one: the delta rule writes a correction relative to the content already associated with the current key direction, which may suppress some accumulated cross-talk and help preserve selectivity under load.
 - The source does not report a bound relating $N$ to the state's key dimension. Its load and alignment experiments stop at the 1.3B-parameter checkpoints, though Appendix E.2 extends a read-path concentration screen to GLA-7B, RWKV7-2.9B and RWKV7-13.3B checkpoints.
+- The `models` line of this note names no page. The hub `Model systems` plans one called [[Associative recall task]], described as recalling the value paired with a key earlier in the sequence; this is the task the source's primary evaluation runs, but the planned page is not written, and whether the source's multi-association contexts fall under it cannot yet be told from that page. The finding was observed in the fixed-size recurrent state of [[Gated linear attention]] and [[Gated DeltaNet]] checkpoints (GLA-340M, GDN-340M, GDN-1.3B) on controlled associative recall, which is what the statement and the `architectures` line record.
+- On [[Interference between similar keys]]: in the fixed-size state of pretrained GLA and GDN models on controlled associative recall, the source reports that at fixed sequence length recall falls roughly 30–40 points as the number of active associations grows from $1$ to $16$, while growing the fact-to-query distance from 128 to 1024 tokens at fixed $N=4$ causes only a modest decline, and that a causal intervention — aligning a later write key with the target's write-key direction — lowers the target's margin by about 0.27–0.44 logits across the tested loads while orthogonalizing it has little mean effect. The source does not vary the number of attributes a distractor shares with the requested key and does not grow the context length at a fixed similarity structure, so this measures load and write-key geometry, not the growth law the open problem asks for.
