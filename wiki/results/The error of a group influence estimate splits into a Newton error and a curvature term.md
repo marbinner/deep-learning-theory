@@ -10,7 +10,7 @@ assumes: ["[[Convex twice differentiable loss with Lipschitz Hessian]]", "[[Meas
 independent-of: [data, target, architecture, initialization, regime]
 uses: ["[[Effect of removing a group of training examples]]"]
 quantity: ["[[Effect of removing a group of training examples]]"]
-about: ["[[Influence functions and data attribution]]"]
+about: ["[[Influence functions and data attribution]]", "[[Sign of an influence estimate]]"]
 review: draft
 ---
 
@@ -53,3 +53,4 @@ The source proves the identity in Appendix E.4 by expanding the measurement in a
 - The source writes its objective as a sum over the examples and its penalty as $\lambda/2$; this note divides both by $n$, so the penalty strength $\lambda$ here is the source's penalty divided by $n$.
 - The source's evaluation function `f` is the measurement $s$ here, its subset weight `w` is here the indicator of $J$ scaled by $u$, and its Newton approximation `\mathcal{I}^{\mathrm{Nt}}_f(w)` is $q_J^{\mathrm{Nt}}$. The source's matrix $H_{\mathbf{1}}(w)$, the sum of the removed examples' loss Hessians, is the average $H-M_J(1)$ here, and its regularized full Hessian $H_{\lambda,\mathbf{1}}$ is $H$ here.
 - The error is about the one-step Newton approximation, not about the actual effect. The gap between the actual effect and the Newton approximation is bounded separately by Proposition 1 of the source.
+- On [[Sign of an influence estimate]]: For a [[Convex twice differentiable loss with Lipschitz Hessian|convex, twice differentiable loss with Lipschitz Hessian]] with ridge penalty strength $\lambda>0$ and an [[Exact minimizer of the training objective|exact minimizer]], this identity bounds the gap between the first-order estimate $q_J'(0)$ and the one-step Newton estimate $q_J^{\mathrm{Nt}}$ of removing the group $J$: its first term is bounded by the product of $\lVert\nabla_\theta s(\hat\theta)\rVert$ and $\lVert H^{-1/2}g_J\rVert$ with the largest eigenvalue of $D_J$, which the source bounds by the ratio of the largest eigenvalue of the average Hessian of the unregularized loss at $\hat\theta$ to $\lambda$, and the curvature term and $E_J$ keep the signs their derivatives give them. On the question of certifying a sign, the identity bounds what an answer can be — the gap between the two estimates is controlled by the removed group's Hessian and the curvature of $s$ — and it rules out reading the sign of the estimate as the sign of the effect without extra conditions: the source shows for a convex objective and the test prediction as the measurement that $q_J'(0)$ can vanish while the Newton estimate is large and can have the opposite sign (Corollary 1 and Figure 5-Left).
