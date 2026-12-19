@@ -4,9 +4,10 @@ summary: "Sequential rank-one edits of an MLP's linear associative memory leave 
 rigor: proved
 provenance: published
 source: "[[hu2025knowledge]]"
-locator: "Expanding to Lifelong Editing, Eqns. (3)–(17)"
+locator: 'Expanding to Lifelong Editing and How to Understand $p(\cdot,\cdot)$, Eqns. (3)–(11) and (16)–(17)'
 assumes: ["[[Rank-one model editing]]"]
 uses: ["[[Rank-one model editing]]"]
+about: ["[[Editing a fact and its consequences]]"]
 independent-of: [data, target, objective, initialization, regime]
 architectures: ["[[Transformers]]"]
 review: draft
@@ -16,7 +17,7 @@ An MLP read as a [[Transformer feed-forward layer as a key-value memory|key-valu
 
 $$\Delta_o[:,j] = \sum_{i=1}^{n} q(\kappa_i, \kappa_j)\, \delta_i, \qquad q(\kappa_i, \kappa_j) = \frac{(C^{-1}\kappa_i)^\top \kappa_j}{(C^{-1}\kappa_i)^\top \kappa_i},$$
 
-and the same coefficient appears in the interference of one edited association with the edits that follow it. The coefficient $q(\kappa_i, \kappa_j)$ is the dot product of $\kappa_i$ and $\kappa_j$ in the whitening space of $C$, normalized; it vanishes exactly when the two keys are orthogonal in that space. Lossless editing of every association therefore requires every interference coefficient to vanish, which the source reads as requiring the keys of all edited and untouched associations to be mutually orthogonal in the whitening space; with non-zero coefficients the source's derivation leaves an interference term in the sum that need not vanish. The derivation is proved in the source for the closed-form update; what it does not give is a bound on how much interference a given key geometry produces after a given number of edits.
+and the same coefficient appears in the interference of one edited association with the edits that follow it. The coefficient $q(\kappa_i, \kappa_j)$ is the dot product of $\kappa_i$ and $\kappa_j$ in the whitening space of $C$, normalized; it vanishes exactly when the two keys are orthogonal in that space. Lossless editing of every association therefore requires every interference coefficient to vanish, which the source reads as requiring the knowledge activations to be orthogonal in the whitening space; with non-zero coefficients the source's derivation leaves an interference term in the sum that need not vanish. The derivation is proved in the source for the closed-form update; what it does not give is a bound on how much interference a given key geometry produces after a given number of edits, though its Appendix H illustrates the accumulation empirically.
 
 ```quote
 Next, let $\delta(v_{e_{i}})=v_{e_{i}}-W_{i-1}k_{e_{i}}\in\mathbb{R}^{d}$ represent the difference vector between the optimized value and the current value when editing the $i$-th piece of knowledge, and define the coefficient $p(k_{e_{i}},k_{j})=\frac{(C^{-1}k_{e_{i}})^{T}k_{j}}{(C^{-1}k_{e_{i}})^{T}k_{e_{i}}}\in\mathbb{R}$. Then, we obtain
@@ -39,7 +40,7 @@ Ideally, we want $\Delta_{o}[:,j]=\boldsymbol{0}$ to achieve lossless knowledge 
 ```figure
 id: edit-interference-whitened-keys
 title: Edits interfere only when the keys are not orthogonal
-about: A schematic of the setting of [[Overlapping keys make sequential edits interfere in proportion to their normalized inner product]], drawn from [[hu2025knowledge]], "Expanding to Lifelong Editing": in the whitening space of the key covariance, an edit key that is not orthogonal to an untouched key gives the edit's interference term a non-zero coefficient, while orthogonal keys leave the untouched value unchanged. The lengths and angles are invented to show the picture, not measured.
+about: A schematic of the setting of [[Overlapping keys make sequential edits interfere in proportion to their normalized inner product]], drawn from [[hu2025knowledge]], "Expanding to Lifelong Editing" and "How to Understand $p(\cdot,\cdot)$": in the whitening space of the key covariance, an edit key that is not orthogonal to an untouched key gives the edit's interference term a non-zero coefficient, while orthogonal keys leave the untouched value unchanged. The lengths and angles are invented to show the picture, not measured.
 frame: -0.8 .. 14.4 | -0.8 .. 6.6
 text: (3.0, 6.1) | overlapping keys
 text: (11.0, 6.1) | orthogonal keys
@@ -61,6 +62,7 @@ Proved in [[hu2025knowledge]], "Expanding to Lifelong Editing": the closed-form 
 
 ## Remarks
 
+- On [[Editing a fact and its consequences]]: this result derives the exact interference term the sequential rank-one edits leave on each untouched association and proves that the source's lossless editing — only the target knowledge updated, unrelated knowledge unaffected, the problem's preservation property — requires every interference coefficient $q(\kappa_i, \kappa_j)$ to vanish, that is, all keys mutually orthogonal in the whitening space; it states a necessary condition on the keys of a layer's associations for the closed-form update to leave unrelated associations unchanged, in the linear associative memory of the MLP layer.
 - The result is about the linear associative memory that the update formula acts on; it says nothing about the nonlinearity of the surrounding network or about whether training keeps the keys in any particular geometry.
 - The coefficient $q$ is not bounded by 1: the whitening normalization divides by $\kappa_i^\top C^{-1} \kappa_i$, and the source reports values above $0.95$ for pairs of closely related subjects in the first layer of the four models it studies, and $1.00$ in GPT-J ([[hu2025knowledge]], "Universal in Language Models").
 - The source's Appendix H illustrates the accumulation of the interference on GPT-J edited with [[rank-one model editing]]: the confidence of untouched knowledge falls as edits continue, until the model forgets it. The statement here does not quantify when that happens.
