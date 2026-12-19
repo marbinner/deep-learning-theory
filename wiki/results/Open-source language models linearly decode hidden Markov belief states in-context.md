@@ -8,7 +8,7 @@ locator: "Sections 4.2, 5.2, and 6.2"
 assumes: ["[[Contexts from a hidden Markov model in a language model prompt]]", "[[Prompted evaluation of a fixed language model]]", "[[Predicting the next token of a hidden Markov sequence]]"]
 architectures: ["[[Transformers]]"]
 unreported: [initialization, objective]
-about: ["[[Belief-state geometry]]"]
+about: ["[[Belief-state geometry]]", "[[Features a model uses]]"]
 review: draft
 ---
 
@@ -24,7 +24,8 @@ Across six open-source LLMs prompted with data from 40 HMMs selected for non-tri
 
 ## Remarks
 
-- The paper reports high probe $R^2$ and controls across all HMM families and LLMs, with Gemma-4-E2B the weakest and some findings weaker or absent for it ([[balcells2026large]], Sections 3 and 4.2).
+- The paper reports high probe $R^2$ and controls across all HMM families and LLMs, with some findings weaker or absent for Gemma-4-E2B, the smallest model by effective parameter count ([[balcells2026large]], Sections 3 and 4.2).
 - The source notes that some parametrizations show no decodability gap over 0-HMM or 1-HMM baselines, and that the HMMs were selected for low entropy and non-trivial belief geometry ([[balcells2026large]], Section 7).
-- The source cautions that linear probes can recover apparent structure without genuine encoding, that alternative non-NTP features remain possible, and that interventions could be driven partly by the NTP component of the belief subspace ([[balcells2026large]], Section 7).
+- The source cautions that linear probes can recover apparent structure without genuine encoding, that alternative non-NTP features remain possible, and that the effects of the interventions could be driven by the NTP component of the belief representation ([[balcells2026large]], Section 7).
 - This result is about in-context prompted open-source models on selected HMMs, not about training a network from scratch or recovering the minimal predictive state in general.
+- On [[Features a model uses]]: on six open-source language models prompted with sequences from 40 hidden Markov models, the belief state — a property, not a probe direction — is linearly decodable from the residual stream with peak per-HMM $R^2$ of 0.83 to 0.99 beyond shuffled-belief and random-belief controls, and steering or patching the probe-identified belief subspace toward a target belief state moves the model's output distribution toward the target's next-token distribution while a random-belief injection does not; the paper reads this as evidence that the belief state is causally relevant for next-token prediction, the effect being specific to the injected belief, while noting that the effects of the interventions could be driven by the NTP component of the belief representation, and the inputs are HMM token sequences rather than naturally occurring text.
