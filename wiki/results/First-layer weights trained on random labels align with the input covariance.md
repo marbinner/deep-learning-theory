@@ -7,7 +7,7 @@ provenance: published
 source: "[[maennel2020what]]"
 locator: "Proposition 1"
 uses: ["[[Alignment of symmetric matrices]]"]
-about: ["[[Memorization of random labels]]"]
+about: ["[[Memorization of random labels]]", "[[Benign interpolation with learned features]]"]
 review: draft
 ---
 
@@ -28,6 +28,7 @@ Let $\mathcal{G}$ be the subgroup of $O(d)$ that preserves $\Sigma$, so that $\S
 
 ## Remarks
 
+- On [[Benign interpolation with learned features]]: the open problem asks what condition on the data and the training rule decides whether a network that interpolates independent label noise has a learned first-layer feature aligned with the signal directions of the data, and this proposition bounds what such a criterion can be: with Gaussian inputs $\mathcal{N}(0, \Sigma)$, an orthogonally invariant initialization and labels drawn independently of the inputs, the covariance $\Sigma_w$ of the trained first-layer weights is aligned with the input covariance $\Sigma$ for any number of steps and any architecture, learning rate or schedule, by the symmetry argument of the proof, so the alignment with the principal directions of the data is produced by the training dynamics and the symmetry of the data even when the labels carry no signal — a reading of this proposition for the open problem, which the source does not draw: it leaves open the shape of the map from the eigenvalues of $\Sigma$ to those of $\Sigma_w$, and says nothing of interpolation or of a criterion on the learned feature.
 - The source writes the orthogonal group as `O(d)`.
 - For a finite network one can only approximate $\Sigma_w$ from several independent training runs; the source notes that the argument also applies to a single training run of an infinitely wide network, whose layers are given by weight vector distributions.
-- The source notes that the same argument applies to any optimizer that respects the symmetries of $O(d)$ and does not use the special coordinate system of the input — momentum, AdaGrad, Adam, Nesterov acceleration, weight decay, but not, for example, Exponentiated Gradient — and to any loss that involves only the output of the network; among regularizers of the first layer it still applies to $\ell_2$ and not to $\ell_1$, which uses the coordinate system.
+- The source notes that the same proof argument holds for any optimizer that respects the symmetries of $O(d)$ and does not use the special coordinate system of the input — it names momentum, AdaGrad, Adam, Nesterov, weight decay, etc., an open-ended list, and excludes for example Exponentiated Gradient — and for any loss that involves only the output of the network; a regularizer on the first-layer weights is allowed only if it is itself invariant under $O(d)$, which $\ell_2$ regularization is and $\ell_1$ is not, since $\ell_1$ uses the special coordinate system and the proof arguments would not hold anymore.
