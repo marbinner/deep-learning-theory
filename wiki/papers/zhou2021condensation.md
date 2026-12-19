@@ -2,10 +2,10 @@
 type: paper
 title: "Towards Understanding the Condensation of Neural Networks at Initial Training"
 authors: ["Hanxu Zhou", "Qixuan Zhou", "Tao Luo", "Yaoyu Zhang", "Zhi-Qin John Xu"]
-year: 2021
-venue:
+year: 2022
+venue: "Advances in Neural Information Processing Systems 35 (NeurIPS 2022)"
 arxiv: "2105.11686"
-doi:
+doi: "10.52202/068431-0159"
 summary: Empirical and theoretical account of how small initialization drives hidden weights to condense onto isolated orientations, with the maximal number of condensed orientations tied to the multiplicity of the activation function.
 review: draft
 ---
