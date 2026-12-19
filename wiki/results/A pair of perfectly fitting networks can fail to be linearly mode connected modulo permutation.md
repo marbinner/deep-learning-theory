@@ -9,6 +9,7 @@ locator: "Section 4 and Appendix A.6"
 assumes: ["[[Quadrant classification task]]"]
 independent-of: [initialization, objective, algorithm, regime]
 excludes: ["[[Linear mode connectivity modulo permutation]]"]
+about: ["[[Connectivity on unseen data]]"]
 architectures: ["[[Multilayer perceptron]]"]
 review: draft
 ---
@@ -27,5 +28,6 @@ The construction is explicit in Appendix A.6. The task is the [[Quadrant classif
 
 - The source states the counterexample as a counterexample to universal linear mode connectivity, and says explicitly that it does not contradict [[Most SGD solutions are linearly mode connected modulo permutation]] because that conjecture is restricted to SGD solutions.
 - The paper's argument is about the prediction functions along the interpolation, not about a particular scalar loss. It says that no permutation results in linear mode connectivity, and exhibits the functions; a loss that is minimized by a perfect fit and increases when an input is misclassified then has a positive barrier, but the source does not name such a loss.
-- The construction uses two hidden layers; a one-hidden-layer network of the same task can be permuted to fit the two orders, which is why the counterexample needs the second layer.
-- The result does not say which solutions SGD reaches, and it does not characterize the pairs that fail. It shows only that the property is not a consequence of the architecture alone.
+- The construction uses two hidden layers of two units, and the two networks differ in the order in which the layers test the two inputs: one tests whether $x_2 > 0$ before $x_1 < 0$ and the other the reverse. The source makes no claim about what a one-hidden-layer network of the task could do.
+- The source states the result as the demonstration that linear mode connectivity is an emergent property of training procedures, not of model architectures, leaves the pairs that fail uncharacterized ("adversarial, non-SGD solutions exist", and "the precise connection between optimization algorithms and linear mode connectivity remains unclear"), and says nothing about which solutions SGD reaches.
+- On [[Connectivity on unseen data]]: the source connects the pair to the bias of optimization methods — adversarial basins exist (Section 4), and LMC "is an emergent property of training procedures, not of model architectures" — and to nothing about risk on unseen data. On this page's reading, the pair bears on the question by ruling out the reading that a pair of classifiers with low training loss is joined by a path that stays low on unseen data: both networks are perfect on the task's data (line 1653), and no permutation of the units makes the segment a path without misclassified inputs (line 1675); the step from these two to the training loss at the endpoints is this remark's own inference, as the source names no loss in Appendix A.6. The pair is not the open problem's counterexample: the two networks are hand-constructed rather than trained, no loss is named for the barrier, and the open problem asks for two *trained* classifiers of small population risk along whose low-training-loss path the population risk rises by an amount that does not vanish — which this pair is not.
