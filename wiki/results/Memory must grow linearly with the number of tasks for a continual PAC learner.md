@@ -5,7 +5,7 @@ rigor: proved
 kind: theorem
 provenance: published
 source: "[[chen2022memory]]"
-locator: "Theorem 1.1, Section 1.1"
+locator: "Theorem 1.1, Section 1.1; proof in Section 3"
 assumes: ["[[Continual PAC learning of a sequence of realizable tasks]]"]
 about: ["[[Memory needed for continual learning]]"]
 quantity: ["[[Memory of a continual learner]]"]
