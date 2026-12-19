@@ -8,7 +8,7 @@ source: "[[arjovsky2017towards]]"
 locator: "Theorem 2.4 and Corollary 2.1"
 assumes: ["[[Generative adversarial network (definition)]]", "[[Generative adversarial game (definition)]]", "[[The data and the generator have disjoint compact supports]]"]
 independent-of: [target, initialization, algorithm, regime]
-about: ["[[Generative adversarial networks]]"]
+about: ["[[Generative adversarial networks]]", "[[Balancing generator and discriminator updates]]"]
 architectures: ["[[Generative adversarial networks]]"]
 review: draft
 ---
@@ -38,6 +38,7 @@ In the source, Theorem 2.4 and Corollary 2.1. The optimal discriminator is const
 
 ## Remarks
 
+- On [[Balancing generator and discriminator updates]]: the theorem bounds the gradient the generator receives by $M\varepsilon/(1-\varepsilon)$, which falls to zero as $\varepsilon\to 0$: the gradient the generator receives from a discriminator near its optimum vanishes, in the setting of disjoint compact supports with the original objective. The source also states an alternative for this cost function: "either our updates to the discriminator will be inacurate, or they will vanish" (the paper's own spelling of "inaccurate"). This note links that trade-off to the balance question; the link is the note's reading, not a claim the source makes.
 - The source states the bound for an approximation $D$ with $\lVert D - D^\star \rVert < \varepsilon$ and a generator with $\mathbb{E}_z\lVert \nabla_\theta g_\theta(z)\rVert^2 \le M^2$, and notes that the second condition is satisfied by a network with a uniform prior.
-- The corollary says that the original objective's gradient vanishes as the discriminator improves. The source also shows that the non-saturating objective does not have this problem but has a gradient of infinite variance when the error of the discriminator is white noise (Theorem 2.6), and it reports both behaviours in experiments on a trained DCGAN.
+- The corollary says that the original objective's gradient vanishes as the discriminator improves, which the source verifies in Figure 2 (the gradient norms decay under the original cost function); for the non-saturating objective the source says it does not necessarily suffer from vanishing gradients, and proves that its gradient has infinite variance when the discriminator's error $D^\star - D$ is white noise and its gradient error $\nabla_x D^\star - \nabla_x D$ is another independent centered Gaussian process (Theorem 2.6); Figure 3 measures the non-saturating cost on a well-stabilized DCGAN and sees the gradient norms grow with increasing variance at every stage except once the discriminator has already converged.
 - The statement is about the gradient passed to the generator from a discriminator near the optimum. It does not say that training reaches such a discriminator, nor that a small gradient stops the generator from moving: a small step in a direction that still improves the value is still a step.
