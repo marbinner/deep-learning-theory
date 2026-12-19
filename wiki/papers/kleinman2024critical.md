@@ -18,5 +18,5 @@ review: draft
 
 ## Limits
 
-- The exact results are for the linear models and their continuous-time limits: the matrix-completion equations describe gradient descent with a batch of the observed entries, and the match with the simulations is numerical, not a proof about the runs of Section 3.3.
+- The exact results are for the linear models and their continuous-time limits: the matrix-completion equations describe batch gradient descent on the observed entries, and the match with the matrix-completion runs is numerical, not a proof about the runs of Section 4.
 - The paper's account of why the effect is stronger at greater depth is the depth-dependent exponent of the singular-value equation (Eq. 10), which amplifies the early differences; it does not extend the analysis to nonlinear networks, where the same behaviour is reported only from simulations.

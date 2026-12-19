@@ -10,6 +10,7 @@ shows: ["[[Critical learning periods]]"]
 uses: []
 models: ["[[Matrix factorization]]"]
 architectures: []
+about: ["[[Implicit bias after pretraining]]"]
 review: draft
 ---
 
@@ -25,6 +26,7 @@ The source uses ground-truth matrices of size $100 \times 100$ and matrices of t
 
 ## Remarks
 
+- On [[Implicit bias after pretraining]]: In the setting of this observation — a [[Deep linear network (definition)|deep linear network]] with [[Small initialization of the weights|small initialization]] pre-trained by [[Gradient descent (definition)|gradient descent]] on the [[Squared loss|squared loss]] on a rank-$10$ [[Low-rank matrix completion task|matrix completion task]] and then trained on a rank-$5$ task — the rank of the pre-training task, its duration and the depth of the factorization decide how well the network reconstructs the unobserved entries of the final task: a sufficiently long pre-training on the higher-rank task impairs the final reconstruction, more so the deeper the network, and, at the sample sizes the source ran, only while the number of observed entries is small (no sensitivity at $3000$ or $4000$ observed entries). The source measures the reconstruction error of the fitted matrix on the final task and says nothing about which interpolating solution is selected.
 - The evidence for the impairment is a set of simulations; the source also writes differential equations for the singular values and singular vectors of the factorization and reports that their integration matches the gradient-descent runs before and after the task switch (Section 4.2, Appendix B, and Figure 9 of the source).
-- The source states that with $3000$ or $4000$ observed entries the network can eventually learn the correct rank-$5$ task, so the impairment is reported in the low-sample regime (Section 4.2 and Figure 6).
+- The source states that with a large number of observations the network can eventually learn the correct rank-$5$ task, and shows this for $4000$ observed entries (Section 4.2, Figures 5 and 6).
 - The depth dependence in the source's account comes from the exponent of the depth in the singular-value equation (Eq. (10) of the source), which makes larger singular values grow faster and smaller ones slower as the depth grows.
