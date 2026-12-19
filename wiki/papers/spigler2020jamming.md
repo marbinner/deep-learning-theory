@@ -1,8 +1,8 @@
 ---
 type: paper
 title: "A jamming transition from under- to over-parametrization affects generalization in deep learning"
-aliases: [spigler2020jamming, "A jamming transition from under- to over-parametrization affects loss landscape and generalization", capacity of fully connected networks, hypostatic ellipsoids]
-summary: Argues from the stability of minima that a fully connected network cannot fit random data with fewer parameters than a constant fraction of the data, and locates the transition in the universality class of hypostatic ellipsoids.
+aliases: [spigler2020jamming, "A jamming transition from under- to over-parametrization affects loss landscape and generalization", capacity of fully connected networks]
+summary: Argues from the stability of minima that a fully connected network cannot fit random data with fewer parameters than a constant fraction of the data, bounding the location of the transition from above, and locates it numerically.
 authors: ["Stefano Spigler", "Mario Geiger", "Stéphane d'Ascoli", "Levent Sagun", "Giulio Biroli", "Matthieu Wyart"]
 year: 2019
 venue: "Journal of Physics A: Mathematical and Theoretical 52, 474001"
@@ -12,11 +12,11 @@ url: https://arxiv.org/abs/1810.09665
 review: draft
 ---
 
-The companion theoretical paper to [[geiger2019jamming]]. It predicts the location of the jamming transition from the stability of minima: a minimum of the hinge loss at positive training loss has too many negative directions in the Hessian for its number of parameters, and so cannot exist below the transition; the prediction is tested numerically on random data and on MNIST.
+The companion theoretical paper to [[geiger2019jamming]]. It bounds the location of the jamming transition from above, from the stability of minima: a minimum of the hinge loss at positive training loss cannot be encountered when $N > P/C_0$, so the transition satisfies $N^\star \le P/C_0$; the bound is tested numerically on random data and on MNIST, where the transition is located numerically.
 
 ## What it shows
 
-The paper predicts that for a fully connected network there is a constant $C_0$, the fraction of negative eigenvalues of the second part of the Hessian, such that training reaches zero loss only when the number of parameters $N$ exceeds $P/C_0$; the transition at $N^\star(P)$ satisfies $N^\star(P) \le P/C_0$. The prediction comes from a stability argument: at a minimum with positive loss, the first part of the Hessian has a zero space spanned by the gradients of the unsatisfied examples, and the second part has $N_-$ negative eigenvalues, so the two spaces must intersect, which bounds $N_\Delta$ from below by $N_-$. With the cusp fraction $\beta$ of the activation, the rectified linear unit case gives the concrete bounds $N_\Delta \ge N/4$ and $N^\star \le 4P$. The main results are conjectural about the constant $C_0$: that the limiting spectrum of the second part of the Hessian has a finite fraction $C_0$ of negative eigenvalues for generic architectures and datasets, and that the fraction of unsatisfied constraints $N_\Delta/N$ jumps discontinuously at the transition. On MNIST, over-fitting is marked by a gap between the test error at the end of training and the minimum test error achieved during training, and the gap closes at the transition, where $N$ scales as $N^\star(P)$.
+The paper predicts that for a fully connected network there is a constant $C_0$, the fraction of negative eigenvalues of the second part of the Hessian, such that local minima with positive training loss cannot be encountered when $N > P/C_0$; the transition at $N^\star(P)$ therefore satisfies $N^\star(P) \le P/C_0$. The prediction comes from a stability argument: at a minimum with positive loss, the first part of the Hessian has a zero space spanned by the gradients of the unsatisfied examples, and the second part has $N_-$ negative eigenvalues, so the two spaces must intersect, which bounds $N_\Delta$ from below by $N_-$. With the cusp fraction $\beta$ of the activation, equation $N_\Delta \ge N(C_0 - \beta)$ gives $N^\star \le P/(C_0 - \beta)$; for the rectified linear unit the source takes $C_0 = 1/2$ and measures $\beta \in (0.21, 0.25)$ at jamming, which gives the concrete bounds $N_\Delta \ge N/4$ and $N^\star \le 4P$. The main results are conjectural about the constant $C_0$: that the limiting spectrum of the second part of the Hessian has a finite fraction $C_0$ of negative eigenvalues for generic architectures and datasets, and that the fraction of unsatisfied constraints $N_\Delta/N$ jumps discontinuously at the transition. On MNIST, over-fitting is marked by a gap between the test error at the end of training and the minimum test error achieved during training, and the gap is largest at the transition, where $N$ scales as $N^\star(P)$.
 
 > [!notation]
 > - $N$ — the number of parameters of the network, or of its effective degrees of freedom when the two differ.
