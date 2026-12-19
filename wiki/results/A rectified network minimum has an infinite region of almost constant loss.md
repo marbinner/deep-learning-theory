@@ -8,7 +8,7 @@ source: "[[dinh2017sharp]]"
 locator: "Theorem 2"
 assumes: ["[[Bias-free fully connected ReLU network]]", "[[The training loss is continuous in the parameters]]"]
 independent-of: [data, target, initialization, algorithm, regime]
-about: ["[[Flat minima]]"]
+about: ["[[Flat minima]]", "[[Flatness after removing symmetries]]"]
 review: draft
 ---
 
@@ -30,5 +30,6 @@ In the source. The rescaling $(\theta_1, \theta_2) \mapsto (s\theta_1, s^{-1}\th
 ## Remarks
 
 - The proof uses that the loss is continuous in the parameters, so that a ball around the minimum stays within the tolerance; the source says so in the proof, and the theorem is stated without it.
-- The result concerns the volume of the region, not its shape: the region extends along the rescaling orbit, which is the symmetry orbit of [[Rescaling symmetry|rescaling]], and its volume is infinite while the region in any bounded box may be small.
+- The result concerns the volume of the region, not its shape: the region extends along the rescaling orbit, which is the symmetry orbit of [[Rescaling symmetry|rescaling]], and its volume is infinite; the proof builds it as a union of images of a ball under the rescalings, so the note reads that its extent inside any bounded box may be small, though the source does not say this.
+- On [[Flatness after removing symmetries]]: the theorem proves that for a minimum of a one-hidden-layer rectified network the region in which the loss stays within any fixed tolerance $\tau$ of its value has infinite volume for every $\tau$; the source draws from this that all minima are equally flat under the measure, so it cannot gauge the generalization property of a minimum. The region is the union of the images of a ball around the minimum under the rescalings $(\theta_1, \theta_2) \mapsto (s\theta_1, s^{-1}\theta_2)$, which leave the function unchanged — this reading of the proof is the note's, as in the Proof section above.
 - [[dinh2017sharp]] draws the consequence that every minimum of a rectified network is equally flat under this measure, so the measure cannot rank minima by how well they generalize.
