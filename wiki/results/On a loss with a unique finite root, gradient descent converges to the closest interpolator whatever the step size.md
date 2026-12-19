@@ -7,8 +7,9 @@ provenance: published
 source: "[[gunasekar2018characterizing]]"
 locator: "Section 2.1"
 assumes: ["[[Linear predictor]]", "[[Realizable training data]]", "[[More parameters than samples]]", "[[Loss with a unique finite root]]", "[[Gradient descent (definition)]]", "[[No explicit regularization]]", "[[Infinite training time]]", "[[Convergence to a global minimum that fits the data]]"]
-independent-of: [target, initialization]
+independent-of: [target]
 shows: ["[[Implicit bias]]"]
+about: ["[[Implicit bias of momentum]]"]
 review: draft
 ---
 
@@ -32,7 +33,8 @@ In the source, Section 2.1. The proof observes that the gradients of $\mathcal{L
 
 ## Remarks
 
-- This is the theorem that answers the question of [[Step size and solution selection]] in the negative for gradient descent: with a unique finite root, two step sizes from the same initialization reach the same limit, and the same holds for momentum and mini-batch size.
+- On [[Implicit bias of momentum]]: the open question asks, for nonlinear regression tasks, whether gradient descent with and without momentum select different interpolants at matched effective step size; this theorem gives the closest-interpolator selection on the linear side of that comparison at zero initialization, where the momentum runs start at rest: for realizable data, a [[Linear predictor]] and a [[loss with a unique finite root]], the generic momentum and acceleration updates of equation (3) of the source — including Nesterov's acceleration and Polyak's heavy ball — that converge to a global minimum converge, from zero initialization, to the same closest interpolator $w_\infty = \arg\min_{w \in \mathcal{G}} \lVert w - w_0 \rVert_2$ as gradient descent, whatever the step size and the momentum parameters; the paper states that for these losses the implicit bias then depends only on the initialization, and not on the step size, the momentum or the mini-batch size, so on this linear realizable setting the momentum runs select the same finite interpolant as the gradient descent runs.
+- This is the theorem that answers the question of [[Step size and solution selection]] in the negative for gradient descent: with a unique finite root, two step sizes from the same initialization reach the same limit; the paper states that the same holds for momentum and mini-batch size.
 - The statement needs the iterates to converge to a global minimum, as [[Convergence to a global minimum that fits the data]] says; the paper does not prove convergence for every step-size sequence.
 - The characterization fails outside this family: steepest descent with respect to the $\ell_{4/3}$ norm converges to a global minimum that depends on the step size even as the step size goes to zero (Example 5 of [[gunasekar2018characterizing]]), mirror descent with primal momentum reaches different limits for different momentum parameters (Example 3), natural gradient descent with a finite first step reaches different limits at different step sizes (Example 4), and AdaGrad's limit direction depends on the initialization and the step size (Theorem 7).
-- With a non-realizable dataset the training loss has no zero and the iterates need not converge to any interpolator. For least squares from zero initialization, [[hastie2022surprises]] shows in its interpolating setting that the limit is the minimum-norm least squares solution (Proposition 1), which is the characterization the closest interpolator reduces to at zero initialization.
+- With a non-realizable dataset the training loss has no zero and the iterates need not converge to any interpolator. For least squares from zero initialization and step sizes $0 < t \leq 1/\lambda_{\max}(X^\top X)$, [[hastie2022surprises]] shows in its interpolating setting that the limit is the minimum-norm least squares solution (Proposition 1), which is the characterization the closest interpolator reduces to at zero initialization.
