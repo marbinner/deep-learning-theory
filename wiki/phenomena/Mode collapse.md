@@ -84,4 +84,5 @@ Each source states its result within a restricted setting. The three-point theor
 ## See also
 
 - [[Model collapse]], the distinct degradation of generative models trained recursively on their own outputs.
+- [[Coverage collapse]], a related loss when a language model is trained on a reward: the probability of the best response goes to near zero while the average reward rises. It is proved for exact policy gradient on a constructed example with one prompt ([[Exact policy gradient can make the best response exponentially rare while the reward rises]]). There is no discriminator and no target distribution, so the explanations on this page do not carry over. What happens to several strategies that are rewarded equally is the question of [[Diversity under reward optimization]].
 - [[Generative adversarial networks]], the architecture and the game in which mode collapse occurs.
