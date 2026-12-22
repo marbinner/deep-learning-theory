@@ -22,3 +22,4 @@ Let a world be a finite set of states $z\in\mathcal{Z}$ with probabilities $p(z)
 
 - The source's experiments use the identity predictor; it notes that JEPAs used as world models predict one embedding from the other through a learned predictor, often conditioned on an action, and that this analysis does not cover that case ([[balestriero2026proving]], Section 2.1).
 - The source writes the embedding dimension as `k`; this note writes it $\kappa$ and keeps the source's symbol in the quotation.
+- Other sources use the name for methods without an anti-collapse term. In [[arbel2026peira]] a linear predictor joins the two embeddings and collapse is to be avoided by a stopped gradient, as in [[Self-distillation flow with an optimal linear predictor]]. In an idealized model this does not suffice: see [[Collapse is a stable equilibrium of self-distillation with an optimal linear predictor]].
