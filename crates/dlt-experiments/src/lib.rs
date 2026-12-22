@@ -17,6 +17,7 @@ mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
 pub mod onset;
+mod pinned_norm_delay;
 mod probe_derivatives;
 mod resolution_limited;
 mod saddle_to_saddle;
@@ -77,7 +78,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 27] = [
+static EXPERIMENTS: [&Experiment; 28] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -105,6 +106,7 @@ static EXPERIMENTS: [&Experiment; 27] = [
     &spurious_minima::EXPERIMENT,
     &mode_connectivity::EXPERIMENT,
     &mode_connectivity_mean_field::EXPERIMENT,
+    &pinned_norm_delay::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
