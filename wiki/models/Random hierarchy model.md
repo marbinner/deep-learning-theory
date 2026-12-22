@@ -46,6 +46,10 @@ It then measures the sample complexity of a convolutional network of depth one m
 
 ![[Deep networks learn the random hierarchy model from polynomially many samples]]
 
+A theorem confirms the power of the number of synonyms for another way of training. [[ren2026provable]] takes a convolutional network whose patches follow the tree, trains its layers one after another by ridge regression on fixed random features, and proves that it learns the labels.
+
+![[A deep convolutional network trained layer by layer provably learns a random hierarchy model]]
+
 **A network not tailored to the hierarchy pays a polynomial factor.** The source also measures a fully connected network deeper than the hierarchy, and reports a sample complexity larger by a factor that is still polynomial in the input dimension ([[cagnetta2023how]], Appendix F).
 
 ![[Fully connected networks need a larger sample complexity than tailored convolutional ones]]
@@ -62,7 +66,7 @@ It then measures the sample complexity of a convolutional network of depth one m
 
 ## What it leaves out
 
-**The law is measured, not proved, for the networks that are trained.** The analytic part of the paper is the balance of signal against noise, which is a derivation and not a theorem about gradient descent, and a one-step computation on a single patch ([[cagnetta2023how]], Section III). The sigmoidal curves of test error against the number of examples, and the collapse of the sensitivity curves, are measurements on instances of the model and on networks of the sizes of Figures 3 to 6.
+**The law is proved for one training procedure and measured for the usual one.** The theorem of [[ren2026provable]] is about layers that are trained in turn, on frozen random features, by a learner that is given the tree. For networks whose layers are trained together with SGD the law is a measurement. So is the exponential cost for shallow networks: no theorem on this page bounds from below the samples that a shallow network needs. The analytic part of [[cagnetta2023how]] is the balance of signal against noise, which is a derivation and not a theorem about gradient descent, and a one-step computation on a single patch ([[cagnetta2023how]], Section III). The sigmoidal curves of test error against the number of examples, and the collapse of the sensitivity curves, are measurements on instances of the model and on networks of the sizes of Figures 3 to 6.
 
 **The derivation is a leading-order balance.** It keeps the leading term for large numbers of classes, synonyms and examples, and it first assumes that the composition choices at the different levels are independent, an assumption that Appendix C then relaxes by computing the joint statistics of the rules ([[cagnetta2023how]], Section III.2 and Appendix C).
 
