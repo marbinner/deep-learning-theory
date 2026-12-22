@@ -34,7 +34,7 @@ The source expands the parameters after each step in the learning rates and inse
 
 ## Remarks
 
-- **How long it holds.** Two steps, in an expansion in the learning rate. The source calculates without error bounds and does not present the result as a theorem.
+- **How long it holds.** Two steps, in an expansion in the learning rate. The source calculates without error bounds and does not present the result as a theorem. In a simulation the output stays linear in the labels for an early period and then departs from it (Section 4, Figure 2).
 - The agreement comes from the symmetry of the output weights. With output weights fixed at one it is lost, and the source's simulation then shows no early period in which the output is linear in the labels (Section 7).
 - If one keeps higher orders in the learning rate, the output is not linear in the labels even after one step (Section 5 and Appendix D of the source).
 - The source expects the kernel to move during training. The result says that at two steps such a movement does not reach the output at the order that is kept. This is unlike [[The neural tangent kernel stays constant during training in the infinite-width limit]], where the kernel itself stays fixed.

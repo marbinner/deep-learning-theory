@@ -15,7 +15,7 @@ $$h(0,x)=W_{\mathrm{in}}\,x,\qquad \partial_s h(s,x)=\mathbb{E}\bigl[v(s)\,\varp
 
 The pair $(u(s),v(s))$ is the pair of weight vectors of one random neuron at depth $s$, and the expectation is over this neuron alone. The hidden state of a given input is therefore not random. The trainable parameters are the two embeddings $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$ and the random vectors $u(s)$ and $v(s)$.
 
-A **Gaussian mean ODE** is a mean ODE whose weights are Gaussian at initialization: $u$ and $v$ are independent and centred, with covariance $\sigma_u^2 I$ and $\sigma_v^2 I$ on the space of the hidden state. That space may have infinitely many dimensions. If the input has $d$ entries and the output has $c$ entries, the dimension $d+c$ is enough. For the limit of networks with independent Gaussian embeddings, $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$ then start as the inclusions of the first $d$ and of the last $c$ coordinates.
+A **Gaussian mean ODE** is a mean ODE whose weights are Gaussian at initialization: $u$ and $v$ are independent and centred, with covariance $\sigma_u^2 I$ and $\sigma_v^2 I$ on the space of the hidden state. That space may have infinitely many dimensions. If the input has $d$ entries and the output has $c$ entries, the dimension $d+c$ is enough. For the limit of networks whose two embeddings start as independent Gaussian matrices, with entries of variance one over the hidden dimension, $W_{\mathrm{in}}$ and $W_{\mathrm{out}}$ then start as the inclusions of the first $d$ and of the last $c$ coordinates.
 
 > [!notation]
 > - $h$ — the hidden state, as a function of the depth and of the input; $h(s,x)$ its value.

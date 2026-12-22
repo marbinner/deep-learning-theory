@@ -11,7 +11,7 @@ review: draft
 The weights of a [[Two-layer residual blocks divided by the depth times the block width|residual network with two-layer blocks]] and hidden dimension $D$ start as follows.
 
 - The input embedding is $D^{-1/2}G_{\mathrm{in}}$ and the output embedding is $D^{-1/2}G_{\mathrm{out}}Q^{1/2}$. The entries of $G_{\mathrm{in}}$ and $G_{\mathrm{out}}$ are independent standard normal variables, and $Q$ is a fixed positive semi-definite matrix on the space of the outputs whose trace is bounded. The embedded inputs and the output embedding are clipped to a fixed norm.
-- The input weights and the output weights of the neurons are $\sigma_u$ and $\sigma_v$ times vectors with independent coordinates of mean zero, variance one and bounded sub-Gaussian norm. They are independent across neurons and blocks and independent of the embeddings. If they are not Gaussian, the activation also has four continuous derivatives, all bounded.
+- The input weights and the output weights of the neurons are $\sigma_u$ and $\sigma_v$ times vectors with independent coordinates of mean zero, variance one and bounded sub-Gaussian norm. They are independent across neurons and blocks and independent of the embeddings. If they are not Gaussian, the activation also has four continuous derivatives, each of them bounded.
 
 > [!notation]
 > - $G_{\mathrm{in}}$ — the Gaussian matrix of the input embedding, with $D$ rows and one column for each input coordinate.

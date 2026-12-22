@@ -75,11 +75,11 @@ The first quantitative statement compares the finite-width SGD trajectory with t
 
 The bound depends on the width through the term $\sqrt{1/m\vee\varepsilon}$ and a logarithmic factor, but it grows exponentially with the time horizon $T$. It is therefore useful when the dynamics reaches a good solution quickly, which is what the examples show. Two later theorems, below, hold at all times under further conditions. For one-hidden-layer networks with a bounded activation, a rigorous law of large numbers for the same limit was proved by [[sirignano2020mean]].
 
-The growth with time can be avoided if something keeps small errors from adding up. In the first theorem it is the loss itself. The rate at which a neuron of the network and its copy in the limit can move apart is at most of the order of the square root of the loss, so the error stops growing if the loss falls fast enough.
+The growth with time can be avoided if something keeps small errors from adding up. In the first theorem it is the loss itself. Training amplifies a small difference between a neuron and its copy in the limit at a rate that is at most of the order of the square root of the loss. If the loss falls fast enough, the total amplification over all time is finite.
 
 ![[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]]
 
-The decay of the loss is assumed for the infinitely wide network. It has to be shown separately for each problem, and it implies that the network can fit the target exactly.
+The decay of the loss is assumed for the infinitely wide network. It has to be shown separately for each problem, and it implies that the infinitely wide network can fit the target exactly.
 
 In the second theorem it is a ridge penalty.
 
@@ -139,10 +139,14 @@ The flow is a [[Optimal transport and Wasserstein gradient flows|Wasserstein gra
 
 - **The limit is non-quantitative or formal in parts.** Chizat and Bach describe their convergence results as non-quantitative, and Rotskoff and Vanden-Eijnden use formal asymptotic arguments. The quantitative bound of Mei et al. grows exponentially with the time horizon. The bounds that hold at all times need a loss that decays fast ([[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]]) or a strong ridge penalty ([[With a strong ridge penalty a two-layer network trained by SGD stays close to its mean-field limit at all times]]).
 
-- **It concerns the population risk.** Mei et al. train on the population risk with one-pass SGD, and Rotskoff and Vanden-Eijnden train on the exact loss built from the data distribution. A finite training set used for several epochs is a different object.
+- **It concerns the population risk.** Mei et al. train on the population risk with one-pass SGD, and Rotskoff and Vanden-Eijnden train on the exact loss built from the data distribution. A finite training set used for several epochs is a different object. The theorem of [[glasgow2026uniform]] reaches it in its general form, which covers gradient descent on a sample, with an error that shrinks as the sample grows (Section 4.1, Theorem 2).
 
 - **It needs large width and small step size.** The theorems require the width to be large compared with the parameter dimension or the input dimension, and the step size to be small. The finite-width error of the two-layer convergence theorem is of order $1/\sqrt m$ (more precisely $\sqrt{1/m\vee\varepsilon}$), but the constants can be large.
 
 - **ReLU needs care.** Chizat and Bach note that for the ReLU activation the differential of the feature map has discontinuities, which prevents the gradient flow from being defined; they use a differentiable reparameterization instead (Appendix D.4 and Proposition 4.3).
 
 - **It is not the lazy regime.** The limit does not describe training in the lazy scaling, in which the model stays close to its linearization and the features barely move ([[chizat2019lazy]]). That regime is the subject of the [[Neural tangent kernel]] and of [[Lazy training]].
+
+## Research on this topic
+
+- [[A ridge penalty above the contraction threshold makes the neurons of a two-layer network converge to one another]] — this wiki's proof that the penalty which keeps a two-layer network close to its mean-field limit at all times also merges its neurons, so that the network ends up computing nearly what one unit computes.

@@ -29,5 +29,6 @@ The activation function $\sigma_{*}\in\mathcal{C}^{1}(\mathbb{R}^{D}\times\mathb
 ## Remarks
 
 - The source writes the unit as `σ_*`, its bound as `B`, the bound on the gradient as `M` and the two Lipschitz constants as `L_x` and `L_θ`.
-- A unit $a\,\varphi(w^\top x+b)$ with a free output weight $a$ is not bounded. The source extends its results to units that grow at most linearly in the parameters, if the data and the initial neurons are bounded and the ridge penalty is strong enough to keep the neurons in a fixed ball (Section 4). The ReLU stays excluded, because it is not smooth.
+- The source says that the condition excludes activations that are not smooth or not bounded, such as the ReLU (Section 2.1). Its Section 4 extends the results to units that grow at most linearly in the parameters, if the data and the initial neurons are bounded and the ridge penalty is strong enough to keep the neurons in a fixed ball. The ReLU stays excluded there, because it is not smooth.
+- Both versions ask for a gradient that is bounded over all parameters. Read literally, this leaves out common units. The gradient of $\varphi(w^\top x+b)$ in $x$ is $\varphi'(w^\top x+b)\,w$, which has no bound over all $w$ and $b$, and with a trained output weight $a$ the gradient in $w$ has no bound over all $a$ either. This is the wiki's reading, and the source does not discuss it.
 - [[Bounded smooth feature map]] is close to this condition. It asks that the unit be smooth in the parameters uniformly in the input, and says nothing about its dependence on the input.

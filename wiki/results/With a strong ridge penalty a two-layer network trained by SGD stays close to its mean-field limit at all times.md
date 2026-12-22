@@ -35,7 +35,11 @@ $$W_1(\hat\rho_t,\rho_t)\leq C\left(m^{-1/\max(1,D)}+m^{-1/2}+\sqrt{\frac{\log(2
 > - $\delta$ — the failure probability.
 
 ```quote
-Then there exists $C>0$ (independent of $N$ and $t$) such that for any $t\geq 0$ and $\delta\in(0,1)$, with probability $1-\delta$, [...] with $\kappa_{N}\to 0$ as $N\to\infty$ given in Proposition 2.
+Then there exists $C>0$ (independent of $N$ and $t$) such that for any $t\geq 0$ and $\delta\in(0,1)$, with probability $1-\delta$,
+
+$$\Delta_{t}^{N,\circ}\leq C\,\kappa_{N}+C\sqrt{\frac{\log(2/\delta)}{N}}.$$
+
+with $\kappa_{N}\to 0$ as $N\to\infty$ given in Proposition 2.
 ```
 
 ## Proof
@@ -46,7 +50,7 @@ In the source, Section 3, in two steps. The penalty makes one step of SGD a cont
 
 - **How long it holds.** All training times, with a constant that does not depend on the time. The probability is for each time separately: the source does not bound the largest deviation over the whole run. The mean deviation is bounded uniformly in time (Proposition 2).
 - **What it costs.** The penalty has to exceed $\lambda_\star$, which does not shrink with the width. The bound of [[SGD converges to the distributional dynamics of a two-layer network]] needs no penalty and grows exponentially with the time.
-- The same condition pulls the neurons together. In one step, the update rule multiplies the distance between any two neurons of a network by at most $|1-\eta\lambda/m|+\eta(A+M_\upsilon)\Lambda_{\mathrm{par}}/m$, and the condition makes this factor smaller than one. After a long time the neurons are nearly equal, and the network computes nearly what one unit computes. This remark is the wiki's own reading of the update rule and is not in the source.
-- The bound on the neurons gets weak as the number $D$ of parameters of a unit grows. The source also bounds an average over one-dimensional projections, the sliced Wasserstein distance, at the rate $m^{-1/2}$ in every dimension.
+- The same condition pulls the neurons of one network together, so late in training the network computes nearly what a single unit computes. The source does not say this. It is an original statement of the wiki with a proof: [[A ridge penalty above the contraction threshold makes the neurons of a two-layer network converge to one another]].
+- The bound on the neurons gets weak as the number $D$ of parameters of a unit grows. The source also bounds an average over one-dimensional projections, the sliced Wasserstein distance, at the rate $m^{-1/2}$ in every dimension. It mentions that logarithmic corrections are possible in low dimension and does not track them (remark after Proposition 2).
 - The source says nothing about how well the network fits the target, and it has no experiments.
 - [[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]] reaches all times without a penalty, under a condition on the loss of the limit.

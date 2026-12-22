@@ -20,14 +20,18 @@ Train both for [[A fixed number of gradient descent steps with rates scaled to t
 
 $$\max_{t\leq T}\lVert\hat f_t-f_{t,D}\rVert_{L_2}\leq C_T\left[\frac1L+\Lambda^{(T+2)/2}\sqrt{\frac{D}{Lm}}\,\right] .$$
 
-The constant $C_T$ does not depend on $L$, $m$, $D$, the input and output dimensions or the sample size. The same right-hand side bounds the error of the two embeddings and that of the forward and backward states at every depth. The width of a block enters only through the product $Lm$, so the bound holds for blocks with a single neuron.
+The constant $C_T$ does not depend on $L$, $m$, $D$, the input and output dimensions or the sample size. The same right-hand side bounds the error of the two embeddings and that of the forward and backward states at every depth. Apart from the logarithm $\Lambda$, the width of a block enters only through the product $Lm$, so the bound holds for blocks with a single neuron.
 
 > [!notation]
 > - $\hat f_t$ — the function that the residual network computes after $t$ gradient steps.
 > - $C_T$ — a constant that depends on the bounds in the conditions, on the learning rate and on the number of steps $T$.
 
 ```quote
-Let the finite ResNet and the Mean ODE in $\mathcal{H}_{D}$ have the same initial embeddings and same internal initialization law, and follow $K$ steps with the same learning rate $\eta$. [...] The argument, based on a stochastic approximation viewpoint, does not require each layer to converge to its mean-field limit, but instead relies on averaging through depth.
+Let the finite ResNet and the Mean ODE in $\mathcal{H}_{D}$ have the same initial embeddings and same internal initialization law, and follow $K$ steps with the same learning rate $\eta$. With $t$ as in (36), if $L\geq C_{B,K}$ and $LM\geq C_{B,K}(D+t)$, then with probability at least $1-\delta$,
+
+$$\max_{k\leq K}\|\widehat{f}_{k,D}-f_{k,D}\|_{L^{2}(\mu;\mathcal{Y})}\leq C_{B,K}\left[\frac{1}{L}+t^{(K+2)/2}\sqrt{\frac{D}{LM}}\right].$$ (38)
+
+[...] The argument, based on a stochastic approximation viewpoint, does not require each layer to converge to its mean-field limit, but instead relies on averaging through depth.
 ```
 
 ## Proof
@@ -38,5 +42,5 @@ In the source, Appendix C. The depth plays the role of time in a stochastic appr
 
 - **How long it holds.** A fixed number of steps. The constant may grow exponentially or faster with it (remark after Theorem 1 of the source).
 - A block with a fixed number of neurons keeps random fluctuations of its own at every size of the network. Only the sum over many blocks loses them.
-- The first term is the error of cutting the depth into steps, and the second that of drawing $Lm$ neurons instead of infinitely many.
+- The first term is the error of cutting the depth into steps, and the second that of drawing $Lm$ neurons instead of infinitely many. The source points to experiments of an earlier paper which support that the bound is sharp for the hidden states.
 - The source credits an earlier paper of one of its authors with the same rate under the extra condition that $m$ is at least of the order of $D$ (Section 1.6). It also conjectures that the output error is smaller than this bound when the output embedding has a bounded Hilbert–Schmidt norm: [[The output of a trained residual network is closer to its mean ODE than its hidden states are]].
