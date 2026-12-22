@@ -9,7 +9,7 @@ uses: ["[[Depth-first search on a directed graph as a token sequence]]"]
 review: draft
 ---
 
-Take $N\ge7$ vertices and a number $D$ with $2\le D\le N-5$. The graph has a centre, vertex $1$, with an edge to each of its children $2,\dots,D+1$, and a tail $N-1\to N-2\to N-3\to1$ that leads to the centre. The root is $N-1$. The goal is $N$, which no edge reaches.
+Take $N\ge7$ vertices and a number $D$ with $2\le D\le N-5$. The graph has a centre, vertex $1$, with an edge to each of its children $2,\dots,D+1$, and a tail $N-1\to N-2\to N-3\to1$ that leads to the centre. The root is $N-1$. The goal is $N$, which no edge reaches. All other vertices, if there are any, have no edges.
 
 The [[Depth-first search on a directed graph as a token sequence|depth-first search]] walks down the tail, visits the children of the centre one after the other with a step back after each, and returns along the tail. The model is trained on $2D+2$ moves: the step from $N-3$ to the centre, the $2D$ steps to the children and back, and the step from the centre back to $N-3$.
 

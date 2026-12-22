@@ -15,7 +15,7 @@ In [[Random sequences with a latent causal tree]] there is a constant $\gamma>0$
 The prior itself has two properties. Renaming the symbols does not change it, and its mean is the matrix in which every entry is $1/q$. Finally, at least a share $\gamma$ of the positions has a parent.
 
 ```quote
-There exists $\gamma>0$ such that almost surely over the draw of $\pi$: [...] The chain does not immediately mix to the stationary measure $\mu_{\pi}$ in one step: [...] The final two assumptions imply that the marginal distributions of $\pi(s^{\prime}\mid s)$ are equal for any $s^{\prime}\neq s$, and likewise for $\pi(s\mid s)$, and that these distributions have mean $1/S$.
+There exists $\gamma>0$ such that almost surely over the draw of $\pi$: (Transition lower bounded): $\min_{s,s^{\prime}}\pi(s^{\prime}\mid s)>\gamma/S$. (Non-degeneracy of chain): The chain does not immediately mix to the stationary measure $\mu_{\pi}$ in one step: [...] The final two assumptions imply that the marginal distributions of $\pi(s^{\prime}\mid s)$ are equal for any $s^{\prime}\neq s$, and likewise for $\pi(s\mid s)$, and that these distributions have mean $1/S$.
 ```
 
 > [!notation]

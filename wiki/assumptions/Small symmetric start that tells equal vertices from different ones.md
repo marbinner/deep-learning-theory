@@ -11,7 +11,7 @@ review: draft
 Training of the [[Two-head linear attention search layer on a fixed copy layer|two-head search layer]] starts from two numbers $0<c_{\mathrm{off}}<c_{\mathrm{on}}$. All entries of $A_{\mathrm{seen}}$ and of $M_{\mathrm{dep}}$ are $c_{\mathrm{on}}$. The matrices $A_{\mathrm{edge}}$ and $M_{\mathrm{arr}}$ have $c_{\mathrm{on}}$ on the diagonal and $c_{\mathrm{off}}$ off it. The start is small: $c_{\mathrm{on}}\le c_\star N^{-2}$, where $c_\star>0$ depends only on the number of children $D$ in the training graph.
 
 ```quote
-We initialize in ${\mathcal{F}}$, with the off-diagonal entries of ${\bm{A}}_{2}$ and ${\bm{B}}_{1}$ strictly below their diagonal entries: for constants $0<c_{0}^{\prime}<c_{0}$,
+We initialize in ${\mathcal{F}}$, with the off-diagonal entries of ${\bm{A}}_{2}$ and ${\bm{B}}_{1}$ strictly below their diagonal entries: for constants $0<c_{0}^{\prime}<c_{0}$, $\displaystyle{\bm{A}}_{1}=c_{0}{\bm{E}},\qquad{\bm{A}}_{2}=c_{0}{\bm{I}}+c_{0}^{\prime}{{\bm{E}}}_{\text{off}},\qquad{\bm{B}}_{1}=c_{0}{\bm{I}}+c_{0}^{\prime}{{\bm{E}}}_{\text{off}},\qquad{\bm{B}}_{2}=c_{0}{\bm{E}},$
 ```
 
 > [!notation]

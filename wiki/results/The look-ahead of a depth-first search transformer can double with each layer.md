@@ -30,7 +30,7 @@ For every integer $k\geq 3$, there exists a $k$-layer transformer with unmasked 
 
 ## Proof
 
-Appendix B.6, by construction. The first two layers store at each edge of the list which vertices its two ends can reach in at most one step. Each further layer joins two such sets: what can be reached in $2\rho$ steps is what can be reached in $\rho$ steps from what can be reached in $\rho$ steps. So the radius doubles. The last layer checks for each unvisited child whether the goal is in its set, and otherwise falls back on the ordinary rule.
+Appendix B.6, by construction. The token vectors also carry their position and marks for the first token and for every third position, by which the layers find the edges in the list. The first two layers store at each edge of the list which vertices its two ends can reach in at most one step. Each further layer joins two such sets: what can be reached in $2\rho$ steps is what can be reached in $\rho$ steps from what can be reached in $\rho$ steps. So the radius doubles. The last layer checks for each unvisited child whether the goal is in its set, and otherwise falls back on the ordinary rule.
 
 > [!notation]
 > - $\rho$ — a number of steps along edges.
@@ -38,5 +38,6 @@ Appendix B.6, by construction. The first two layers store at each edge of the li
 ## Remarks
 
 - **An upper bound only.** The source has no lower bound that shows that fewer layers could not look as far.
+- **The number of bits grows with depth.** The construction uses $O(2^{L-3}\log N)$ bits, in proportion to the radius (Appendix B.6).
 - **Longer look-ahead is not proved to make the search shorter.** The rule takes the first child that passes the test and not the nearest to the goal. The source bounds the number of moves in the worst case only for a stronger rule, which takes the child nearest to the goal. It says that its network is not claimed to follow that rule (Appendix B.6, Lemma B.4 and Corollary B.5).
 - **Built and not trained.** The weights are written down. The training result of the same paper, [[Two attention heads trained on one relabelled search learn depth-first search on every graph of that size]], has two layers and no look-ahead.

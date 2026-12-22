@@ -20,10 +20,12 @@ Then there are choices of $\varepsilon$, of $\beta_0$ and of the learning rates 
 
 $$a_{i,\operatorname{pa}(i)}\ge 1-O\!\left(\frac1T\right),\qquad \mathcal L(\hat\theta)-\mathcal L^\star\le C\,\frac{\log T}{T_{\mathrm{eff}}^{\,c\gamma}} .$$
 
-Here $a_{ij}$ is the attention of position $i$ to position $j$ in the first layer, and $\mathcal L^\star$ is the smallest possible loss without $\varepsilon$, the mean entropy of the transitions. The proof takes $\tau_1$ of order $T^2\log T/(\eta_1\beta_0)$ and $\tau_2$ at most of order $T_{\mathrm{eff}}^{1/6}/\eta_2$ up to logarithms.
+Here $a_{ij}$ is the attention of position $i$ to position $j$ in the first layer, and $\mathcal L^\star$ is the smallest possible loss without $\varepsilon$, the mean entropy of the transitions. The constant in $O(1/T)$ depends polynomially on $1/\gamma$ and $q$, as $C$ does. The proof takes $\beta_0$ at most of order $T_{\mathrm{eff}}^{-3/2}$, $\tau_1$ of order $T^2\log T/(\eta_1\beta_0)$, and $\tau_2$ at most of order $T_{\mathrm{eff}}^{1/6}/\eta_2$ up to logarithms, with $\eta_2\le1$.
+
+If the parent of every position is the one before it, the trained layers are a [[Previous token head|previous-token head]] and an [[Induction head|induction head]].
 
 ```quote
-Assume that the effective sequence length satisfies $T_{\text{eff}}\geq\text{poly}(\gamma^{-1},S)$. There exist $\epsilon,\eta_{1},\eta_{2},\tau_{1},\tau_{2}$ such that the output of Algorithm 1, $\hat{\theta}=(\hat{A}^{(1)},\hat{A}^{(2)})$, satisfies [...] Algorithm 1 thus approximately minimizes the loss by encoding the adjacency matrix of $\mathcal{G}$ in the first attention layer
+Assume that the effective sequence length satisfies $T_{\text{eff}}\geq\text{poly}(\gamma^{-1},S)$. There exist $\epsilon,\eta_{1},\eta_{2},\tau_{1},\tau_{2}$ such that the output of Algorithm 1, $\hat{\theta}=(\hat{A}^{(1)},\hat{A}^{(2)})$, satisfies [...] $\mathcal{S}(\hat{A}^{(1)})_{i,p(i)}\geq 1-O\quantity(\frac{1}{T})~\text{for}~i\in\overline{\mathcal{R}},$ [...] for some constant $c>0$ (independent of $\gamma,S$). [...] Algorithm 1 thus approximately minimizes the loss by encoding the adjacency matrix of $\mathcal{G}$ in the first attention layer
 ```
 
 > [!notation]
@@ -50,9 +52,10 @@ Section 5 and Appendix D.
 ## Remarks
 
 - **What is trained, from where, for how long.** Two matrices are trained, one after the other. The start is one fixed point and not a random draw. The gradient is that of the population loss. The training is stopped at chosen times: the theorem does not say what happens if it goes on, or if both matrices move together. Both bounds on the number of steps are upper bounds that are enough for the proof. They are not shown to be the time that is needed.
-- **Induction heads are one case.** If the parent is the previous position, the first layer is a [[Previous token head|previous-token head]] and the second an [[Induction head|induction head]] that averages over all earlier occurrences of the last token. If the odd positions are inputs and the even ones outputs, each output attends to its input.
+- **The number of steps grows faster than $T^2$ at a fixed learning rate.** The starting size $\beta_0$ has to shrink with the effective length. For a Markov chain, where $T_{\mathrm{eff}}=T$, the first stage then takes at least of order $T^{7/2}\log T/\eta_1$ steps.
+- **Induction heads are one case.** When the parent is the previous position, the second layer averages over all earlier occurrences of the last token. If the odd positions are inputs and the even ones outputs, each output attends to its input.
 - **Positions without a parent.** For them the gradient is nearly zero, and late in the sequence they go on attending almost evenly. The bound on how far they drift grows with the length of the first stage (Lemma 7, Corollary 1).
-- **New transition rules.** The trained model also predicts well on any transition matrix whose entries are all at least $\gamma/q$, typical for the prior or not. With probability at least 0.99 over the sequence, the largest error of a predicted probability is of the same order as the bound on the loss (Theorem 2).
+- **New transition rules.** The trained model also predicts well on any transition matrix whose entries are all at least $\gamma/q$, typical for the prior or not. With probability at least 0.99 over the sequence, the largest error of a predicted probability is at most of the same order as the bound on the loss above (Theorem 2).
 - **Finite data is a sketch.** Appendix I outlines the case of $N$ sequences, with $N$ at least of order $T_{\mathrm{eff}}\log T$ for the first stage. With sampled gradients the token matrix no longer keeps its symmetric form. The sketch avoids the question of what then happens: it replaces the second stage by one large step on fresh data.
 - **All weights together, in experiments.** The source trains all weights of the [[Disentangled transformer|disentangled transformer]] together, by gradient descent on batches of 1024 sequences from zero, with $q=10$ and $T=20$. The same blocks grow and the others stay small (Figures 2 and 6). Over 20 random trees with $q=3$, the mean attention to the parent is 0.837, with a standard deviation of 0.054 (Appendix C). The learning rate is given as 1 with cosine decay in Section 3.1 and as 0.3 in Appendix C.
 

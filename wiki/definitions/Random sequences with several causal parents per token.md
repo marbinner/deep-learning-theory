@@ -18,4 +18,4 @@ we assume that the set of parent nodes $p(i)\subset[i-1]$ satisfy the property t
 ## Remarks
 
 - In-context $n$-grams are the case in which the parents are the $k$ positions just before.
-- With one parent the task is almost [[Random sequences with a latent causal tree]]. The two differ in how tokens without a parent are drawn, and in the last input token, which has no parent there.
+- With one parent the task is almost [[Random sequences with a latent causal tree]]. They differ in how tokens without a parent are drawn, and at the end of the sequence. There the last input token has no parent and is itself the parent of the target. Here the parents of the target can be any earlier positions.

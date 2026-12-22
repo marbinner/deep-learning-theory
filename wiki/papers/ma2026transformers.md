@@ -24,4 +24,4 @@ review: draft
 - The attention that is trained is linear, without a softmax.
 - The training data are the relabellings of one search on one small graph, and the start lies in the invariant set, in a chosen order of the entries. Training from any other start is not analysed.
 - The constants depend on the number of vertices. The result covers graphs of the size seen in training and no larger ones.
-- The statement on depth is a construction. The paper has no lower bound for networks with two or more layers, and it does not claim that longer look-ahead makes the search shorter in the worst case (Section 3.3, Appendix B.6).
+- The statement on depth is a construction. The paper proves no lower bound for networks with two or more layers, and it does not claim that longer look-ahead makes the search shorter in the worst case (Section 3.3, Appendix B.6).

@@ -17,4 +17,4 @@ Any one-layer transformer with the architecture of Section 2, with element-wise 
 ## Remarks
 
 - Softmax attention and linear attention are both covered.
-- The number of bits is at least the logarithm of the length of the input (Definition 3.1).
+- The number of bits is at least the base-two logarithm of the length of the input. Every attention weight and every term of the weighted sum is rounded before the sum is taken. The vectors that a head adds up have at most the embedding dimension (Definition 3.1). The count of bits in the lower bound uses all three.

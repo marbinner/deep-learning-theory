@@ -11,7 +11,7 @@ review: draft
 The **relabelling-symmetric weights** of the [[Two-head linear attention search layer on a fixed copy layer|two-head search layer]] are the weights for which each of the four trained $N\times N$ matrices is a combination of the identity and the all-ones matrix. Every such matrix has one value on its diagonal and one value everywhere else. The set $\mathcal I_{\mathrm{sym}}$ of these weights is a linear space of dimension eight, inside a space of dimension $4N^2$.
 
 ```quote
-Let ${\mathcal{F}}$ denote the set of parameters of the form
+Let ${\mathcal{F}}$ denote the set of parameters of the form $\displaystyle{\bm{A}}_{1}=a_{1}{\bm{I}}+b_{1}{{\bm{E}}}_{\text{off}},\quad{\bm{A}}_{2}=a_{2}{\bm{I}}+b_{2}{{\bm{E}}}_{\text{off}},\quad{\bm{B}}_{1}=g_{1}{\bm{I}}+d_{1}{{\bm{E}}}_{\text{off}},\quad{\bm{B}}_{2}=g_{2}{\bm{I}}+d_{2}{{\bm{E}}}_{\text{off}},$ [...] where ${{\bm{E}}}_{\text{off}}={\bm{E}}-{\bm{I}}$ has all off-diagonal entries equal to $1$ and zero diagonal.
 ```
 
 > [!notation]

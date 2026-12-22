@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "Started from symmetric weights and trained on 128 sampled relabellings per step, a two-head search layer moves far from the symmetric set early in training and later comes back close to it; very large batches stay near it."
+summary: "Trained from symmetric weights on 128 sampled relabellings per step, a two-head search layer moves far from the symmetric set early on and later comes back close to it; much larger batches keep it near the set in the early phase."
 rigor: empirical
 provenance: published
 source: "[[ma2026transformers]]"
@@ -14,9 +14,9 @@ review: draft
 
 Train a [[Two-head linear attention search layer on a fixed copy layer|two-head search layer]] for $N=16$ vertices by gradient descent with learning rate $0.05$ from [[Small symmetric start that tells equal vertices from different ones|a small symmetric start]]. Each step uses 128 random [[Relabellings of one depth-first search on a star graph|relabellings of one depth-first search]] and not all of them. Measure the distance of a trained matrix from the set of [[Relabelling-symmetric weights of the search layer|symmetric weights]], divided by the norm of the matrix, and count time as learning rate times steps.
 
-- Early in training, around time 15, the distance reaches $0.7$ to $0.9$ for the two matrices of the backtracking head.
+- Early in training the distance reaches $0.7$ to $0.9$ for the two matrices of the backtracking head. Around time 15 the mean diagonal and off-diagonal values differ by up to $0.9$ from those of exact training.
 - It then falls below $10^{-2}$ from about time 70 on, and is at most $6\times10^{-4}$ at the end, at time $5\times10^5$.
-- With batches of 8192 relabellings or more it stays below $0.03$ throughout. Batches of 512 and 2048 reduce the excursion only in part.
+- The early phase was run again with larger batches. With 8192 relabellings or more the distance stays below $0.03$. With 512 or 2048 the excursion is only partly smaller.
 
 ```quote
 the relative distance of ${\bm{B}}_{1}$ and ${\bm{B}}_{2}$ reaches $0.7$–$0.9$ and the effective scalars differ from the reduced flow by up to $0.9$ at $t\approx 15$. The iterate then returns: the distance is below $10^{-2}$ from $t\approx 70$ on and at most $6\times 10^{-4}$ at $t=5\times 10^{5}$
@@ -33,4 +33,4 @@ Empirical, Section 5 and Appendix C.2. The centre of the training graph has 8 ch
 
 - **What it shows about attraction.** Noise from sampling pushes the weights out of the set, and something in the training brings them back. The source calls the excursion a sampling effect. It has no proof that the set attracts.
 - **All starts lie inside the set.** The source also makes three runs from weights whose entries are all equal, which is again a symmetric start. It does not report a run from random weights far from the set.
-- **The distance is relative.** The symmetric parts of the matrices grow with the logarithm of time. So a small ratio does not by itself tell whether the part outside the set shrinks or only stops growing.
+- **The distance is relative to the norm of the matrix.** The norm grows during training, but only like the logarithm of time. That is too slow to explain a fall by a factor of more than 1000, so the part outside the set must itself shrink. This is a conclusion of this note from the numbers above. The source does not show that part separately.
