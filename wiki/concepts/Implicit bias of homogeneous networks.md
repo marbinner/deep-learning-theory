@@ -53,6 +53,12 @@ For a tangent-kernel support vector machine, the KKT point is its maximum-margin
 
 ![[The limit point of homogeneous network training is the maximum-margin direction of a tangent-kernel support vector machine]]
 
+The theorems above are about gradient flow and gradient descent, and their margin is measured in the Euclidean norm. Steepest descent in another norm leads to the same problem with that norm in place of the Euclidean one, [[Maximum-margin problem for homogeneous networks in a general norm|the maximum-margin problem in a general norm]]. For infinitesimal steps this holds for every limit point, for ReLU networks too:
+
+![[Limit directions of normalized steepest descent flow on homogeneous networks are KKT points of the margin problem in its norm]]
+
+[[Muon]] and [[Adam]] are not steepest descent, because their steps are computed from averages of past gradients. They come close to it if the learning rate vanishes and the direction of the parameters converges to one with a positive margin. That direction is then along a stationary point of the problem in the largest spectral norm of a layer for Muon, and in the $\ell_\infty$ norm for Adam without a stability constant ([[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm]]; [[A converging run of Adam without a stability constant points to a KKT point of the infinity-norm margin problem]]). [[Optimizer-dependent implicit bias]] shows both theorems.
+
 ## Evidence and limits
 
 The evidence is the theorems of Lyu & Li and, for the linear case they build on, of Soudry et al. The rates are stated as $\Theta$ bounds: the loss and the norm match the stated rate up to a constant multiple, and the paper calls them tight. They are not claimed to be unimprovable; no lower-bound construction is given for them, so a faster rate cannot be excluded by the statement. The limit point is a stationary point of the maximum-margin problem, not necessarily the unique maximum-margin point, and the source notes that without further assumptions one can construct examples in which the normalized margin is not globally optimal. The linear case proves more: for almost all data sets the residual of the direction is bounded, and the loss falls at least as fast as $1/t$ and the direction converges at rate $1/\log t$ (Soudry et al., Theorem 3 and the rates after it). The deep-network case does not claim this. The source also reports experiments on MNIST and CIFAR-10 in which the smoothed normalized margin keeps increasing after the model is fitted, on convolutional networks with and without biases; for the networks with biases the layer norms leave the bias terms out, except in the first layer (Lyu & Li, Appendix K). Soudry et al. report an experiment for a convolutional network on CIFAR-10 in which the training loss decays roughly like $t^{-1}$ and the norm of the last weight layer grows logarithmically [[soudry2018implicit]].
@@ -62,6 +68,8 @@ The assumptions matter at each step. The theorems assume homogeneity, which the 
 ![[Homogeneous network training conditions]]
 
 ![[Training loss below the separation threshold]]
+
+For the optimizers with momentum more is assumed and less is proved [[gronich2026implicit]]. The convergence of the direction is an assumption, and the paper names a proof of it as an open question. The network has to be continuously differentiable, which leaves out ReLU. The paper can drop this if the normalized gradients of the outputs converge as well, and reports that they appear not to in its own ReLU runs. No rate is given, for the loss or for the direction, so these theorems say nothing about a run of finite length. In the paper's experiments on small networks, each optimizer still ends with a larger margin in its own norm than the optimizers of the other norms do, with ReLU as well as with smooth units ([[Small homogeneous networks trained by different optimizers reach the largest margin in the norm of their own optimizer]]).
 
 The loss and the optimizer conditions are conditions on the loss function and on the step size, and the result does not depend on the architecture beyond the homogeneity of the output. The statement is about the direction the training reaches, not about the test error it reaches; no claim here is a generalization bound.
 
