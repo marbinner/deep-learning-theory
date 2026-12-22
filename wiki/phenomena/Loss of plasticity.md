@@ -4,7 +4,7 @@ summary: "A network trained for long on a changing task loses the ability to lea
 home: "[[Phenomena]]"
 prerequisites: ["[[Plasticity]]"]
 frameworks: []
-models: []
+models: ["[[Two-layer network]]"]
 status: partial
 review: draft
 ---
@@ -42,6 +42,12 @@ The target function never changes in this task, as [[Slowly changing regression|
 
 This is the smallest model in the sense of [[dohare2023maintaining]], not a model in which the phenomenon is derived. The paper reports the rise of the error; it does not prove that the task forces it, and nothing in the definition of the task says that the error must rise.
 
+A failure to learn a second task is proved in a smaller model, with two ReLU units, two tasks and inputs in the plane ([[zhao2026rare]]). The first task pulls both units to one direction, and the second needs them apart.
+
+![[After long pretraining SGD fails for exponentially long on a task that gradient flow learns]]
+
+The theorem compares the pretrained network with one that starts the second task from the initial weights, as the definition of the phenomenon does. It is narrow: the starts it covers have a probability of about one per cent under a Gaussian draw, there is one change of task and not a long sequence, and in a wider network other units could learn the second task.
+
 ## Explanations
 
 [[dohare2023maintaining]], who report the loss on ImageNet and permuted MNIST, name three quantities that move with it.
@@ -55,6 +61,8 @@ This is the smallest model in the sense of [[dohare2023maintaining]], not a mode
 The two papers therefore give different accounts. [[dohare2023maintaining]] place the loss in the departure of the weights from the properties of their initialization: the weights grow, units die, and the representation loses rank, and the paper calls the loss of these properties the root cause of the loss of plasticity (Section 7). [[lyle2023understanding]] place it in the curvature of the loss landscape: the parameters that gradient descent reaches are in a sharper region, from which new targets are harder to fit, than those a random walk of the same step size reaches (Sections 4.2 and 5.3). [[dohare2023maintaining]] measure units, weights and rank in one problem, and never the curvature of the loss landscape; [[lyle2023understanding]] measure the same kinds of quantity across many problems, together with Hessian spectra, gradient interference and learning curves on new targets.
 
 The three quantities of [[dohare2023maintaining]] are correlates in its own words, and each "partially explains" the loss (Section 4); [[lyle2023understanding]] find that the same kinds of quantity reverse sign across problems, and offer curvature instead.
+
+The two-unit model shows one more way to lose plasticity, and it is a property of SGD and not of the loss alone. After the first task the two units are nearly copies of each other. Only the inputs on which one is active and the other is not can separate them. Weight decay makes the units more alike with time, and such inputs become so rare that SGD, with high probability, does not draw one before the units have come closer still. Neither unit is dead: each is active on half of the inputs ([[zhao2026rare]], Section 4). Gradient flow, which averages over all inputs, still separates them. From one checkpoint, SGD can do the same only with [[From one checkpoint SGD needs a batch exponential in the pretraining time to separate two aligned ReLU units|a batch that grows exponentially with the time of pretraining]], or in a number of steps that is exponential in the inverse learning rate. Whether this happens in networks of practical size is not known.
 
 ## How robust is it?
 
@@ -72,7 +80,7 @@ The method of [[dohare2023maintaining]] is a small change to the training algori
 
 ## What is not understood
 
-Which quantities matter is not settled. [[dohare2023maintaining]] say that which specific properties of the initialization are important "remains unclear" (Section 7), after reporting three quantities that move with the loss and calling each a partial explanation. [[lyle2023understanding]] report that no single statistic keeps its correlation across their problems, and offer curvature as the factor that does, without a theorem.
+Which quantities matter is not settled. [[dohare2023maintaining]] say that which specific properties of the initialization are important "remains unclear" (Section 7), after reporting three quantities that move with the loss and calling each a partial explanation. [[lyle2023understanding]] report that no single statistic keeps its correlation across their problems, and offer curvature as the factor that does, without a theorem. The one theorem on this page is about two units. Whether units that have become nearly equal are a cause in larger networks, no result here measures.
 
 [[dohare2023maintaining]] call the formalization of loss of plasticity and catastrophic forgetting "a crucial missing piece" of the literature (Section 7). The measurement of [[Plasticity]] that [[lyle2023understanding]] use is a choice of probe distribution, optimizer and budget, and they note that a different distribution over future targets might give different numerical results (Section 3.1).
 
