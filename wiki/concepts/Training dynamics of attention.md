@@ -1,6 +1,6 @@
 ---
 type: concept
-summary: How the attention weights of a transformer move from uniform to concentrated on a few context tokens during training, and what the theory and the measurements say about it.
+summary: How the attention weights of a transformer move from uniform to concentrated on a few context tokens during training, how several heads come to differ, and what the theory and the measurements say about it.
 home: "[[Architectures]]"
 prerequisites: ["[[Attention mechanism]]"]
 frameworks: []
@@ -11,9 +11,9 @@ review: draft
 ---
 
 > [!claim]
-> In the one-layer transformer whose training dynamics are analysed, self-attention moves from uniform to concentrated on the context tokens that are distinct for the next token; in a vision transformer the same concentration can go too far: the attention entropy collapses, and the source reports that this collapse and training instability appear together, while saying that a causal relation between them is unclear.
+> In the one-layer transformer whose training dynamics are analysed, self-attention moves from uniform to concentrated on the context tokens that are distinct for the next token; in a vision transformer the same concentration can go too far: the attention entropy collapses, and the source reports that this collapse and training instability appear together, while saying that a causal relation between them is unclear. For simplified attention layers on random data of large dimension, whole training paths have exact descriptions: a few numbers suffice when each head reads a few directions, and infinitely many are needed when the attention matrix has large rank.
 
-Attention is the only place where a transformer mixes information between positions, so what its weights do decides what the model can use. At initialization the weights of a head are close to uniform over the context, as they are in the random-embedding models of [[bietti2023birth]] and in the zero-logit analysis of [[tian2023scan]], and a uniform mixture treats an informative token and a filler alike. During training the weights of a trained model become far from uniform: a few positions receive most of the mass of each query, which is what [[tian2023scan]] reports on text and [[zhai2023stabilizing]] reports on images. This page is about that movement — which tokens gain the weight, how the gain stops, and what goes wrong when it does not stop. The concentration is measured by the [[attention entropy]] of the head, the entropy of its [[attention map]]; the theory is developed for a one-layer model, and the measurements are on transformers trained on text and on images.
+Attention is the only place where a transformer mixes information between positions, so what its weights do decides what the model can use. At initialization the weights of a head are close to uniform over the context, as they are in the random-embedding models of [[bietti2023birth]] and in the zero-logit analysis of [[tian2023scan]], and a uniform mixture treats an informative token and a filler alike. During training the weights of a trained model become far from uniform: a few positions receive most of the mass of each query, which is what [[tian2023scan]] reports on text and [[zhai2023stabilizing]] reports on images. This page is about that movement — which tokens gain the weight, how the gain stops, what goes wrong when it does not stop, and how long it takes in the models that can be solved. The concentration is measured by the [[attention entropy]] of the head, the entropy of its [[attention map]]; the theory is developed for a one-layer model, and the measurements are on transformers trained on text and on images.
 
 ## Intuition
 
@@ -41,9 +41,35 @@ The theorem does not say why the entropy should be able to fall so far; for that
 
 The theorem of [[tian2023scan]] says which positions receive the mass in the analysed model, and the theorem of [[zhai2023stabilizing]] says how little entropy is available once the logits are large, in any attention layer. Neither says that the spectral norm does grow during training; the first says that the attention logits of distinct tokens grow in its setting, and the second converts logit magnitude into a floor on the entropy.
 
+### Exact descriptions in high dimension
+
+The theorems above give signs and bounds. In a second line of work the tokens are Gaussian vectors and their dimension tends to infinity. Then the randomness of single training steps averages out, and training follows a deterministic path. How many numbers describe this path depends on the form of the attention.
+
+When each head has one attention vector that does not depend on the sequence, and the signal lies along a few fixed directions, the overlaps of the heads with these directions suffice.
+
+![[SGD on averaged attention heads follows a closed gradient flow of their overlaps]]
+
+In this model all heads first move together. They [[Attention heads separate after a time of order log d|separate after a time that grows like the logarithm of the dimension]], by an argument that is partly heuristic, and then [[Attention heads learn the hidden directions one after another in order of variance|learn the directions one after another]]. What decides whether heads come to differ in general is the open problem [[Specialization of attention heads]].
+
+When the attention matrix has a rank that grows with the dimension, as a product of query and key matrices can have, a few overlaps are not enough. The loss still depends on finitely many averages of the matrix. Its training does not.
+
+![[SGD on a tied attention matrix follows an infinite hierarchy of spectral moments]]
+
+The system can be cut after finitely many moments with [[Truncating the moment hierarchy of tied attention has an exponentially small error|an error that shrinks geometrically]] when the weight decay is large. In a solvable example [[No fixed finite system of equations reproduces the training of a tied attention matrix|no fixed finite system is exact for every start]]. The equations also say how long it takes to find a teacher from a start that carries no information on it. If query and key matrix are tied, [[Tied attention finds its teacher after order d squared log d samples|order $d^2\log d$ fresh samples]] are enough. If they are separate, [[Untied attention finds its teacher early only if the fast shift of its means breaks the symmetry|this holds only when a fast first phase has broken a symmetry]].
+
+All these theorems cover a fixed interval of rescaled time as the dimension grows. They do not describe what happens after times that grow with the dimension in that unit.
+
+### Sets that training does not leave
+
+A third kind of theorem holds for all of training but says less about the path. If the data do not change when tokens are relabelled, the expected gradient does not change either, and it keeps the weights in a set of low dimension.
+
+![[Exact gradient descent keeps a transformer in the invariant manifold of inductive reasoning]]
+
+Each direction of this [[Invariant manifold of inductive reasoning|set]] is one step that a head can perform, such as attending to the previous token or to an earlier copy of a token. The theorem needs a start inside the set and the exact gradient. Whether training from random weights is drawn to it is [[A small transformer trained by SGD lines up with the invariant manifold and grows four of its directions|seen in one small network]] and not proved. A related theorem [[Population gradient descent from zero confines an in-context lookup transformer to nineteen parameters|for weights that start at zero]] leaves 19 parameters. After a further reduction to three, it leads to [[The formation time of an induction head grows as the square of the number of context pairs|the order of the time]] at which an induction head forms.
+
 ## Evidence and limits
 
-The theory is for one layer, one head and a sequence with no positional encoding, as [[tian2023scan]] states it. The evidence that the movement also happens in trained models is of two kinds.
+The theory of concentration is for one layer, one head and a sequence with no positional encoding, as [[tian2023scan]] states it. The evidence that the movement also happens in trained models is of two kinds.
 
 The first is what happens to the lowest attention layer of transformers trained on text. [[tian2023scan]] trains a one-layer and a three-layer transformer on WikiText and reports that the first-layer attention becomes sparse during training and then freezes, even though the learning rate does not change.
 
@@ -57,9 +83,10 @@ The measurements also show the failure mode. In a vision transformer on ImageNet
 
 ![[Doubling the learning rate collapses attention entropy in a vision transformer]]
 
-Three limits follow from these sources.
+Four limits follow from these sources.
 
-- **The theorems are for the one-layer model.** The sign results of [[tian2023scan]] are derived for one head, no positional encoding and a long sequence, and its experiments depart from them: they train with minibatches, using the reparameterized logits on the synthetic data and the standard parameterization on WikiText. The paper states its phase-transition result under a further approximation with a single common token and a single shared query token.
+- **The exact descriptions are for reduced models.** The closed equations of [[sagitova2026specialization]] have one layer without value matrices, and those of [[xu2026highdimensional]] follow query-key matrices only. The invariant set of [[musat2026invariant]] is proved for fixed value maps and one trained matrix in place of queries and keys. None of them covers a full transformer with feed-forward layers trained by Adam.
+- **The theorems on concentration are for the one-layer model.** The sign results of [[tian2023scan]] are derived for one head, no positional encoding and a long sequence, and its experiments depart from them: they train with minibatches, using the reparameterized logits on the synthetic data and the standard parameterization on WikiText. The paper states its phase-transition result under a further approximation with a single common token and a single shared query token.
 - **Which tokens win is not measured in the larger models.** The observation on WikiText says that the first-layer attention becomes sparse and freezes; it does not identify the positions that the weight lands on. The one-layer theorem identifies them only in its own data model, and the two-layer model of [[bietti2023birth]] identifies them through a probe of the stored associations rather than through the entropy.
 - **Entropy collapse is a correlation.** The vision-transformer measurement shows that low attention entropy and instability appear together, with a temperature intervention that makes one happen on purpose; the source does not prove that the low entropy causes the instability, only that the two accompany each other across the settings it tries. The source also distinguishes entropy collapse from the rank collapse of [[Rank collapse in transformers]], a different failure in which the attention output loses rank.
 
