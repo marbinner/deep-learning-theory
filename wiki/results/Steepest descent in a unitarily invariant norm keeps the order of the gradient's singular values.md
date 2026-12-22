@@ -12,9 +12,9 @@ independent-of: [data, target, architecture, initialization, objective, regime]
 review: draft
 ---
 
-Let $G = U \operatorname{diag}(s) V^\top$ be the gradient of the objective with respect to one weight matrix, with positive singular values $s_1, \dots, s_r$ that are all different. Let $\lVert \cdot \rVert$ be a matrix norm that is unitarily invariant: multiplying by orthogonal matrices from the left and from the right does not change it. Then a [[Steepest descent in a norm|steepest descent]] step in this norm is a step of [[preconditioned spectral descent]]. It is a negative multiple of
+Let $G = U \operatorname{diag}(s) V^\top$ be the gradient of the objective with respect to one weight matrix. Suppose that it has full rank, so that its singular values $s_1, \dots, s_r$ are positive, and that they are all different. Let $\lVert \cdot \rVert$ be a matrix norm that is unitarily invariant: multiplying by orthogonal matrices from the left and from the right does not change it. Then a [[Steepest descent in a norm|steepest descent]] step in this norm is a step of [[preconditioned spectral descent]]. It is a negative multiple of
 
-$$U \operatorname{diag}(h) V^\top \qquad \text{with} \qquad h_i \le h_j \quad \text{whenever} \quad s_i < s_j .$$
+$$U \operatorname{diag}(h) V^\top \qquad \text{with} \qquad 0 \le h_i \le h_j \quad \text{whenever} \quad s_i < s_j .$$
 
 A step that gives a larger weight to the direction of a smaller singular value is therefore steepest descent in no unitarily invariant norm. This excludes the powers of the singular values with a negative exponent (Freon with $c > 1/2$), an update that sets the largest singular values to zero, and pseudo-random values in the wrong order (Kaon). [[Muon]] gives all directions equal weights, which is the edge of what is allowed.
 
@@ -22,7 +22,7 @@ A step that gives a larger weight to the direction of a smaller singular value i
 > - $G$ — the gradient of the objective with respect to the weight matrix.
 > - $U$, $V$ — the matrices of left and right singular vectors of $G$.
 > - $s_i$ — the $i$-th singular value of $G$.
-> - $r$ — the number of singular values of $G$.
+> - $r$ — the number of singular values of $G$, the smaller of its two dimensions.
 > - $h_i$ — the weight that the step gives to the $i$-th singular direction.
 > - $c$ — the exponent of Freon, which raises each singular value to the power $1 - 2c$.
 
@@ -49,5 +49,6 @@ In the source, Appendix D.1. A unitarily invariant norm depends on the singular 
 ## Remarks
 
 - The source states the theorem without the condition that the singular values differ. If two of them are equal, the exchange changes nothing, and a norm whose unit ball has corners can allow unequal weights for them. The condition is added here for that reason.
+- Some of the weights can be zero. In the nuclear norm, the sum of the singular values, the step has only the direction of the largest singular value.
 - The powers with an exponent above one, $c < 0$, also keep the order. They are steepest descent in other Schatten norms.
 - The theorem limits what the theory of steepest descent covers. The results on the direction that training selects, such as [[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm]], start from a norm. They say nothing about updates with random or inverted spectra.

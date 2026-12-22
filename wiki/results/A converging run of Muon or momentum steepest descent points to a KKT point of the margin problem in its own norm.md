@@ -11,7 +11,6 @@ independent-of: [data, target, initialization]
 uses: ["[[Maximum-margin problem for homogeneous networks in a general norm]]", "[[Muon]]", "[[Induced operator norm]]"]
 shows: ["[[Implicit bias]]"]
 about: ["[[Implicit bias of homogeneous networks]]"]
-architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]"]
 review: draft
 ---
 

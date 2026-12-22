@@ -11,7 +11,6 @@ independent-of: [data, target, initialization]
 uses: ["[[Maximum-margin problem for homogeneous networks in a general norm]]"]
 shows: ["[[Implicit bias]]"]
 about: ["[[Optimizer-dependent implicit bias]]", "[[Steepest descent under a norm]]"]
-architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]"]
 review: draft
 ---
 
@@ -35,4 +34,4 @@ In the source, Theorem C.9, Lemma C.10 and Theorem C.11, along the lines of Tsil
 - ReLU networks without bias terms are covered. The source asks that the output be locally Lipschitz and piecewise smooth in a technical sense that gives the chain rule (Appendix A).
 - There is no momentum here. For the optimizers with momentum the source has to assume that the direction converges: [[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm]].
 - With the Euclidean norm the path is that of gradient flow, which [[Gradient flow on homogeneous networks converges to a KKT point of the maximum-margin problem]] treats for the exponential loss.
-- **The threshold.** The source writes the condition on the training loss as `L < 1`. That is the loss of one example at margin zero for the exponential loss. Its proof uses the condition in the form given here, a positive smoothed margin at $t_0$. For the logistic loss the threshold is $\log 2$ and not one: a single example with a slightly negative margin has a loss below one and is not classified correctly.
+- **The threshold.** The source writes the condition on the training loss as `L < 1`. That is the loss of one example at margin zero for the exponential loss. Its proof uses the condition in the form given here, a positive smoothed margin at $t_0$, and its Section 2.3 also names the loss of one example at margin zero as the threshold. For the logistic loss the threshold is $\log 2$ and not one: a single example with a slightly negative margin has a loss below one and is not classified correctly.

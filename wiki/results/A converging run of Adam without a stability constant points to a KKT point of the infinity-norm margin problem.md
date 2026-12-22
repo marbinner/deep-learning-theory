@@ -11,7 +11,6 @@ independent-of: [data, target]
 uses: ["[[Maximum-margin problem for homogeneous networks in a general norm]]", "[[Muon]]", "[[Induced operator norm]]"]
 shows: ["[[Implicit bias]]"]
 about: ["[[Implicit bias of homogeneous networks]]"]
-architectures: ["[[Multilayer perceptron]]", "[[Convolutional networks]]"]
 review: draft
 ---
 
@@ -43,6 +42,6 @@ In the source, Theorems C.30 and C.31. Adam is not steepest descent on a moving 
 ## Remarks
 
 - The convergence of the direction is assumed, and the source names a proof of it as an open question.
-- **The missing constant decides the norm.** In a run that goes on for ever the gradient falls below any fixed constant in Adam's denominator, and from then on the constant sets the scale of every coordinate alike. For a linear predictor, [[wang2022does]] prove that full-batch Adam with such a constant and a small constant step size converges to the $\ell_2$ maximum-margin direction (Theorem 4). The $\ell_\infty$ answer is an idealization of a run that stops while its gradients are still far above the constant.
-- A linear predictor is the case $L = 1$, where the problem is convex and the limit has the largest $\ell_\infty$ margin. That is in general not the $\ell_2$ maximum-margin direction, which fits the observation that [[Adam on separable data does not converge to the maximum-margin direction]]. That run used finite steps, so the theorem does not cover it.
+- **The missing constant decides the norm.** In a run that goes on for ever the gradient falls below any fixed constant in Adam's denominator, and from then on the constant sets the scale of every coordinate alike. For a linear predictor the limit is then the $\ell_2$ maximum-margin direction: [[Full-batch Adam with a stability constant converges to the Euclidean maximum-margin direction on separable data]]. For homogeneous networks, the source reports that an earlier paper found a bias towards the $\ell_2$ margin, for Adam with the constant and without the average of the gradient. The $\ell_\infty$ answer is an idealization of a run that stops while its gradients are still far above the constant.
+- A linear predictor is the case $L = 1$, where the problem is convex and the limit has the largest $\ell_\infty$ margin. That is in general not the $\ell_2$ maximum-margin direction, which fits the observation that [[Adam on separable data does not converge to the maximum-margin direction]]. That run used finite steps, so the theorem does not cover it, and a later paper disputes the observation (see the remarks on [[Full-batch Adam with a stability constant converges to the Euclidean maximum-margin direction on separable data|the theorem for Adam with the constant]]).
 - The condition on the learning rate and the smoothness of the network are the same as for [[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm|Muon]], and so are the extension to networks that are not smooth and its limits.

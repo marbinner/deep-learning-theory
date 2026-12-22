@@ -21,7 +21,7 @@ The members that the source compares differ only in the map $h_t$:
 - **[[Muon]]** sets them all to one.
 - **Freon** with exponent $c$ steps along $(G G^\top)^{-c} G$, up to a common factor, so each singular value is raised to the power $1 - 2c$. At $c = 0$ this is gradient descent and at $c = 1/2$ it is Muon. Above $1/2$ the order is inverted: the smallest singular value becomes the largest.
 - **Kaon** replaces them by numbers that look random. It applies the map $u \mapsto 4.1 \, u (1 - u^2)^2$ five times to each singular value of the normalized matrix.
-- **TruncatedSGD** sets the largest few percent of them to zero and keeps the rest.
+- **TruncatedSGD** sets a chosen share of them to zero, the largest ones, and keeps the rest. The source tries shares from 0.1% to 10%.
 
 > [!notation]
 > - $G_t$ — the gradient of the loss with respect to the weight matrix at step $t$.

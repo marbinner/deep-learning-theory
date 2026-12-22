@@ -12,11 +12,11 @@ review: draft
 ## What it shows
 
 - Muon keeps the singular vectors of its momentum matrix and sets every singular value to one. The paper keeps the singular vectors and changes the values. Freon, with an exponent $c$, raises the singular values to the power $1 - 2c$, so that $c = 0$ is gradient descent, $c = 1/2$ is Muon and $c = 1$ inverts them. Kaon replaces them by the output of a chaotic iteration, at the cost of a Muon step. TruncatedSGD sets the largest ones to zero (Section 2).
-- On a GPT-2 model with 124 million parameters, trained on WikiText with 8 to 10 learning rates for each method, Kaon and the exponents from $1/3$ to $3/4$ reach a final validation loss within 0.06 of Muon's. SGD with momentum and its truncated versions stay about 0.8 or more above it (Figure 4; the numbers are read off the curves).
+- On a GPT-2 model with 124 million parameters, trained on WikiText with 8 to 10 learning rates for each method, Kaon and the exponents from $1/3$ to $3/4$ reach a final validation loss within 0.06 of Muon's. SGD with momentum and its truncated versions stay more than 0.8 above it (Figure 4; the paper prints no table, and the numbers are computed from the curves).
 - On a NanoGPT run of about 1,900 steps, Muon, Kaon and the exponents $2/3$ and $3/4$ end within about 0.02 of each other, on average over three seeds (Figures 2 and 3).
 - A steepest descent step in a norm that rotations leave unchanged always keeps the order of the gradient's singular values (Theorem 2.1). So Freon with $c > 1/2$, TruncatedSGD and Kaon are steepest descent in no such norm.
-- A step that keeps the singular vectors reaches a stationary point under mild conditions on the new singular values (Theorem 2.3), also when these are random (Theorem 2.5).
-- The paper proposes that what matters is how well the batch gradient agrees with the full gradient along the step, and how far the loss can fall along it. It studies both in a random feature model with Gaussian activations of mean zero, where the best step size of the spectral update is constant in time and that of gradient descent oscillates (Section 3).
+- With steps that keep the singular vectors of the full gradient, the smallest gradient so far tends to zero under mild conditions on the new singular values (Theorem 2.3), also when these are random (Theorem 2.5).
+- The paper proposes that what matters is how well the batch gradient agrees with the full gradient along the step, and how far the loss can fall along it. It derives limits of both in a random feature model with Gaussian activations of mean zero (Section 3.2). In a simulation of that model with ReLU features, the best step size of the spectral update is nearly constant in time and that of gradient descent oscillates (Section 3.3, Figure 5).
 
 > [!notation]
 > - $c$ — the exponent of Freon: each singular value is raised to the power $1 - 2c$.

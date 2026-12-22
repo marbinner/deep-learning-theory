@@ -23,7 +23,7 @@ $$\min_{t < T} \, \lVert G_t \rVert_\star^2 \le \frac{C \, \bigl( \mathcal{L}(W_
 The norm of a vector of singular values is the norm of a matrix that has them.
 
 > [!notation]
-> - $r$ — the number of singular values of the weight matrix.
+> - $r$ — the number of singular values of the gradient, the smaller dimension of the weight matrix.
 > - $E_t$ — the vector of random positive numbers drawn at step $t$.
 > - $\zeta$ — a number between 0 and 2 that sets the step size.
 > - $T$ — the number of steps.
@@ -37,11 +37,12 @@ Suppose at each iteration $k$, the stochastic mapping is defined specifically as
 
 ## Proof
 
-In the source, Appendix D.1. Along a step that keeps the singular vectors, the first-order change of the objective is minus the square of the overlap $\langle s_t, h_t(s_t) \rangle$. This is positive for any positive singular values. The Lipschitz bound on the gradient makes the decrease at least a fixed fraction of it, and summing the decreases gives the second bound. For random values the sum in the denominator grows in proportion to $T$ by a law of large numbers.
+In the source, Appendix D.1. Along a step that keeps the singular vectors, the first-order change of the objective is minus the step size times the square of the overlap $\langle s_t, h_t(s_t) \rangle$. The overlap is positive for any positive singular values. The Lipschitz bound on the gradient makes the decrease at least a fixed fraction of it, and summing the decreases gives the second bound. For random values the sum in the denominator grows in proportion to $T$ by a law of large numbers.
 
 ## Remarks
 
 - The theorem says that the method converges, and nothing about its speed compared with Muon. The source calls it a sanity check and says that the rate is not tight.
 - The constant hides the price of the randomness. In the proof the guaranteed overlap comes from the smallest of the $r$ random numbers relative to the size of all of them, so the bound gets worse as the matrix grows.
+- The source takes the gradient to have full rank at every step, for simplicity.
 - The setting is one weight matrix, the full gradient and no momentum. The step is also scaled by the overlap of the gradient with its direction, which [[Muon]] does not do. The runs in [[Random or inverted singular values in place of Muon's equal ones give nearly the same validation loss on GPT-2]] differ on all of these points.
 - A small gradient is reached at some step among the first $T$. The theorem says nothing about the value of the objective there, or about which stationary point it is.

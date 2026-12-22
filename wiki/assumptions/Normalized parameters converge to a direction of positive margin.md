@@ -25,4 +25,4 @@ Directional Convergence: $\frac{\bm{\theta}_{t}}{\left\lVert\bm{\theta}_{t}\righ
 
 - This is a condition on what training does and not on how it is set up. Nothing in the source says which runs of Muon or Adam meet it. For gradient descent the convergence of the direction was proved after the first results that assumed it, as the source recalls, and it asks for such a proof for Adam and Muon.
 - [[Training loss below the separation threshold]] asks for less: it gives one time at which the training set is separated, and lets the direction go on turning.
-- The source checks the condition in its experiments: the cosine between the parameters and the last iterate is above 0.99 throughout the second half of training. That is consistent with convergence and does not prove it.
+- The source checks the condition in its experiments. On MNIST the cosine between the parameters and the last iterate is above 0.99 throughout the second half of training, for every optimizer. That is consistent with convergence and does not prove it.
