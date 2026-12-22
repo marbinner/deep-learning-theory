@@ -5,7 +5,7 @@ rigor: heuristic
 provenance: published
 source: "[[turnbull2026feature]]"
 locator: "Section 3, Eqs. (6) to (8), and Appendix D"
-assumes: ["[[Centred Gaussian inputs with any positive definite covariance]]", "[[A single multivariate Hermite polynomial as the target]]", "[[Two-layer network (definition)]]", "[[Squared loss]]", "[[Gradient flow (definition)]]"]
+assumes: ["[[Centred Gaussian inputs with any positive definite covariance]]", "[[A single multivariate Hermite polynomial as the target]]", "[[Two-layer network (definition)]]", "[[A multiple of the identity as the feature map and a zero readout]]", "[[Squared loss]]", "[[Gradient flow (definition)]]", "[[Infinite-width limit]]"]
 uses: ["[[Hermite eigensystem]]"]
 quantity: ["[[Time to a specified drop in population risk]]"]
 about: ["[[Learning order from the data distribution]]", "[[Spectral bias]]"]
@@ -18,7 +18,7 @@ Let the inputs be centred Gaussian with the variances $\gamma_1,\dots,\gamma_d$ 
 
 $$\mathcal{L}=\tfrac12\Bigl(1-\sqrt{\mu_\alpha}\;\zeta\prod_i\omega_i^{\alpha_i}\Bigr)^2 .$$
 
-From $\zeta=0$ the solution has $\omega_i^2=\alpha_i\zeta^2+\omega_{i,0}^2$. Leaving out the last part of training, in which the bracket goes to zero, gives the time
+From [[A multiple of the identity as the feature map and a zero readout|a zero output weight]] the solution has $\omega_i^2=\alpha_i\zeta^2+\omega_{i,0}^2$. Leaving out the last part of training, in which the bracket goes to zero, gives the time
 
 $$T_\alpha\approx\frac1{\sqrt{\mu_\alpha}}\int_0^{\zeta_{\mathrm{f}}}\frac{\mathrm{d}\zeta}{\prod_i\bigl(\alpha_i\zeta^2+\omega_{i,0}^2\bigr)^{\alpha_i/2}} ,$$
 
