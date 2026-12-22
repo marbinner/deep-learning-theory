@@ -45,6 +45,6 @@ At $q=0$ the gradient of the loss points along $\bar a$ for every head, and the 
 ## Remarks
 
 - **Why this note says heuristic.** The source states both parts as propositions. Its argument for the second is not complete. It assumes that the parts of the heads orthogonal to the hidden directions stay near zero, and that the heads split evenly. The estimate with noise is proved for $\bar a=0$ only, with constant probability and an upper bound $O(d^{1+2\zeta}\log d)$ on the number of sequences for every constant exponent $\zeta>0$ (Lemma A.5); for $\bar a\neq0$ the source writes that it believes the same reasoning applies (Appendix A.2.1).
-- In the simulation of the source with $d=10^4$, the first phase ends near $\tau=1$ and the second near $\tau=10$ (Figure 1).
+- In the simulation of the source with $d=10^4$ and two heads, the heads start to learn the mean signal by $\tau\approx1$ and separate at $\tau\approx10$ (Figure 1).
 - The source finds the same behaviour in simulations with a mean and an initialization that are not small (Figures 1 to 3, Appendix E.1).
 - For two-layer networks the analogous event is the end of the symmetric plateau: [[A soft committee machine learns through a plateau before its units specialise]].

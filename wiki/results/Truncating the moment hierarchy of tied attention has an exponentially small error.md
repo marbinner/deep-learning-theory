@@ -41,7 +41,7 @@ Appendix D.2. In a norm that divides a moment of degree $\lvert\kappa\rvert$ by 
 
 ## Remarks
 
-- **What is needed for a bound that is uniform in time.** The source says that the large weight decay is what makes the constants independent of the time interval, and that without it they would in general depend on the interval.
+- **What is needed for a bound that is uniform in time.** The source says that the large weight decay is what makes the constants independent of the time interval, and that without it they would in general depend on the interval. Its solvable example shows the difference: with one token, the squared loss and no weight decay, the solutions of the cut system are polynomials in $\tau$ that match the Taylor expansion of the exact flow (Appendix D.3), and a polynomial does not stay close to a bounded path for long.
 - The theorem says that the training of tied attention closes *approximately* on finitely many moments. It does not say how large $N$ must be for a given error in a given model, since the constants are not given.
 - In the source's simulation with two tokens, a softmax and the squared loss, at $d=400$ and without weight decay, the agreement with SGD improves as the degree grows (Figure 1).
-- The same is stated for the slow phase of [[Untied attention matrix|untied matrices]] (Appendix F.2).
+- For the slow phase of [[Untied attention matrix|untied matrices]] the source proves a bound of the same form, with constants that depend on the interval of time (Corollary 8 in Appendix F.2).

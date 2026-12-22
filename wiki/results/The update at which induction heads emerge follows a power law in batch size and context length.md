@@ -28,7 +28,7 @@ Following Kaplan et al. (2020), we estimate the parameters $\alpha$, $\beta$, an
 id: induction-head-emergence-law
 title: The update at which induction heads emerge
 about: The curve is the power law that the source fits to 35 language models, with its three fitted constants, for the batch size set by the control. The grey curve is the same law for a batch of 16 sequences, the size at which the source varies the context length of its smallest model. No data points are drawn.
-x: context length *T*, in tokens | 32 .. 4096 | log
+x: context length *T*, in tokens | 32 .. 2048 | log
 y: updates at the emergence point | 100 .. 100000 | log
 control: s | batch size | 4 .. 1024 step 4 | 128
 series: batch size set by the control | exp(13.26) * s^(-0.37) * x^(-0.62)
@@ -42,12 +42,13 @@ series: batch size 16 | exp(13.26) * 16^(-0.37) * x^(-0.62) | grey
 
 ## Method
 
-Sections 3 and 6, Appendix C. The emergence point is found for each model from a fit to the best prefix-matching score. The three constants come from ordinary least squares on logarithms. In a fit with model size as a third predictor, its coefficient is not significant for this score. In five-fold cross-validation, fits on 28 models predict the other seven with $R^2$ mostly between 0.8 and 0.9 across the four scores that the source tries. Six settings are repeated with two further seeds, and the fits agree.
+Sections 3 and 6, Appendix C. The emergence point is found for each model from a fit to the best prefix-matching score. The three constants come from ordinary least squares on logarithms. In a fit with model size as a third predictor, its coefficient is not significant for this score. In five-fold cross-validation, fits on 28 models predict the other seven with $R^2$ mostly between 0.8 and 0.9 across the four scores that the source tries. Six settings are repeated with two further seeds, and the fits for the three seeds agree with each other.
 
 ## Remarks
 
 - **It is a fit, not a derivation.** The source gives no reason for the exponents. The learning rate and the corpus are the same in all the authors' runs, so the constant $13.26$ may depend on them.
+- **How firm the exponents are.** They depend on which runs and which score are fitted. The fit to the six repeated settings alone gives a power of 0.47 for the batch size and 0.59 for the context length (Table 6). Fits to other measures of induction give powers between 0.38 and 0.59 for the batch size and between 0.47 and 0.80 for the context length (Table 4).
 - **Range.** The models differ in size by a factor of about 140 and in tokens per update by a factor of about 4000. The source's words for these ranges, more than three and five orders of magnitude, overstate them.
 - **Where it may end.** In runs with batches of 128 the source sees signs that a very long context delays the emergence again. It writes that the law "may primarily describe the pre-saturation regime", and leaves the question open (Appendix J).
-- **Statistics of the data move the slope, not the start.** With the batch size and context length fixed, the source varies the share of training sequences that contain a repeated pair. This changes how fast the score rises after the emergence point (rank correlation 0.93) and not significantly the point itself (rank correlation $-0.64$) (Section 5.2). A context of 16 tokens or less gives no induction heads at all.
+- **Statistics of the data move the slope, not the start.** With the batch size and context length fixed, the source varies the share of training sequences that contain a repeated pair. This changes how fast the score rises after the emergence point (rank correlation 0.93) and not significantly the point itself (rank correlation $-0.64$) (Section 5.2). When only 30% of the sequences contain one, no head emerges (Figure 2). A context of 16 tokens or less gives no induction heads at all.
 - A longer context has the opposite effect in a minimal model, where it only adds pairs that do not help: [[The formation time of an induction head grows as the square of the number of context pairs]].

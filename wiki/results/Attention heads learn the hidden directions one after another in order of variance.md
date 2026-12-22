@@ -36,4 +36,4 @@ Near the state of identical heads the loss is quadratic in the overlaps orthogon
 
 - The source shows the sequence for weights that are independent Gaussian variables of unequal variance, with up to eight heads and three directions (Figures 2 and 3).
 - Heads need not split evenly at first. In the numerics a head that is on the wrong side of a direction can move across later, which the source calls an excursion, and the final split is even (Section III, Figure 2). No theorem covers this part.
-- The complementary roles come from an average of heads that must agree with the label. This is one mechanism of specialization in one model, and the source reports that others find heads which each take one direction in in-context linear regression.
+- In work on in-context linear regression that the source compares itself with, each head takes a single direction. Here softmax heads take mixtures, so what a specialized head looks like depends on the model and on the normalisation.

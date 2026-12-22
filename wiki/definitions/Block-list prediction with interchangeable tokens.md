@@ -18,7 +18,6 @@ A sequence is a list of blocks of at most $k$ tokens each, and the target is the
 In inductive reasoning tasks, predictions typically depend on high-level structure, rather than on arbitrary choices of tokens or absolute positions. We now describe a few symmetries present in our data, which may impose such structure.
 ```
 
-
 ## Remarks
 
 - Because blocks float, positions carry information only within a block: a token can be asked for its predecessor, but not for its distance to another block.

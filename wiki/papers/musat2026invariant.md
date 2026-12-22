@@ -16,6 +16,7 @@ review: draft
 - Observes that the weights of a two-layer transformer trained by SGD become aligned with the set, and that four of the 28 directions grow: three form an induction head and one stores the associations in the weights (Section 4.2, Appendix D).
 - Proves that a saturated in-weights circuit multiplies the gradient of the induction circuit by the share of queries it cannot answer (Theorem 2), and that repeating the relevant block $b$ times multiplies this gradient by $b$ when the context is long (Theorem 3).
 - Observes that in a three-layer model the initial strengths of two directions decide which of three possible induction circuits forms, with sharp boundaries (Section 4.3).
+- Uses the invariant set to search for circuits in trained networks. In two five-layer networks trained on two-hop recall, a greedy search keeps 7 and 5 of 1428 directions, with accuracies of 0.92 and 0.84 where the full networks have 0.94 and 0.91. In each, four of the directions are the steps expected of an induction head over two hops (Section 5, Appendix F).
 
 ## Limits
 

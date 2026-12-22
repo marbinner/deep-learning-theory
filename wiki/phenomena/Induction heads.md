@@ -43,7 +43,7 @@ The window has been measured across many training runs. [[aoyama2026predicting]]
 
 ![[The update at which induction heads emerge follows a power law in batch size and context length]]
 
-So the start of the window goes with how much text the model sees in each update, and not with the size of the model. Whether a head forms at all depends on the data. On sequences with controlled repeats, heads form only above [[Induction heads form above a boundary in the frequency and reliability of repeated bigrams|a boundary in two numbers]]: how often a token has occurred before in the context, and how often it is then followed by the same token as before.
+So the window starts after fewer updates when each update shows the model more text, and the size of the model has no significant effect in the fit. Whether a head forms at all depends on the data. On sequences with controlled repeats, heads form only above [[Induction heads form above a boundary in the frequency and reliability of repeated bigrams|a boundary in two numbers]]: how often a token has occurred before in the context, and how often it is then followed by the same token as before.
 
 ## The smallest model that shows it
 

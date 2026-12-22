@@ -22,7 +22,7 @@ Train one [[Untied attention matrix|untied attention matrix]] $A_1=U_1V_1^\top$ 
 Let $\gamma$ be the vector of the derivatives of the limiting population loss with respect to $\frac1d\operatorname{tr}A_1A_2^\top$ and $\frac1d\operatorname{tr}A_1A_2$, taken after the fast phase, and let $Q_2$ be the $2\times2$ matrix of the second moments of the teacher.
 
 1. If $Q_2\gamma\neq0$, one of these two overlaps reaches a constant after a number of steps of order $d/\eta$, with probability tending to one. At $\eta\asymp1/(d\log d)$ this is of order $d^2\log d$ samples.
-2. If the two derivatives vanish at every state in which student and teacher are free, then for every constant $c>0$ and every fixed $\tau$ the probability that an overlap reaches $c$ within $\tau d/\eta$ steps tends to zero.
+2. If the two derivatives, taken with the mean at $\bar m^\star$, vanish at every state in which student and teacher are free, then for every constant $c>0$ and every fixed $\tau$ the probability that an overlap reaches $c$ within $\tau d/\eta$ steps tends to zero.
 
 ```quote
 Part (i) states that if the state selected by the fast dynamics exposes a nonzero gradient, weak recovery occurs after $\Theta(d^{2}\log d)$ samples. Part (ii) gives the complementary invariant-manifold mechanism: if the relevant cross-gradients vanish throughout the uninformative manifold, then weak recovery does not occur on the same sample scale.
@@ -45,7 +45,7 @@ Appendix F. The source first proves the convergence of the means with the moment
 
 ## Remarks
 
-- **Training time.** The slow part holds on a fixed interval of rescaled time $\eta t/d$. The second case says only that nothing is learned on that scale. How long the student then takes is open in the source.
-- For one token and the squared loss, a sufficient condition for the first case is that the mean slope of the activation of the student, after the shift, and that of the teacher are both nonzero (Section 4.2).
+- **Training time.** The slow part holds on a fixed interval of rescaled time $\eta t/d$. The second case says only that nothing is learned on that scale. How long the student then takes is open in the source. In its simulations with one token, activations of higher degree leave the uninformed state more slowly (Figure 3, with batches of 4096 and no weight decay).
+- For one token and the squared loss, a sufficient condition for the first case is that the mean slope of the activation of the student, after the shift, and that of the teacher are both nonzero (Section 4.2). The fast phase can repair a slope of the student that vanishes at the start. It cannot repair one of the teacher, which is fixed.
 - In the tied case the push towards the teacher comes from the positive trace of the student and is there from the start: [[Tied attention finds its teacher after order d squared log d samples]].
 - The conditions are stronger than in the tied case. The source assumes strong convexity along the path and factors of unequal size.

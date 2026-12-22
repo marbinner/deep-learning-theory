@@ -38,6 +38,6 @@ Appendix D.4. The data are split into three parts. Where memory answers correctl
 
 ## Remarks
 
-- **A statement about a gradient, not about a time.** The theorem compares the gradient at two points of weight space. The source concludes that the induction head forms later when fewer tokens are rare, and shows the effect in simulations. It proves no bound on the delay.
+- **A statement about a gradient, not about a time.** The theorem compares the gradient at two points of weight space. The source concludes from it that the induction head forms later when fewer tokens are rare. It proves no bound on the delay, and the one training setting that it describes has a single share of rare tokens (Appendix D.1).
 - In the source's simulations the memorized association grows first and saturates before the three parts of the induction head have moved much (Section 4.2).
 - The last condition of the theorem says that the usual partner of the query never appears among the other pairs of the context. Without it the error has a further term of the order of the number of pairs over the number of common tokens (Remark 1).

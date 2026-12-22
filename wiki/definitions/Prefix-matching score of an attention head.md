@@ -28,5 +28,5 @@ Given a random sequence of tokens $\mathbf{x}$ repeated twice, PS of a head $h$ 
 ## Remarks
 
 - The source follows Olsson et al. and uses sequences of at most 50 tokens, shorter when the context of the model is short.
-- The score reads attention only. It does not show that the head copies the token it attends to. The source also reports a score of the head's effect on the logits and the accuracy of the predictions, which change at about the same time (Section 4, Figure 1).
+- The score reads attention only. It does not show that the head copies the token it attends to. The source also reports a score of the head's effect on the logits and the accuracy of the predictions, which change at about the same time, the accuracy slightly later (Section 4, Figure 1).
 - With a very short context the score can be high by chance. In the source a context of 4, 8 or 16 tokens gave no score above that of random attention (Appendix A).

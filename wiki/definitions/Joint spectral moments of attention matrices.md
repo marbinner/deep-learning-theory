@@ -28,4 +28,5 @@ Define $S_{k}^{(n)}=W_{k}^{(n)}(W_{k}^{(n)})^{\top}$ and, for any multi-index $\
 ## Remarks
 
 - The moments of words with a single index are the moments of the eigenvalue distribution of one matrix. Mixed words say how the eigenvectors of two matrices are placed relative to each other.
+- For an [[Untied attention matrix|untied matrix]], a product of two trained factors, the words also contain the transpose of the matrix and the Gram matrices of the two factors (Eq. 26).
 - The source writes the word as `α` and its length as `w`.

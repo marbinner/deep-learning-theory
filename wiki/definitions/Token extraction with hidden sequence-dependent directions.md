@@ -26,5 +26,5 @@ The index $\epsilon$ of the relevant token is first taken uniformly at random ov
 ## Remarks
 
 - The position and the weights change from sequence to sequence, and the model sees neither. The directions do not change, so they can be learned by training.
-- The source uses two distributions $P_a$. In the *flipping spike* with $F=2$ the first weight is a constant and the second is $\pm$ a constant with equal probability. In the *non-isotropic Gaussian* the weights are independent, centred and Gaussian, with a different variance for each direction.
+- The source uses two distributions $P_a$. In the *flipping spike* with $F=2$ the first weight is a constant and the second is $\pm$ a constant with equal probability. For $F>2$ the same name stands for a signal that is one of the $F$ directions, chosen uniformly, with a fixed strength. In the *non-isotropic Gaussian* the weights are independent, centred and Gaussian, with a different variance for each direction.
 - The source writes $d$ as `D`, $T$ as `L`, $u_f$ as `k^*_f`, $a$ as `θ` and $s^\star$ as `ε`.

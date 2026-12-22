@@ -1,6 +1,6 @@
 ---
 type: result
-summary: For attention-indexed models with tied matrices, online SGD over order d^2 log d steps converges to an infinite system of differential equations in which the equation of each spectral moment needs the moments one degree higher.
+summary: For attention-indexed models with tied matrices, online SGD over at least order d^2 log d steps converges to an infinite system of differential equations in which the equation of each spectral moment needs moments one degree higher.
 rigor: proved
 kind: theorem
 provenance: published

@@ -1,6 +1,6 @@
 ---
 type: result
-summary: Two-layer language models trained on 60 synthetic corpora form an induction head only above a boundary in the frequency and reliability of repeated bigrams, and reliability counts more than twice as much as frequency.
+summary: Two-layer language models trained on 60 corpora with controlled repeats form an induction head only above a boundary in the frequency and reliability of repeated bigrams, and reliability counts more than twice as much as frequency.
 rigor: empirical
 provenance: published
 source: "[[aoyama2026predicting]]"
@@ -18,7 +18,7 @@ Sixty language models with [[Two-layer GPT-2 with eight heads per layer|two laye
 
 $$\mathrm{PM}\approx\frac{1}{1+\exp\bigl(-4.299\,(0.472\log p_{\mathrm{rep}}+1.251\log p_{\mathrm{ind}}+2.322)\bigr)}$$
 
-with a mean squared error of 0.019. The score is one half on the curve $p_{\mathrm{ind}}=0.156\,p_{\mathrm{rep}}^{-0.378}$. Above it an induction head forms, and below it none does. The exponent of the reliability is more than twice that of the frequency.
+with a mean squared error of 0.019. The score is one half on the curve $p_{\mathrm{ind}}=0.156\,p_{\mathrm{rep}}^{-0.378}$. Above it an induction head forms, and below it none does. The logarithm of the reliability has more than twice the weight of that of the frequency.
 
 ```quote
 We can see that the best PS is more than twice as sensitive to reliability as it is to frequency, matching our earlier observation. Lastly, plugging in the fitted values and solving for $P_{B}$, we obtain a functional form: $P_{B}=0.156\times{P_{A}}^{-0.378}$.

@@ -13,7 +13,7 @@ about: ["[[Training dynamics of attention]]", "[[Induction heads]]"]
 review: draft
 ---
 
-Train a [[Disentangled two-layer transformer with merged key-query matrices|disentangled two-layer transformer]] on [[In-context lookup of item-label pairs with isotropic embeddings|in-context lookup with isotropic embeddings]], with the [[Squared loss]] on the prediction at the query, from [[Zero initialization|zero]], by gradient descent on the [[Exact gradients of the population loss on a sequence task|exact population loss]]. At every step the $28d^2$ weights are given by 19 numbers: 3 for the first attention matrix, 12 for the second and 4 for the readout. Cut the weight matrices into blocks that act between items, positions and their copies. Every block is zero, a multiple of the identity or, between position vectors, a combination of the identity and of the rotation that takes the position of an item to that of its label.
+Train a [[Disentangled two-layer transformer with merged key-query matrices|disentangled two-layer transformer]] on [[In-context lookup of item-label pairs with isotropic embeddings|in-context lookup with isotropic embeddings]], with the [[Squared loss]] on the prediction at the query, from [[Zero initialization|zero]], by gradient descent on the [[Exact gradients of the population loss on a sequence task|exact population loss]]. At every step the $28d^2$ weights are given by 19 numbers: 3 for the first attention matrix, 12 for the second and 4 for the readout. Cut the weight matrices into blocks that act between items, positions and their copies. Every block is zero, a multiple of the identity or, between position vectors, a combination of the identity and of the fixed matrix that takes the position vector of an item to that of its label.
 
 ```quote
 Assume that we train a disentangled transformer from zero initialization with population loss on isotropic data on our ICL task. Then, the weight matrices will have the following structure throughout the entire training process:
@@ -21,7 +21,7 @@ Assume that we train a disentangled transformer from zero initialization with po
 
 ## Proof
 
-Appendix A, by induction over the steps. Suppose the weights have the structure. Rotating all items and labels, or all positions, leaves the distribution of the data unchanged, so the expected gradient is unchanged; but the rotation also acts on each block of the gradient by conjugation. A block that is unchanged by all these conjugations has the stated form. Zero weights have the structure, so it holds at every step.
+Appendix A, by induction over the steps. Suppose the weights have the structure. Rotating all items and labels, or all positions by a rotation that commutes with this fixed matrix, leaves the distribution of the data unchanged, so the expected gradient is unchanged; but the rotation also acts on each block of the gradient by conjugation. A block that is unchanged by all these conjugations has the stated form. Zero weights have the structure, so it holds at every step.
 
 ## Remarks
 

@@ -26,7 +26,7 @@ Only the four highlighted directions ($\alpha$, $\beta$, $\gamma$, and $\delta$)
 
 ## Method
 
-Appendix D.1. The width is 128, with 16 common and 64 rare tokens and position embeddings of 4 frequencies. A sequence has four pairs and a query, nine tokens in all, and a token is rare with probability 0.9. Training uses plain SGD with learning rate 0.1 and batches of 256 for 250 steps, with one random seed. The trained weights are projected on the 28 directions every few steps (Figure 6). In a separate test all weights except a chosen subset of the four directions are set to zero after training (Table 1).
+Appendix D.1. The width is 128, with 16 common and 64 rare tokens and position embeddings of 4 frequencies. A sequence has four pairs and a query, nine tokens in all, and a token is rare with probability 0.9. Training uses plain SGD with learning rate 0.1 and batches of 256 for 250 steps, with one random seed. The weights are projected on the 28 directions throughout training (Figure 6). In a separate test all weights except a chosen subset of the four directions are set to zero after training (Table 1).
 
 ## Remarks
 

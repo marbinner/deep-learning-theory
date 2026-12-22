@@ -30,6 +30,7 @@ Let the data vectors $x_{1},\dots,x_{L}\in\mathbb{R}^{d}$ be jointly Gaussian wi
 
 ## Remarks
 
+- In the general definition of the source a matrix may also depend on the pair of positions, `S^k_{ij}`. Its theorems on training have one matrix $A_k$ for all pairs, and this note does the same.
 - The simplest case is one trained matrix and one fixed teacher matrix, $M=2$. With one token, $T=1$, the scores are quadratic forms and the model is a network with quadratic hidden units.
 - The source shows that an attention-only transformer of several layers and heads can be written in this form: the matrices are then products of query-key matrices and value matrices of different layers (Appendix B.1). Its theorems on training are for matrices $A_k$ that are trained themselves, or through two factors, not for every matrix of such a network.
 - In the limit $d\to\infty$ the scores are jointly Gaussian, so the population loss depends only on the traces $\frac{1}{\sqrt d}\operatorname{tr}A_k$, $\frac1d\operatorname{tr}A_kA_l$ and $\frac1d\operatorname{tr}A_kA_l^\top$ (Theorem 1).

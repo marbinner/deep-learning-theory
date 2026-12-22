@@ -16,7 +16,8 @@ review: draft
 - Describes two phases. In a time of order one all heads learn the mean signal and stay identical up to small fluctuations (Proposition III.3); after a time logarithmic in the dimension they separate and learn the other directions (Proposition III.4, whose argument is only partly rigorous).
 - Conjectures that the time of the second phase, divided by the logarithm of $\sqrt d$ over the initial norm of the attention vectors, converges to a deterministic number (Conjecture III.1), with supporting simulations.
 - Finds that the heads learn the hidden directions one after another, in the order of the eigenvalues of the covariance of the signal, and that the plain softmax heads learn mixtures of directions where a Bayes-inspired activation learns single directions (Result III.1).
-- Proves that averaged softmax heads stay a fixed distance from the Bayes risk when opposite signals are both likely, whatever the number of heads, and that heads which use the size of their response do not (Section IV). Superfluous heads can be pruned at the end of training (Appendix E.4).
+- Proves that the loss of averaged softmax heads is bounded away from zero when opposite signals are both likely, whatever the number of heads, while heads that can be switched off reach a loss that tends to zero as the signal grows (Proposition IV.3). An activation derived from the Bayes-optimal estimator reaches the Bayes risk when the signal takes finitely many values and there is one head for each (Proposition IV.2).
+- Observes that superfluous heads can be pruned at the end of training (Appendix E.4), and that the differences between the activations are also seen when the relevant token is a handwritten digit (Figure 5, Appendix C).
 
 ## Limits
 

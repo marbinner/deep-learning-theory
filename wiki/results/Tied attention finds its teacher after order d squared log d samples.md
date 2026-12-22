@@ -41,7 +41,7 @@ Appendix D.4. The hierarchy gives the speed of the overlap at the start: minus t
 ## Remarks
 
 - **Why the start is not a trap.** A tied matrix is positive semi-definite and so has a positive trace. This isotropic part correlates with the varying part of the teacher through the loss and pushes the student towards it.
-- If the matrix $A_1$ is trained directly from a start with zero trace, this push is absent. The source proves that if the two first-order cross-gradients vanish on the whole set of uninformed states, SGD does not find the teacher on the scale of $d^2\log d$ samples (Corollary 7). It relates this to the [[Information exponent|information exponent]] of a single-index model.
+- If the matrix $A_1$ is trained directly from a start with zero trace, this push is absent, and training can stay uninformed on this scale: [[An attention matrix trained directly can stay uninformed about its teacher for order d squared log d samples]].
 - The condition on the gradient holds for the squared loss with the same non-constant activation on student and teacher when the two have equal second moments at the start (remark after Corollary 3).
 - The bound counts samples of SGD with these learning rates. It is not a lower bound for other algorithms, and it does not speak of a finite training set that is used repeatedly.
 - What follows is a statement on the first overlap of order one. That the student goes on to match the teacher needs a further condition on the loss along the path (Appendix D.5).
