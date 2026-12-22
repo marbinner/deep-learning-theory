@@ -148,9 +148,8 @@ impl Problem {
                 outside += term * (2 * (cell % REST)) as f64;
             }
             v.output = size * (target - value);
-            for i in 0..k {
-                let w = n.inside[i];
-                v.inside[i] = n.output * size * ((target - inside[i]) / w - variance * w * (target - value));
+            for ((slope, w), sum) in v.inside.iter_mut().zip(&n.inside).zip(inside).take(k) {
+                *slope = n.output * size * ((target - sum) / w - variance * w * (target - value));
             }
             // The gradient in one of the other directions, of which there are `others`.
             v.outside = n.output * size * (-outside / (others * n.outside) - variance * n.outside * (target - value));
