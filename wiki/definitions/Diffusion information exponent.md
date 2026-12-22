@@ -29,5 +29,5 @@ We define $k^{\star}$, the diffusion information exponent, as the smallest integ
 ## Remarks
 
 - It plays the part that the [[Information exponent (definition)|information exponent]] plays for a single-index target. There the integer is read off the target; here it is read off the data distribution and the activation together, since the target of the denoiser is the score of the data.
-- For data whose only structure is a direction of larger variance the exponent is $2$. For data with a unit-variance non-Gaussian direction of the kind in [[Mixed cumulant data with one covariance spike and one cumulant spike]] and no covariance spike it is $4$ (Section 4.1 and Appendix B.5 of the source).
+- For data whose only structure is a direction of larger variance the exponent is $2$, if the activation makes $c_1(F_\varphi)$ not zero. For data with a unit-variance non-Gaussian direction of the kind in [[Mixed cumulant data with one covariance spike and one cumulant spike]] and no covariance spike it is $4$, if $c_3(F_\varphi)$ is not zero (Section 4.1 and Appendix B.5 of the source). For an activation without that coefficient the exponent is larger.
 - The source calls the integer `k^\star` and the diffusion time `t`; it uses `τ` for the training time. This wiki keeps $t$ for the training time.

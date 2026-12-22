@@ -18,9 +18,9 @@ review: draft
 Train a [[U-Net]] and, on some of the datasets, a diffusion transformer on each of two disjoint sets of $n$ images, for $n$ from 300 to 30,000 and always 50,000 steps. Generate images from both models with the same initial noise.
 
 - At $n \le 1000$ the models mostly reproduce training images.
-- At $n \ge 3000$ a generated image is as far from the nearest image of its own training set as from the nearest image of the other set. The images of the two models are more alike for larger $n$.
+- At $n \ge 3000$ a generated image is about as far from the nearest image of its own training set as from the nearest image of the other set. The images of the two models are more alike for larger $n$. This gain is mostly in the directions of largest variance. In the other directions the difference stays the same or grows.
 - At the smaller of these sizes the generated images have too little variance in the directions in which the data vary by a middle or a small amount. This is gone at about 30,000 images.
-- At $n = 30{,}000$, for a U-Net on [[FFHQ]] faces, the noises for which the theory of the [[optimal linear denoiser of a training set|linear denoiser]] predicts a larger difference between the two models do show a larger one, with a rank correlation of 0.33 over 1,000 noises.
+- At $n = 30{,}000$, for a U-Net on [[FFHQ]] faces, the noises for which the theory of the [[optimal linear denoiser of a training set|linear denoiser]] predicts a larger difference between the two models do show a larger one, with a rank correlation (Spearman) of 0.33 over 1,000 noises.
 
 ```quote
 Memorization phase ($n\leq 1000$): models largely reproduce training samples (Fig. 5A,B), and samples are much closer to the nearest neighbor in their training split than the control split, consistent with prior observations. [...] Renormalization phase ($n\geq 3000$): the samples have comparable distance to the neighbor in the training split and control split, showing generalization.

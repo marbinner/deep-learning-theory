@@ -29,5 +29,5 @@ The networks and their training are those of [[Image diffusion models stop copyi
 ## Remarks
 
 - **What is learned.** The network is trained in full on a fixed training set, and the time is that of training. The source does not measure whether its features move.
-- Drifting away from the linear denoiser is not the same as memorizing. A network that learns more than the covariance leaves it too. The source reports that the Fréchet inception distance improves over training, and that in the memorizing runs it improves more against the training set than against held-out images.
+- Drifting away from the linear denoiser is not the same as memorizing. A network that learns more than the covariance leaves it too. The source reports that the Fréchet inception distance generally improves over training, and that in the memorizing runs it improves more against the training set than against held-out images. In some of these runs it first gets worse, when memorization begins, and then improves again.
 - [[A U-Net denoiser fits real images no better than Gaussian samples for its first thousand steps]] sees the same start in another way: there the test loss on images and on Gaussian samples with their covariance is the same at first.

@@ -21,6 +21,9 @@ $$\mathbb{E}\bigl[\mathrm{H}(\hat\pi(\zeta_j))\bigr] = \begin{cases} \log n - \m
 In the second case the weights collapse onto one training image, which the source calls memorization. The boundary between the two is $\log n = \mathrm{I}(x; \zeta_j)$. The information grows as the noise falls, so a denoiser with a fixed observation can be on one side of the boundary early in the reverse process and on the other side late.
 
 ```quote
+Thus the phase transition boundary is exactly given by the equation
+$$\ln|\mathcal{D}|=I(\varphi;\mathcal{C}_{x,t}).$$
+[...]
 Intuitively, more mutual information than the entropy $\ln|\mathcal{D}|$ of the uniform prior on the training data makes Bayesian guessing easy with zero posterior entropy $S[P_{train}(\varphi|\mathcal{C}_{x,t})]$ leading to memorization, while less mutual information makes Bayesian guessing hard with positive posterior entropy.
 ```
 

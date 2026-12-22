@@ -25,6 +25,10 @@ $$\mathbb{E}\bigl[v^\top \hat D(z; \sigma)\bigr] \simeq v^\top \Bigl[\mu + \Sigm
 The expectation is over training sets. The right side is the optimal linear denoiser of the whole distribution at the noise variance $\bar\sigma^2$ in place of $\sigma^2$. The change is largest at small noise and for $n$ much smaller than $d$, and it affects most the directions in which the data vary little.
 
 ```quote
+where $\kappa$ is the unique positive solution to the self-consistent equation (Silverstein, 1995; Marchenko and Pastur, 1967).
+$\displaystyle\kappa(\lambda)-\lambda$ $\displaystyle=\gamma\kappa(\lambda)\int_{0}^{\infty}\frac{sd\nu(s)}{\kappa(\lambda)+s}$
+$\displaystyle=\gamma\kappa(\lambda)\operatorname{tr}[\bm{\Sigma}(\bm{\Sigma}+\kappa(\lambda)I)^{-1}],$
+[...]
 In expectation, finite data act by renormalizing the noise scale, $\sigma^{2}\to\kappa(\sigma^{2})$, in the population denoiser. This is equivalent to adding an adaptive Ridge penalty to the DSM objective. Compared to the population solution $\mathbf{D}_{\bm{\Sigma}}^{*}$, the finite-sample denoiser shrinks low-variance directions more aggressively, treating them as noise and pulling outputs toward the dataset mean
 ```
 

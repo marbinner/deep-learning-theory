@@ -4,7 +4,7 @@ summary: For about its first thousand Adam steps, a U-Net trained to denoise gra
 rigor: empirical
 provenance: published
 source: "[[bardone2026theory]]"
-locator: "Section 1.1, Section 2, Figure 1 and Appendix A"
+locator: "Section 1, Section 2, Figure 1 and Appendix A"
 assumes: ["[[CIFAR-10]]", "[[CelebA]]", "[[U-Net]]", "[[Denoising score matching]]", "[[Adam]]"]
 unreported: [initialization]
 architectures: ["[[Diffusion models]]"]

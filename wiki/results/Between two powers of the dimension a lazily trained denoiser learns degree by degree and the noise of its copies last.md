@@ -13,7 +13,7 @@ about: ["[[Why diffusion models generalize]]", "[[Spectral bias]]"]
 review: draft
 ---
 
-Train a [[Denoiser in the lazy regime with a smooth inner-product kernel|lazy denoiser]] on $M \ge 2$ [[Finitely many frozen noise copies of each training example|frozen noise copies]] of each of $n$ fixed training examples, at one diffusion time, by the gradient flow $\mathrm{d}\theta/\mathrm{d}t = -d^2 \nabla_\theta \mathcal{L}$. Let $d^k \ll n \ll d^{k+1}$ and let the kernel be [[Kernel diagonal in the orthogonal polynomials of the noised data|diagonal in the orthogonal polynomials of the noised data]]. Apart from two eigenvalues of high multiplicity, the kernel matrix on the $n M$ noised inputs has
+Train a [[Denoiser in the lazy regime with a smooth inner-product kernel|lazy denoiser]] on $M \ge 2$ [[Finitely many frozen noise copies of each training example|frozen noise copies]] of each of $n$ fixed training examples, at one diffusion time, by the gradient flow $\mathrm{d}\theta/\mathrm{d}t = -d^2 \nabla_\theta \mathcal{L}$. Let $n, d \to \infty$ with $d^k \ll n \ll d^{k+1}$, where $k$ and $M$ are fixed, and let the kernel be [[Kernel diagonal in the orthogonal polynomials of the noised data|diagonal in the orthogonal polynomials of the noised data]]. Apart from two eigenvalues of high multiplicity, the kernel matrix on the $n M$ noised inputs has
 
 - for each degree $j \in \{1, \dots, k\}$, a group of order $d^j$ eigenvalues of order $n M / d^j$, which is learned at a training time of order $d^{j-1}$;
 - one more group of order $d^k$ eigenvalues of order $M$, which is absent for $M = 1$ and is learned at a training time of order $n/d$.

@@ -19,4 +19,5 @@ We assume that the data are of the form $\bm{\mathrm{x}}=\bm{\Sigma}^{1/2}\bm{\m
 ## Remarks
 
 - [[Random design with a general covariance]] asks for a finite twelfth moment of the entries in place of sub-Gaussian tails. It asks also that the whole spectrum of the covariance converges, which this condition does not.
-- The covariance of natural images is far from this picture: the source finds that its predicted count of large kernel eigenvalues fails on face images (Section 3.1).
+- On face images the source counts about $n$ large kernel eigenvalues, not the $d$ that it derives under this condition. It says that this likely reflects the strong anisotropy and the low intrinsic dimension of natural images (Section 3.1).
+- The theorem of the source for $n$ proportional to $d$ asks in addition that the distribution of the eigenvalues of $\Sigma$ converges.

@@ -24,7 +24,7 @@ In our experiments on five standard datasets (Celeba32, Celeba64, CIFAR10, Fashi
 
 ## Method
 
-The U-Net has four scales with 128, 256, 256 and 512 channels and attention at $16 \times 16$ pixels. The transformer has 12 blocks of dimension 512 on patches of $4 \times 4$ pixels. Both are trained with [[AdamW]] at a learning rate of $2 \times 10^{-4}$ with a cosine schedule and batches of 32, for 400 epochs, and the weights of the last five epochs are averaged. Images are generated in 100 steps from the networks and 20 from the patch denoiser. The median over pixels is averaged over 100 noise samples and four trained models. On CIFAR-10 the patch denoiser also uses the translation of patches (Appendix H of the source).
+The U-Net has four scales with 128, 256, 256 and 512 channels and attention at $16 \times 16$ pixels. The transformer has 12 blocks of dimension 512 on patches of $4 \times 4$ pixels. Both are trained with [[AdamW]] at a learning rate of $2 \times 10^{-4}$ with a cosine schedule and batches of 32, for 400 epochs, to predict the velocity, and the weights of the last five epochs are averaged. The source uses both the velocity and the averaging to steady the images early in training, which otherwise oscillate. Images are generated in 100 steps from the networks and 20 from the patch denoiser. The median over pixels is averaged over 100 noise samples and four trained models. On CIFAR-10 the patch denoiser also uses the translation of patches (Appendix H of the source).
 
 ## Remarks
 

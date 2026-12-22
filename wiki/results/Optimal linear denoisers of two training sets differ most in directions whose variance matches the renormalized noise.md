@@ -24,6 +24,9 @@ $$\operatorname{Var}\bigl[v^\top \hat D(z; \sigma)\bigr] \simeq \frac{\bar\sigma
 
 ```quote
 Assuming $\hat{\bm{\mu}}=\bm{\mu}$, across dataset realizations of size $n$, the covariance of the optimal empirical linear denoiser is denoted as $\mathcal{S}_{D}$; at point $\mathbf{x}$, along direction $\mathbf{v}$, the variance is given by $\mathbf{v}^{\top}\mathcal{S}_{D}(\mathbf{x})\mathbf{v}$, which admits the following deterministic equivalence.
+$\displaystyle\mathbf{v}^{\top}\mathcal{S}_{D}(\mathbf{x})\mathbf{v}:=\mathrm{Var}_{\hat{\bm{\Sigma}}}[\mathbf{v}^{\top}\mathbf{D}_{\hat{\bm{\Sigma}}}^{*}(\mathbf{x};\sigma)]$
+$\displaystyle\asymp{\frac{\kappa(\sigma^{2})^{2}}{n-\df_{2}\bigl(\kappa(\sigma^{2})\bigr)}}\underbrace{\Diamond(\mathbf{v},\kappa(\sigma^{2}),\bm{\Sigma})}_{\text{anisotropy}}\ \underbrace{\Diamond(\mathbf{x}-\bm{\mu},\kappa(\sigma^{2}),\bm{\Sigma})}_{\text{inhomogeneity}}$
+where $\Diamond(\mathbf{u},\kappa,\bm{\Sigma}):=\mathbf{u}^{\top}\bigl(\bm{\Sigma}+\kappa I\bigr)^{-2}\bm{\Sigma}\mathbf{u}$. Derivation in App. C.3.
 ```
 
 > [!notation]

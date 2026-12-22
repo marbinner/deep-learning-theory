@@ -15,6 +15,7 @@ review: draft
 - Such a denoiser collapses onto one training example when the logarithm of the sample size is below the mutual information between the clean image and the observation. Above it, many training examples share the weight (Section 4, Eqs. 4 and 5, Theorems D.1 and D.2).
 - Above the boundary, the denoisers of two independent training sets converge to the same function (Proposition 4.1, Theorem D.4).
 - For patches, the critical size grows with the noise level, so a denoiser that follows the boundary starts with large patches and ends with small ones (Section 5.1, Theorem 5.2). For images with a power spectrum close to scale invariance, the logarithm of the sample size that is needed grows as a small power of the image side, not as the number of pixels (Section 5.2, Eq. 8).
+- U-Nets made of convolutions only were trained for 300 epochs on CelebA and CIFAR-10 at 32 pixels. The patch size at which the patch denoiser fits them best lies just below the critical size at which it would memorize (Section 5.1, Figure 5, Appendix E.5).
 - U-Nets with attention and diffusion transformers, trained on 10,000 images, generate nearly the images that the patch denoiser of the same training set generates. The agreement is highest after about 10 to 30 epochs and then declines slowly (Section 3, Tables 1 and 2).
 
 ## Limits
