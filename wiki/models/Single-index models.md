@@ -13,6 +13,10 @@ review: draft
 > [!claim]
 > In a single-index model the labels depend on a $d$-dimensional input through one unknown direction, so the learner's only problem is to find that direction; the population loss is then a function of the correlation with the direction alone, and [[benarous2021online]] shows that online SGD's sample complexity is set by the degree of its first non-zero term at zero correlation.
 
+> [!notation]
+> - $\varepsilon$ — the additive noise of the label.
+> - $\kappa$ — the information exponent of the target.
+
 ## Definition
 
 The target of the model.
@@ -50,6 +54,14 @@ The threshold is constant when the information exponent $\kappa$ is one, $\log d
 
 So a linear link (Adaline), a sigmoid and a ReLU have exponent one and are found with linearly many samples; the quadratic link of smooth phase retrieval has exponent two and needs a quasi-linear number; the Hermite polynomial of degree $k$ has exponent $k$ ([[benarous2021online]], Section 2.1). The source notes that small changes of the link change the exponent and with it the sample complexity: $f(x) = x^3$ has exponent one, while $f(x) = x^3 - 3x$, which mixes the degrees one and three with opposite signs, has exponent three and needs $\Omega(d^{3/2}\log d)$ samples just to leave the search phase (Section 2.1; the source writes the dimension `N` and states this as a lower bound).
 
+**What repeated examples change.** The thresholds above are for fresh examples. When SGD draws its examples again and again from one sample of size proportional to $d$, a calculation in the limit $d \to \infty$ finds an overlap after a fraction of one pass, for targets on which fresh examples give none in order $d$ steps. What counts is then the [[Generative exponent|generative exponent]] and not the information exponent.
+
+![[Repeated passes give an overlap within a fraction of an epoch where fresh examples give none]]
+
+If the generative exponent is two or more, as in phase retrieval, full-batch gradient descent does not find the direction in any fixed number of steps ([[Gradient descent on a reused sample stays uncorrelated with the hard directions for any fixed number of steps]]). In simulations with at most 1000 steps it begins to succeed near a ratio $n/d$ at which the Hessian of the training loss is predicted to gain a negative direction:
+
+![[Phase retrieval by gradient descent begins to succeed near the predicted Hessian threshold]]
+
 **Feature learning in a two-layer network on this target.** [[moniri2023theory]] ask what one gradient step on the first layer of a two-layer network does when the teacher is a single-index model. Its Theorem 3.1, quoted in the note below, says the trained feature matrix is the untrained one plus one spike per polynomial degree of the activation against the corresponding Hermite coefficient of the estimated direction, and its equivalence theorems turn the spikes into exact limits of the training loss and the test error. The result is for a two-step rule with sample splitting, in the proportional asymptotic regime.
 
 ![[One gradient step adds a spike per degree to the feature matrix]]
@@ -66,13 +78,15 @@ So a linear link (Adaline), a sigmoid and a ReLU have exponent one and are found
 
 ![[Convexity restores the signal on the one-coordinate target under Rademacher inputs]]
 
+A second line of work asks whether the whole learning curve is the same as for Gaussian inputs. For spread-out weights and order $d$ steps it is, in the limit ([[The closed equations of online SGD do not depend on the noise distribution for spread-out weights]]). Two examples of [[gheissari2025universality]] show the limits of this. The small fluctuations at the start, which decide how the overlap leaves zero, can depend on the third moment of the inputs ([[Fluctuations of online SGD around an uninformative point depend on the third moment of the inputs]]). And a start on a coordinate axis changes the limit itself ([[A start on a coordinate axis makes the limit of online SGD depend on the fourth moment of the inputs]]).
+
 **The direction of the generalization.** [[ren2024learning]] write that when the relevant dimension of a multi-index target is one, the model "is known as the single-index model" (Section 1). Their multi-index target has $P$ orthonormal directions. They prove that online SGD on a two-layer network recovers the individual directions of an orthogonal multi-index target whose link has its quadratic term at degree two and its next non-zero Hermite coefficient at degree $L_1 \ge 3$, with both coefficients $\Omega(1)$ (Assumption 1), with a total sample complexity $\tilde O(d P^{L_1-1})$ that is near-linear in $d$; the paper's remark states that, up to logarithmic terms, this matches learning $P$ single-index models with the relevant subspace known in advance, except that the noise scales with $d$.
 
 ![[Online SGD recovers the directions of an orthogonal multi-index target]]
 
 ## What it leaves out
 
-- **The algorithm.** The sharp thresholds are proved for online SGD, which draws a fresh sample at every step, on the unit sphere from a uniform random start. The paper expects its classification to extend to finite-rank estimation and to offline algorithms with reuse, batching and overparametrization, and expects a similar classification in the full space with, e.g., an $\ell^2$ penalty, which it leaves to future investigation (Section 1). The thresholds are asymptotic in the dimension, up to the logarithmic factors shown; the source expects those factors to be unnecessary.
+- **The algorithm.** The sharp thresholds are proved for online SGD, which draws a fresh sample at every step, on the unit sphere from a uniform random start. The paper expects its classification to extend to finite-rank estimation and to offline algorithms with reuse, batching and overparametrization, and expects a similar classification in the full space with, e.g., an $\ell^2$ penalty, which it leaves to future investigation (Section 1). For reuse, the calculation above and the theorem on two full-batch steps ([[Two reused-batch gradient steps learn the complement of the polynomial-invisible subspace]]) say that the information exponent no longer sets the sample size. The thresholds are asymptotic in the dimension, up to the logarithmic factors shown; the source expects those factors to be unnecessary.
 - **The loss and the distribution.** The exponent and the Hermite formula are for the squared loss on isotropic Gaussian inputs. Another loss or another input distribution gives another population loss and another exponent; the source computes the exponent for generalized linear models with maximum likelihood (always one, for invertible increasing links), online PCA, spiked matrix and tensor models and two-component Gaussian mixtures (Section 2), and shows mis-specification — fitting with the wrong link — changes what is recoverable (Remark 2.3).
 - **Depth.** The single-index theorems do not say what a deep network does. The two-layer results of [[moniri2023theory]] and [[ren2024learning]] assume more about their targets than the single-index theorems do. In the first: a step size growing as a power of the sample size, sample splitting, and a teacher whose direction is drawn from a standard Gaussian of variance $1/d$ in each coordinate; the paper notes that if the teacher's first Hermite coefficient vanishes, the gradient step does not change the limiting loss at all (Section 4.2). In the second: orthogonality of the directions and a link whose quadratic term is at degree two and whose next non-zero Hermite coefficient is at degree $L_1 \ge 3$, with both coefficients $\Omega(1)$. [[damian2022neural]] give a sample-complexity guarantee for a two-layer network on a low-degree polynomial target that depends on a few relevant directions, which is a single-index target when there is one direction; its page is [[Feature learning in deep non-linear networks]].
 - **The finite dimension.** Nothing here is a statement about a fixed $d$ at finite sample size, and the thresholds are statements about where the dimension-dependent quantities sit, not about any particular run. The source's own simulations (its Figures 2.1–2.3, at a dimension of 3000) show that almost all of the data is used to attain a macroscopic correlation, and that the timescale changes with the information exponent, but a simulation is no proof.

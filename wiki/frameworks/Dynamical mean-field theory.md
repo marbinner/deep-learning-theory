@@ -11,7 +11,7 @@ review: draft
 > [!claim]
 > Dynamical mean-field theory replaces the training of a high-dimensional model by a self-consistent stochastic process for a single unit: the kernels that describe the model are averages over that process, and the process is driven by those same kernels, so the two have to be solved together.
 
-**Dynamical mean-field theory** (DMFT) is a method of statistical physics for the trajectory of a disordered high-dimensional system. It applies to a model whose many units are exchangeable and whose parameters are random at initialization: instead of following every unit, it follows one, driven by a Gaussian noise whose covariance and response are fixed by the averaged behaviour of all the others. In deep learning it is applied in two ways. For a network of infinite width at a fixed feature-learning strength, the units are the neurons of a layer, and the kernels that summarize the network are the averages over one neuron ([[bordelon2022self]], Section 3). For a single-layer network on data of growing dimension, the object that replaces the whole weight vector is its projection on the noise of a typical pattern of the data ([[mignacco2020dynamical]], Section 4). Both give a typical-case description of the whole trajectory rather than a bound: the loss, the kernels and the generalization error are read off the process at every time, and the kernels concentrate over random initializations as the large parameter grows ([[bordelon2022self]], Section 3; [[mignacco2020dynamical]], Section 4). The derivation is a saddle-point argument on a path integral, and both sources call it heuristic ([[bordelon2022self]], Section 7; [[mignacco2020dynamical]], Section 1).
+**Dynamical mean-field theory** (DMFT) is a method of statistical physics for the trajectory of a disordered high-dimensional system. It applies to a model whose many units are exchangeable and whose parameters are random at initialization: instead of following every unit, it follows one, driven by a Gaussian noise whose covariance and response are fixed by the averaged behaviour of all the others. In deep learning it is applied in two ways. For a network of infinite width at a fixed feature-learning strength, the units are the neurons of a layer, and the kernels that summarize the network are the averages over one neuron ([[bordelon2022self]], Section 3). For a single-layer network on data of growing dimension, the object that replaces the whole weight vector is its projection on the noise of a typical pattern of the data ([[mignacco2020dynamical]], Section 4). Both give a typical-case description of the whole trajectory rather than a bound: the loss, the kernels and the generalization error are read off the process at every time, and the kernels concentrate over random initializations as the large parameter grows ([[bordelon2022self]], Section 3; [[mignacco2020dynamical]], Section 4). The derivation is a saddle-point argument on a path integral, and both sources call it heuristic ([[bordelon2022self]], Section 7; [[mignacco2020dynamical]], Section 1). For the second use there are now theorems: when a fixed number of weight vectors is trained on data of growing dimension, the equations are proved for several algorithms, over a fixed number of steps or of passes over the data.
 
 ## The idea
 
@@ -42,6 +42,18 @@ Its other use in this wiki is a single-layer network on a Gaussian mixture, wher
 
 There the single scalar is the projection of the weights on the noise of a typical pattern of the data. It follows a stochastic differential equation whose drift contains the magnetization and a response kernel, and whose noise has a covariance kernel; those kernels are averages over the same process of the first and second derivatives of the loss. The construction is the same as for the deep network: a large parameter, a saddle point, and a process for one site instead of many ([[mignacco2020dynamical]], Section 4).
 
+### What is proved when the dimension grows
+
+The equations have a proof when the network has a fixed number of weight vectors and the number of examples grows in proportion to the dimension. The physical derivation isolates one variable and asks how the rest of the system responds to it ([[dandi2026rigorous]], Section 1). This [[Cavity method]] argument can be turned into a proof that covers a whole class of first-order methods.
+
+![[Dynamical mean-field equations hold for Lipschitz first-order methods on independent sub-Gaussian data]]
+
+The theorem covers a fixed number of steps on the full sample. For SGD with small batches the number of steps grows, and the right clock is the number of passes over the data. A single example is then drawn at random times, which form a Poisson process.
+
+![[Multi-pass SGD with small batches converges to a mean-field process driven by a Poisson clock]]
+
+Two further theorems say how accurate the equations are and how long they last, for one weight vector on Gaussian data whose labels do not depend on the inputs. After a fixed number of steps the error is of order $1/\sqrt n$, also for losses that are not convex ([[Gradient descent on non-convex losses follows its mean-field equations up to one over the root of the sample size]]). And if the run has entered a region where the training objective is strongly convex, and moves slowly enough there, the equations describe all later times, including the minimum that is reached ([[Once gradient descent enters a strongly convex region its mean-field equations describe all later times]]). [[Effective dynamics of summary statistics]] sets these results next to those for fresh examples, where the memory disappears and the equations become ordinary differential equations.
+
 ## A worked example
 
 The case in which the equations can be solved by hand is a deep linear network. With a linear activation the single-neuron fields are linear functionals of the Gaussian processes that drive them, so their covariances can be eliminated and the saddle-point equations become algebraic equations for the kernels of each layer ([[bordelon2022self]], Section 4.1).
@@ -59,6 +71,10 @@ The theory's claim is not only that a limit exists but that its solution describ
 ![[Dynamical mean-field theory predicts the kernel dynamics of finite-width networks]]
 
 The comparison is with the whole kernel over pairs of examples and pairs of times, not only with the final prediction, so what is checked is the trajectory of the features and not just the loss ([[bordelon2022self]], Figure 1). The same source reports that the loss and kernel dynamics of a depth-five convolutional network on two classes of CIFAR are nearly unchanged when the number of channels is doubled and the feature-learning strength is held fixed (Section 6, Figure 5).
+
+### Which features a reused sample can teach
+
+When the same sample is used at every step, the equations show what the labels can still teach. For a [[Multi-index models|multi-index target]] they prove that after any fixed number of full-batch steps the weights are uncorrelated with a certain set of hard directions, however large the ratio of examples to dimensions is ([[Gradient descent on a reused sample stays uncorrelated with the hard directions for any fixed number of steps]]). They also give the ratio above which the Hessian of the training loss has a negative direction along these hard features ([[The training Hessian gains a negative direction along a hard feature above a critical sample ratio]]).
 
 ### Feature learning as one parameter
 
@@ -84,14 +100,19 @@ The method comes from the statistical mechanics of disordered systems. Its stati
 
 ## Where it stops working
 
-- **The derivation is heuristic.** Both sources describe their derivation as a saddle-point argument that is not a proof; one says the DMFT "is in general a heuristic statistical physics method" that "has been amenable to rigorous proof in some cases" ([[mignacco2020dynamical]], Section 1), and the other says its technique "is not entirely rigorous and relies on heuristic physics techniques" ([[bordelon2022self]], Section 7). Neither page of this wiki states a theorem for it.
+- **For deep networks the derivation is heuristic.** Both sources of the original derivations describe their derivation as a saddle-point argument that is not a proof; one says the DMFT "is in general a heuristic statistical physics method" that "has been amenable to rigorous proof in some cases" ([[mignacco2020dynamical]], Section 1), and the other says its technique "is not entirely rigorous and relies on heuristic physics techniques" ([[bordelon2022self]], Section 7). The theorems on this page are for a fixed number of weight vectors, with no training of deeper layers. This wiki records none for the kernels of a deep network of growing width.
+
+- **The proofs stop at a fixed time.** They cover a fixed number of steps or of epochs, chosen before the dimension grows. Only the theorem on strongly convex regions goes further, and its condition concerns the run itself. A number of steps that grows with the dimension, even as slowly as its logarithm, is not covered: whether the equations then still predict when hard directions are found is a hypothesis ([[montanari2026phase]], Section 1).
 
 - **The regime is narrow.** For the deep network the number of training points and the number of time steps stay of order one as the width grows, so the kernels are matrices of fixed size; the authors say the theory may break down outside that regime ([[bordelon2022self]], Section 7). For the single-layer network the dimension and the number of samples grow together with a fixed ratio ([[mignacco2020dynamical]], Section 2).
 
 - **Solving it is expensive.** The deep-network equations are solved on matrices of size $nT \times nT$, at a cost of order $n^3T^3$ in the number of training points and time points, which is cheaper than a network of width $m$ only when $m$ is much larger than $nT$ ([[bordelon2022self]], Section 7, Table 1). The single-layer equations are solved by iterating a stochastic process, one scalar at a time ([[mignacco2020dynamical]], Appendix A.3).
 
+> [!notation]
+> - $T$ — in this cost, the number of time points on the grid on which the kernels are computed.
+
 - **The evidence is a small experiment.** The comparison with trained networks is on ten training points of CIFAR-10 and on two classes of CIFAR, at widths up to 2500 ([[bordelon2022self]], Section 4, Figure 1; Section 6, Figure 5). The single-layer comparison is at dimensions 500, 1000, 5000 and 10000 on a Gaussian mixture ([[mignacco2020dynamical]], Section 5). Neither is evidence that the theory describes ImageNet-scale training, and neither source claims it.
 
-- **The data are structured or Gaussian.** The single-layer derivation is for a Gaussian mixture, and the authors say its extension to a hidden layer is left for future work ([[mignacco2020dynamical]], Section 2). The deep-network derivation places no condition on the data, but its solved examples are small subsamples and two classes of CIFAR.
+- **The data are structured or have independent coordinates.** The theorems take inputs with independent coordinates, Gaussian in some of them. The single-layer derivation of [[mignacco2020dynamical]] is for a Gaussian mixture, and the authors say its extension to a hidden layer is left for future work ([[mignacco2020dynamical]], Section 2). The deep-network derivation places no condition on the data, but its solved examples are small subsamples and two classes of CIFAR.
 
 - **A gap in the derivation.** The deep-network equations are written for a generic differentiable loss, and [[bordelon2022self]] does not state a condition on the loss beyond that (Section 3.2); the statement of [[The kernels of a wide network obey self-consistent saddle-point equations]] records no condition on the objective for that reason.
