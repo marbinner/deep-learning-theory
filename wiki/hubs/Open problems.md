@@ -142,6 +142,7 @@ An article on a problem explains what is known and what would settle it. The fir
 - [[Interaction between depth and width limits]] — Which observables of a trained transformer depend on whether depth or width is taken to infinity first?
 - [[Randomness of learned features at finite width]] — When do fluctuations across random seeds shrink with width, and when do they select different features even in very wide networks?
 - [[Gaussian equivalence after feature learning]] — For which targets can a learned feature vector be replaced by a Gaussian with matching first two moments without changing the limiting test risk?
+- [[Lifetime of the closed equations for overlaps]] — For how many steps does the closed equation for a few overlaps describe online SGD in high dimension, and which description takes over after that?
 - [[Lifetime of a diffusion approximation to SGD]] — When does a diffusion approximation predict the distribution of times that discrete SGD takes to escape a basin with anisotropic noise?
 - [[Transfer of learning rates across widths]] — What determines the error in transferring a learning rate from a small transformer to a wider one when the training horizon also grows?
 

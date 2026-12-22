@@ -20,8 +20,10 @@ mod mode_connectivity_mean_field;
 pub mod neuron_growth;
 pub mod onset;
 mod pinned_norm_delay;
+mod planted_delay;
 mod probe_derivatives;
 mod product_learning_time;
+mod random_delay;
 mod resolution_limited;
 mod saddle_to_saddle;
 mod small_transformer;
@@ -83,7 +85,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 32] = [
+static EXPERIMENTS: [&Experiment; 34] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -109,6 +111,8 @@ static EXPERIMENTS: [&Experiment; 32] = [
     &probe_derivatives::EXPERIMENT,
     &product_learning_time::EXPERIMENT,
     &dependent_inputs::EXPERIMENT,
+    &random_delay::EXPERIMENT,
+    &planted_delay::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
