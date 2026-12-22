@@ -114,17 +114,18 @@ impl Transformer {
                 }
                 for (head, look) in look[..self.heads].iter_mut().enumerate() {
                     let matrix = &first[head * WIDTH * WIDTH..];
-                    for j in 0..=i {
+                    let seen = &mut look[i][..=i];
+                    for (j, score) in seen.iter_mut().enumerate() {
                         for a in ones(i) {
                             for b in ones(j) {
-                                look[i][j] += matrix[a * WIDTH + b];
+                                *score += matrix[a * WIDTH + b];
                             }
                         }
                     }
-                    softmax(&mut look[i][..=i]);
-                    for j in 0..=i {
+                    softmax(seen);
+                    for (j, weight) in seen.iter().enumerate() {
                         for a in ones(j) {
-                            read[i][(1 + head) * WIDTH + a] += look[i][j];
+                            read[i][(1 + head) * WIDTH + a] += weight;
                         }
                     }
                 }
@@ -189,9 +190,10 @@ impl Transformer {
                 for (head, look) in look[..self.heads].iter().enumerate() {
                     let written = &read_back[i][(1 + head) * WIDTH..(2 + head) * WIDTH];
                     let gain = |j: usize| ones(j).iter().map(|a| written[*a]).sum::<f64>();
-                    let mean: f64 = (0..=i).map(|j| look[i][j] * gain(j)).sum();
-                    for j in 0..=i {
-                        let push = look[i][j] * (gain(j) - mean);
+                    let seen = &look[i][..=i];
+                    let mean: f64 = seen.iter().enumerate().map(|(j, weight)| weight * gain(j)).sum();
+                    for (j, weight) in seen.iter().enumerate() {
+                        let push = weight * (gain(j) - mean);
                         for a in ones(i) {
                             for b in ones(j) {
                                 first_slope[head * WIDTH * WIDTH + a * WIDTH + b] += push;
@@ -294,31 +296,34 @@ impl Transformer {
         let (wide, out) = (self.second(), self.out());
         let (second_at, output_at, _) = self.places();
         let other = |copy: usize| [0, 2, 1][copy];
-        let mut exchanged = weights.to_vec();
-        if layer == 1 {
-            for i in 0..second_at {
-                exchanged[i] = weights[(i + WIDTH * WIDTH) % second_at];
+        // The spaces that the heads of the first layer write are exchanged for all that read them.
+        let swap = |a: usize| other(a / WIDTH) * WIDTH + a % WIDTH;
+        // The place of the weight that takes the place `i` in the exchange.
+        let partner = |i: usize| {
+            if i < second_at {
+                if layer == 1 { (i + WIDTH * WIDTH) % second_at } else { i }
+            } else if i < output_at {
+                let i = i - second_at;
+                let (head, a, b) = (i / wide / wide, i / wide % wide, i % wide);
+                second_at
+                    + if layer == 1 {
+                        (head * wide + swap(a)) * wide + swap(b)
+                    } else {
+                        (i + wide * wide) % (output_at - second_at)
+                    }
+            } else {
+                let i = i - output_at;
+                let (token, copy, a) = (i / out, i % out / wide, i % wide);
+                output_at
+                    + token * out
+                    + if layer == 1 {
+                        copy * wide + swap(a)
+                    } else {
+                        other(copy) * wide + a
+                    }
             }
-            // The spaces that the heads of the first layer write are exchanged for all that read them.
-            let swap = |a: usize| other(a / WIDTH) * WIDTH + a % WIDTH;
-            for i in second_at..output_at {
-                let (head, a, b) = ((i - second_at) / wide / wide, (i - second_at) / wide % wide, (i - second_at) % wide);
-                exchanged[i] = weights[second_at + (head * wide + swap(a)) * wide + swap(b)];
-            }
-            for i in output_at..weights.len() {
-                let (token, copy, a) = ((i - output_at) / out, (i - output_at) % out / wide, (i - output_at) % wide);
-                exchanged[i] = weights[output_at + token * out + copy * wide + swap(a)];
-            }
-        } else {
-            for i in second_at..output_at {
-                exchanged[i] = weights[second_at + (i - second_at + wide * wide) % (output_at - second_at)];
-            }
-            for i in output_at..weights.len() {
-                let (token, copy, a) = ((i - output_at) / out, (i - output_at) % out / wide, (i - output_at) % wide);
-                exchanged[i] = weights[output_at + token * out + other(copy) * wide + a];
-            }
-        }
-        weights.iter().zip(&exchanged).map(|(w, e)| 0.5 * (w - e)).collect()
+        };
+        weights.iter().enumerate().map(|(i, w)| 0.5 * (w - weights[partner(i)])).collect()
     }
 }
 
