@@ -26,5 +26,5 @@ Fix $\varepsilon\in(0,\frac{1}{64}]$ and consider a single-prompt bandit with re
 
 - The example is constructed for a lower bound. It is not a model of a language task.
 - A policy that always gives the decoy earns $1 - 3\varepsilon$, so the accuracy asked for is a third of what such a policy gives up.
-- The reward is graded. The example has no counterpart with a pass-or-fail reward, where the decoy would count as a best response or as a failure.
+- The reward is graded. The example has no counterpart in which each response either passes or fails, because there the decoy would count as a best response or as a failure.
 - The source writes $k$ as `m`, which is the width in this wiki. "Decoy" is this wiki's word for response $2$.

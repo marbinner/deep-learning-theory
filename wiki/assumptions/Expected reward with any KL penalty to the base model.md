@@ -11,13 +11,16 @@ Training maximizes
 
 $$\mathcal{J}(\theta) = J(\mathbb{P}_\theta) - \beta \operatorname{KL}(\mathbb{P}_\theta \,\Vert\, \mathbb{P}_{\mathrm{base}}),$$
 
-the [[Coverage collapse|expected reward]] less a penalty for leaving the base model, with the divergence averaged over prompts. The weight $\beta \ge 0$ is arbitrary and constant. With $\beta = 0$ the objective is the expected reward alone. The reference of the penalty is the base model from the first step to the last.
+where $J(\mathbb{P}) = \mathbb{E}_x\,\mathbb{E}_{z \sim \mathbb{P}(\cdot \mid x)}[r(x,z)]$ is the expected reward of a policy and the second term is a penalty for leaving the base model, with the divergence averaged over prompts. The weight $\beta \ge 0$ is arbitrary and constant. With $\beta = 0$ the objective is the expected reward alone. The reference of the penalty is the base model from the first step to the last.
 
 ```quote
 We also allow KL regularization to the base model, with regularization parameter $\eta\in(0,\infty]$, giving the objective [...] where $\eta=\infty$ recovers the unregularized objective $J$.
 ```
 
 > [!notation]
+> - $z$ — a complete response to a prompt; the source writes it `y`.
+> - $r(x,z)$ — the reward of the response $z$ to the prompt $x$.
+> - $J(\mathbb{P})$ — the expected reward of the policy $\mathbb{P}$.
 > - $\beta$ — the weight of the Kullback–Leibler penalty; the source writes it as `1/η`.
 > - $\mathcal{J}$ — the objective that training maximizes, as a function of the parameters.
 

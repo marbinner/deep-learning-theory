@@ -3,7 +3,7 @@ type: definition
 kind: procedure
 aliases: [APMD]
 summary: "Policy optimization in rounds: each round makes the current policy the reference of a KL penalty, and trains the next policy to approximate the best policy under that penalty."
-axis: algorithm
+axis: [objective, algorithm]
 source: "[[huang2026theory]]"
 locator: "Section 3.1"
 review: draft
@@ -11,7 +11,7 @@ review: draft
 
 **Approximate policy mirror descent** (APMD) trains a policy in $T$ rounds, starting from a base model $\mathbb{P}_0 = \mathbb{P}_{\mathrm{base}}$. Round $t$, for $t = 0, \dots, T-1$, has two steps.
 
-1. **Reset the reference.** The current policy $\mathbb{P}_t$ becomes the reference of a Kullback–Leibler penalty with weight $\beta > 0$. The target of the round is the policy that maximizes the penalized [[Coverage collapse|expected reward]] $J(\mathbb{P}) - \beta \operatorname{KL}(\mathbb{P} \,\Vert\, \mathbb{P}_t)$, with the divergence averaged over prompts. It is
+1. **Reset the reference.** The current policy $\mathbb{P}_t$ becomes the reference of a Kullback–Leibler penalty with weight $\beta > 0$. The target of the round is the policy that maximizes $J(\mathbb{P}) - \beta \operatorname{KL}(\mathbb{P} \,\Vert\, \mathbb{P}_t)$, where $J(\mathbb{P}) = \mathbb{E}_x\,\mathbb{E}_{z \sim \mathbb{P}(\cdot \mid x)}[r(x,z)]$ is the expected reward and the divergence is averaged over prompts. It is
 
 $$\mathbb{P}^\star_t(z \mid x) \propto \mathbb{P}_t(z \mid x)\, \exp\bigl(r(x,z)/\beta\bigr).$$
 
@@ -24,6 +24,9 @@ At each outer iteration $t$, it first resets the reference—the policy to which
 ```
 
 > [!notation]
+> - $z$ — a complete response to a prompt; the source writes it `y`.
+> - $r(x,z)$ — the reward of the response $z$ to the prompt $x$.
+> - $J(\mathbb{P})$ — the expected reward of the policy $\mathbb{P}$.
 > - $T$ — the number of rounds, which is the number of times the reference is reset.
 > - $\beta$ — the weight of the Kullback–Leibler penalty; the source writes it as `1/η`, so that its small `η` is a strong penalty.
 > - $\mathbb{P}^\star_t$ — the target of round $t$: the policy that maximizes the expected reward less the penalty for leaving $\mathbb{P}_t$.
@@ -31,7 +34,7 @@ At each outer iteration $t$, it first resets the reference—the policy to which
 ## Remarks
 
 - In this note and in the statements that build on it, $t$ counts rounds and not gradient steps.
-- With exact inner loops both the expected reward and the [[response coverage of a policy|response coverage]] improve in every round, and the distance to the highest expected reward is at most $\beta \log C(\mathbb{P}_{\mathrm{base}})/t$ after $t$ rounds (Section 3.1).
+- With exact inner loops neither the expected reward nor the [[response coverage of a policy|response coverage]] gets worse in any round, and the distance to the highest expected reward is at most $\beta/t$ times the logarithm of the response coverage of the base model after $t$ rounds (Section 3.1).
 - By the formula for exact inner loops, two responses to a prompt that earn the same reward keep the ratio of their probabilities in every round. This is a property of the target and not of an inner loop that only comes close to it.
 - The source calls APMD a meta-algorithm. It treats as instances stylized versions of [[proximal policy optimization]] and [[group relative policy optimization]] with a KL penalty and resets, among them [[PPO-NoClip]], and algorithms that fit log-ratios of probabilities to rewards by a squared loss, as in the training of the Kimi models (Sections 3 and 4). [[Prolonged reinforcement learning (ProRL)|ProRL]] resets its reference in practice, and the source names it as an example.
 - The word "descent" is kept although the reward is maximized, as in the literature on policy mirror descent.

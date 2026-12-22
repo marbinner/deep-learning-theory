@@ -11,7 +11,7 @@ Every pair of a prompt and a response has a fixed feature vector $\psi(x,z) \in 
 
 $$\mathbb{P}_\theta(z \mid x) = \frac{\exp(\psi(x,z)^\top \theta)}{\sum_{z' \in \mathcal{Z}} \exp(\psi(x,z')^\top \theta)}, \qquad r(x,z) = \psi(x,z)^\top \theta^\star$$
 
-for some $\theta^\star \in \mathbb{R}^p$. Only $\theta$ is trained. The size of the problem is measured by the product $M := \max_{x,z} \lVert \psi(x,z) \rVert \cdot \lVert \theta^\star \rVert$, which is at least the largest reward.
+for some $\theta^\star \in \mathbb{R}^p$. Only $\theta$ is trained. The size of the problem is measured by the product $M := \max_{x,z} \lVert \psi(x,z) \rVert \cdot \lVert \theta^\star \rVert$, which is at least the largest absolute reward.
 
 ```quote
 For a fixed feature map $\phi:\mathcal{X}\times\mathcal{Y}\rightarrow\mathbb{R}^{d}$, the policy class is [...] Here, $y\in\mathcal{Y}$ denotes a complete response consisting of a sequence of tokens. The reward function is linear in the same features, meaning there exists some $\theta_{\star}\in\mathbb{R}^{d}$ such that

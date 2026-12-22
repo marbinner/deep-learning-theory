@@ -3,6 +3,7 @@ type: definition
 kind: procedure
 summary: "A stylized PPO without clipping: each round draws one batch from the current policy and takes several gradient steps on it with importance weights and a KL penalty to that policy."
 axis: [objective, algorithm]
+implies: ["[[Approximate policy mirror descent]]"]
 source: "[[huang2026theory]]"
 locator: "Section 3.2, Algorithm 1"
 review: draft
