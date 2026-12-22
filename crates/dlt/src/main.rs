@@ -149,6 +149,29 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Show why a phenomenon occurs, as far as the wiki can tell: each explanation that a
+    /// statement gives, with the results that support it and those that contradict it, and the
+    /// results on the phenomenon that bear on none. Without a name: every phenomenon in numbers.
+    Explanations {
+        /// The phenomenon. Without it, all of them.
+        name: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// List what would connect the notes that exist: explanations with evidence on both sides
+    /// or on neither, results that say opposite things of one setting, phenomena that no
+    /// statement explains, original work that others rest on and nobody has checked, and open
+    /// problems without a precise conjecture. `wanted` lists the pages that are missing.
+    Next {
+        /// Only the tasks on this article or about this statement.
+        #[arg(long)]
+        about: Option<String>,
+        /// Show at most this many of each kind. `--json` gives all of them.
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+    },
     /// Find notes, planned pages, papers and figures by what you remember of them: a few words
     /// of the name, an alias, the first letters, an author, or words of the text. Typing errors,
     /// other endings and another order of the words are forgiven.
@@ -938,6 +961,70 @@ fn run(cli: Cli) -> Result<ExitCode> {
             println!(
                 "A condition stands under each condition that it implies. `dlt compare \"<A>\" \"<B>\"` puts two statements side by side, and `dlt conditions --unrecorded` lists the statements that leave a part out."
             );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Explanations { name, json } => {
+            use dlt_core::model::NoteType;
+            use dlt_site::explanations::{self, Standing};
+            let (_, vault, an) = load(&cli)?;
+            let topics = dlt_site::known::topics(&vault, &an);
+            if let Some(name) = name {
+                let i = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+                if vault.notes[i].kind != NoteType::Phenomenon {
+                    bail!(
+                        "{} is {}: `explains` names a phenomenon",
+                        vault.notes[i].title,
+                        vault.notes[i].kind.with_article()
+                    );
+                }
+                let account = explanations::account(&vault, &an, &topics, i);
+                if *json {
+                    println!("{}", serde_json::to_string_pretty(&account.json(&vault))?);
+                } else {
+                    print!("{}", account.text(&vault));
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            let accounts = explanations::accounts(&vault, &an, &topics);
+            if *json {
+                println!("{}", serde_json::to_string_pretty(&explanations::json_of(&vault, &accounts))?);
+                return Ok(ExitCode::SUCCESS);
+            }
+            let (written, none): (Vec<_>, Vec<_>) = accounts.iter().partition(|account| !account.explanations.is_empty());
+            for account in &written {
+                let untested = account.standing(Standing::Untested);
+                let contested = account.standing(Standing::Contested);
+                println!(
+                    "{}: {} written, {untested} untested, {contested} with evidence on both sides",
+                    vault.notes[account.phenomenon].title,
+                    account.explanations.len()
+                );
+            }
+            println!(
+                "{} of {} phenomena have an explanation written as a statement (`dlt explanations \"<name>\"` prints one with its evidence, `dlt next` what is missing)",
+                written.len(),
+                written.len() + none.len()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Next { about, limit, json } => {
+            use dlt_site::next;
+            let (_, vault, an) = load(&cli)?;
+            let topics = dlt_site::known::topics(&vault, &an);
+            let mut tasks = next::tasks(&vault, &an, &topics);
+            if let Some(name) = about {
+                let i = vault.resolve(name).with_context(|| format!("no note is called \"{name}\""))?;
+                tasks = next::about(tasks, i);
+            }
+            if *json {
+                println!("{}", serde_json::to_string_pretty(&next::json(&vault, &tasks))?);
+            } else if tasks.is_empty() {
+                println!(
+                    "The notes show nothing of the kind that this command looks for. `dlt open` lists what the field has not answered."
+                );
+            } else {
+                print!("{}", next::text(&vault, &tasks, *limit));
+            }
             Ok(ExitCode::SUCCESS)
         }
         Command::Known { name, json, unplaced } => {

@@ -209,6 +209,16 @@ A statement shows a thing or excludes it, and not both: if a phenomenon occurs i
 
 **What the site makes of it.** The table "Under which conditions" on the article of a phenomenon marks the statements that exclude it, so each row says under which condition the phenomenon is shown and under which it is ruled out. The list under the table says of each statement whether it shows, excludes or explains the subject, and the table of what is known marks a statement that excludes it. The page of a phenomenon, a property or a quantity lists the statements that name it, under "Shown by", "Excluded by" and "Statements about this quantity". `dlt known "<Name>"` prints the same.
 
+### Explanations and the evidence for them
+
+A phenomenon is easier to work on when its explanations are set against each other than when they are told one after another. The means for that are the properties above and no new type of note.
+
+- **An explanation is a statement of its own.** It is a conjecture that says in a sentence or two why the phenomenon occurs, precisely enough that a result could speak against it, and it names the phenomenon in `explains`. An explanation that a paper offers has the paper as its `source` and keeps the paper's words in a `quote`. An explanation that is derived in a model is a result there, and names the phenomenon in `explains` too.
+- **A result takes a side with `supports` or `contradicts`.** `supports` says that the result is what the explanation predicts. A result that every explanation of the phenomenon predicts decides nothing between them, and is best named by none. `contradicts` says that the two cannot both hold as stated: the result shows the phenomenon where the explanation says that it does not occur, or the reverse. A result in another setting than the one the explanation speaks of does neither; the page says so in its text.
+- **What the result says decides, and not what its paper says of it.** Where the authors read their result as evidence and the wiki does not, or the reverse, a remark on the result says why.
+
+The page of a phenomenon then has a section "Explanations and the evidence": a table with a row for each explanation, the results for it and against it, and where that leaves it. An explanation with nothing on either side is untested as far as the wiki can tell. Under the table are the results on the phenomenon that bear on none of the explanations. `dlt explanations "<Name>"` prints the same, and `dlt explanations` lists all phenomena with the number of their explanations.
+
 ### Relations between statements
 
 These properties record how statements depend on each other. Write each relation once, on the note it starts from; the page of the other note shows the reverse automatically.

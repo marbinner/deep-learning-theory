@@ -44,6 +44,8 @@ cargo run -- known                 # what is known on each topic, and in which s
 cargo run -- compare "<A>" "<B>"   # two results side by side, part by part of the setup: where one covers the other and where they differ
 cargo run -- conditions            # the conditions that results hold under, by the part of the setup they restrict
 cargo run -- pack "<Name>"         # a page with everything it depends on, as one Markdown file
+cargo run -- explanations "<Name>"  # why a phenomenon occurs: each explanation with the results for it and against it
+cargo run -- next                  # work that the notes ask for: contested and untested explanations, results that say opposite things, unchecked work
 cargo run -- open                  # the open problems and open conjectures, with what bears on each
 cargo run -- discover --out <file> # ask OpenRouter for possible links to review (needs the network and spends API credits)
 cargo run -- inbox                 # new papers on arXiv that name a page of the wiki, by hub (needs the network)

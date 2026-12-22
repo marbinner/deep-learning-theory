@@ -423,6 +423,19 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic],
         }
     }
 
+    if note.kind == NoteType::Phenomenon {
+        let account = crate::explanations::account(vault, an, topics, i);
+        if !account.explanations.is_empty() {
+            out.push_str("# Explanations and the evidence\n\n");
+            out.push_str(
+                "The explanations of this phenomenon that the wiki holds as statements, with the results that are evidence for each and those that cannot hold together with it. \
+                 Explanations need not exclude each other. An empty cell means that the wiki records no such result.\n\n",
+            );
+            out.push_str(&account.markdown(vault));
+            out.push('\n');
+        }
+    }
+
     if let Some(topic) = topic {
         out.push_str("# What is known, and in which setting\n\n");
         out.push_str(

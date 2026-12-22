@@ -84,6 +84,8 @@ New definitions, conjectures, proofs, derivations and experiments are welcome. T
 
 The page [[Open problems]] is where to find something to work on, and `dlt open` prints what it shows: every open problem and every open conjecture, with what states it precisely, what is known so far, what speaks for it and against it, and the experiment that runs again. `dlt pack "<name>"` prints any one of them with the statements, definitions and symbols it depends on. Work on a problem names the problem in `about`, and then stands on the problem's page and in that list.
 
+`dlt next` looks for work in the notes themselves: explanations of a phenomenon that have evidence on both sides or on none, results that say opposite things of one setting and that no relation connects, phenomena with results and no explanation written as a statement, original work that other statements rest on and nobody has checked, and open problems that no conjecture states precisely. `dlt next --about "<Name>"` keeps to one subject. [[Note types and properties#Explanations and the evidence for them]] says how explanations and evidence are recorded.
+
 ## Review states
 
 Every article, statement and paper note carries a `review` property, shown as a badge under the title.
