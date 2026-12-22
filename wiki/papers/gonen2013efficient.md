@@ -12,7 +12,7 @@ review: draft
 
 ## What it shows
 
-- Formalises the aggressive approach to pool-based active learning of halfspaces, in which the learner requests the label only of the instance on which the current candidate hypotheses disagree the most, and gives an approximation guarantee for every approximately greedy learner that outputs an approximate majority vote (Theorem 5), a matching lower bound for the exact greedy rule (Theorem 6), and a margin-dependent guarantee for the halfspace algorithm ALuMA (Lemma 7, Lemma 8, Corollary 9, Section 4).
+- Formalises the aggressive approach to pool-based active learning of halfspaces, in which the learner requests the label only of the instance on which the current candidate hypotheses disagree the most, and gives an approximation guarantee for every approximately greedy learner that outputs an approximate majority vote (Theorem 5), an example on thresholds of an approximately greedy learner without that vote for which no such guarantee holds (Theorem 6; the exact greedy rule is not subject to it, by Theorem 18), and a margin-dependent guarantee for the halfspace algorithm ALuMA (Lemma 7, Lemma 8, Corollary 9, Section 4).
 - Shows that the aggressive approach can be made efficient and practical, and that a simple heuristic allows using the same algorithm successfully for pools with low error as well.
 - Proves that there are cases in which the aggressive approach results in significantly better label complexity compared to the mellow approach, and demonstrates experimentally substantial improvements in label complexity for both realizable and low-error settings.
 
