@@ -22,5 +22,5 @@ The point $\bar\theta_0$ is fixed, the direction $\xi$ is arbitrary, and stateme
 
 ## Remarks
 
-- **Small random weights** are the case $\bar\theta_0=0$, which is always in $\mathcal{I}$. For independent Gaussian weights $\varepsilon$ is proportional to their standard deviation.
+- **Small random weights** are the case $\bar\theta_0=0$, which is always in $\mathcal{I}$. For independent Gaussian weights $\varepsilon$ is their standard deviation times the length of a standard Gaussian vector, which is close to $\sqrt p$ if $p$ is large.
 - **The perturbation need not be symmetric.** For a random $\xi$ most of it lies across $\mathcal{I}$ if this set has a small dimension.

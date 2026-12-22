@@ -18,5 +18,5 @@ Let $\bar\theta_0$ be the point of [[Start near a parameter vector that the symm
 ## Remarks
 
 - The limit is a critical point of the training objective, and it lies in the symmetric set, because the flow does and the set is closed.
-- **When it fails.** Cross-entropy without weight decay on data that the network can separate has no minimum at a finite point, and the weights grow without bound.
-- With an $\ell_2$ penalty the flow is bounded. It then converges, for example, if the training objective is real analytic. This is the theorem of Łojasiewicz on gradient flows, recalled here without a source; no statement of this wiki rests on it.
+- **When it can fail.** With cross-entropy, no weight decay and data that the network can separate with an ever larger margin, the loss does not attain its infimum of zero. A flow along which the loss tends to zero then has no limit, and its weights grow without bound. The flow from a symmetric start can converge even then, to a critical point in the symmetric set at which the loss is not zero.
+- With an $\ell_2$ penalty and a loss that is bounded below, such as cross-entropy or the squared loss, the flow is bounded, because the penalized objective does not increase along it. This alone does not make it converge.

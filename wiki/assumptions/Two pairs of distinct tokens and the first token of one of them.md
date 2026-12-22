@@ -13,5 +13,5 @@ There are five tokens. A sequence has five positions. The first four hold four d
 
 ## Remarks
 
-- It is the smallest version of the recall task in [[Block-list prediction with interchangeable tokens]], with fixed positions, no rare tokens and no associations that could be memorized.
+- It is a small version of the recall task in [[Block-list prediction with interchangeable tokens]], with fixed positions, no rare tokens and no associations that could be memorized. Four tokens would be the fewest that allow two such pairs. With five, one token is always absent.
 - The set of sequences does not change when the five tokens get other names. This is the symmetry that the experiments on this task use.

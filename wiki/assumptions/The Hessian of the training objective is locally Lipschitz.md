@@ -20,4 +20,4 @@ $$\lVert\nabla_\theta^2\mathcal{L}(\theta)-\nabla_\theta^2\mathcal{L}(\theta')\r
 ## Remarks
 
 - It holds if $\mathcal{L}$ has three continuous derivatives. So it holds for a finite sample, or a finite set of possible examples, if the activations, the attention scores and the loss of an example are smooth.
-- It excludes networks with ReLU units, whose training objective has kinks.
+- On a finite sample it excludes networks with ReLU units, whose training objective has kinks.
