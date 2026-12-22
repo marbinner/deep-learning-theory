@@ -5,7 +5,7 @@ rigor: proved
 kind: theorem
 provenance: published
 source: "[[tsikouras2026sgd]]"
-locator: "Theorem 1, Section 3; Appendices B, C and F"
+locator: "Theorem 1, Section 3; Proposition B.1, Appendix B.7; Appendices B, C and F"
 assumes: ["[[Isotropic Gaussian covariates]]", "[[Noiseless linear target]]", "[[Two-layer ReLU network (definition)]]", "[[Small start with signed output weights and no ReLU unit turned far away from its side of a linear teacher]]", "[[Squared loss]]", "[[SGD on single examples drawn with replacement from one fixed sample]]", "[[Sample size and learning rate tied to the accuracy for SGD on a linear teacher]]"]
 quantity: ["[[Population risk]]"]
 models: ["[[Two-layer network]]"]
@@ -18,6 +18,7 @@ Take [[Isotropic Gaussian covariates|isotropic Gaussian inputs]] and labels $y =
 Then there are two numbers of steps $T_1 < T_2$, with $T_2 = O(D_1^2 \log^4(1/\varepsilon)/\varepsilon^3)$, that depend on $\varepsilon$, $\delta$, $d$ and $m$ only. With probability at least $1 - \delta$ over the sample and the order of the examples:
 
 - No output weight changes its sign and no unit becomes zero up to step $T_2$.
+- Up to step $T_1$ the network is still far too small to fit: $\bigl(\mathbb{E}\, f(x;\theta)^2\bigr)^{1/2} \le \beta \varepsilon^2$.
 - At every step from $T_1$ to $T_2$, the angle between $w_j$ and $s_j v$ is at most $C \varepsilon \log(1/\varepsilon)$, for every unit $j$.
 - At step $T_2$ the network fits the teacher on new inputs: $\bigl(\mathbb{E}\,(f(x;\theta) - y)^2\bigr)^{1/2} \le C \beta \varepsilon$.
 

@@ -5,7 +5,7 @@ rigor: proved
 kind: theorem
 provenance: published
 source: "[[benarous2025learning]]"
-locator: "Theorem 2 and Corollary 2, Section 4; Appendices D.4 and F"
+locator: "Theorem 2 and Corollary 2, Section 4; Appendices D.4, E and F"
 assumes: ["[[Isotropic Gaussian covariates]]", "[[Quadratic teacher with power-law weights over a number of directions that grows with the dimension]]", "[[Quadratic student with centred units and no output weights]]", "[[Student weight vectors drawn uniformly among orthonormal families]]", "[[Squared loss]]", "[[One-pass SGD]]", "[[Online SGD on orthonormal weight matrices with a final least-squares fit]]", "[[Student width in proportion to a slowly decaying teacher and fixed for a fast decaying one]]"]
 uses: ["[[Gradient flow on a quadratic network learns the directions of a wide teacher at times inverse to their weights]]"]
 shows: ["[[Neural scaling laws]]"]
@@ -15,13 +15,13 @@ about: ["[[Neural scaling laws]]", "[[Predicting scaling exponents from data]]",
 review: draft
 ---
 
-Take the inputs, the teacher, the student and the sizes of [[Gradient flow on a quadratic network learns the directions of a wide teacher at times inverse to their weights]], and use the risk $\mathcal{E}$ and the time $\tau_0$ defined there. Start from [[Student weight vectors drawn uniformly among orthonormal families|a uniformly random orthonormal family]] and train by [[Online SGD on orthonormal weight matrices with a final least-squares fit]], with one fresh example at each step and a learning rate of order
+Take the inputs, the teacher, the student and the sizes of [[Gradient flow on a quadratic network learns the directions of a wide teacher at times inverse to their weights]], and use the risk $\mathcal{E}$, the time $\tau_0$ and the number $m_1$ of directions that the width can hold, as defined there. Start from [[Student weight vectors drawn uniformly among orthonormal families|a uniformly random orthonormal family]] and train by [[Online SGD on orthonormal weight matrices with a final least-squares fit]], with one fresh example at each step and a learning rate of order
 
 $$\eta \asymp \frac{1}{d\, P^{\gamma}\, \operatorname{polylog}(1 + d/m)} \ \text{ for } \gamma < \tfrac12, \qquad \eta \asymp \frac{1}{d\, \operatorname{polylog}(d)} \ \text{ for } \gamma > \tfrac12 .$$
 
 Then, with probability $1 - o(d^{-2}) - O(m^{-2})$:
 
-- **Curve.** Direction $k$ is learned after $k^\gamma \tau_0 / \eta$ steps, and after $t \tau_0/\eta$ steps the risk is that of gradient flow at the time $t\tau_0$, up to $o(1)$. For $\gamma > 1/2$ its limit is of the order of $t^{-(2\gamma - 1)/\gamma} + m^{-(2\gamma - 1)}$ for $t \ge 1$.
+- **Curve.** Each direction $k \le m_1$ is learned after $k^\gamma \tau_0 / \eta$ steps. After $t \tau_0/\eta$ steps, the network that the final fit gives has the risk of gradient flow at the time $t\tau_0$, up to $o(1)$ and away from the jumps. For $\gamma > 1/2$ its limit is of the order of $t^{-(2\gamma - 1)/\gamma} + m^{-(2\gamma - 1)}$ for $t \ge 1$. The source states this last shape with probability $1 - O(1/m)$.
 - **Number of steps, which is also the number of examples.** The risk is within $o(1)$ of the smallest risk of a network of this width after
 $$T \ge d\, P^{1 + \gamma} \operatorname{polylog}(1 + d/m) \ \text{ for } \gamma < \tfrac12, \qquad T \ge d\, \operatorname{polylog}(d) \ \text{ for } \gamma > \tfrac12 .$$
 

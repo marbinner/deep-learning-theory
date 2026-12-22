@@ -30,17 +30,17 @@ in numbers of steps. **For all steps $t \le (1 + \Delta/4) \max_j T_j$:**
 - Write $f_t$ for the network after $t$ steps. Outside the short windows around the times $T_j$, the risk is the sum of the squared weights that are missing:
 $$\mathbb{E}\,(f_t(x) - f^\star(x))^2 = 1 - \sum_{j \,:\, T_j \le t} \bigl(a_{q_j}^\star\bigr)^2 + O(\varepsilon).$$
 
-The start is random, so $s_j^2$ is of order $1/d$ up to logarithms, and $T_j$ is of order $d^{\kappa/2 - 1} / (\eta\, a_{q_j}^\star)$. With the largest learning rate that the theorem allows, all $P$ directions are learned to an error of $1/d$ within $d^{\kappa - 1}$ steps times a power of $P$. This is also the number of examples. The theorem covers the whole of training from the random start until the last of the $P_1$ directions is learned.
+The start is random, so $s_j^2$ is of order $1/d$ up to logarithms, and $T_j$ is of order $d^{\kappa/2 - 1} / (\eta\, a_{q_j}^\star)$. With the largest learning rate that the theorem allows, all $P$ directions are learned to an error of $1/d$ within $d^{\kappa - 1}$ steps times a power of $P$, up to logarithms, if the smallest weight is at least a negative power of $P$. This is also the number of examples. The theorem covers the whole of training from the random start until the last of the $P_1$ directions is learned.
 
 ```quote
-Points (b) and (c) suggest a sharp transition in the learning of the teacher neuron ${\bm{v}}^{*}_{\pi(p)}$ around time $T_{p}\simeq(\eta a_{\pi(p)}\langle\bar{\bm{v}}_{p}(0),{\bm{v}}^{*}_{\pi(p)}\rangle^{2(I-1)})^{-1}$. In particular, for time $t\leq(1-o(1))T_{p}$, minimal progress is made on the learning of ${\bm{v}}^{*}_{\pi(p)}$
+(Convergence). $\bar{v}_{p,\pi(p)}^{2}(t)\geq 1-\varepsilon_{D}$ and $\left\|{\bm{v}}_{p}(t)\right\|^{2}=a_{\pi(p)}\pm\varepsilon_{R}$ for all $p\in[P_{*}]$, $(1+\Delta/4)T_{p}\leq t\leq T_{\max}$. [...] (Sharp Transition). $\bar{v}_{p,\pi(p)}^{2}(t)\leq d^{-1/2}$ and $\left\|{\bm{v}}_{p}(t)\right\|^{2}\leq\sigma_{1}^{2}$ for all $p\in[P_{*}]$, $t\leq(1-\Delta/256)T_{p}$.
 ```
 
 > [!notation]
 > - $q_j$ — the number of the direction that unit $j$ learns.
 > - $s_j$ — the cosine of the angle between unit $j$ and its direction at the start.
 > - $T_j$ — the step at which unit $j$ learns its direction.
-> - $\varepsilon$ — the accuracy to which a direction is learned. It is smaller than $1/d$ and larger than a power of the dimension that depends on $\kappa$.
+> - $\varepsilon$ — the accuracy to which a direction is learned. It is smaller than $1/d$, and at least of the order of $d^{-(\kappa/2 - 1/4)} \sum_k a_k^\star / a_{\min}$.
 > - $\operatorname{polylog}$ — a power of the logarithm of its argument.
 > - $P$ — the number of directions of the target.
 > - $\kappa$ — the information exponent of $\varphi$, an even number of at least four.

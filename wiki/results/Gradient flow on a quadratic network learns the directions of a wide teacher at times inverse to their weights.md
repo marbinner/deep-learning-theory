@@ -19,7 +19,7 @@ Take [[Isotropic Gaussian covariates|isotropic Gaussian inputs]] and a [[Quadrat
 
 $$\mathcal{E}(t) = \frac{\mathbb{E}\,(f_t(x) - f^\star(x))^2}{\mathbb{E}\, f^\star(x)^2}, \qquad \tau_0 = \sqrt m\, Z \log\frac dm .$$
 
-Then, with probability $1 - o(d^{-2}) - O(m^{-2})$, direction $k$ goes from not learned to learned at the time $k^\gamma \tau_0$, and the risk is the sum of the squared weights that are missing:
+Then, with probability $1 - o(d^{-2}) - O(m^{-2})$, each direction $k \le m_1$ goes from not learned to learned at the time $k^\gamma \tau_0$, and the risk is the sum of the squared weights that are missing:
 
 $$\mathcal{E}(t \tau_0) = 1 - \frac{1}{Z^2} \sum_{k \le m_1} k^{-2\gamma}\, \mathbf{1}\{k^\gamma \le t\} + o(1) .$$
 
@@ -27,7 +27,7 @@ Here $m_1 = m$ for $\gamma > 1/2$, and $m_1$ is asymptotically the smaller of $m
 
 Two shapes follow.
 
-- **Fast decay, $\gamma > 1/2$, fixed width.** The limit of $\mathcal{E}(t\tau_0)$ is of the order of $t^{-(2\gamma - 1)/\gamma} + m^{-(2\gamma - 1)}$ for $t \ge 1$. Before $t = 1$ nothing has been learned and the risk is one.
+- **Fast decay, $\gamma > 1/2$, fixed width.** The limit of $\mathcal{E}(t\tau_0)$ is of the order of $t^{-(2\gamma - 1)/\gamma} + m^{-(2\gamma - 1)}$ for $t \ge 1$. For $0 < t < 1$ nothing has been learned and the limit is one. The source states this shape with probability $1 - O(1/m)$.
 - **Slow decay, $\gamma < 1/2$, width in proportion to $P$.** After a time $t P \log d$ the risk tends to the larger of $1 - C t^{(1 - 2\gamma)/\gamma}$ and $1 - \rho^{1 - 2\gamma}$, each replaced by zero where it is negative. This is not a decaying power law.
 
 ```quote
@@ -48,7 +48,7 @@ In the source, Section 5.1 and Appendix D.3. The matrix of the overlaps between 
 
 - **What grows and what does not.** The teacher becomes wider with the dimension. In the case that gives a decaying power law, however, the student has a fixed width and learns $m$ directions. The number of directions that are learned grows with the dimension only for $\gamma < 1/2$.
 - For fixed $m$ the limit is a staircase with $m$ steps. The power law describes it up to constant factors, and the steps become small against the curve at large $t$ and $m$.
-- The probability of failure is of order $1/m^2$ and does not go to zero with the dimension when the width is fixed. In the statement on the power law the source has $1/m$ in its place. It prints both with the sign for a lower bound, `\Omega`.
+- The probability of failure does not go to zero with the dimension when the width is fixed. The source prints both of its orders, $1/m^2$ and $1/m$, with the sign for a lower bound, `\Omega`. This note reads them as upper bounds.
 - The source states the power law with time in units of $\log d$. The constant then depends on the width, because $\tau_0$ contains $\sqrt m$. This note counts in units of $\tau_0$.
 - **The square is the difficult case for this kind of proof.** All directions enter through one quadratic form, so they do not separate by themselves. For [[Online SGD learns the directions of a wide sum of even functions one by one at sharp times set by their weights|functions of information exponent above two]] they nearly do.
 - **ReLU networks in simulations.** For a teacher and a student with centred ReLU units, trained by gradient descent on the exact risk with $d = 5000$, $P = 2400$ and widths from 32 to 512, the risk first drops, then falls with an exponent of $1.01$ for $\gamma = 1$ and $1.26$ for $\gamma = 3/2$, and later changes its slope. The quadratic theory gives $1$ and $4/3$. The range of the fit was chosen by eye (Figure 4 and Appendix A).

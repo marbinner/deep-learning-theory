@@ -9,7 +9,7 @@ review: draft
 
 The target has $P$ directions with weights $a_1^\star \ge \dots \ge a_P^\star$. A network of width $m$ is to learn $P_1 \le P$ directions, with a probability of at least $1 - \delta$. Let $a_{\min} = a_{P_1}^\star$ be the $P_1$-th largest weight, and let $\Delta$ be of the order of $\delta / (m P \max(m, P))$. Then, up to constants,
 
-$$d \gtrsim \Bigl(\sum_{k=1}^{P} a_k^\star\Bigr)^{4} \Delta^{-8}\, a_{\min}^{-4} (\log d)^{4\kappa}, \qquad m \gtrsim P_1 \log\frac{P_1}{\delta} + \log\frac{P}{\delta},$$
+$$d \gtrsim \Bigl(\sum_{k=1}^{P} a_k^\star\Bigr)^{4} \Delta^{-8}\, a_{\min}^{-4} (\log d)^{4\kappa}, \qquad m \gtrsim P_1 \log\frac{P_1}{\delta} + \log\frac{P}{\delta}, \qquad \frac{m}{(\log m)^3} \gtrsim \Bigl(\log\frac{P_1}{\delta}\Bigr)^2,$$
 
 where $\kappa$ is the [[Information exponent (definition)|information exponent]] of the target.
 
