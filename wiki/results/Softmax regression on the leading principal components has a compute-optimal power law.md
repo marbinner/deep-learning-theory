@@ -26,7 +26,7 @@ and it gives
 
 $$R \asymp (\log q)^{2\alpha/(\alpha+1)} \left(\frac{q}{C}\right)^{(\alpha - 1)/(\alpha + 1)},$$
 
-for budgets at which this time is at most $T$ and this $m$ is below $q$.
+for budgets $C \gtrsim q \log q$ at which this time is at most $T$ and this $m$ is below $q$.
 
 ```quote
 Under (1.1) with fixed $\sigma^{2}>0$ and $\alpha>1$, suppose $m\leq K/2$. Define the sketch $\widehat{\bm{S}}=\bm{V}_{m}^{\top}\in\mathbb{R}^{m\times d}$, the transpose of the matrix of top $m$ eigenvectors for the second moment matrix $\widehat{\bm{G}}$ with $N$ samples. [...] For a fixed compute budget $C\asymp mKt$, the optimal choices of hyperparameters in (3.4) are given as
@@ -36,7 +36,7 @@ Under (1.1) with fixed $\sigma^{2}>0$ and $\alpha>1$, suppose $m\leq K/2$. Defin
 > - $q$ — the number of classes.
 > - $\alpha$ — the exponent with which the class frequencies fall.
 > - $\omega_i$ — the frequency of class $i$.
-> - $C$ — the compute: the number of projected inputs, times the number of classes, times the training time.
+> - $C$ — the compute: the number of components kept, times the number of classes, times the training time.
 > - $T$ — the last time that the theorem covers, with a constant $c_\star$ that does not depend on the noise.
 > - $c_\star$ — the constant in $T$.
 
@@ -47,6 +47,6 @@ In the source, Appendix B. The projection keeps the means of the $m$ most freque
 ## Remarks
 
 - The exponents of the two terms are those of linear regression on a random projection with a power-law covariance spectrum, up to logarithms; the source makes this comparison with Lin et al. (2024).
-- A random projection would not work here. It keeps the class means nearly orthogonal as soon as $m \gtrsim \log q$, so it leaves the loss almost unchanged. The bottleneck comes from choosing the projection by variance.
-- Theorem 4.3 gives the same two terms for one-pass SGD with a small enough learning rate, with the number of examples in place of time.
+- The source argues that a random projection would not limit the loss in this way. It keeps the distances between the class means as soon as $m \gtrsim \log q$, so a linear classifier can still tell the classes apart. The bottleneck comes from choosing the projection by variance.
+- Theorem 4.3 gives the same two terms for one-pass SGD with a small enough learning rate, with the learning rate times the number of examples in place of time.
 - The number of trained parameters is $m q$, so for a fixed number of classes the first term is also a power law in the number of parameters.

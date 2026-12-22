@@ -18,6 +18,6 @@ We train MLPs online on multi-Hermite polynomial target functions of Gaussian da
 
 ## Remarks
 
-- The shift by 6 makes the first few variances nearly equal: $\gamma_1$ is about 1.3 times $\gamma_2$, where an unshifted law would give 3.2.
+- The shift by 6 makes the first few variances nearly equal: $\gamma_1$ is about 1.25 times $\gamma_2$, where an unshifted law would give 3.2.
 - One variation of the experiment uses the exponent 1.14 in place of 1.7 (Appendix G, Fig. 20).
 - The source does not state how the images were scaled or whitened before they entered the network.

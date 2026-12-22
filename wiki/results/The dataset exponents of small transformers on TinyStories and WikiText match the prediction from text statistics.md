@@ -23,7 +23,7 @@ Transformers in the style of GPT-2 were trained from scratch on $n$ tokens of [[
 | TinyStories | $0.325 \pm 0.003$ | $0.88 \pm 0.06$ | $0.185 \pm 0.013$ | intervals within $0.173$ to $0.195$ |
 | WikiText | $0.265 \pm 0.016$ | $0.94 \pm 0.16$ | $0.141 \pm 0.025$ | intervals within $0.132$ to $0.169$ |
 
-With more sizes in the fit, the measured exponent on TinyStories falls: with 12 sizes its interval is $0.149$ to $0.175$. The loss curves of single context lengths fall on one curve when $n$ is divided by $k^{2\beta}$ and the loss by $k^{-\gamma}$.
+The errors in the first three columns are standard errors, and the intervals in the last hold at the level of 95 per cent. With more sizes in the fit, the measured exponent on TinyStories falls: with 12 sizes its interval is $0.149$ to $0.175$. The loss curves of single context lengths fall on one curve when $n$ is divided by $k^{2\beta}$ and the loss by $k^{-\gamma}$.
 
 ```quote
 We therefore compute the lower envelope of learning curves across different values of $T$, and estimate the exponent by fitting the first $m$ points of this envelope. Using bootstrap resampling to obtain $95\%$ confidence intervals, we find overlap with the predicted range for up to $10$ of the first $12$ points on TinyStories, and for all $8$ points on WikiText.
@@ -39,7 +39,7 @@ We therefore compute the lower envelope of learning curves across different valu
 - **Training.** AdamW, with learning rate, weight decay, number of epochs and batch size tuned for each $n$ to the lowest validation loss. The context windows range from 64 to 512 tokens.
 - **Exponent of the loss.** A line is fitted on logarithmic axes to the lowest loss over the context windows, for the first sizes $n$. The limit $\mathrm{H}_\infty$ is not subtracted.
 - **Correlation exponent.** Counted from the pairs of tokens in the training text.
-- **Entropy exponent.** Fitted to the loss at each context length of the model trained on the most data, for the shortest contexts. The entropies cannot be counted directly, because the number of contexts grows exponentially with their length.
+- **Entropy exponent.** Fitted to the loss at each context length of the model trained on the most data, for the shortest contexts: 1 to 16 tokens on TinyStories, and only the first three points of the curve on WikiText, where the longer contexts have not converged. The entropies cannot be counted directly, because the number of contexts grows exponentially with their length.
 
 > [!notation]
 > - $\mathrm{H}_\infty$ — the limit of the entropy of the next token for a long context.

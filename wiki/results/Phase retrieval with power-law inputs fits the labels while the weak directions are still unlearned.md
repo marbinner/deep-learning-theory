@@ -33,7 +33,7 @@ Under mild conditions on initialization (e.g. $s(0)\asymp d^{-1/2}$), there exis
 
 ## Proof
 
-In the source, Appendices B and C. The overlaps $\theta_t^\top \Sigma \theta^\star$, $\theta_t^\top \Sigma^2 \theta^\star$, … form an infinite list, and the equation of each contains the next. For isotropic inputs the first two overlaps are enough; here no finite number is (Proposition 3). The source solves the list as a linear equation in a space of sequences, and reduces it to one integral equation for the first overlap. This gives exponential growth at a rate that does not depend on $d$, and so the time $\log d$. The later phase is controlled by how much of the overlap lies in directions of small variance.
+In the source, Appendices B and C. The overlaps $\theta_t^\top \Sigma \theta^\star$, $\theta_t^\top \Sigma^2 \theta^\star$, … form an infinite list, and the equation of each contains the next. For isotropic inputs the first two overlaps are enough; here no finite number is (Proposition 3). The source solves the list as a linear equation in a space of sequences, and reduces it to one integral equation for the first overlap. This gives exponential growth at a rate that does not shrink with $d$, and so the time $\log d$. The later phase is controlled by how much of the overlap lies in directions of small variance.
 
 ## Remarks
 

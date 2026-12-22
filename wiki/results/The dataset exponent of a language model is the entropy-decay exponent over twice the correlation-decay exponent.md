@@ -22,11 +22,11 @@ $$R(n) - \mathrm{H}_\infty \asymp n^{-\gamma/(2\beta)} .$$
 
 Without the assumption of fast learning, the exponent is $\min\{\delta, \gamma/(2\beta)\}$, where $\delta$ is the exponent with which the excess loss within the horizon falls.
 
-Let $R_k$ be the test loss of the prediction of a token from exactly the $k$ tokens before it. It then has the form
+Let $R_k$ be the test loss of the prediction of a token from exactly the $k$ tokens before it. If the gain from a token follows the same curve at every distance once the data are measured in units of its threshold, then for large $k$
 
-$$R_k(n) = k^{-\gamma}\, g\!\left(n / k^{2\beta}\right)$$
+$$R_k(n) - \mathrm{H}_\infty \asymp k^{-\gamma}\, g\!\left(n / k^{2\beta}\right)$$
 
-with one function $g$ for all $k$, up to the constant $\mathrm{H}_\infty$.
+with one function $g$ for all $k$.
 
 ```quote
 Intriguingly, in the within time horizon the fast learning regime $\delta>\frac{\gamma}{2\beta}$ (in which information within the prediction time horizon is quickly learned well before the time horizon extends as $P$ increases), the decay exponent is simply $\frac{\gamma}{2\beta}$ which only depends on two statistical properties of natural language itself, namely the decay of $n$-gram entropy with $n$, governed by $\gamma$, and the decay of correlations with $n$ governed by $\beta$.
@@ -59,4 +59,4 @@ In the source. A correlation of strength $k^{-\beta}$ stands out from counting n
 - The law is in the amount of data for a model trained to its best loss. It says nothing about the course of training.
 - The step from "the correlation shows in the data" to "the model uses it" is an assumption about training, and the source says that it depends on the architecture.
 - [[The dataset exponents of small transformers on TinyStories and WikiText match the prediction from text statistics]] is the test.
-- [[The loss of a growing softmax falls as the inverse cube root of training time]] gives an exponent in training time that does not depend on the data. The two laws are in different variables, and no cited source derives one from the other.
+- [[The loss of a growing softmax falls as the inverse cube root of training time]] gives an exponent of $1/3$ in training time that does not depend on the data. Its source carries the exponent over to the amount of data for runs that use each example once. The law here is for models that are trained to their best loss on a fixed set of tokens.

@@ -22,4 +22,4 @@ review: draft
 - The law of the training time is not proved. It takes for granted that the student is aligned with its teacher and that the rest of the network has converged.
 - The analysis leaves out the noise of the gradient and the optimizer (Section 6).
 - The exponents of the language models depend on a constant that is fitted for each model. The growth of the attention logits is compared with a line by eye.
-- The paper treats training time only, and says nothing about the exponent in the number of parameters.
+- The exponent is one in training time. The paper carries it over to the amount of data for runs that use each example once with a fixed shape of the schedule (Section 5). It says nothing about the exponent in the number of parameters.

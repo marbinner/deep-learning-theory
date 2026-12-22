@@ -31,7 +31,7 @@ $$Q_1(W_{t+1}, W_{t+1}) - Q_1(W_t, W_t) = \frac{4 \eta \mu_1^2}{d} \bigl( Q_1(W^
 
 2. **The quadratic part, in $t \asymp d^2/\eta$ steps.** The averages with $k = 2$ follow a closed recursion of their own, with steps of size $\eta \mu_2^2/d^2$.
 
-The averages with $k \ge 3$ keep their initial values. The risk then stops at the plateau
+The averages with $k \ge 3$ keep their initial values: one within the teacher and within the student, and zero between the two. The risk then stops at the plateau
 
 $$2 \sum_{k \ge 3} \frac{\mu_k^2}{k!},$$
 

@@ -30,7 +30,7 @@ For every $\alpha$, there exist a width $p(\alpha)$ and a regularization $\lambd
 > - $P$ — the number of directions of the target. Here $P$ counts directions, not parameters.
 > - $m_0$ — the width from which the statement holds, a function of $n/d$; the source writes it `p(α)`.
 > - $\lambda_0$ — the largest penalty for which it holds, a function of $n/d$.
-> - $E_{\min}$ — the weighted recovery error of the posterior mean.
+> - $E_{\min}$ — the smallest possible weighted recovery error of the directions, that of the posterior means.
 > - $g_k$ — the function of the $k$-th direction in the target.
 > - $z$ — a standard normal variable.
 

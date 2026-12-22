@@ -19,7 +19,7 @@ Take a [[Class mixture with orthonormal means and power-law class frequencies]]:
 
 $$R(t) \asymp \begin{cases} \log q & t \lesssim Z \log q, \\ (\log q)^{2 - 1/\alpha}\; t^{-(1 - 1/\alpha)} & Z \log q \lesssim t \le c_1 Z q^\alpha \log q, \\ q/t & t \ge c_2 Z q^\alpha \log q. \end{cases}$$
 
-The exponent $1 - 1/\alpha$ of the middle phase is set by the class frequencies. For $\alpha \le 1$ the three phases remain, but the middle one is not a power law. Without noise, $\sigma = 0$, the law holds for all training time, except for a window between the last two phases that the source does not describe (Proposition 2.3).
+The exponent $1 - 1/\alpha$ of the middle phase is set by the class frequencies. For $\alpha \le 1$ the three phases remain, but the middle one is not a power law. Between the last two phases lies a window, in which the last classes are learned, that the source does not describe. Without noise, $\sigma = 0$, the same law holds with no limit on the time (Proposition 2.3).
 
 ```quote
 Given the target (1.1) with $\alpha>0$ and $0<\sigma^{2}\leq 1$, there exists a time horizon $T=c_{*}/\sigma$ for some $c_{*}>0$ and constants $0<c_{1}<c_{2}$ such that the cross-entropy risk along population gradient flow (2.1) satisfies, for $t\leq T$, [...] If $\sigma\gtrsim 1/(Z_{K,\alpha}\log K)$, the risk dynamics are not guaranteed to exit the early phase.
@@ -56,5 +56,5 @@ In the source, Appendix A. Without noise each class follows an equation of its o
 - **How far the theorem reaches depends on the noise.** For $\sigma \gtrsim 1/(Z \log q)$ it does not show that the loss leaves the plateau. For smaller noise the middle phase is reached, but only the first $(\sigma Z \log q)^{-1/\alpha}$ classes are shown to be learned. The last phase is reached for $\sigma \lesssim 1/(Z q^\alpha \log q)$. The theorem does not say what happens after $T$.
 - **No staircase.** The loss follows the power law as soon as it leaves the plateau. The source contrasts this with sums of single-index functions under the squared loss, whose loss falls in visible steps at first (Remark 2.4).
 - The model is linear in its inputs, and no feature is learned in the sense of a hidden layer. What is learned one after the other is the classes.
-- With the squared loss after the softmax, the classes are also learned one after the other, but more slowly, and the last phase falls as $t^{-1/2}$ (Remark 2.5, Appendix E).
+- With the squared loss after the softmax, the classes are also learned one after the other, but more slowly: without noise, class $i$ needs a time of order $q/\omega_i$ in place of $(\log q)/\omega_i$, and the last phase falls as $t^{-1/2}$ (Remark 2.5, Appendix E.2).
 - [[One-pass SGD follows the power-law cross-entropy curve of gradient flow at a small learning rate]] is the version for SGD.

@@ -24,7 +24,7 @@ Teacher and student are two-layer networks of the same width $m$ with fixed outp
 
 ## Limits
 
-- The derivation is not a proof. It assumes that averages concentrate and that overlaps are jointly Gaussian, and that the weights stay near the set where the low degrees are learned.
+- The derivation is not a proof. It assumes that averages concentrate, that overlaps are jointly Gaussian, that the weights stay near the set where the low degrees are learned, and that the other neurons do not cancel the growth of an overlap on average (Eq. (35)).
 - The inputs are isotropic, and all neurons of the teacher have the same weight. No power law of the loss is derived.
 - The width of the student equals that of the teacher, and the output weights are fixed.
 - After specialization the paper has no closed system of a few equations, only an ansatz that starts from an informed initialization (Fig. 12).
