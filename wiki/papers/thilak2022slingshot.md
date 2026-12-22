@@ -11,7 +11,7 @@ review: draft
 
 ## What it shows
 
-- Trains transformers, MLPs and deep linear networks with Adam, AdamW and RMSProp on algorithmic datasets, CIFAR-10 and synthetic data.
+- Trains transformers, MLPs, deep linear networks and a VGG-like convolutional network with Adam, AdamW and RMSProp on algorithmic datasets, CIFAR-10 and synthetic data.
 - Observes a repeating cycle in the terminal phase of training: the last-layer weight norm grows, the training loss spikes and the norm plateaus, while the features change mainly at the transition.
 - Reports [[Grokking at the onset of slingshots]]: without explicit regularization, grokking occurs at the onset of these cycles, and is absent when the cycles are suppressed by a larger adaptive-optimizer constant or when the optimizer is SGD.
 - Finds that weight decay, or normalizing the features and the classifier weights, gives comparable generalization without the instability.

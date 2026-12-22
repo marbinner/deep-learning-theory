@@ -39,7 +39,9 @@ The matched-counterfactual clamp shares initialization, data split and pre-inter
 
 ## Remarks
 
+- One clamped setting did not grok: at modulus 31 with $\rho=0.85$ the held norm is, in the words of the source, below the minimum functional norm for the task. The statement above is about modulus 59.
+- The source gives two upper edges for the exponential law. The dense sweep at modulus 59 follows it through $\rho=1.25$, and the section on the five moduli reports it for $\rho\in[0.85,1.15]$ only.
 - The intervention takes place after memorisation, at training accuracy at least 0.99, and before grokking; it uses a post-memorisation state, and the prediction still requires the critical norm $\lVert\theta\rVert_c$ for the task and architecture.
 - The free norm is concentrated only within the fixed architecture, optimizer, task size and weight decay; it shifts with weight decay and modulus, so it is not a universal constant.
-- The source reports that holding a high norm delays rather than prevents grokking once the budget is long enough, and that an apparent prevention at a shorter budget is the tail of the exponential law.
+- The source reports that holding a high norm delays grokking and does not prevent it: at $\rho=1.30$ no run groks within 20,000 steps, and with a budget of 160,000 steps all do. An apparent prevention at a shorter budget is the tail of the same law. The source reads in this way the frozen-norm runs of earlier work, such as those in [[A calibrated first-passage law predicts grokking delay from the norm at memorisation]], none of which grokked within their 30,000 steps.
 - The exponential form recurs on an unnormalised attention model with exponent about 15, while LayerNorm alters the effect and the above-norm delay does not fully transfer to sparse parity.

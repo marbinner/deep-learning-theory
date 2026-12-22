@@ -12,8 +12,8 @@ review: draft
 ## What it shows
 
 - On modular addition and other grokking tasks with MLPs and a one-layer transformer, a lottery ticket whose mask is taken from the trained network after generalization has begun — `grokked tickets` are the tickets whose mask is taken at a step $t \ge t_{\text{gen}}$ of the dense model's training, and at the paper's default setup these are the masks obtained after 25k epochs — reaches generalization much sooner than the dense model; masks taken before generalization do not (Sections 3.1 and 3.2).
-- The reduction is in the ratio $t_{\mathrm{gen}}/t_{\mathrm{mem}}$ and not in the total time: at a pruning rate of 0.7 the ratio is smallest, and the time to fit the training set is delayed, not advanced (Figure 3).
-- Neither the weight norm nor the sparsity of the ticket explains the effect: dense models rescaled to the ticket's $L^1$ and $L^2$ norms, and models pruned at initialization by GRASP, SNIP, SynFlow or at random to the same sparsity, all do worse than the dense model or worse than random pruning (Sections 4.1 and 4.2).
+- The ticket reduces the time to generalization $t_{\mathrm{gen}}$ in every setup (Figure 2), the difference $t_{\mathrm{gen}}-t_{\mathrm{mem}}$ and the ratio $t_{\mathrm{gen}}/t_{\mathrm{mem}}$ (Figure 1). The ratio is smallest at a pruning rate of 0.7, and a higher pruning rate delays the time to fit the training set, so the ticket does not speed up the whole of training (Figure 3).
+- Neither the weight norm nor the sparsity of the ticket explains the effect: the ticket generalizes much sooner than dense models rescaled to its $L^1$ and $L^2$ norms (Section 4.1), and models pruned at initialization to the same sparsity by GRASP, SNIP or SynFlow do worse than the dense model or, in some cases, worse than random pruning (Section 4.2).
 - The Jaccard distance between magnitude-pruning masks at successive epochs spikes exactly when the test accuracy jumps (Section 5.1), and the tickets found this way show periodic weight representations (Section 5.2).
 
 ## Limits
