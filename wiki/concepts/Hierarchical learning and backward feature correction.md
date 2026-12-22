@@ -4,7 +4,7 @@ summary: "Deep networks learn hierarchical targets by fitting higher layers firs
 home: "[[Feature learning]]"
 prerequisites: ["[[Limitations of the kernel regime]]", "[[Lazy and rich regimes]]"]
 frameworks: []
-models: ["[[Teacher-student setup]]"]
+models: ["[[Teacher-student setup]]", "[[Random hierarchy model]]", "[[Multiscale single-index model]]"]
 architectures: ["[[Convolutional networks]]"]
 explains: []
 status: partial
@@ -48,6 +48,22 @@ The induction rests on a statement about the features rather than about the outp
 
 ![[Backward feature correction brings lower-layer features close to the target network's]]
 
+## When training layer by layer is enough
+
+Correction is not needed for every hierarchical target. [[ren2026provable]] states when a deep network can be trained from the input up, one layer after another, and calls this **shallow-to-deep chaining** (Informal Principle 1.2). Three conditions suffice.
+
+1. The output is correlated with the lower levels of the target, so that a lower layer can learn something before the higher ones have learned anything.
+2. The signal that a lower layer receives is clean: when it is trained to fit the output, it does not overfit the part that belongs to the higher levels.
+3. By fitting the lower part the layer also learns features that the next layer can use.
+
+The principle is informal, and the source presents it as sufficient and not as necessary. The target of this page fails the second condition, as the example above shows: the second layer mixes a part of the high-order term into its features. The paper describes [[allen2020backward]] in these terms, as a case with the first and the third condition only (Section 1.1).
+
+The [[Random hierarchy model]] satisfies all three. There the best prediction of the label from one patch depends only on the symbol that generated the patch, so a layer trained to predict the label from a patch learns to group the patches with the same meaning, and has nothing else to fit.
+
+![[A deep convolutional network trained layer by layer provably learns a random hierarchy model]]
+
+In a third case neither order appears. In the [[Multiscale single-index model]] all layers are trained together, and each has a single filter to learn. No layer is finished before another starts: the signal of each level is proportional to the product of the overlaps that the other levels have reached, so [[Online SGD on the correlation loss learns every level of a multiscale single-index target|all levels grow together]].
+
 ## Evidence and limits
 
 The theory is stated for a quadratic DenseNet trained by a modified stochastic gradient descent, not for a ReLU network trained by vanilla SGD. [[allen2020backward]] reports experiments on convolutional networks that check the mechanism on real data, and one of them measures how deep the correction reaches.
@@ -69,4 +85,5 @@ No figure of this wiki plots the mechanism or the experiments on this page. The 
 - **[[Limitations of the kernel regime]]** is the general separation this page instantiates: a target that a network learns efficiently and a kernel method does not. The lower bounds here are stated for the hierarchical target, and they quantify the sample size as the number of monomials of its degree.
 - **[[Lazy and rich regimes]]** is the spectrum on which the page sits at the rich end: the learner's features move during training, and the theorem bounds how close they end up to the target's features.
 - **[[Staircase property]]** is the closest hierarchical target in which layerwise training is enough. [[allen2020backward]] contrasts the two settings in Section 7: over the Boolean cube the lower-degree monomials are orthogonal to the higher-degree ones, so no backward correction is needed, whereas over the Gaussian inputs of this page the lower layer over-fits to the higher-degree part.
+- **[[Neural low-degree filtering]]** is a proposed picture of layerwise learning for general targets: each layer keeps the directions of its input whose squares correlate most with the label. It has no correction of lower layers, and its source names backward feature correction as something to add ([[dandi2026deep]], Section 5).
 - **[[Role of depth in feature learning]]** is the open problem this page bears on: what depth adds beyond representation. The positive result and the lower bounds give a case in which a deep network is trained in polynomial time where the shallow learners of the lower bounds are not.
