@@ -169,7 +169,7 @@ pub fn render(tex: &str, display: bool) -> Result<String, String> {
     if let Some(name) = tex::commands(tex).into_iter().find(|name| MARKUP.contains(&name.as_str())) {
         return Err(format!("`\\{name}` is not allowed in a formula"));
     }
-    compile(tex, display, false)
+    compile(tex, display, false).map(|markup| lean(&markup))
 }
 
 fn compile(tex: &str, display: bool, marks: bool) -> Result<String, String> {
@@ -257,7 +257,7 @@ pub fn render_marked(tex: &str, display: bool, marks: &[Mark]) -> Result<String,
         if let Ok(marked) = compile(&weave(tex, attempt, true), display, true)
             && without_marks(visual(&marked)) == visual(&reference)
         {
-            return Ok(with_source(&marked, tex));
+            return Ok(lean(&with_source(&marked, tex)));
         }
     }
     Ok(plain)
@@ -299,7 +299,145 @@ pub fn render_emblem(tex: &str) -> Result<String, String> {
 
 /// The part of KaTeX's output that is drawn, as opposed to the MathML for screen readers.
 fn visual(markup: &str) -> &str {
-    markup.find("<span class=\"katex-html\"").map(|at| &markup[at..]).unwrap_or(markup)
+    markup.find(VISUAL).map(|at| &markup[at..]).unwrap_or(markup)
+}
+
+/// How the element begins that holds what is drawn. It is the last one of a formula's markup.
+const VISUAL: &str = "<span class=\"katex-html\"";
+
+/// Classes that KaTeX puts on its `span` elements and that no rule of its stylesheet names, nor
+/// one of the site's. They change nothing on the page and are left out.
+pub const UNSTYLED: [&str; 10] = [
+    "mord",
+    "mtight",
+    "enclosing",
+    "mclose",
+    "mopen",
+    "mrel",
+    "mbin",
+    "mpunct",
+    "mop",
+    "minner",
+];
+
+/// The classes that KaTeX uses most, with the names that they have on the site. Formulas are the
+/// largest part of a page, and most of a formula is the names of its classes. The stylesheet of
+/// KaTeX gets the same names from [`lean_css`]. Any other class keeps its name.
+pub const SHORT: [(&str, &str); 24] = [
+    ("mathnormal", "a"),
+    ("vlist-r", "b"),
+    ("vlist", "c"),
+    ("strut", "d"),
+    ("base", "e"),
+    ("mspace", "f"),
+    ("pstrut", "g"),
+    ("vlist-t", "h"),
+    ("sizing", "i"),
+    ("size3", "j"),
+    ("reset-size6", "k"),
+    ("msupsub", "l"),
+    ("vlist-t2", "m"),
+    ("vlist-s", "n"),
+    ("nulldelimiter", "o"),
+    ("size1", "p"),
+    ("delimsizing", "q"),
+    ("accent-body", "r"),
+    ("mathcal", "s"),
+    ("mathrm", "t"),
+    ("mathbb", "u"),
+    ("reset-size3", "v"),
+    ("mfrac", "w"),
+    ("frac-line", "x"),
+];
+
+/// The name that a class of KaTeX has on the site.
+fn short(class: &str) -> &str {
+    SHORT.iter().find(|(long, _)| *long == class).map_or(class, |(_, short)| short)
+}
+
+/// KaTeX's markup in fewer bytes: without the classes that no rule names, with short names for
+/// the frequent ones, and with its lengths and attributes as short as HTML and CSS allow. Only
+/// the part that is drawn is changed, and it looks the same with the stylesheet of [`lean_css`].
+fn lean(markup: &str) -> String {
+    let Some(start) = markup.find(VISUAL) else {
+        return markup.to_string();
+    };
+    // The element itself keeps its name, by which `visual` finds it.
+    let start = start + VISUAL.len();
+    let mut out = String::with_capacity(markup.len());
+    out.push_str(&markup[..start]);
+    let mut rest = &markup[start..];
+    while let Some(at) = rest.find("<span ") {
+        let Some(end) = rest[at..].find('>').map(|end| at + end) else {
+            break;
+        };
+        out.push_str(&rest[..at]);
+        out.push_str("<span");
+        // KaTeX writes every attribute as ` name="value"`, and no value has a quotation mark.
+        let mut attributes = &rest[at + "<span".len()..end];
+        while let Some((name, (value, after))) = attributes
+            .split_once("=\"")
+            .and_then(|(name, tail)| Some((name.trim(), tail.split_once('"')?)))
+        {
+            attributes = after;
+            let value = match name {
+                "class" => {
+                    let kept = value.split_whitespace().filter(|class| !UNSTYLED.contains(class));
+                    kept.map(short).collect::<Vec<_>>().join(" ")
+                }
+                "style" => lean_style(value),
+                _ => {
+                    out.push_str(&format!(" {name}=\"{value}\""));
+                    continue;
+                }
+            };
+            if value.is_empty() {
+                continue;
+            }
+            if value.contains(|c: char| c.is_whitespace() || "\"'=<>`&".contains(c)) {
+                out.push_str(&format!(" {name}=\"{value}\""));
+            } else {
+                out.push_str(&format!(" {name}={value}"));
+            }
+        }
+        out.push('>');
+        rest = &rest[end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Declarations of a style without what CSS does not need: the zero before a decimal point and
+/// the semicolon at the end.
+fn lean_style(style: &str) -> String {
+    let style = style.trim_end_matches(';');
+    let mut out = String::with_capacity(style.len());
+    let mut chars = style.chars().peekable();
+    while let Some(c) = chars.next() {
+        let within = out.ends_with(|before: char| before.is_ascii_digit() || before == '.');
+        if c == '0' && !within && chars.peek() == Some(&'.') {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// KaTeX's stylesheet with the names that its classes have on the site.
+pub fn lean_css(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(at) = rest.find('.') {
+        out.push_str(&rest[..=at]);
+        rest = &rest[at + 1..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+            .unwrap_or(rest.len());
+        out.push_str(short(&rest[..end]));
+        rest = &rest[end..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The markup without the `span` elements that carry a mark.
@@ -314,8 +452,7 @@ fn without_marks(markup: &str) -> String {
         let end = rest.find('>').map(|e| e + 1).unwrap_or(rest.len());
         let tag = &rest[..end];
         let keep = if tag.starts_with("<span") {
-            // In a script the class list is longer: `enclosing mtight`.
-            let mark = tag.starts_with("<span class=\"enclosing") && tag.contains(" data-sym=\"");
+            let mark = tag.contains(" data-sym=\"");
             open.push(mark);
             !mark
         } else if tag == "</span>" {
@@ -348,6 +485,43 @@ fn with_source(markup: &str, tex: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_formula_is_written_in_few_bytes() {
+        let raw = compile(r"\sqrt{x_1^2} + \frac{a}{b} \le 0.5", false, false).unwrap();
+        let markup = lean(&raw);
+        assert!(visual(&markup).len() < visual(&raw).len() * 4 / 5, "{markup}");
+        // What a screen reader gets is as it was, and so is every character that is drawn.
+        let words = |markup: &str| -> String {
+            let mut inside = false;
+            let keep = |c: &char| {
+                inside = *c == '<' || inside && *c != '>';
+                !inside && *c != '>'
+            };
+            markup.chars().filter(keep).collect()
+        };
+        assert_eq!(words(&markup), words(&raw));
+        assert_eq!(markup.split(VISUAL).next(), raw.split(VISUAL).next());
+        assert_eq!(markup.matches("</span>").count(), raw.matches("</span>").count());
+        for class in UNSTYLED {
+            assert!(!visual(&markup).contains(class), "{class}: {markup}");
+        }
+        assert_eq!(
+            lean(
+                "<span class=\"katex-html\" aria-hidden=\"true\"><span class=\"mord mtight\">2</span><span class=\"mord mathnormal\" data-sym=\"s1\" style=\"margin-right:0.05em;top:-10.05em;\">x</span></span>"
+            ),
+            "<span class=\"katex-html\" aria-hidden=\"true\"><span>2</span><span class=a data-sym=\"s1\" style=margin-right:.05em;top:-10.05em>x</span></span>"
+        );
+        assert_eq!(lean("<code class=\"katex\">a^2</code>"), "<code class=\"katex\">a^2</code>");
+    }
+
+    #[test]
+    fn the_stylesheet_has_the_short_names() {
+        assert_eq!(
+            lean_css(".katex .vlist-t2{margin-right:-2px}.katex .vlist>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}"),
+            ".katex .m{margin-right:-2px}.katex .c>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}"
+        );
+    }
+
     use super::*;
 
     #[test]

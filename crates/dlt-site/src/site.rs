@@ -22,6 +22,8 @@ use dlt_core::model::{Axis, FAMILIES, LINK_PROPS, NoteType};
 use dlt_core::vault::{LinkRef, Note, Vault, slugify};
 use dlt_search::{Entry, Index};
 
+/// Where KaTeX's stylesheet is on the site.
+const KATEX_CSS: &str = "assets/katex/katex.min.css";
 static KATEX: Dir = include_dir!("$CARGO_MANIFEST_DIR/assets/katex");
 const STYLE: &str = include_str!("../assets/style.css");
 const SCRIPT: &str = include_str!("../assets/site.js");
@@ -48,7 +50,7 @@ const MODULE: &str = "assets/dlt.wasm";
 /// names the files it was written for is never shown with those of an earlier build, which can
 /// leave it in pieces.
 ///
-/// Every page loads the stylesheet, the script and the module, and has the stamp of the three.
+/// Every page loads the stylesheets, the script and the module, and has the stamp of them all.
 /// It has no stamp of what changes with every note, as the index of the search and the graph
 /// do: a page is then the same file from one build to the next until what it shows changes,
 /// and the site can be published by sending only the files that changed.
@@ -61,6 +63,12 @@ fn stamp_of(parts: &[&[u8]]) -> String {
             (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3)
         });
     format!("{:010x}", hash & 0xff_ffff_ffff)
+}
+
+/// KaTeX's stylesheet with the names that its classes have in the formulas of the site.
+fn katex_css() -> String {
+    let css = KATEX.get_file("katex.min.css").and_then(|file| file.contents_utf8());
+    dlt_core::math::lean_css(css.expect("the stylesheet of KaTeX is among its files"))
 }
 
 /// Writes the site. `module` is the WebAssembly module that redraws the figures; without it
@@ -76,7 +84,8 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     // front page shows it small.
     let whole = graphs::Whole::of(vault, an);
     let (numbers, names) = (whole.graph.to_bytes(), whole.graph.names());
-    let stamp = stamp_of(&[STYLE.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default()]);
+    let formulas = katex_css();
+    let stamp = stamp_of(&[STYLE.as_bytes(), formulas.as_bytes(), SCRIPT.as_bytes(), module.unwrap_or_default()]);
     let stamp = stamp.as_str();
     // The page of the graph loads the two files of the graph, and has their stamp.
     let graph_stamp = stamp_of(&[&numbers, names.as_bytes()]);
@@ -105,6 +114,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     let history = &history;
     fs::create_dir_all(out.join("assets/katex"))?;
     KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
+    write(KATEX_CSS, formulas.as_bytes())?;
     copy_dir(&vault.root.join("assets"), &out.join("assets/wiki"))?;
 
     let cache = page::Cache::default();
@@ -1190,4 +1200,44 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
         "\n## Planned pages\n\n{planned} pages are planned but not written; see `wanted` in graph.json.\n"
     ));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dlt_core::math::{SHORT, UNSTYLED};
+
+    /// The classes that a stylesheet names.
+    fn classes(css: &str) -> Vec<&str> {
+        let ends = |c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        css.split('.')
+            .skip(1)
+            .map(|tail| tail.split(ends).next().unwrap_or_default())
+            .collect()
+    }
+
+    #[test]
+    fn formulas_lose_no_rule_with_their_long_names() {
+        let katex = KATEX.get_file("katex.min.css").and_then(|file| file.contents_utf8()).unwrap();
+        let (before, after, site) = (classes(katex), katex_css(), classes(STYLE));
+        for class in UNSTYLED {
+            assert!(!before.contains(&class) && !site.contains(&class), "a rule names `{class}`");
+        }
+        for (long, short) in SHORT {
+            assert!(
+                before.contains(&long),
+                "no rule names `{long}`: it belongs to the classes without one"
+            );
+            assert!(!site.contains(&long), "the site's stylesheet names `{long}`, which no page has");
+            assert!(
+                !before.contains(&short) && !site.contains(&short),
+                "`{short}` has a meaning already"
+            );
+            assert!(!classes(&after).contains(&long), "a rule for `{long}` is left");
+            let rules = |css: &str, class: &str| classes(css).iter().filter(|name| **name == class).count();
+            assert_eq!(rules(&after, short), rules(katex, long), "{long}");
+        }
+        let names: std::collections::HashSet<&str> = SHORT.iter().map(|(_, short)| *short).collect();
+        assert_eq!(names.len(), SHORT.len(), "two classes have one name");
+    }
 }
