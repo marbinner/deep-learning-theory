@@ -176,7 +176,7 @@ The mean-field limit solves the dynamics but not unconditionally. The separating
 
 ![[Gradient descent in the mean-field limit reaches the target]]
 
-Mei et al. do not prove global convergence of noiseless SGD in general; their quantitative bound grows exponentially with the time horizon, and noisy SGD needs both noise and weight decay for a unique limit ([[mei2018mean]], Theorem 3 and Section 3.1).
+Mei et al. do not prove global convergence of noiseless SGD in general; their quantitative bound grows exponentially with the time horizon, and noisy SGD needs both noise and weight decay for a unique limit ([[mei2018mean]], Theorem 3 and Section 3.1). Bounds on the distance to the limit that hold at all training times are known if the loss of the limit decays fast enough ([[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]]) or if a ridge penalty is strong enough ([[With a strong ridge penalty a two-layer network trained by SGD stays close to its mean-field limit at all times]]).
 
 ![[Noisy SGD converges to the regularized risk minimizer in the mean-field limit]]
 
@@ -185,6 +185,8 @@ Mei et al. do not prove global convergence of noiseless SGD in general; their qu
 The Wasserstein gradient flow is a two-layer construction. For multilayer networks [[nguyen2023rigorous]] prove that the SGD trajectory stays close to a system of ODEs, one per layer, with a quantitative bound in the smallest width and the step size — but the global convergence results need further assumptions, and the exchangeability argument of the two-layer case is not available.
 
 ![[The mean-field limit tracks a multilayer network trained by SGD]]
+
+In a residual network whose blocks are divided by the depth, the width and the depth can grow together, and the limit is again described by a distribution of neurons, one at each depth. The bound of [[chaintron2026infinite]] holds for a fixed number of gradient steps ([[A deep and wide residual network trained for a fixed number of steps follows gradient descent on a Gaussian mean ODE]]); the page [[Infinite-depth limits]] shows it.
 
 ### The limits are asymptotic, and finite width is where the interesting behaviour is
 
