@@ -23,8 +23,10 @@ mod probe_derivatives;
 mod product_learning_time;
 mod resolution_limited;
 mod saddle_to_saddle;
+mod small_transformer;
 mod spurious_minima;
 mod staircase_overfitting;
+mod symmetry_alignment;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -80,7 +82,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 30] = [
+static EXPERIMENTS: [&Experiment; 31] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -90,6 +92,7 @@ static EXPERIMENTS: [&Experiment; 30] = [
     &onset::rotated::EXPERIMENT,
     &onset::rotated::width::EXPERIMENT,
     &staircase_overfitting::EXPERIMENT,
+    &symmetry_alignment::EXPERIMENT,
     &condensation_orientations::EXPERIMENT,
     &neuron_growth::EXPERIMENT,
     &neuron_growth::competition::EXPERIMENT,
