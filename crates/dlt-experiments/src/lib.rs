@@ -20,6 +20,7 @@ pub mod neuron_growth;
 pub mod onset;
 mod pinned_norm_delay;
 mod probe_derivatives;
+mod product_learning_time;
 mod resolution_limited;
 mod saddle_to_saddle;
 mod spurious_minima;
@@ -79,7 +80,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 29] = [
+static EXPERIMENTS: [&Experiment; 30] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -102,6 +103,7 @@ static EXPERIMENTS: [&Experiment; 29] = [
     &constrained_trajectory::EXPERIMENT,
     &saddle_to_saddle::EXPERIMENT,
     &probe_derivatives::EXPERIMENT,
+    &product_learning_time::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
