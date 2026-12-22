@@ -79,6 +79,18 @@ And on a finite sample it is flexible enough to fit any labelling, with $2n + d$
 
 ![[Two-layer ReLU networks can represent any labelling of a finite sample]]
 
+**Learning in stages.** Neither limit is needed to see a two-layer network learn one part of its target after another, and in a few settings the stages are proved for training as a whole. From a vanishing initialization, on orthonormal inputs, the units of a ReLU network switch on one at a time.
+
+![[Gradient flow on orthonormal data adds one ReLU unit at a time as the initialization vanishes]]
+
+The width is fixed here, and a width of the order of the logarithm of the sample size is enough to fit the sample with high probability. The path ends [[On orthonormal data the saddle-to-saddle path of a ReLU network ends within a constant factor of the least norm|within a constant factor of the least norm]] of the parameters that fit it. This is the nonlinear case of the [[saddle-to-saddle dynamics]].
+
+A small initialization is not necessary. For a target that depends on several orthogonal directions of a Gaussian input, a wide network learns in three stages from an ordinary start.
+
+![[From an ordinary initialization a two-layer network learns orthogonal directions in three stages by Hermite degree]]
+
+Stages also come from two speeds of learning. When the second layer moves much faster than the first, a network of infinite width learns the constant part of a [[Single-index models|single-index]] target and then its linear part, at explicit times ([[With a fast second layer a two-layer network learns the constant and then the linear part of a single-index target]]). What follows is known only at its start, and only for simplified equations: [[The parts of a target that a fast-slow two-layer network has learned constrain how it starts on the quadratic part|the parts already learned constrain how the weights move next]].
+
 **Where the two limits part.** The kernel picture holds while the parameters barely move; the mean-field picture is about training that moves them. [[chizat2019lazy]] measure what happens to a network that leaves the first: on convolutional networks, training past the linear regime costs accuracy.
 
 ![[Lazy training degrades the accuracy of convolutional networks]]
@@ -88,7 +100,8 @@ And on a finite sample it is flexible enough to fit any labelling, with $2n + d$
 - **Depth.** Every statement above is about one hidden layer. This wiki keeps the question of what depth adds apart, as [[Role of depth in feature learning]] does.
 - **Which limit a network follows.** The two groups of results are about different training rules and different initializations, and neither says which one a network of finite width follows in practice. [[Lazy training]] is the condition under which the kernel group holds, and [[Limitations of the kernel regime]] collects what it cannot reach.
 - **The data of practice.** The results take isotropic or Gaussian inputs, a uniform measure on a sphere, or a finite sample, and a target the network can represent. Image data, labels produced by another network and the interaction of several layers are outside all of them.
-- **Optimization is assumed, not derived.** [[Gradient descent in the mean-field limit reaches the target]] assumes that the flow converges, and the finite-width statements assume a width large enough for the step counts and the error terms they name. Whether the flow does converge, and how long it takes, the source leaves open.
+- **Optimization is assumed, not derived.** [[Gradient descent in the mean-field limit reaches the target]] assumes that the flow converges, and the finite-width statements assume a width large enough for the step counts and the error terms they name. Whether the flow does converge, and how long it takes, the source leaves open. The results on learning in stages do prove what is reached and when, each for a special target or special inputs.
+- **Finite steps over long times.** Gradient flow describes SGD with small steps over a fixed time. Over longer times it can be wrong already for two ReLU units: [[After long pretraining SGD fails for exponentially long on a task that gradient flow learns]].
 
 ## See also
 

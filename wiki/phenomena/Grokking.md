@@ -60,7 +60,7 @@ For addition, the smallest model with a representation is a pair of learned embe
 
 ## Explanations
 
-The phenomenon is well established; its explanation in networks is not. The literature offers many, and the ten below are stated here as conjectures, each so that a result can speak against it. Half of them claim only to be one possible or sufficient way to a delay, so several can be true, of different settings or of one. The table "Explanations and the evidence" on this page sets each against the results that bear on it.
+The phenomenon is well established; its explanation in networks is not. The literature offers many, and the eleven below are stated here as conjectures, each so that a result can speak against it. About half of them claim only to be one possible or sufficient way to a delay, so several can be true, of different settings or of one. The table "Explanations and the evidence" on this page sets each against the results that bear on it.
 
 ### Where this stands
 
@@ -172,13 +172,19 @@ A different account places the cause in the instability of adaptive optimizers. 
 
 The claim is limited to small transformers trained by an adaptive optimizer without explicit regularization, and no result here contradicts it there. The source itself reports grokking without the instability when the weights and features of the last layer are normalized. Outside these limits slingshots are not needed: many one-layer transformers grok without them when they have weight decay ([[Slingshots are not necessary for grokking of one-layer transformers trained with weight decay]]).
 
+The last account of this group puts the cause in the noise of SGD. With an L2 penalty, a linear network with three or more layers of weights can have several stable states that differ in how many features they have learned. The authors expect the same of nonlinear networks. A network in a poorer state would wait there until the noise takes it over a barrier.
+
+![[Grokking is an escape driven by SGD noise from a metastable state that the L2 penalty creates]]
+
+Its authors test it in a linear network with three layers of weights and two modes. Started in a state that lacks one mode, the network stays there for thousands of epochs and then learns the mode abruptly ([[A deep linear network started without one of its modes learns it abruptly after thousands of epochs of SGD]]). The waiting time grows exponentially as the learning rate falls ([[The escape of a deep linear network from a state of lower rank takes exponentially longer as the learning rate falls]]). The distance from grokking on the usual tasks is large. The network was put into the poorer state by hand, and from a random start there is no delay. The training set is not fitted before the jump. That the same happens in nonlinear networks is argued and not measured. Noise is also not needed for every delay, since networks trained on the full batch grok too ([[Grokking on modular arithmetic without explicit regularization]]).
+
 ### What is measured
 
 Last, a delay in accuracy need not be a delay in learning.
 
 ![[The grokking jump can be an artifact of thresholding two losses that decay together]]
 
-This is a question to ask of each run and not a rival of the other nine. It applies to a linear student of a linear teacher, and to the student and teacher networks on which the critical norm was first shown. There the training and the test loss fall together, and only the accuracy, which counts errors below a threshold, is late ([[The student-teacher delay of Omnigrok is in the thresholded accuracy and not in the loss]]). It does not cover the runs on modular arithmetic in which the test loss itself stays high long after the training set is fitted ([[nanda2023progress]]), or rises until the network generalizes, as for division in [[power2022grokking]] and for addition in [[gromov2023grokking]].
+This is a question to ask of each run and not a rival of the other ten. It applies to a linear student of a linear teacher, and to the student and teacher networks on which the critical norm was first shown. There the training and the test loss fall together, and only the accuracy, which counts errors below a threshold, is late ([[The student-teacher delay of Omnigrok is in the thresholded accuracy and not in the loss]]). It does not cover the runs on modular arithmetic in which the test loss itself stays high long after the training set is fitted ([[nanda2023progress]]), or rises until the network generalizes, as for division in [[power2022grokking]] and for addition in [[gromov2023grokking]].
 
 ## How robust is it?
 
