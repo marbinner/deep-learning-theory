@@ -24,7 +24,7 @@ All conservation laws for FFNs with GELU or SiLU activations are constant functi
 
 ## Proof
 
-Appendices A.1 and A.2 of the source. A conservation law has a gradient orthogonal to the gradients of the network at every input. The source follows this identity along lines of inputs, continues it to complex numbers and compares the growth and the poles of the terms, which forces the gradient of the law to vanish.
+Appendices A.1 and A.2 of the source. A conservation law has a gradient orthogonal to the gradients of the network at every input. The source takes inputs along one coordinate axis and compares the coefficients of the power series in the size of the input. For weights that are not zero and have distinct squares, this forces the gradient of the law to vanish. Such weights are dense, and the gradient is continuous, so it vanishes everywhere.
 
 ## Remarks
 

@@ -44,6 +44,7 @@ Appendix A.10 of the source. If the units are the columns of a matrix, the gradi
 
 - The state has $q + q(q+1)/2$ entries, where $q$ is the number of parameters of one unit. It does not grow with the width, and it does grow with the input dimension.
 - The network has to be quadratic in its weights. A network with nonlinear units is so only to leading order at small weights: [[A layer with permutable units is a quadratic form in them at small weights]]. The source gives no bound on how the difference grows during training.
-- The same trajectory of outputs is reached by a form with $k + 1$ units, where $k$ is the dimension of the span of the vectors $a(x)$ and of the columns of $A(x)$ and $C(x)$ over the training set, after $A(x)$ and the learning rate are rescaled (Theorem 3 of the source).
+- Let $k$ be the dimension of the span of the vectors $a(x)$ and of the columns of $A(x)$ and $C(x)$ over the training set. If $m > k + 1$, a form with $k + 1$ units, a rescaled $A(x)$ and a rescaled learning rate has the same outputs on the training inputs at every step, when both see the same batches (Theorem 3 of the source).
+- For a stack of such layers, in which the coefficients of a layer depend on the output of the layer below, the pairs of moments of all layers together close in the same way (Theorem 14 in Appendix B.4).
 - With weight decay or Polyak momentum, the state at a step is determined by the history of the two moments (Corollary 2 in Appendix B.3). Adam is not covered.
 - Gradients that are averaged over the batch, as in the wiki's definition of SGD, give the same equations with $\eta$ divided by the batch size.

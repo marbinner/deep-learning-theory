@@ -6,7 +6,6 @@ year: 2009
 venue: "Journal of Theoretical Probability 22, 164-185"
 arxiv: "1412.7843"
 doi: "10.1007/s10959-008-0162-x"
-doi: "10.1007/s10959-008-0162-x"
 summary: Splits a Markov process whose law is invariant under a Lie group action into a part transverse to the orbits, which is again a Markov process, and a part along an orbit.
 review: draft
 ---

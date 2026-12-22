@@ -34,4 +34,4 @@ Appendix F.3 of the source. The conservation laws are the differences of squared
 
 - The state is not small. The path lifting has one entry for each path, in general more than the network has parameters. Its values lie on a set of smaller dimension: for two layers, the number of parameters less one for each hidden unit (Example 2.3 of the source). The result says that the rescaling symmetry can be divided out of training. It does not say that training is low-dimensional.
 - It is local. Training leaves the neighbourhood when it drives a weight through zero, and the loss is another function of the path lifting once a hidden unit switches on or off for a training input.
-- For a multilayer perceptron with at least two units in every layer the source allows one zero entry, and proves there that the known conservation laws are all there are (Corollary 3.4).
+- For a multilayer perceptron with at least two units in every layer, the input and the output layer included, the source allows one zero entry, and proves there that the known conservation laws are all there are (Corollary 3.4).

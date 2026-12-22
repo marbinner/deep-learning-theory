@@ -12,7 +12,7 @@ review: draft
 ## What it shows
 
 - For two factors with a width above both the input and the output dimension and with full row rank, the product matrix has an equation of its own, the same for every twice continuously differentiable loss, in exactly two families of initializations (Theorem 3.1).
-- In both families the equation is the one that a narrower network with a scalar imbalance already has, so they give no new motions of the product matrix (text after Theorem 3.1 and Section 3).
+- In both families the equation is the one that a narrower network with a scalar imbalance already has, so they give no new motions of the product matrix (Proposition 3.10).
 - An initialization with a joint density has the property with probability zero, unless the product matrix is a single number, in which case it has it with probability one (Corollary 3.11).
 - Under regularity conditions on the function and on the Lie algebra of its gradients, the property for trajectories from one fixed start is equivalent to the metric being a function of the value and of local conservation laws (Theorem 4.2).
 - Testing with linear losses only does not detect a failure near a regular point (Proposition 6.1). In an example with three parameters, the squared losses with one fixed readout and a varying target already detect it (Corollary 6.4).

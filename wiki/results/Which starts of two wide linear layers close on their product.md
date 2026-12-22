@@ -47,4 +47,4 @@ Appendix B.9 of the source. The flows of all losses of $Z$ move $\Gamma$ within 
 - In the first case the network behaves like one of width $\max(c,d)$ that starts relaxed balanced with full rank. The second case has no counterpart below the width $c+d$.
 - The author points out that the two families give no new motion of $Z$: a network of width $\min(c,d)$ with a scalar imbalance follows the same equation (its Proposition 3.10).
 - The property is asked for all losses, for the whole matrix that turns gradients into velocities, and up to the first exit from a neighbourhood of the start. The theorem says nothing about closure up to a small error, or about training on one loss (its Remark 3.12 and Section 8).
-- The source is a preprint by one author, who states that the arguments were developed with AI assistance and that no human expert has checked them.
+- The source is a preprint by one author, who states that the arguments were developed with AI assistance and that the checks made "do not constitute verification by human experts" (its Section 8).

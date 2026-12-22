@@ -9,7 +9,7 @@ uses: ["[[Gradient flow (definition)]]"]
 review: draft
 ---
 
-Let $\psi$ be a differentiable function of the parameters with values in $\mathbb{R}^k$, and let the loss depend on the parameters through it, $\mathcal{L}(\theta) = \mathcal{G}(\psi(\theta))$. By the chain rule, along the [[gradient flow (definition)|gradient flow]] of $\mathcal{L}$ the value $z_t = \psi(\theta_t)$ moves as
+Let $\psi$ be a twice continuously differentiable function of the parameters with values in $\mathbb{R}^k$, and let the loss depend on the parameters through it, $\mathcal{L}(\theta) = \mathcal{G}(\psi(\theta))$. By the chain rule, along the [[gradient flow (definition)|gradient flow]] of $\mathcal{L}$ the value $z_t = \psi(\theta_t)$ moves as
 
 $$\frac{\mathrm{d} z_t}{\mathrm{d}t} = - M(\theta_t) \, \nabla \mathcal{G}(z_t), \qquad M(\theta) = \partial\psi(\theta) \, \partial\psi(\theta)^\top ,$$
 

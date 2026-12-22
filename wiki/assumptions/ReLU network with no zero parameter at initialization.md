@@ -16,5 +16,5 @@ For a general DAG ReLU network (resp. for an MLP with at least two neurons per l
 
 ## Remarks
 
-- For a multilayer perceptron with at least two units in every layer the source allows one zero entry.
+- For a multilayer perceptron with at least two units in every layer, the input and the output layer included, the source allows one zero entry (its Theorem 3.2).
 - Biases that start at zero, the usual choice in practice, do not meet the condition as stated.

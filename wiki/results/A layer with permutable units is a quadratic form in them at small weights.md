@@ -33,5 +33,6 @@ Appendix A.3 of the source, by a Taylor expansion at zero. The gradient conditio
 ## Remarks
 
 - For a hidden layer of a perceptron without biases and with $\varphi(0) = 0$, the quadratic form of a unit is the product of its output weight, $\varphi'(0)$ and the projection of the input on its input weights: that of a linear network. The source also works out $A(x)$ for convolutions, attention and mixtures of experts (its Section 3).
-- The error is that of the function at fixed small weights. The theorem gives no bound on the error along a training run, in which weights grow, and the source reports that the approximation fails for a large initialization (Limitations, item 1).
+- The error is that of the function at fixed small weights. The theorem gives no bound on the error along a training run, in which weights grow, and the source reports that the approximation fails for a large initialization (Limitations, item 1). In teacher-student runs from very small weights, network and form agree for about the first 100 of 2,000 steps (its Appendix C, Figure 6).
+- Without the condition on the gradient, two more terms remain at second order: one linear and one quadratic in the sum of the units (Theorem 12 in Appendix B.1). This is why the general [[neural quadratic form]] has them.
 - For a layer with several outputs the same holds for each output (Corollary 1 in Appendix B.2).

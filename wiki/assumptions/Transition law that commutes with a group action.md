@@ -29,6 +29,7 @@ This means that for $k\in K$, $kx_{t}$ is the same Markov process started at $kx
 
 ## Remarks
 
+- The source states the condition for processes in continuous time. For a chain in discrete time it is enough to ask it of one step.
 - For training, the state is the parameter vector and, if the optimizer has a memory, its buffers. The randomness is that of the sampled data.
 - This is a condition on the update and on the law of the data together. It is stronger than a loss that is [[Loss invariant under a group action on the parameters|invariant under the action]]: the update has to commute with the action too, which gradient descent does for orthogonal actions and not, for example, for rescalings.
 - For the group of permutations of the coordinates a chain with this property is called exchangeable ([[wang2017scaling]], Section III-A).

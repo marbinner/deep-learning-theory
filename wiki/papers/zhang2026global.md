@@ -20,4 +20,4 @@ review: draft
 
 ## Limits
 
-The networks are linear. The convergence results for deep linear residual networks (Theorems 4.1 and 4.2) assume a bound on the residual paths. For ReLU networks the paper finds the conserved difference of norms but no closed equation for the covariance (Appendix D.4). Stochastic gradients are not treated. The authors state that they used generative AI tools and reviewed the result.
+The networks are linear. The convergence results for deep linear residual networks (Theorems 4.1 and 4.2) assume a bound on the residual paths. For ReLU networks the paper derives the conserved difference of norms and says that homogeneity does not give the same closure on a covariance (Appendix D.4). Stochastic gradients are not treated. The authors state that they used generative AI tools and reviewed the result.

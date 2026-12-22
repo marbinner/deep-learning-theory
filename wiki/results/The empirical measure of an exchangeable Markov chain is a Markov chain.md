@@ -12,7 +12,7 @@ about: ["[[Closure of training on a small state]]"]
 review: draft
 ---
 
-Let $\theta_0, \theta_1, \dots$ be a Markov chain whose state has $p$ coordinates in a set $\mathcal{E}$, and let its transition law $\mathcal{K}$ satisfy, for every state $\theta$, every measurable set $E$ and every permutation $\vartheta$ of the coordinates,
+Let $\theta_0, \theta_1, \dots$ be a Markov chain whose state has $p$ coordinates in a complete separable metric space $\mathcal{E}$, for example $\mathbb{R}^k$, and let its transition law $\mathcal{K}$ satisfy, for every state $\theta$, every measurable set $E$ and every permutation $\vartheta$ of the coordinates,
 
 $$\mathcal{K}(\vartheta \cdot \theta, \, \vartheta \cdot E) = \mathcal{K}(\theta, E) .$$
 

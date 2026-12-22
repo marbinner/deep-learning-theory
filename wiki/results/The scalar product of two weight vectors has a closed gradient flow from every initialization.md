@@ -57,5 +57,5 @@ Hence $( \lVert u \rVert^2 + \lVert v \rVert^2 )^2 - 4 z^2$ is constant. Expandi
 
 ## Remarks
 
-- It is the one case of a two-layer linear network in which closure on the end-to-end map does not depend on the start. With more than one input or output a random start of a wide network almost never has it: [[A random start of two wide linear layers almost surely does not close on their product]].
+- No condition on the start is needed here, at any width. With more than one input or output, a random start of a network that is wider than its input and its output has the property with probability zero: [[A random start of two wide linear layers almost surely does not close on their product]].
 - The statement holds for as long as the flow exists.

@@ -43,4 +43,4 @@ Appendix C of the source. The closure is one line. With the stacked weights $F$,
 - The state has $(c+d)(c+d+1)/2$ entries, however many units the network has. It is larger than $Z$, which has $cd$. The two diagonal blocks are what $Z$ alone does not know about its own future.
 - The conserved eigenvalues do not make up for them. Two starts with the same $Z$ and the same eigenvalues of $J\Gamma$ can move $Z$ differently (Remark E.3 of the source).
 - The same state closes under [[Gradient descent on two linear layers closes on the neuron covariance at every step size|gradient descent with a finite step]]. With heavy-ball momentum it does not. The joint covariance of weights and velocities then does (Section 5, Eq. (14)).
-- For a ReLU network the source finds no closed equation of this kind for the covariance (its Appendix D.4).
+- The argument is for linear networks. For a two-layer ReLU network the source recovers the conserved differences of squared norms, and says that homogeneity does not give the same closure on a covariance (its Appendix D.4).

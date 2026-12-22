@@ -15,7 +15,7 @@ review: draft
 - A SwiGLU block has one invariant for each hidden unit, the difference of the squared norms of its output weights and of the weights of its linear projection. The weights inside the SiLU take part in none (Theorem 4.2).
 - Multi-head attention keeps, in each head, the difference of the Gram matrices of the query and key projections and that of the value and output projections, and every law is determined by these on connected pieces of their level sets (Theorem 4.3). With rotary position encoding the first is reduced to one difference of squared norms for each pair of coordinates (Theorem 4.4).
 - Mixtures of SwiGLU experts keep the laws of their experts and the sum of the gating vectors, with dense gating, with sparse gating of more than one active expert, and with sigmoid gating (Theorems 4.5 to 4.7).
-- In training runs with SGD on transformers, the drift of these quantities grows in proportion to the number of steps and to the square of the learning rate (Section 6).
+- In training runs on transformers, with full-batch gradient descent and with SGD, the drift of these quantities grows in proportion to the number of steps and to the square of the learning rate (Section 6).
 
 ## Limits
 

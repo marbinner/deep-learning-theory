@@ -76,7 +76,7 @@ Balancedness is preserved but not created: an unbalanced initialization stays un
 
 ### What balance gives beyond convergence
 
-Balance decides whether the product of the layers can be followed on its own. For two layers, gradient flow on the product needs the two matrices $W^{(2)}W^{(2)\top}$ and $W^{(1)\top}W^{(1)}$, and balance expresses both by the product. Balance is more than is needed. It is enough that the layer imbalance is a multiple of the identity, which also stays so along the flow.
+Balance also lets the product of the layers be followed on its own. For two layers, gradient flow on the product needs the two matrices $W^{(2)}W^{(2)\top}$ and $W^{(1)\top}W^{(1)}$, and balance expresses both by the product. Balance is more than is needed. It is enough that the layer imbalance is a multiple of the identity, which also stays so along the flow.
 
 ![[Gradient flow from a relaxed balanced start closes on the product of two linear layers]]
 
@@ -84,7 +84,7 @@ A random initialization is not of this kind. For a hidden layer wider than the i
 
 ### Which layers have a conservation law at all
 
-A symmetry gives a conservation law. The converse question is whether an architecture has laws beyond the known ones, where a law has to hold for every dataset and every start. For the layers of a transformer the answer is known, one block at a time ([[tran2026conservation]]). A feed-forward block with GELU or SiLU units has none, so that none of its units is balanced in any sense that training preserves for all data:
+The rescaling symmetries above give conservation laws. The converse question is whether an architecture has laws beyond the known ones, where a law has to hold for every dataset and every start. For the feed-forward and the attention blocks of a transformer the answer is known, one block at a time ([[tran2026conservation]]). A feed-forward block with GELU or SiLU units has none, so that none of its units is balanced in any sense that training preserves for all data:
 
 ![[Feed-forward blocks with GELU or SiLU units have no conservation law]]
 

@@ -41,7 +41,7 @@ Appendix A.2 of the source writes the ten equations out, and Appendix D the matr
 
 ## Remarks
 
-- Two networks with the same four overlaps compute the same output for every input. If the other six differ, training separates them: the source shows a pair of which one passes through a plateau and the other does not (Section 4.1, a simulation).
+- Two networks with the same four overlaps compute the same output for every input. If the other six differ, training can separate them: the source shows a pair of which one passes through a plateau and the other does not (Section 4.1, a simulation).
 - The recurrent matrix is trained through its two factors. Training a full recurrent matrix from a start of rank one is a different flow.
 - A network of rank two has 21 overlaps, and the number grows with the square of the rank (Appendix D).
 - With the error function as activation the ten overlaps close in the limit $m \to \infty$ if the weights have a joint Gaussian law, and seven of them enter the loss. Training need not keep the law Gaussian, and the source reports that the prediction fails for a larger learning rate and for Adam (Section 5 and Appendix B.4.1).

@@ -42,5 +42,5 @@ Section VI of the source. [[The empirical measure of an exchangeable Markov chai
 
 - The theorem covers a number of steps that is a fixed multiple of the dimension. It says nothing on what happens after more steps than that, at fixed $d$.
 - One weight vector is trained, by a step on one fresh sample at a time. The learning rate acts in units of $1/d$ through the scaling of the inputs.
-- The closed state is the whole measure $\nu_\tau$. Without a regularizer the error closes by itself: putting $g = (w - w^\star)^2$ into the equation gives $\mathrm{d}e_\tau/\mathrm{d}\tau = -2\eta e_\tau + \eta^2(\sigma^2 + e_\tau)$. A nonlinear $r$ brings in further moments.
+- The closed state is the whole measure $\nu_\tau$. Without a regularizer the error should close by itself: putting $g = (w - w^\star)^2$ into the equation gives $\mathrm{d}e_\tau/\mathrm{d}\tau = -2\eta e_\tau + \eta^2(\sigma^2 + e_\tau)$. The source does not take this step, and this $g$ is not bounded as the theorem asks. A nonlinear $r$ brings in further moments.
 - The source has a version for online principal component analysis (Theorem 2) and for a general family of exchangeable chains (Theorem 3).

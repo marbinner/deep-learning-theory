@@ -27,6 +27,6 @@ Appendix B.11 of the source. With probability one $\Gamma_0$ has the rank $\min(
 
 ## Remarks
 
-- The probability is zero at every finite width. The corollary does not measure how large the error of the best equation in $Z$ is. For independent entries and a width that grows with $c$ and $d$ fixed, the neuron covariance divided by its scale tends to the identity, which is in the second family; the corollary gives no rate for this and the author makes no claim of it.
+- The probability is zero at every width above $\max(c,d)$. The corollary does not measure how large the error of the best equation in $Z$ is. If the entries are independent and centred with one variance, and the width grows with $c$ and $d$ fixed, the neuron covariance divided by the width and that variance tends to the identity, which is in the second family. This remark is not in the source, and it says nothing about a fixed width.
 - It is a statement about all twice continuously differentiable losses at once. It does not show that $Z$ fails to close for a single given loss.
-- The source is a preprint by one author, who states that the arguments were developed with AI assistance and that no human expert has checked them.
+- The source is a preprint by one author, who states that the arguments were developed with AI assistance and that the checks made "do not constitute verification by human experts" (its Section 8).
