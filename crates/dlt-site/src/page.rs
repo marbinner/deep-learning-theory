@@ -221,7 +221,7 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             @if let Some(structured) = &structured {
                 script type="application/ld+json" { (PreEscaped(structured)) }
             }
-            link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css" };
+            link rel="stylesheet" href={ (pre) "assets/katex/katex.min.css?v=" (stamp) };
             link rel="stylesheet" href={ (pre) "assets/style.css?v=" (stamp) };
             script defer src={ (pre) "assets/site.js?v=" (stamp) } {}
         }
