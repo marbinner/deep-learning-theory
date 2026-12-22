@@ -11,7 +11,7 @@ review: draft
 ---
 
 > [!claim]
-> In the one-layer transformer whose training dynamics are analysed, self-attention moves from uniform to concentrated on the context tokens that are distinct for the next token; in a vision transformer the same concentration can go too far: the attention entropy collapses, and the source reports that this collapse and training instability appear together, while saying that a causal relation between them is unclear. For simplified attention layers on random data of large dimension, whole training paths have exact descriptions: a few numbers suffice when each head reads a few directions, and infinitely many are needed in general when an attention matrix of large rank is trained through its query and key factors.
+> In the one-layer transformer whose training dynamics are analysed, self-attention moves from uniform to concentrated on the context tokens that are distinct for the next token; in a vision transformer the same concentration can go too far: the attention entropy collapses, and the source reports that this collapse and training instability appear together, while saying that a causal relation between them is unclear. For simplified attention layers on random data of large dimension, whole training paths have exact descriptions: a few numbers suffice when each head reads a few directions, and infinitely many are needed in general when an attention matrix of large rank is trained through its query and key factors. For two structured tasks, finding a hidden tree of dependencies between positions and searching a graph depth first, it is proved that reduced attention models reach a small loss, from a chosen start and with exact gradients.
 
 Attention is the only place where a transformer mixes information between positions, so what its weights do decides what the model can use. At initialization the weights of a head are close to uniform over the context, as they are in the random-embedding models of [[bietti2023birth]] and in the zero-logit analysis of [[tian2023scan]], and a uniform mixture treats an informative token and a filler alike. During training the weights of a trained model become far from uniform: a few positions receive most of the mass of each query, which is what [[tian2023scan]] reports on text and [[zhai2023stabilizing]] reports on images. This page is about that movement — which tokens gain the weight, how the gain stops, what goes wrong when it does not stop, and how long it takes in the models that can be solved. The concentration is measured by the [[attention entropy]] of the head, the entropy of its [[attention map]]; the theory is developed for a one-layer model, and the measurements are on transformers trained on text and on images.
 
@@ -69,6 +69,34 @@ A third kind of theorem holds for all of training but says less about the path. 
 
 Each direction of this [[Invariant manifold of inductive reasoning|set]] is one step that a head can perform, such as attending to the previous token or to an earlier copy of a token. The theorem needs a start inside the set and the exact gradient. Whether training from random weights is drawn to it is [[A small transformer trained by SGD lines up with the invariant manifold and grows four of its directions|seen in one small network]] and not proved. A related theorem [[Population gradient descent from zero confines an in-context lookup transformer to nineteen parameters|for weights that start at zero]] leaves 19 parameters. After a further reduction to three, it leads to [[The formation time of an induction head grows as the square of the number of context pairs|the order of the time]] at which an induction head forms.
 
+The same argument works for a model that learns to search a graph. There [[The relabelling-symmetric weights of the search layer are invariant under gradient flow|the weights that treat all vertices of the graph alike]] form an invariant set with eight dimensions. In simulations with sampled gradients the weights [[Training on sampled relabellings leaves the symmetric weights of the search layer and comes back|leave this set early and come back to it later]]. All these runs start inside the set. So they show that the symmetric form survives noise in this model, and not that training from random weights finds it.
+
+### Learning a structured task from start to finish
+
+The theorems so far describe a path, or a set that contains it. Two theorems go further for reduced models and show that training ends with a solution of the task.
+
+In the first task every token depends on one earlier token, its parent. Which position is the parent of which is the same in all sequences, and the model has to find it out. If the parent is always the previous token, this is the task of an induction head.
+
+![[Layerwise training writes a latent causal tree into the first attention layer]]
+
+Why does the first layer find the parents? [[The gradient of the first attention layer is largest at the parent of a token|Its gradient compares positions by how much the tokens there depend on each other]]. Dependence can only get weaker along a chain, so no other earlier position beats the parent. This is the step in which the data decide where the attention goes.
+
+In the second task the model continues a depth-first search on a graph. One head has to vote for the children that have not been visited, the other for the way back, and the first has to win whenever both have something to say.
+
+![[Two attention heads trained on one relabelled search learn depth-first search on every graph of that size]]
+
+The two theorems, and the earlier ones on this page, differ in what they train and for how long.
+
+| Result | What is trained | Start | Gradient | Time covered |
+|---|---|---|---|---|
+| [[Layerwise training writes a latent causal tree into the first attention layer]] | two matrices, one after the other | one fixed point: zero, and a small multiple of the identity | exact | up to a chosen last step in each stage |
+| [[Two attention heads trained on one relabelled search learn depth-first search on every graph of that size]] | four matrices of one layer, together | small weights inside a symmetric set | exact | all late times |
+| [[The formation time of an induction head grows as the square of the number of context pairs]] | three numbers, together | zero | exact | until the head has formed |
+| [[Exact gradient descent keeps a transformer in the invariant manifold of inductive reasoning]] | all attention matrices and the output map, together | inside the invariant set | exact | all steps, but no path and no end point |
+| [[SGD on averaged attention heads follows a closed gradient flow of their overlaps]] | all heads of one layer, together | random | a fresh batch at each step | a fixed interval of rescaled time |
+
+No row has it all: random starting weights, sampled gradients, layers that are trained together and an end point that solves the task. In experiments on the first task, all weights are trained together from zero on batches, and the first layer again attends to the parents (Section 3.1 and Appendix C of [[nichani2024transformers]]). This is not proved.
+
 ## Evidence and limits
 
 The theory of concentration is for one layer, one head and a sequence with no positional encoding, as [[tian2023scan]] states it. The evidence that the movement also happens in trained models is of two kinds.
@@ -85,9 +113,10 @@ The measurements also show the failure mode. In a vision transformer on ImageNet
 
 ![[Doubling the learning rate collapses attention entropy in a vision transformer]]
 
-Four limits follow from these sources.
+Five limits follow from these sources.
 
-- **The exact descriptions are for reduced models.** The closed equations of [[sagitova2026specialization]] have one layer without value matrices, and those of [[xu2026highdimensional]] follow query-key matrices only. The invariant set of [[musat2026invariant]] is proved for fixed value maps and one trained matrix in place of queries and keys. None of them covers a full transformer with feed-forward layers trained by Adam.
+- **The exact descriptions are for reduced models.** The closed equations of [[sagitova2026specialization]] have one layer without value matrices, and those of [[xu2026highdimensional]] follow query-key matrices only. The invariant set of [[musat2026invariant]] is proved for fixed value maps and one trained matrix in place of queries and keys. The model of [[nichani2024transformers]] has two trained blocks, and that of [[ma2026transformers]] one trained layer without a softmax. None of them covers a full transformer with feed-forward layers trained by Adam.
+- **The start and the order are chosen, not found.** In both theorems on structured tasks the start already points towards the solution: a multiple of the identity prefers equal tokens. Layerwise training also fixes which layer learns first. In the two-layer model of [[bietti2023birth]] below, where nothing fixes it, the output matrix learns before the attention does.
 - **The theorems on concentration are for the one-layer model.** The sign results of [[tian2023scan]] are derived for one head, no positional encoding and a long sequence, and its experiments depart from them: they train with minibatches, using the reparameterized logits on the synthetic data and the standard parameterization on WikiText. The paper states its phase-transition result under a further approximation with a single common token and a single shared query token.
 - **Which tokens win is not measured in the larger models.** The observation on WikiText says that the first-layer attention becomes sparse and freezes; it does not identify the positions that the weight lands on. The one-layer theorem identifies them only in its own data model, and the two-layer model of [[bietti2023birth]] identifies them through a probe of the stored associations rather than through the entropy.
 - **Entropy collapse is a correlation.** The vision-transformer measurement shows that low attention entropy and instability appear together, with a temperature intervention that makes one happen on purpose; the source does not prove that the low entropy causes the instability, only that the two accompany each other across the settings it tries. The source also distinguishes entropy collapse from the rank collapse of [[Rank collapse in transformers]], a different failure in which the attention output loses rank.
