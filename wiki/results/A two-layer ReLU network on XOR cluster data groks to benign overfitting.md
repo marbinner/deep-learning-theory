@@ -69,3 +69,4 @@ Theorem 3.1 of [[xu2024benign]], proved by a feature-learning analysis: one step
 - The source writes the input dimension as `p`; this wiki writes it $d$, the input dimension, and the statement above translates it.
 - The source writes the means in bold and the norm with `\|`; this wiki writes them upright and $\lVert \cdot \rVert$.
 - The source reads this as the first guarantee of benign overfitting in neural network classification for a non-linear data distribution, in contrast to the prior works that required a linearly separable distribution.
+- The course of training resembles [[Grokking arises when a network first fits in the lazy regime and leaves it late]]: the first fit is close to that of a linear classifier, which cannot solve the task, and features are learned later, without explicit regularization (Section 5). It is not listed as support, because the source does not show that the network stays near its tangent kernel during the first fit.

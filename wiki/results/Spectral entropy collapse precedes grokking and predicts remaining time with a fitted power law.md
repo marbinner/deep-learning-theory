@@ -10,6 +10,7 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Transformers]]"]
 unreported: [initialization]
 shows: ["[[Grokking]]"]
+contradicts: ["[[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -39,8 +40,9 @@ The paper defines the pre-grokking phase by training accuracy at least 0.95 and 
 
 ## Remarks
 
-- The norm of the parameters rises and then stays level in these runs (Figure 1C); it does not fall before the transition.
 - The authors name side effects of the mixing that they did not rule out, such as changed gradients through the mixed representations and changed second-moment estimates of AdamW, and call them plausible confounders of the measured delay.
 - The entropy measurements begin at training accuracy at least 0.95; they are not measurements taken before interpolation, and the predictor uses a threshold and power-law constants fitted to the same task and seeds.
 - The paper states that $\tilde H^\star$ is task-specific and does not claim it is universal across architectures, and that the fit leaves about 45% of the variance in the remaining time unexplained.
 - The source's online MAPE of 4.1% is for a pooled fit near the transition, while the residual spread is about 3,000 steps (median relative error 21%) and the predictive interval is near $\pm6{,}000$ steps; the leave-one-out final-step MAPE of 3.21% is measured at the last pre-grokking evaluation, not at an early step.
+- Against [[Grokking comes from a weight norm that starts too high and has to fall to a critical value]], the source reports that the norm grows, levels off, and is high when the test accuracy is high (Section 3.2, Figures 1C and 5). The text gives no values for the norm. For a one-layer transformer at the same modulus and weight decay, [[khanh2026norm]] and [[khanh2026firstpassage]], by the same author group, report that the norm falls before the transition. They train on 50% and 40% of the pairs, and this paper on 20%. The papers do not explain the difference.
+- The order found here, first a more concentrated representation and then the rise of the test accuracy, is what [[On algorithmic tasks test accuracy waits for a structured representation that fitting the training set does not need]] expects. It is not listed as support, because the entropy measures how concentrated the representation is and not whether it has the structure of the task: in a multilayer perceptron it collapses without grokking (Sections 12 and 13).

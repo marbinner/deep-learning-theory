@@ -10,6 +10,7 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Transformers]]"]
 unreported: [initialization, regime]
 shows: ["[[Grokking]]"]
+supports: ["[[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -40,3 +41,4 @@ The theoretical delay law is proved for regularised stochastic gradient descent 
 - The prediction is made after the training set is essentially interpolated (99% training accuracy) and uses the next 50–100 updates to fit the rate and floor; it is not a measurement taken before interpolation.
 - The source states that the rate and post-grokking norm floor are fitted in the same setting and that a task whose generalizing solution is unknown may need a pilot estimator for $\hat V_{\mathrm{post}}$. The predictor is not validated across moduli or architectures as a predictor in the evaluated table.
 - The source's abstract gives the logarithmic norm dependence up to constant factors under its regularised-dynamics assumptions; the numerical prediction uses the empirical rate and floor.
+- This result is not listed as support for [[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]. In 15 runs on sparse parity the norm grows after memorisation and there is no delay (Section 4.8). The source counts this as a confirmed prediction of clause (c) of that account, but in these runs the network fits the training set and generalizes at the same time, so there is no delay to explain. For weight decay 2, three of ten seeds grok after about 44,000 steps, while the squared norms given for that weight decay are about equal at memorisation and after it (599 and 602, Table 3). Clause (c) excludes such a case. The table does not say over which seeds the norms are taken.

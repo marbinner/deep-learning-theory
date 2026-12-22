@@ -5,6 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[boursier2025theoretical]]"
 locator: "Section 5 and Figures 2 and 3"
+supports: ["[[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]]"]
 about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 review: draft
 ---

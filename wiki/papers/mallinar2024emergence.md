@@ -14,6 +14,7 @@ review: draft
 - A Recursive Feature Machine with a quadratic or Gaussian kernel trained on modular addition, subtraction, multiplication and division (modulus $p=61$) exhibits grokking: the training loss is zero from the first iteration, the test accuracy stays near zero for the first several iterations, and then rises sharply to $100\%$ (Section 3, Fig. 2).
 - The features of the final iteration, the square root of the average gradient outer product, have a block-circulant structure that matches the Fourier structure of the modular tasks (Observation 1, Fig. 3); for multiplication and division the blocks are circulant only after reordering by the discrete logarithm.
 - The AGOP of a predictor recovers features that are not low rank: modular arithmetic depends on a full-rank structure, unlike the multi-index models for which the AGOP was first proposed as a dimension-reduction tool (Section 2).
+- Argues against an account of grokking by a passage from a lazy to a rich regime: grokking in the Recursive Feature Machine is "entirely due to the gradual feature quality improvement", and in its neural networks the authors have "not observed significant evidence" of such a passage (Section 6).
 
 ## Limits
 

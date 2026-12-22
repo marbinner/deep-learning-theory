@@ -8,6 +8,8 @@ locator: "Sections 4, 5 and 6"
 assumes: ["[[Gaussian inputs with the covariance scaled by the input dimension]]", "[[Low-degree polynomial target on a low-dimensional subspace]]", "[[Random initialization of a wide two-layer network]]", "[[Infinite width with a goldilocks sample size]]", "[[Squared loss]]", "[[No explicit regularization]]", "[[Gradient descent (definition)]]", "[[Two-layer network (definition)]]"]
 models: ["[[Two-layer network]]"]
 architectures: ["[[Multilayer perceptron]]"]
+supports: ["[[Grokking arises when a network first fits in the lazy regime and leaves it late]]"]
+contradicts: ["[[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -35,4 +37,4 @@ The paper writes the predictor in terms of the mean of the weights and their sec
 
 ## Remarks
 
-The result is a proposed mechanism, supported by a derivation in a toy model and by experiments, not a theorem about grokking in general. The source writes `N` for the width and `\epsilon` for the quadratic coefficient. The paper says it does not give a sharp characterization of the sample size or training time at which the transition happens. The example has no weight decay and its parameter norm rises during training, so it is a counterexample to the claim that every instance of grokking comes from a decreasing weight norm.
+The result is a proposed mechanism, supported by a derivation in a toy model and by experiments, not a theorem about grokking in general. The source writes `N` for the width and `\epsilon` for the quadratic coefficient. The paper says it does not give a sharp characterization of the sample size or training time at which the transition happens. The example has no weight decay and its parameter norm rises during training (Section 3; Figure 1(c) for polynomial regression and Figure 2 for modular arithmetic), so it is a counterexample to the claim that every instance of grokking comes from a decreasing weight norm.

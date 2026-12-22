@@ -8,6 +8,7 @@ source: "[[boursier2025theoretical]]"
 locator: "Theorem 1, Propositions 1 and 2"
 assumes: ["[[Smooth loss with a bounded unregularised gradient flow]]", "[[Stationary set is a manifold of minimisers with a curvature gap]]"]
 uses: ["[[Stationary manifold of a loss]]"]
+supports: ["[[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -36,4 +37,4 @@ In the source, by Proposition 1 for the first part and Proposition 2 for the sec
 
 ## Remarks
 
-The convergence in the first part cannot be uniform on all of $\mathbb{R}_{\ge 0}$, and the convergence in the second cannot include the rescaled time $0$. The result is about gradient flow, not about gradient descent with a fixed step size or about stochastic gradients. It is a statement about the trajectory of the parameters only: it does not say that the minimum-norm solution has a lower test risk than the one the unregularised flow reaches.
+The convergence in the first part cannot be uniform on all of $\mathbb{R}_{\ge 0}$, and the convergence in the second cannot include the rescaled time $0$. The result is about gradient flow, not about gradient descent with a fixed step size or about stochastic gradients. It is a statement about the trajectory of the parameters only: it does not say that the minimum-norm solution has a lower test risk than the one the unregularised flow reaches. So it supports [[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]] in the two phases and in the time of order $1/\lambda$. That the test loss improves only during the drift is shown in experiments, in [[Grokking in matrix completion and a two-layer ReLU network]], and is proved for ridge regression, in [[Gradient descent on ridge regression provably groks after a time of at least the order of the inverse weight decay]].

@@ -32,4 +32,6 @@ In the source, by Proposition 3 and Proposition 4, with the proofs in Appendix A
 
 ## Remarks
 
-The KKT points are the points of $\mathcal{M}$ at which the Riemannian gradient of the squared norm vanishes; they are the natural candidates for a minimum-norm stationary point. The result is again about gradient flow and the limit of vanishing weight decay, and it does not by itself compare test risks. In linear regression, the limit is the minimum-norm interpolant, which is the point the unregularised flow reaches only when it starts from $\theta_0 = 0$.
+The KKT points are the points of $\mathcal{M}$ at which the Riemannian gradient of the squared norm vanishes; they are the natural candidates for a minimum-norm stationary point. The result is again about gradient flow and the limit of vanishing weight decay, and it does not by itself compare test risks. In linear regression, the limit is the minimum-norm interpolant, which the unregularised flow reaches only when $\theta_0$ is a linear combination of the training inputs, for example $\theta_0 = 0$.
+
+The result says where the slow phase ends. It gives neither the length of a delay nor an improvement of the test loss, so it is not listed as support for [[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]]. The two phases and their times are in [[Gradient flow with small weight decay has two timescales]].

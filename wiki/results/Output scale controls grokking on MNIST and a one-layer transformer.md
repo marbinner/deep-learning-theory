@@ -7,6 +7,7 @@ source: "[[kumar2023grokking]]"
 locator: "Section 6"
 assumes: ["[[MNIST]]", "[[Modular addition task]]", "[[Cross-entropy loss]]", "[[AdamW]]"]
 unreported: ["initialization", "regime"]
+supports: ["[[Grokking arises when a network first fits in the lazy regime and leaves it late]]"]
 about: ["[[Grokking]]"]
 architectures: ["[[Multilayer perceptron]]", "[[Transformers]]"]
 review: draft
@@ -23,8 +24,10 @@ MNIST. Liu et al. (2022a) induce grokking on MNIST by increasing parameter weigh
 
 ## Method
 
-For MNIST, the paper builds on the grokking induced by increasing the parameter weight norm at initialization in Liu et al. (2022a) and reports that tuning $\alpha$ makes it vanish continuously while the initial weight norm is held fixed; the scaling of $\alpha$ follows the quadratic scaling of Appendix Section 8.1. For the transformer, it replicates the one-layer transformer of Nanda et al. (2023) on modular addition, trained with cross-entropy loss and AdamW with weight decay, and sweeps $\alpha$; Figure 6 reports that grokking vanishes at $\alpha=0.0001$ on MNIST and at $\alpha=0.15$ on the transformer. The paper does not report the optimizer or loss of the MNIST experiment.
+For MNIST, the paper builds on the grokking induced by increasing the parameter weight norm at initialization in Liu et al. (2022a) and reports that tuning $\alpha$ makes it vanish continuously while the initial weight norm is held fixed; the scaling of $\alpha$ follows the quadratic scaling given with Figure 7 (Appendix Section 8.2). For the transformer, it replicates the one-layer transformer of Nanda et al. (2023) on modular addition, trained with cross-entropy loss and AdamW with weight decay, and sweeps $\alpha$; Figure 6 reports that grokking vanishes at $\alpha=0.0001$ on MNIST and at $\alpha=0.15$ on the transformer. The paper does not report the optimizer or loss of the MNIST experiment.
 
 ## Remarks
 
 - The MNIST and transformer experiments use different losses, optimizers and architectures from the toy two-layer perceptron, and the transformer used weight decay, so this finding is kept apart from [[Grokking as delayed feature learning from a lazy start]].
+- On MNIST the initial weight norm is fixed while the output scale changes, so the norm alone does not decide whether the network groks. This does not refute [[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]: the output scale changes the function that the network has at each norm, and may move the critical norm.
+- In the transformer the loss "quickly deviates from its linearization, despite the presence of grokking" (Appendix 14), which the authors put down to weight decay. The transformer therefore shows that the output scale matters, and not that the delay is a lazy phase.

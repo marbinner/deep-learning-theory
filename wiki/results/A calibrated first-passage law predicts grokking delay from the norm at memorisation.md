@@ -10,6 +10,7 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Transformers]]", "[[Multilayer perceptron]]"]
 unreported: [initialization]
 shows: ["[[Grokking]]"]
+supports: ["[[With weight decay the grokking delay is the time of a slow drift to smaller norm along solutions that already fit]]", "[[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -45,3 +46,5 @@ The paper's Propositions 1–2 give a contraction-time upper and lower bound for
 - The clean-SGD propositions do not prove the AdamW law. The source reports that $\kappa_{\mathrm{LL}}$ varies about two-fold between architectural variants and that a first-principles derivation from the AdamW hyperparameters is open.
 - The calibration cell is one modulus, learning rate and weight decay; the authors report that the cross-task residual concentration at small modulus indicates task-scale dependence of $V_\star$ that is not pinned down.
 - The source reports sparse parity as a setting without norm separation, where the delay is zero, but the predictive law is not evaluated as a predictor there.
+- For [[Grokking comes from a weight norm that starts too high and has to fall to a critical value]] the source shows two things. Six runs with a frozen norm or without weight decay after memorisation do not generalize within 30,000 steps (Section 6.5). And at modulus 97 the squared norm at the transition stays between about 2,100 and 2,500 when the weight decay goes from $0.5$ to $2$; it is about 1,160 at modulus 53 and 3,390 at modulus 113 (Appendix J, Table 3). One experiment of the source does not fit a delay set by the norm alone: multiplying all weights by $0.9$ at memorisation does not bring grokking forward in three seeds (Section 6.5 and Appendix E.10; compare [[A one-shot change of the weight norm leaves the grokking time of an MLP nearly unchanged]]). [[Clamping the weight norm after memorisation makes grokking delay exponential in the held norm]] finds with a larger budget that a high norm delays grokking and does not prevent it.
+- The source does not agree with itself on what sets the delay. Appendix E.10 calls the contraction of the norm the slower of the two changes, the one that limits the rate. Section 5.3 and Appendix J find that the norm contracts about four times faster than the direction of the parameters settles, and Appendix J calls the delay limited by the direction.
