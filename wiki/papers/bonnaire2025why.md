@@ -11,11 +11,11 @@ review: draft
 
 ## What it shows
 
-- U-Nets trained on grayscale faces reach their best image quality after a number of steps that does not depend on the number $n$ of training images. They start to copy training images after a number of steps proportional to $n$. Between the two times they generate new faces (Section 2, Figure 2).
+- U-Nets trained on grayscale faces generate good faces after a number of steps that does not depend on the number $n$ of training images. They start to copy training images after a number of steps proportional to $n$. Between the two times they generate new faces (Section 2, Figure 2).
 - Both times fall as the inverse of the base width of the network, in curves for the widths 16, 32 and 64 (Section 2, Figure 3).
 - The copying time is proportional to $n$ also with full-batch updates, where every example is used once at each step whatever $n$ is. It is so with Adam too, after far fewer steps than with SGD (Appendix A, Figure 7).
-- The same two times appear in a small residual network that learns a mixture of two Gaussians in eight dimensions (Appendix B).
-- For a denoiser with random features and a trained linear readout, the training dynamics can be solved. Its modes form two groups in the limit of proportional $n$, $d$ and number of features. One is learned at a time of order one, the same for every sample. The other is learned at a time of order $n/d$ and makes the test loss rise (Section 3, Theorems 3.1 and 3.2; Appendix C).
+- The same two times appear in a small residual network that learns a mixture of two Gaussians in eight dimensions, and the copying time stays proportional to $n$ when that network is given the class (Appendix B).
+- For a denoiser with random features and a trained linear readout, the training dynamics can be solved. Its modes form two groups in the limit of proportional $n$, $d$ and number of features. One is learned at a time of order one that does not depend on the sample. The other is learned at a time of order $n/d$ and makes the test loss rise (Section 3, Theorems 3.1 and 3.2; Appendix C).
 
 ## Limits
 

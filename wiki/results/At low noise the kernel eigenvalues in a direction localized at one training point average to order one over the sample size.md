@@ -1,6 +1,6 @@
 ---
 type: result
-summary: For a kernel of the distance and noise far below the distance between training points, the kernel modes in a direction localized at one training point have eigenvalues of order one over n on average, so some take a time of order n.
+summary: For a kernel of the distance and noise far below the distance between training points, the kernel modes in a direction localized at one training point have eigenvalues of order one over n on average, so some take a time at least of order n.
 rigor: proved
 kind: proposition
 provenance: published
@@ -17,13 +17,13 @@ Take $n$ distinct training points with [[Noise far below the distance between tr
 
 $$\psi_{i,u}(x) = u^\top (x - x_i)\; \chi\bigl(\lVert x - x_i \rVert / \sigma\bigr) ,$$
 
-where $\chi$ is a fixed smooth cutoff that vanishes outside a bounded interval. It is close to linear near $x_i$ and zero away from it. This is the shape that the score of the noised training set has near $x_i$. Draw $x$ and $x'$ independently from the noised inputs $\hat{\mathcal{D}}_\sigma$. Then
+where $\chi \ge 0$ is a fixed smooth cutoff that is positive near zero and vanishes outside a bounded interval. It is close to linear near $x_i$ and zero away from it. This is the shape that the score of the noised training set has near $x_i$. Draw $x$ and $x'$ independently from the noised inputs $\hat{\mathcal{D}}_\sigma$. Then
 
 $$\bar\zeta_{i,u} := \frac{\mathbb{E}\bigl[\psi_{i,u}(x)\, K(x, x')\, \psi_{i,u}(x')\bigr]}{\mathbb{E}\bigl[\psi_{i,u}(x)^2\bigr]} = C\, \frac{\sigma^{a}}{n} + O\Bigl(\frac{\sigma^{a + \delta}}{n}\Bigr) + O\bigl(\mathrm{e}^{-c/\sigma^2}\bigr) ,$$
 
 with a constant $C > 0$ that depends on the kernel, on $d$ and on $\chi$, and a constant $c > 0$ that depends on the training points.
 
-The number $\bar\zeta_{i,u}$ is an average of the eigenvalues of the kernel operator under $\hat{\mathcal{D}}_\sigma$, weighted by how much of $\psi_{i,u}$ lies along each eigenfunction. Under gradient flow from zero, an eigenfunction with eigenvalue $\zeta$ is learned at a time of order $1/\zeta$. The slowest eigenfunction that $\psi_{i,u}$ contains is therefore learned no faster than at a time of order $1/\bar\zeta_{i,u}$, which is of order $n/\sigma^{a}$.
+The number $\bar\zeta_{i,u}$ is an average of the eigenvalues of the kernel operator under $\hat{\mathcal{D}}_\sigma$, weighted by how much of $\psi_{i,u}$ lies along each eigenfunction. Let the kernel method learn one coordinate of the score by gradient flow from zero. An eigenfunction with eigenvalue $\zeta$ is then learned at a time of order $1/\zeta$. The slowest eigenfunction that $\psi_{i,u}$ contains is therefore learned no faster than at a time of order $1/\bar\zeta_{i,u}$, which is of order $n/\sigma^{a}$.
 
 > [!notation]
 > - $u$ — a unit vector in $\mathbb{R}^d$.

@@ -16,7 +16,7 @@ review: draft
 Train two [[U-Net]] denoisers of the same kind on two disjoint sets of $n = 2{,}048$ [[CelebA]] faces. At several times during training, let both generate images from the same noise.
 
 - Until the time at which copying starts, about 4,000 steps, the two networks generate nearly the same images.
-- After it, the similarity between the images of the two networks falls, from about 0.9 to about 0.5 at the end of the run. The similarity between the images of each network and its own training set goes on rising.
+- After it, the similarity between the images of the two networks falls, from about 0.9 to about 0.5 after 131,072 steps. The similarity between the images of each network and its own training set goes on rising.
 
 ```quote
 Before memorization ($\tau<\tau_{\rm mem}$), the two models generate nearly identical images, indicating that they are dynamically learning the same underlying distribution. [...] During memorization ($\tau>\tau_{\rm mem}$), the similarity between the models’ generated images decreases monotonically, while the similarity between each model’s generated images and its own training set increases.
@@ -24,7 +24,7 @@ Before memorization ($\tau<\tau_{\rm mem}$), the two models generate nearly iden
 
 ## Method
 
-The networks are trained with [[Adam]] at a learning rate of $10^{-4}$ and a batch of 128, for up to 262,144 steps. Both the starting noise and the noise of the reverse process are the same for the two networks. The similarity is the cosine of the angle between two images after whitening. The numbers and the time at which copying starts are read from Figure 2, where the source marks that time.
+The networks are trained with [[Adam]] at a learning rate of $10^{-4}$ and a batch of 128. Both the starting noise and the noise of the reverse process are the same for the two networks. The similarity is the cosine of the angle between two images after whitening. The numbers and the time at which copying starts are read from Figure 2, where the source marks that time.
 
 ## Remarks
 
