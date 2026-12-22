@@ -91,6 +91,14 @@ A small initialization is not necessary. For a target that depends on several or
 
 Stages also come from two speeds of learning. When the second layer moves much faster than the first, a network of infinite width learns the constant part of a [[Single-index models|single-index]] target and then its linear part, at explicit times ([[With a fast second layer a two-layer network learns the constant and then the linear part of a single-index target]]). What follows is known only at its start, and only for simplified equations: [[The parts of a target that a fast-slow two-layer network has learned constrain how it starts on the quadratic part|the parts already learned constrain how the weights move next]].
 
+The number of stages can grow with the input dimension. For a target that is a sum of many functions of one direction each, online SGD learns [[Online SGD learns the directions of a wide sum of even functions one by one at sharp times set by their weights|each direction at a sharp time of its own]], and [[Gradient flow on a quadratic network learns the directions of a wide teacher at times inverse to their weights|quadratic networks]] behave in the same way. If the weights of the directions follow a power law, the many small stages add up to a power law of the risk: [[The risk of online SGD on a power-law sum of even functions falls as a power of the number of steps until the width stops it]].
+
+**A choice among networks that fit equally well.** Many two-layer networks compute the same function. When SGD runs on one fixed sample, which of them does it find? For a linear target without noise the answer is proved for training from a small start until the network fits.
+
+![[SGD on single examples of a fixed sample turns every ReLU unit to the line of a linear teacher before it fits]]
+
+The data do not ask for aligned units: from width four on there are networks that fit just as well with all units at any other angle below a right one. How much each unit contributes is not set by the data either. [[The start decides how SGD shares a linear teacher among the units of a ReLU network|The start decides it]].
+
 **Where the two limits part.** The kernel picture holds while the parameters barely move; the mean-field picture is about training that moves them. [[chizat2019lazy]] measure what happens to a network that leaves the first: on convolutional networks, training past the linear regime costs accuracy.
 
 ![[Lazy training degrades the accuracy of convolutional networks]]
@@ -98,9 +106,9 @@ Stages also come from two speeds of learning. When the second layer moves much f
 ## What it leaves out
 
 - **Depth.** Every statement above is about one hidden layer. This wiki keeps the question of what depth adds apart, as [[Role of depth in feature learning]] does.
-- **Which limit a network follows.** The two groups of results are about different training rules and different initializations, and neither says which one a network of finite width follows in practice. [[Lazy training]] is the condition under which the kernel group holds, and [[Limitations of the kernel regime]] collects what it cannot reach.
+- **Which limit a network follows.** The two groups of results are about different training rules and different initializations, and neither says which one a network of finite width follows in practice. For SGD on fresh examples, [[SGD on a two-layer network stays near its limit equations up to an error that grows exponentially with time|one bound]] covers wide networks and networks in high dimension together, but it is empty after a time of the order of the logarithm of the sizes. [[Lazy training]] is the condition under which the kernel group holds, and [[Limitations of the kernel regime]] collects what it cannot reach.
 - **The data of practice.** The results take isotropic or Gaussian inputs, a uniform measure on a sphere, or a finite sample, and a target the network can represent. Image data, labels produced by another network and the interaction of several layers are outside all of them.
-- **Optimization is assumed, not derived.** [[Gradient descent in the mean-field limit reaches the target]] assumes that the flow converges, and the finite-width statements assume a width large enough for the step counts and the error terms they name. Whether the flow does converge, and how long it takes, the source leaves open. The results on learning in stages do prove what is reached and when, each for a special target or special inputs.
+- **Optimization is assumed, not derived.** [[Gradient descent in the mean-field limit reaches the target]] assumes that the flow converges, and the finite-width statements assume a width large enough for the step counts and the error terms they name. Whether the flow does converge, and how long it takes, the source leaves open. The results on learning in stages and on the choice among networks that fit do prove what is reached and when, each for a special target or special inputs.
 - **Finite steps over long times.** Gradient flow describes SGD with small steps over a fixed time. Over longer times it can be wrong already for two ReLU units: [[After long pretraining SGD fails for exponentially long on a task that gradient flow learns]].
 
 ## See also
