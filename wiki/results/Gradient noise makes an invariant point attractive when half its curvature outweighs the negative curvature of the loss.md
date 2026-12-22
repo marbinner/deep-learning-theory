@@ -64,4 +64,5 @@ $$p(\theta)\ \propto\ \theta^{\,2\mu/\zeta^2-2}\,\exp\!\left(-\theta^2/\zeta^2\r
 - **What it is a theorem about.** The process is a stochastic differential equation at a fixed $\eta/B$, not stochastic gradient descent. The source says that the equation is not a limit of the algorithm, and leaves discrete steps for future work.
 - **It is local, for all time.** The set keeps weights that start close enough, with high probability and for ever. The theorem gives no time to reach it from far away.
 - The case $a=0$ is decided by higher derivatives, which the source does not treat.
-- For one coordinate of a network the variable along the set matters too: [[An affine invariant set attracts the diffusion model of SGD if a curvature condition holds in every normal direction]].
+- In a network the invariant set is not a point, and the curvatures change along it. [[An affine invariant set attracts the diffusion model of SGD if a curvature condition holds in every normal direction]] therefore asks for its condition at every point of the set.
+- For discrete steps on a quadratic loss the sharp condition is a different one: [[Stochastic gradient descent with one noisy curvature converges to a critical point exactly if the mean logarithm of its step factor is negative]].

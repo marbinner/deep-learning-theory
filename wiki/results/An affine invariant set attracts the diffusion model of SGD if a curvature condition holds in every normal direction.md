@@ -40,7 +40,7 @@ If there exists $\delta>0$ such that $\nabla^{2}_{\hat{n}}\hat{n}^{\intercal}D\h
 
 ## Proof
 
-Appendix E.1. The source shows that a small power of the distance from $\mathcal{S}$ is a supermartingale close to $\mathcal{S}$: its expected change is negative exactly because of the second condition. A maximal inequality then bounds the probability that the distance ever reaches a given value. The formal version (Theorem E.1) states that $\mathcal{S}$ is invariant, which the version in the main text leaves out.
+Appendix E.1. The source shows that a small power of the distance from $\mathcal{S}$ is a supermartingale close to $\mathcal{S}$: its expected change is negative exactly because of the second condition. A maximal inequality then bounds the probability that the distance ever reaches a given value. The formal version (Theorem E.1) states that $\mathcal{S}$ is invariant, which the version in the main text leaves out. For the process printed there, the drift enters its condition with the wrong sign. The proof and the version in the main text have the sign used here.
 
 ## Remarks
 
@@ -52,4 +52,4 @@ Appendix E.1. The source shows that a small power of the distance from $\mathcal
 $$\frac{\eta\zeta^2\lvert\varphi'(0)\rvert}{2}>\frac{\lvert\sum_ix_iy_i\rvert}{\sum_ix_i^2},$$
   where $\zeta$ is the size of the label noise. The proof treats two lines through the dead neuron as preserved by the process. That is exact only for a linear activation, and the source does not discuss the error, which is of higher order near the set. These remarks on the condition and on the proof are of this note.
 - **Too much noise.** In a simulation with two neurons, attraction to the set of equal neurons grows with the learning rate and with the label noise up to a point, and stops beyond it (Appendix G, Figure 7).
-- **A model of SGD, for all time.** The process is a stochastic differential equation, as in the theorem for one parameter. Nothing is proved for discrete steps, and the source does not evaluate the condition for a network.
+- **A model of SGD, for all time.** The process is a stochastic differential equation, as in the theorem for one parameter. The source proves nothing for discrete steps, and it evaluates the condition for no network larger than one scalar neuron.

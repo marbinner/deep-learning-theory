@@ -56,6 +56,8 @@ text: (10.6, -1.8) | the noise pushes out | second
 | Noise can draw training onto the set | yes, under a condition | no |
 | Curvature of the loss can draw training onto the set | yes | only up to a distance set by the noise |
 
+For saddles of the loss, [[ziyin2023type]] makes the same distinction. It separates the saddles at which the noise vanishes from those at which it does not, and finds that the first kind is much harder to leave.
+
 ## The smallest model that shows it
 
 Both cases can be seen with one weight and two gradients, for stochastic gradient descent itself.
@@ -64,9 +66,9 @@ Both cases can be seen with one weight and two gradients, for stochastic gradien
 
 $$\theta\ \to\ \theta\,\bigl(1+2\eta y-2\eta\theta^2\bigr).$$
 
-The unit is dead at $\theta=0$, and every step keeps it so. The training loss prefers a live unit: it is smallest at $\theta^2=0.25$, the mean label. Now take $\eta=0.1$ and a small $\theta$. A step on both examples multiplies $\theta$ by $1.05$, so gradient descent leaves zero. Steps on single examples multiply it by $0.6$ or by $1.5$, each half of the time. The product of the two is $0.9$. After many steps the unit is dead, although zero is a maximum of the training loss.
+The unit is dead at $\theta=0$, and every step keeps it so. The training loss prefers a live unit: it is smallest at $\theta^2=0.25$, the mean label. Now take $\eta=0.1$, and let $\theta$ first be small. A step on both examples multiplies $\theta$ by $1.05$, so gradient descent leaves zero. Steps on single examples multiply it by $0.6$ or by $1.5$, each half of the time. The product of the two is $0.9$. After many steps the unit is dead, although zero is a maximum of the training loss. The start need not be small: up to $\lvert\theta\rvert=1.7$ the term $-2\eta\theta^2$ makes the factors smaller and not negative.
 
-The learning rate decides. The product is $(1-4\eta)(1+5\eta)=1+\eta-20\eta^2$, which is below one if $\eta>0.05$. The diffusion model below puts the threshold at $0.049$, so it is a good approximation here. For a smaller learning rate the unit stays alive.
+The learning rate decides. The product is $(1-4\eta)(1+5\eta)=1+\eta-20\eta^2$, which is below one if $\eta>0.05$. The diffusion model below puts the threshold at $0.049$, so it is a good approximation here. For a smaller learning rate the unit stays alive. There is a limit above as well: for $\eta>0.34$ the product is below $-1$, the steps overshoot, and zero repels again. The diffusion model does not show this.
 
 **A set that only the average preserves.** Take $f(x;\theta)=\theta x$, one example with $x=1$ and $y=1$, and augmentation that replaces $x$ by $-x$ and keeps the label. A model that treats $x$ and $-x$ alike has $\theta=0$. With both signs in the batch, a step is $\theta\to(1-\eta)\theta$. It keeps zero, and it even goes to zero from any start. With one random sign, it is
 
@@ -94,7 +96,11 @@ These three statements are about the algorithm with any learning rate. They say 
 
 ![[Stochastically attractive invariant set]]
 
-For one parameter there is a sharp condition. It weighs the curvature of the loss against the curvature of the noise at the invariant point. It is proved for a diffusion model of stochastic gradient descent and not for the algorithm:
+The first result is about the algorithm itself, for losses that are quadratic along one direction. It is the general form of the product of factors in the smallest model:
+
+![[Stochastic gradient descent with one noisy curvature converges to a critical point exactly if the mean logarithm of its step factor is negative]]
+
+For other losses with one parameter there is a sharp condition too. It weighs the curvature of the loss against the curvature of the noise at the invariant point. It is proved for a diffusion model of stochastic gradient descent and not for the algorithm:
 
 ![[Gradient noise makes an invariant point attractive when half its curvature outweighs the negative curvature of the loss]]
 
@@ -102,7 +108,7 @@ For an affine set of any dimension there is a condition that is sufficient, agai
 
 ![[An affine invariant set attracts the diffusion model of SGD if a curvature condition holds in every normal direction]]
 
-The two conditions differ in more than the number of dimensions. In the diffusion model, noise always helps if there is one direction across the set. With several, noise that is spread over all of them carries the weights away sideways, and it helps only if enough of it points along the line to the set.
+The last two conditions differ in more than the number of dimensions. In the diffusion model, noise always helps if there is one direction across the set. With several, noise that is spread over all of them carries the weights away sideways, and it helps only if enough of it points along the line to the set.
 
 ### Sets that only the average gradient preserves
 
@@ -136,14 +142,16 @@ These runs also used weight decay, which shrinks unused neurons without any nois
 
 ![[Small batches of augmented data push the layers of a network off the equivariant set]]
 
+Large batches keep the weights near the set, but the set does not attract them. In a second experiment of the same paper, with fully connected networks, four groups and gradients summed over the whole training set, the distance from the set grows slowly in every case ([[nordenfors2025optimization]], Appendix E.2).
+
 A related measurement for a transformer is [[Training on sampled relabellings leaves the symmetric weights of the search layer and comes back]]: small batches carry the weights far from the set early in training, much larger ones do not, and later the weights return. Why they return is not explained there.
 
 **What is not proved.**
 
-- *Attraction for the algorithm.* Invariance is proved for stochastic gradient descent, and attraction only for a stochastic differential equation at a fixed learning rate. The smallest model above can be computed by hand, and there the algorithm itself collapses. [[Lifetime of a diffusion approximation to SGD]] asks how long such an equation can be trusted.
-- *Attraction from far away.* Attractive means here that weights that start close to the set stay close to it, for all time and with high probability. The theorems give no time to reach the set and no size of the region that it draws in.
-- *Attraction to the sets of whole neurons.* The condition for sets of any dimension cannot hold for a dead neuron or for two equal neurons, for the reason given in the remarks of that theorem. The source gives a proof only for a single neuron with one input and one output and for the linear network above. In larger networks it reports what training runs show.
-- *A benefit for generalization.* The source argues that fewer independent neurons help, and shows it in simulations of the linear network and as a correlation in image classifiers. It has no bound on the test error.
+- *Attraction for the algorithm.* Invariance is proved for stochastic gradient descent. In the sources of this page, attraction is proved for it only when the step across the set is linear, as for a quadratic loss. For other losses it is proved for a stochastic differential equation at a fixed learning rate. [[Lifetime of a diffusion approximation to SGD]] asks how long such an equation can be trusted.
+- *Attraction from far away.* In the theorems about the diffusion model, attractive means that weights that start close to the set stay close to it, for all time and with high probability. These theorems give no time to reach the set and no size of the region that it draws in.
+- *Attraction to the sets of whole neurons.* The condition for sets of any dimension cannot hold for a dead neuron or for two equal neurons, for the reason given in the remarks of that theorem. [[chen2023stochastic]] gives a proof only for a single neuron with one input and one output and for the linear network above. [[ziyin2023type]] has the exact condition for a single linear neuron in discrete steps, close to zero weights (Proposition 1). For larger networks there are only training runs.
+- *A benefit for generalization.* [[chen2023stochastic]] argues that fewer independent neurons help. It shows this for the linear network, by formulas for the training and the test error in a limit of many dimensions (Appendix I.3) and by simulations, and as a correlation in image classifiers. It has no statement about the test error of other networks.
 
 ## Relation to other ideas
 

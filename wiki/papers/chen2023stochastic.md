@@ -23,7 +23,8 @@ review: draft
 ## Limits
 
 - Every statement about attraction is proved for a stochastic differential equation, not for SGD. The source says that this equation "cannot be interpreted as the continuous-time limit of SGD" (Section 4), and names the extension to discrete steps as future work (Section 7). What is proved for SGD itself is the invariance of the sets.
+- Discrete steps had been treated before in small models. The source names [[ziyin2022sgd]] for the observation that stochastic gradient descent can converge to a maximum of the loss, and [[ziyin2023type]] as concurrent work (Appendix A).
 - "Attractive" means that a start close enough to the set stays close to it for all time with high probability (Definition 4.1). It is a local property. It does not say that training reaches the set from a usual initialization.
-- In more than one dimension the condition is only sufficient. The source does not evaluate it on a network.
-- The networks were trained with momentum 0.9, weight decay 0.0005 and data augmentation (Appendix J). Weight decay also shrinks unused neurons, and the source reports no run without it. The effect of the batch size does not follow the theory: it changes the number of independent neurons in a complex way (Section 5, Figure 10).
+- In more than one dimension the condition is only sufficient. The source evaluates it for one scalar hidden neuron and for no larger network.
+- The networks were trained with momentum 0.9, weight decay 0.0005 and data augmentation (Appendix J). Weight decay also shrinks unused neurons, and the source reports no run without it. The effect of the batch size does not follow the theory: it changes the number of independent neurons in a complex way, and in the VGG-16 the smallest batch leaves almost all neurons independent (Section 5, Figure 10).
 - The formula printed for the stationary distribution of the quartic example does not agree with the threshold stated next to it. [[Gradient noise makes an invariant point attractive when half its curvature outweighs the negative curvature of the loss]] gives the corrected formula.
