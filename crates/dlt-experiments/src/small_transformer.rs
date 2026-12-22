@@ -379,9 +379,9 @@ impl Training {
         weights
     }
 
-    /// The least curvature of the loss at symmetric weights in the directions of `part`, by the
-    /// method of Lanczos on differences of gradients.
-    pub(crate) fn least_curvature(&self, weights: &[f64], part: impl Fn(&[f64]) -> Vec<f64>) -> f64 {
+    /// The least and the largest curvature of the loss at symmetric weights in the directions of
+    /// `part`, by the method of Lanczos on differences of gradients.
+    pub(crate) fn curvatures(&self, weights: &[f64], part: impl Fn(&[f64]) -> Vec<f64>) -> (f64, f64) {
         const STEPS: usize = 60;
         const REACH: f64 = 1e-4;
         let curve = |direction: &[f64]| {
@@ -419,7 +419,7 @@ impl Training {
             beside.push(norm(&image));
             next = image;
         }
-        // The least eigenvalue of the tridiagonal matrix, by bisection on the number of
+        // The outer eigenvalues of the tridiagonal matrix, by bisection on the number of
         // eigenvalues below a value.
         let below = |value: f64| {
             let (mut count, mut pivot) = (0, 1.0);
@@ -433,16 +433,20 @@ impl Training {
             }
             count
         };
-        let (mut low, mut high) = (-10.0, 10.0);
-        while high - low > 1e-9 {
-            let middle = 0.5 * (low + high);
-            if below(middle) > 0 {
-                high = middle;
-            } else {
-                low = middle;
+        // The smallest value with at least `rank` eigenvalues below it.
+        let eigenvalue = |rank: usize| {
+            let (mut low, mut high) = (-10.0, 10.0);
+            while high - low > 1e-9 {
+                let middle = 0.5 * (low + high);
+                if below(middle) >= rank {
+                    high = middle;
+                } else {
+                    low = middle;
+                }
             }
-        }
-        high
+            high
+        };
+        (eigenvalue(1), eigenvalue(diagonal.len()))
     }
 }
 
@@ -514,25 +518,28 @@ mod tests {
     }
 
     #[test]
-    fn the_least_curvature_is_that_of_a_known_matrix() {
+    fn the_curvatures_bound_those_of_single_directions() {
         // At zero weights the curvature is computed below from single directions: the least
         // curvature is at most that of any of them, and the direction with a shift of the decay
         // changes it by the shift.
         let free = Training::new(1, 0.0);
         let zero = vec![0.0; free.model.places().2];
-        let least = |training: &Training| training.least_curvature(&zero, |w| training.model.outside(w));
+        let least = |training: &Training| training.curvatures(&zero, |w| training.model.outside(w)).0;
         let value = least(&free);
         let held = Training::new(1, 0.02);
         assert!((least(&held) - value - 0.02).abs() < 1e-6);
         let end = held.flow(&zero, 2_000.0);
-        let across = held.least_curvature(&end, |w| held.model.outside(w));
+        let (across, largest) = held.curvatures(&end, |w| held.model.outside(w));
         let mut rng = Rng::new(5);
         for _ in 0..20 {
             let direction = held.model.outside(&held.model.gaussian(&mut rng, 1.0));
             let mut moved = end.clone();
             add(&mut moved, 1e-4, &direction);
             let quotient = dot(&held.slope(&moved).1, &direction) / 1e-4 / dot(&direction, &direction);
-            assert!(quotient > across && across > 1e-3, "{quotient} {across}");
+            assert!(
+                quotient > across && quotient < largest && across > 1e-3,
+                "{quotient} {across} {largest}"
+            );
         }
     }
 }

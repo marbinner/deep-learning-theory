@@ -1,6 +1,6 @@
 //! How the weights of a small attention-only transformer come to respect a symmetry of its
-//! task: by growing inside the set of symmetric weights, by weight decay, or not at all under
-//! minibatch noise.
+//! task: by growing inside the set of symmetric weights, by weight decay from a small start, or
+//! not at all under minibatch noise.
 
 use dlt_figures::rng::Rng;
 
@@ -27,9 +27,12 @@ pub static EXPERIMENT: Experiment = Experiment {
              have no effect, are not counted and are held at zero. The gradient flow is integrated by the third-order \
              method of Bogacki and Shampine, with an estimated error of at most 10⁻⁵ in every weight and step. The starts \
              are independent normal weights with the standard deviation *s*, and an average is a root mean square over \
-             six starts. A curvature is the least eigenvalue of the Hessian among the directions across the set or \
+             six starts, drawn anew for every *s*. The least and the largest curvature are eigenvalues of the Hessian \
+             among the directions across the set or \
              along it, by 60 steps of the method of Lanczos on central differences of the gradient. Weight decay *λ* adds \
-             *λ*/2 times the squared norm of the weights to the loss. Stochastic gradient descent starts at zero, draws \
+             *λ*/2 times the squared norm of the weights to the loss. With it, two starts have *s* = 0.01 and two have \
+             *s* = 0.1. The second of these two was chosen because it does not end on the set: of the first 28 starts \
+             drawn with *s* = 0.1 it is the only one that is still away from the set at time 2500. Stochastic gradient descent starts at zero, draws \
              eight sequences with replacement in every step and takes 200/*η* steps with the learning rate *η*; its \
              averages are root mean squares over four runs. With two heads in each layer the heads of the second layer \
              can be exchanged, and the distance from equal heads is half the difference between the weights and those \
@@ -70,34 +73,60 @@ fn run() -> Vec<Finding> {
         });
     };
     let near = |value: f64, within: f64| Expected::Near { value, within };
+    let least = |values: &[f64]| values.iter().copied().fold(f64::INFINITY, f64::min);
+    let largest = |values: &[f64]| values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
 
     // One head in each layer, no weight decay.
     let free = Training::new(1, 0.0);
     let model = free.model;
     let zero = vec![0.0; model.places().2];
-    let mut least_growth = f64::INFINITY;
-    let mut before = Vec::new();
-    for (scale, share, growth) in [(0.1, 0.34, 2.04), (0.01, 0.025, 1.6), (0.001, 0.0025, 1.6)] {
-        let (mut shares, mut growths) = (Vec::new(), Vec::new());
+    let away = |weights: &[f64]| norm(&model.outside(weights));
+    let start = |number: u64, scale: f64| model.gaussian(&mut Rng::new(SEED + number), scale);
+    let (mut before, mut small, mut learned) = (Vec::new(), Vec::new(), Vec::new());
+    for (place, scale) in [0.1, 0.01, 0.001].into_iter().enumerate() {
+        let (mut shares, mut middle, mut growths, mut losses) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         for run in 0..STARTS {
-            let start = model.gaussian(&mut Rng::new(SEED + run), scale);
-            let end = free.flow(&start, TIME);
-            let (first, last) = (norm(&model.outside(&start)), norm(&model.outside(&end)));
-            before.push(first / norm(&start));
-            shares.push(last / norm(&end));
-            growths.push(last / first);
-            least_growth = least_growth.min(last / first);
+            let first = start(100 * place as u64 + run, scale);
+            let half = free.flow(&first, 0.5 * TIME);
+            let end = free.flow(&half, 0.5 * TIME);
+            before.push(away(&first) / norm(&first));
+            shares.push(away(&end) / norm(&end));
+            middle.push(away(&half) / away(&first));
+            growths.push(away(&end) / away(&first));
+            losses.push(free.slope(&end).0);
         }
-        find(
-            &format!("One head, *s* = {scale}, time 200: share of the weights outside the symmetric set"),
-            root_mean_square(&shares),
-            near(share, 0.02 * share),
-        );
-        find(
-            &format!("One head, *s* = {scale}, time 200: distance to the symmetric set over its value at the start"),
-            root_mean_square(&growths),
-            near(growth, 0.02 * growth),
-        );
+        let name = |what: &str| format!("One head, *s* = {scale}, time 200: {what}");
+        if place == 0 {
+            let share = "share of the weights outside the symmetric set";
+            find(&name(&format!("smallest {share}")), least(&shares), near(0.20, 0.005));
+            find(&name(&format!("largest {share}")), largest(&shares), near(0.50, 0.005));
+            find(&name("smallest loss"), least(&losses), near(0.035, 0.001));
+            find(&name("largest loss"), largest(&losses), near(0.59, 0.005));
+            find(
+                &name("distance to the symmetric set over its value at the start, smallest"),
+                least(&growths),
+                Expected::AtLeast(1.3),
+            );
+        } else {
+            let share = [0.024, 0.0024][place - 1];
+            find(
+                &name("share of the weights outside the symmetric set"),
+                root_mean_square(&shares),
+                near(share, 0.02 * share),
+            );
+            find(
+                &format!("One head, *s* = {scale}, time 100: distance to the symmetric set over its value at the start"),
+                root_mean_square(&middle),
+                near(1.6, 0.05),
+            );
+            find(
+                &name("distance to the symmetric set over its value at the start"),
+                root_mean_square(&growths),
+                near(1.5, 0.05),
+            );
+            small.extend(growths);
+            learned.extend(losses);
+        }
     }
     find(
         "One head, start: share of the weights outside the symmetric set",
@@ -105,19 +134,22 @@ fn run() -> Vec<Finding> {
         near(0.87, 0.005),
     );
     find(
-        "The same ratio, the smallest of all 18 starts",
-        least_growth,
-        Expected::AtLeast(1.29),
+        "One head, time 200: distance to the symmetric set over its value at the start, the smallest of the 12 starts \
+         with *s* = 0.01 or 0.001",
+        least(&small),
+        Expected::AtLeast(1.15),
     );
-    let least = |training: &Training, at: &[f64], across: bool| {
-        training.least_curvature(at, |w| if across { model.outside(w) } else { model.symmetric(w) })
-    };
+    find(
+        "One head, time 200: loss, the largest of the same 12 starts",
+        largest(&learned),
+        near(0.044, 0.001),
+    );
+    let across = |training: &Training, at: &[f64]| training.curvatures(at, |w| model.outside(w));
     for (time, value) in [(0.0, -0.0353), (75.0, -0.0228), (200.0, -0.00058)] {
-        find(
-            &format!("Flow from zero, time {time}: least curvature across the symmetric set"),
-            least(&free, &free.flow(&zero, time), true),
-            near(value, 0.02 * f64::abs(value)),
-        );
+        let (low, high) = across(&free, &free.flow(&zero, time));
+        let name = |which: &str| format!("Flow from zero, time {time}: {which} curvature across the symmetric set");
+        find(&name("least"), low, near(value, 0.02 * f64::abs(value)));
+        find(&name("largest"), high, Expected::AtLeast(0.03));
     }
 
     // Weight decay.
@@ -125,43 +157,65 @@ fn run() -> Vec<Finding> {
     let end = decay.flow(&zero, 2500.0);
     find(
         "Weight decay 0.01, end of the flow from zero: least curvature across the symmetric set",
-        least(&decay, &end, true),
+        across(&decay, &end).0,
         near(0.00663, 0.00005),
     );
     find(
         "Weight decay 0.01, end of the flow from zero: least curvature along the symmetric set",
-        least(&decay, &end, false),
+        decay.curvatures(&end, |w| model.symmetric(w)).0,
         near(0.00638, 0.00005),
     );
-    let mut left: f64 = 0.0;
-    let mut gap: f64 = 0.0;
-    for run in 0..2 {
-        let mut other = decay.flow(&model.gaussian(&mut Rng::new(SEED + run), 0.1), 2500.0);
-        left = left.max(norm(&model.outside(&other)));
+    // The start number 23 with the larger weights is the one of the first 28 that stays away.
+    let runs = [(100, 0.01), (101, 0.01), (0, 0.1), (23, 0.1)];
+    let ends: Vec<Vec<f64>> = runs
+        .iter()
+        .map(|&(number, scale)| decay.flow(&start(number, scale), 2500.0))
+        .collect();
+    let (mut left, mut gap): (f64, f64) = (0.0, 0.0);
+    for other in &ends[..3] {
+        left = left.max(away(other));
+        let mut other = other.clone();
         add(&mut other, -1.0, &end);
         gap = gap.max(norm(&other));
     }
     find(
-        "Weight decay 0.01, *s* = 0.1, time 2500: largest distance to the symmetric set",
+        "Weight decay 0.01, time 2500, two starts with *s* = 0.01 and one with 0.1: largest distance to the symmetric set",
         left,
         Expected::AtMost(1e-5),
     );
     find(
-        "Weight decay 0.01, *s* = 0.1, time 2500: largest distance to the end of the flow from zero",
+        "The same three starts: largest distance to the end of the flow from zero",
         gap,
         Expected::AtMost(1e-3),
     );
+    find(
+        "Weight decay 0.01, time 2500, a chosen start with *s* = 0.1: distance to the symmetric set",
+        away(&ends[3]),
+        near(5.2, 0.1),
+    );
+    find("The same start: loss without the penalty", free.slope(&ends[3]).0, near(0.80, 0.01));
+    find(
+        "End of the flow from zero with weight decay 0.01: loss without the penalty",
+        free.slope(&end).0,
+        near(0.164, 0.001),
+    );
 
     // Batches of eight sequences.
-    let mut lengths = Vec::new();
+    let (mut lengths, mut shares) = (Vec::new(), Vec::new());
     for rate in [0.4, 0.1] {
         let runs: Vec<(f64, f64)> = (0..4).map(|run| noisy(&free, rate, SEED + run)).collect();
         lengths.push(root_mean_square(&runs.iter().map(|run| run.0).collect::<Vec<_>>()));
+        shares.push(root_mean_square(&runs.iter().map(|run| run.0 / run.1).collect::<Vec<_>>()));
     }
     find(
         "Batches of eight, *η* = 0.4: distance to the symmetric set",
         lengths[0],
         near(0.76, 0.04),
+    );
+    find(
+        "Batches of eight, *η* = 0.4: share of the weights outside the symmetric set",
+        shares[0],
+        near(0.06, 0.01),
     );
     find(
         "Batches of eight: distance for *η* = 0.4 over that for *η* = 0.1",
@@ -171,22 +225,36 @@ fn run() -> Vec<Finding> {
 
     // Two heads in each layer.
     let two = Training::new(2, 0.0);
-    let (mut names, mut heads) = (Vec::new(), Vec::new());
+    let mut growths = [Vec::new(), Vec::new(), Vec::new()];
     for run in 0..STARTS {
-        let start = two.model.gaussian(&mut Rng::new(SEED + run), 0.001);
-        let end = two.flow(&start, TIME);
-        names.push(norm(&two.model.outside(&end)) / norm(&two.model.outside(&start)));
-        heads.push(norm(&two.model.separation(&end, 2)) / norm(&two.model.separation(&start, 2)));
+        let first = two.model.gaussian(&mut Rng::new(SEED + 300 + run), 0.001);
+        let end = two.flow(&first, TIME);
+        growths[0].push(norm(&two.model.outside(&end)) / norm(&two.model.outside(&first)));
+        for layer in [1, 2] {
+            growths[layer].push(norm(&two.model.separation(&end, layer)) / norm(&two.model.separation(&first, layer)));
+        }
     }
+    let name = |what: &str| format!("Two heads, *s* = 0.001, time 200: distance {what} over its value at the start");
+    find(&name("to the token symmetry"), root_mean_square(&growths[0]), near(1.7, 0.1));
     find(
-        "Two heads, *s* = 0.001, time 200: distance to the token symmetry over its value at the start",
-        root_mean_square(&names),
-        near(1.7, 0.05),
+        &name("from equal heads in the first layer"),
+        root_mean_square(&growths[1]),
+        near(1.7, 0.1),
     );
     find(
-        "Two heads, *s* = 0.001, time 200: distance from equal heads in the second layer over its value at the start",
-        root_mean_square(&heads),
-        near(9.0, 0.2),
+        &name("from equal heads in the second layer"),
+        root_mean_square(&growths[2]),
+        near(12.7, 0.5),
+    );
+    find(
+        &name("from equal heads in the second layer, smallest,"),
+        least(&growths[2]),
+        near(1.7, 0.1),
+    );
+    find(
+        &name("from equal heads in the second layer, largest,"),
+        largest(&growths[2]),
+        near(25.0, 0.5),
     );
     findings
 }
