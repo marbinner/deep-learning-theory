@@ -83,7 +83,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 31] = [
+static EXPERIMENTS: [&Experiment; 32] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
