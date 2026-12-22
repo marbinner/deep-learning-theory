@@ -13,6 +13,8 @@ $$f(x; \theta) = W^{(L)} \varphi\bigl( W^{(L-1)} \varphi( \cdots \varphi( W^{(1)
 
 with a continuously differentiable activation $\varphi$ after each hidden layer and none after the last.
 
+The source states it for a network with one output and hidden layers of one width.
+
 ```quote
 We study $L$-layer fully connected feedforward networks with linear readout: [...] the activation is applied entrywise at the hidden layers only.
 ```

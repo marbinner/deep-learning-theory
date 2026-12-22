@@ -8,7 +8,7 @@ models: ["[[Two-layer network]]"]
 review: draft
 ---
 
-Take a [[Two-layer ReLU network with an unnormalized readout|two-layer ReLU network with an unnormalized readout]] and training inputs that are [[Orthogonal unit training inputs|orthogonal unit vectors]]. The **jump process** is a piecewise-constant path $\bar\theta(t)$ in the space of its parameters. A recursion computes it from the data and from the parameters $w_j(0)$ and $V_j(0)$ at initialization. Only the signs of $w_j(0)^\top x_i$ and of $V_j(0)$ matter.
+Take a [[Two-layer ReLU network with an unnormalized readout|two-layer ReLU network with an unnormalized readout]] and training inputs that are [[Orthogonal unit training inputs|orthogonal unit vectors]]. The **jump process** is a piecewise-constant path $\bar\theta(t)$ in the space of its parameters. It describes training on the loss $\frac{1}{2n} \sum_{i=1}^{n} (f(x_i;\theta) - y_i)^2$ with labels $y_i$, whose factor $1/n$ sets the unit of time. A recursion computes it from the data and from the parameters $w_j(0)$ and $V_j(0)$ at initialization. Only the signs of $w_j(0)^\top x_i$ and of $V_j(0)$ matter.
 
 Unit $j$ can fit the examples in the set $\mathcal{A}_j$ of those $i$ with $w_j(0)^\top x_i > 0$ and with a label $y_i$ of the sign of $V_j(0)$. At the start no unit is switched on, the set of unfitted examples is $\mathcal{U}_0 = \{1, \dots, n\}$, and every unit has the exponent $\kappa_j = -1$. The jump times are $t_1 < t_2 < \dots$ and the start is $t_0 = 0$. For $k = 0, 1, \dots$, as long as a unit that is off can fit an example in $\mathcal{U}_k$:
 

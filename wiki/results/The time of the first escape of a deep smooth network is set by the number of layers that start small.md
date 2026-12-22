@@ -23,7 +23,7 @@ The network has escaped when its small layers pass the signal on at a fixed stre
 
 $$\tau \asymp \frac{1}{\Gamma} \times \begin{cases} 1 & \text{if } r = 1, \\ \log(1/\alpha) & \text{if } r = 2, \\ \alpha^{-(r-2)} & \text{if } r \ge 3 . \end{cases}$$
 
-Until then the $r$ small layers grow at comparable rates. The total depth, the width, the activation and the covariance enter through constants only. The factor $1/\Gamma$ holds uniformly over a family of problems with one architecture and common bounds on the other constants.
+Until then the factors by which the $r$ small layers pass the signal on stay comparable. The total depth, the width and the activation enter through constants only, and so does the covariance beyond its part in $\Gamma$. The factor $1/\Gamma$ holds uniformly over a family of problems with one architecture and common bounds on the other constants.
 
 The theorem covers the time from the start to the first escape, $0 \le t \le \tau$, and nothing after it.
 
@@ -43,6 +43,6 @@ In the source, Section 4.4. Near the origin the network is linear up to small te
 ## Remarks
 
 - For $r = L$ these are the orders of [[Gradient flow escapes the origin of a deep linear network along a rank-one path]]: the logarithm for depth two and a power of the inverse scale beyond. The theorem carries them over to smooth nonlinear networks and shows that the layers that start small count, and not all of them.
-- The time is that of gradient flow. In steps of gradient descent it would be divided by the learning rate, if the flow describes them; the source does not treat steps.
+- The time is that of gradient flow. For steps of a finite size the source has experiments and no theorem: on MNIST and CIFAR-10 its prediction also holds for gradient descent on the full batch and for minibatch SGD (Appendix A.3, Figure 5).
 - The source states the theorem for a teacher that is a sum of ridge functions, and extends it in Corollary 4.4 to any label with a nonzero correlation. The form above is the general one. The corollary also covers the average over a finite centred sample.
 - The source writes `\varepsilon` for the scale of the small layers, `\vartheta` for the threshold, `X` for the common growth factor and `\alpha` for the slope of the activation at zero.

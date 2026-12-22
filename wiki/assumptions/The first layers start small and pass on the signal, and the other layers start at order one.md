@@ -26,5 +26,5 @@ every singular value of $W_{j}$ lies in $[c,C]$ for $r<j<L$; when $r<L$, the rea
 ## Remarks
 
 - Orthogonal or Gaussian weight matrices satisfy the first two items when the first $r$ of them are multiplied by $\alpha$; for Gaussian ones the constants may depend on the draw and on the width.
-- The third item fixes a sign. It fails for a part of the random draws, and the source does not treat them.
+- The third item also fixes a sign, which a random draw can have the other way round. The source calls the item a condition of nondegeneracy and does not claim that it holds with high probability.
 - With $r = L$ every layer starts small, which is a [[Small initialization of the weights|small initialization]] in the usual sense.

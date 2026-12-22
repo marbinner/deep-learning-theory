@@ -42,4 +42,4 @@ In the source, Section 7. The constant part alone obeys a linear equation in the
 
 - The times are upper bounds as stated in the two propositions. The source says that its theorem recovers the times of the earlier prediction by Berthier, Montanari and Zhou down to the constants (Remark 3.5).
 - The steps here do not come from a small initialization. They come from the ratio of the two speeds and from the overlaps that start at zero.
-- The limits of width and dimension are taken before $\varepsilon \to 0$. The source does not say how wide a network has to be for a given $\varepsilon$.
+- The limits of width and dimension are taken before $\varepsilon \to 0$. By the source, the bounds that are known justify them on these time scales only if both grow exponentially with $1/\varepsilon$ (Section 4).

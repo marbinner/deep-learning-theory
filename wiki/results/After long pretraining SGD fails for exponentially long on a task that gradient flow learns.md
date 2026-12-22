@@ -34,11 +34,11 @@ Uniformly over $\theta_{0}\in K$, fresh target GF reaches risk $0.4$ within a fi
 
 ## Proof
 
-In the source, Sections 6 and 7 and the appendices. Two units at a small angle differ in whether they are active only on a wedge of inputs, whose probability is proportional to the angle. On all other inputs one random linear map acts on both units, and weight decay makes them approach each other on average. The proof bounds the total probability that SGD ever draws an input in the wedge, along the exact recursion and without a diffusion approximation. The wedge shrinks at the rate of weight decay, so this sum stays bounded however long training lasts.
+In the source, Sections 6 and 7 and the appendices. Two units at a small angle differ in whether they are active only on a wedge of inputs, whose probability is proportional to the angle. On all other inputs one random linear map acts on both units, and weight decay makes them approach each other on average. The proof bounds the total probability that SGD ever draws an input in the wedge, along the exact recursion and without a diffusion approximation. The wedge shrinks at the rate of weight decay, so this sum does not grow with the number of steps. The last term of the bound is for the runs that leave the region in which this holds.
 
 ## Remarks
 
 - It is a proved case of [[Loss of plasticity]] in the sense that a start from the initial weights succeeds and one from the pretrained weights does not. It covers two units, one pair of tasks and a set of starts of small probability.
-- Weight decay causes the effect here. The source notes that it helps against the loss of plasticity in other experiments, and that a change that acts on each unit on its own, such as added noise, brings recovery back (Section 9 and Appendix 20).
+- Weight decay causes the effect here. The source notes that it helps against the loss of plasticity in other experiments, and in its simulations noise that is added to each unit independently brings recovery back, while noise that both units share hardly does (Section 9 and Appendix 20).
 - The comparison is between SGD and gradient flow. The source does not say what a diffusion approximation of SGD would do.
 - The source writes the batch size as `b`, the horizon as `H` and the failure probability as `\varepsilon`.

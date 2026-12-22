@@ -19,7 +19,7 @@ Rescale the output weights to $\varepsilon^{1/4} a$, the overlaps to $\varepsilo
 
 $$\Bigl( C_0 \, \varepsilon^{1/4} \log \frac1\varepsilon + C \, \varepsilon^{1/8} \tau \Bigr) \mathrm{e}^{C_1 \tau}$$
 
-for all $\tau$ up to a fixed horizon that does not depend on $\varepsilon$, or until the rescaled weights of one of the two reach a given size, whichever comes first. The constants $C$ and $C_1$ depend on that size and on the two functions.
+for all $\tau$ up to a fixed horizon that does not depend on $\varepsilon$, or until the rescaled weights of one of the two reach a given size, whichever comes first. The constants $C$ and $C_1$ depend on that size, on the two functions and on the bound on the initial output weights.
 
 So the network does not move as if only the quadratic part were present. The statement covers a stretch of time of order $\varepsilon^{1/4}$ after the linear part is learned. It does not say when the quadratic part is learned, or that it is.
 

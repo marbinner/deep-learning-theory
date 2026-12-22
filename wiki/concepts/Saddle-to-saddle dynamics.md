@@ -71,13 +71,13 @@ For a nonlinear network there is a theorem on the whole trajectory too. It is ab
 
 Here a jump switches on one unit, and the unit then fits every example that it can fit. The order is not that of the singular values of the data. It depends on the labels and on the directions in which the units happened to start, and a unit that has waited at one saddle keeps the size it gained there for the next.
 
-For deeper nonlinear networks with one output the first jump is timed, from the start to the escape from the origin ([[rawal2026theory]], Theorem 4.2 and Corollary 4.4).
+For deeper networks with a smooth activation and one output the first jump is timed, from the start to the escape from the origin ([[rawal2026theory]], Theorem 4.2 and Corollary 4.4).
 
 ![[The time of the first escape of a deep smooth network is set by the number of layers that start small]]
 
-The orders are those of a linear network, but what counts is how many layers start small and not how many there are. The theorem ends at the first escape. All features of a teacher take part in it: [[The ridge features of a teacher leave the first saddle of a scalar-output deep network together|they leave the first saddle together]], since a network with one output has only one direction to grow along while it is small. Whether their nonlinear parts are then learned in stages is open.
+The orders are those of a linear network, but what counts is how many layers start small and not how many there are. The theorem ends at the first escape. If the target is a sum of functions of several projections of the input, [[The ridge features of a teacher leave the first saddle of a scalar-output deep network together|the overlaps with all of them grow together]], since a network with one output has only one direction to grow along while it is small. Whether the nonlinear parts of the target are then learned in stages is open.
 
-Products of more than two vectors behave differently from matrices as well. In a tensor model of order three or more the staircase is proved for the whole of training, and the random initial factors help to decide which component comes next: [[Gradient flow on a diagonal tensor learns one component at a time in an order that the initialization draws]]. On the complete table of modular addition with a large modulus the steps are so many and so close that they [[On the full modular addition table the loss of a complex tensor model falls along an explicit curve|merge into one smooth fall of the loss]].
+Products of more than two vectors behave differently from matrices as well. In a tensor model of order three or more whose target is diagonal in orthonormal bases, the staircase is proved for the whole of training, and the random initial factors help to decide which component comes next: [[Gradient flow on a diagonal tensor learns one component at a time in an order that the initialization draws]]. For a model with complex weights on the complete table of modular addition with a large modulus, the steps are so many and so close that they [[On the full modular addition table the loss of a complex tensor model falls along an explicit curve|merge into one smooth fall of the loss]].
 
 Which of these behaviours a run shows is decided by the scale of the initialization, and [[jacot2022saddle]] separates three regimes (Section 6).
 

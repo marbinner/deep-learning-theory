@@ -1,7 +1,7 @@
 ---
 type: assumption
 summary: "The logarithm of the width is of lower order than the eighth root of the smaller of the two numbers of labels of one sign, up to a logarithm, so the width may be exponential in a small power of the sample size."
-axis: regime
+axis: [regime, target]
 source: "[[town2026mildly]]"
 locator: "Theorem 3, Section 5"
 review: draft

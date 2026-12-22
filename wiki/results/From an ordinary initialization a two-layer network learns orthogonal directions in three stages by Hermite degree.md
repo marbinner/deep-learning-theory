@@ -41,6 +41,6 @@ In the source, Sections 4 to 6 and the appendices. A network with the symmetries
 
 - The first stage fits the mean, the second finds the span of the directions, and the third finds each of them. The quadratic part cannot tell directions in one span apart.
 - The degrees from four on are learned in one stage in the theorem. It is not a staircase with one step for each degree.
-- The stages here do not come from a small initialization, as in [[Saddle-to-saddle dynamics in a diagonal linear network]]. The output of the network is of the order of one from the start, and the units act on each other through it.
+- The stages here do not come from a small initialization, unlike those of [[Saddle-to-saddle dynamics in a diagonal linear network]]. The output of the network is of the order of one from the start, and the units act on each other through it.
 - Whether plain gradient flow does the same is open. The source sees the stages in a run of gradient descent without the change of the steps.
 - The source writes the number of directions as `r`, the three times as `\tau_0`, `\tau_2`, `\tau_4` and the constant as `\eta`.

@@ -7,7 +7,6 @@ provenance: published
 source: "[[town2026mildly]]"
 locator: "Theorem 3 and Eq. (15)"
 assumes: ["[[Orthogonal unit training inputs]]", "[[Two-layer ReLU network with an unnormalized readout]]", "[[ReLU units start balanced with random directions and signs at a vanishing scale]]", "[[Squared loss]]", "[[Gradient flow (definition)]]", "[[The log of the width is small against a root of the smaller number of labels of one sign]]"]
-independent-of: [target]
 uses: ["[[Jump process of a two-layer ReLU network on orthonormal data]]"]
 about: ["[[Implicit bias of homogeneous networks]]", "[[Saddle-to-saddle dynamics]]"]
 models: ["[[Two-layer network]]"]

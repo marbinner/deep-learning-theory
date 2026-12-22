@@ -12,7 +12,7 @@ models: ["[[Deep linear network]]"]
 review: draft
 ---
 
-Train a deep network by [[Stochastic gradient descent (definition)|SGD]] with an [[L2 regularization (definition)|L2 penalty]]. Below a critical strength of the penalty, a state that has learned a feature and a state that lacks it are both local minima of the penalized loss. A network that is in the state without the feature stays there, although the other state has a lower penalized loss, until the noise of SGD takes it over the barrier between them. The mean waiting time $\tau$ grows as
+Train a deep network by [[Stochastic gradient descent (definition)|SGD]] with an [[L2 regularization (definition)|L2 penalty]]. Below a critical strength of the penalty, a state that has learned a feature and a state that lacks it are both local minima of the penalized loss. Below a second, smaller strength the state with the feature has the lower penalized loss of the two. A network that is in the state without the feature then stays there until the noise of SGD takes it over the barrier between them. The mean waiting time $\tau$ grows as
 
 $$\log \tau = \log \tau_0 + \frac{\Delta}{T}, \qquad T \propto \frac{\eta}{B} .$$
 
@@ -31,7 +31,7 @@ We propose a candidate mechanism for grokking: noise-activated escape from metas
 ## Remarks
 
 - Strength. The title of the source says that this explains grokking in deep networks. Its conclusion calls it a candidate mechanism, and this note states that. The source adds that what is called grokking may be several different phenomena (Section 4.2).
-- What is derived. In a deep linear network with at least three layers of weights and balanced layers, the penalized loss splits into one function for each singular value of the network. Below the critical strength each has a local minimum at zero, another one away from zero, and a barrier between them. With two layers there is no such barrier (Section 2.1 and Appendices C and D).
+- What is derived. In a deep linear network with at least three layers of weights and balanced layers, the penalized loss splits into one function for each singular value of the network. Below the critical strength each has a local minimum at zero, another one away from zero, and a barrier between them. The strength at which the two have the same loss lies strictly below the critical one. With two layers there is no such barrier (Section 2.1 and Appendices C and D).
 - What is measured. Only a linear network with two modes: [[A deep linear network started without one of its modes learns it abruptly after thousands of epochs of SGD|the delay]] and [[The escape of a deep linear network from a state of lower rank takes exponentially longer as the learning rate falls|its growth as the learning rate falls]]. The network is put into the poorer state by hand. From a random start there is no delay.
 - What is only argued. That nonlinear networks do the same, that deeper networks wait longer, that there is one stage for each feature, and that a network that groks on a usual task is in such a state before it generalizes. No result here tests these.
 - What it leaves out. In the runs of the source the training set is not fitted before the jump. The account does not say why a network that has fitted its training set, with a training loss near zero, should be in a state that lacks a feature. The source suggests that with many features the partial states would look like memorization (Section 4.2).

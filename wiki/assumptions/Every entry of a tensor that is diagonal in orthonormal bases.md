@@ -28,4 +28,4 @@ where $\{\mathbf{e}_{i}^{(a)}\}_{i=1}^{p}$ is an orthonormal basis in each mode 
 
 ## Remarks
 
-Every matrix has this form, by its singular value decomposition. Most tensors of order three or more do not.
+Every square matrix of full rank has this form, by its singular value decomposition. Most tensors of order three or more do not.

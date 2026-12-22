@@ -61,9 +61,9 @@ For products of three or more factors the order is not fixed by the sizes, and t
 
 ![[Gradient flow on a diagonal tensor learns one component at a time in an order that the initialization draws]]
 
-So a smaller component can come before a larger one, and the gap between their sizes only makes this less likely. The source draws the contrast with order two itself: for a product of two matrices from a small initialization the singular values govern the order ([[yarotsky2026vanishing]], Section 1). The question above, on matrices, therefore stays open.
+So a smaller component can come before a larger one, and the gap between their sizes only makes this less likely. The source draws the contrast with order two itself: for a product of two matrices from a small initialization the singular values often govern the dynamics ([[yarotsky2026vanishing]], Section 1). The question above, on matrices, therefore stays open.
 
-In nonlinear networks the question changes its form. In a two-layer ReLU network on orthonormal inputs the units are switched on in an order that the labels and the initial directions of the units decide together, over all jumps ([[Gradient flow on orthonormal data adds one ReLU unit at a time as the initialization vanishes]]). In a deep smooth network with one output there is no order at the first escape, because all features of the teacher leave the origin at once ([[The ridge features of a teacher leave the first saddle of a scalar-output deep network together]]).
+In nonlinear networks the question changes its form. In a two-layer ReLU network on orthonormal inputs the units are switched on in an order that the labels and the initial directions of the units decide together, over all jumps ([[Gradient flow on orthonormal data adds one ReLU unit at a time as the initialization vanishes]]). In a deep smooth network with one output there is no order at the first escape, because the network grows along all directions of the teacher at once ([[The ridge features of a teacher leave the first saddle of a scalar-output deep network together]]).
 
 ## What a solution would have to show
 

@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "From a checkpoint that gradient flow reached on a source task, SGD can learn the target task only with a number of samples and a batch size that grow exponentially with the time of pretraining."
+summary: "From a checkpoint that gradient flow reached on a source task, SGD needs samples and a batch that grow exponentially with the time of pretraining to learn the target task, unless it runs for exponentially many steps."
 rigor: proved
 kind: corollary
 provenance: published
