@@ -35,6 +35,11 @@ $$\partial_t\rho_t=2\xi(t)\,\nabla_\theta\cdot\bigl(\rho_t\,\nabla_\theta\Psi(\t
 
 which is Eq. (7) of [[mei2018mean]]. The factor $2\xi(t)$ is the time change induced by the step size.
 
+> [!notation]
+> - $\xi$ — the time change induced by the step size.
+> - $T$ — the time horizon up to which a bound compares the network with its limit.
+> - $\rho$ — a probability distribution on the parameter space; $\rho_t$ is the distribution of the neurons at time $t$.
+
 ## A worked example
 
 The simplest case in which the limit can be solved is the classification of two isotropic Gaussians ([[mei2018mean]], Section 2.1). With probability $1/2$, the label is $y=+1$ and the input is a centred Gaussian with covariance $(1+\Delta)^2$ times the identity; with probability $1/2$, the label is $y=-1$ and the covariance is $(1-\Delta)^2$ times the identity. The two classes have the same mean, so a linear classifier cannot separate them; a two-layer network can.
@@ -68,7 +73,19 @@ The first quantitative statement compares the finite-width SGD trajectory with t
 
 ![[SGD converges to the distributional dynamics of a two-layer network]]
 
-The bound depends on the width through the term $\sqrt{1/m\vee\varepsilon}$ and a logarithmic factor, but it grows exponentially with the time horizon $T$. It is therefore useful when the dynamics reaches a good solution quickly, which is what the examples show. For one-hidden-layer networks with a bounded activation, a rigorous law of large numbers for the same limit was proved by [[sirignano2020mean]].
+The bound depends on the width through the term $\sqrt{1/m\vee\varepsilon}$ and a logarithmic factor, but it grows exponentially with the time horizon $T$. It is therefore useful when the dynamics reaches a good solution quickly, which is what the examples show. Two later theorems, below, hold at all times under further conditions. For one-hidden-layer networks with a bounded activation, a rigorous law of large numbers for the same limit was proved by [[sirignano2020mean]].
+
+The growth with time can be avoided if something keeps small errors from adding up. In the first theorem it is the loss itself. The rate at which a neuron of the network and its copy in the limit can move apart is at most of the order of the square root of the loss, so the error stops growing if the loss falls fast enough.
+
+![[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]]
+
+The decay of the loss is assumed for the infinitely wide network. It has to be shown separately for each problem, and it implies that the network can fit the target exactly.
+
+In the second theorem it is a ridge penalty.
+
+![[With a strong ridge penalty a two-layer network trained by SGD stays close to its mean-field limit at all times]]
+
+The penalty has to exceed a threshold that does not shrink with the width, so this is training with strong regularization. The cases in between stay open: a weak penalty or none, with a loss that falls slowly or stays on a plateau for long. [[glasgow2026uniform]] point to empirical scaling laws as a sign that slow decay is common, and leave these cases to new methods (Section 6).
 
 Noise and weight decay change the limit. The diffusion equation has a unique fixed point, and it is the minimizer of a free energy.
 
@@ -120,7 +137,7 @@ The flow is a [[Optimal transport and Wasserstein gradient flows|Wasserstein gra
 
 - **Global convergence is conditional.** The separating-flow theorem assumes that the flow converges and that the initial support separates two spheres. The formal derivation of Rotskoff and Vanden-Eijnden assumes that the limiting distribution converges. Mei et al. do not prove global convergence of noiseless SGD in general; they give stability conditions for fixed points that contain a point mass (Theorems 6 and 7). Noisy SGD needs both noise and weight decay for the unique limit.
 
-- **The limit is non-quantitative or formal in parts.** Chizat and Bach describe their convergence results as non-quantitative, and Rotskoff and Vanden-Eijnden use formal asymptotic arguments. The quantitative bound of Mei et al. grows exponentially with the time horizon.
+- **The limit is non-quantitative or formal in parts.** Chizat and Bach describe their convergence results as non-quantitative, and Rotskoff and Vanden-Eijnden use formal asymptotic arguments. The quantitative bound of Mei et al. grows exponentially with the time horizon. The bounds that hold at all times need a loss that decays fast ([[A finite two-layer network stays close to its mean-field limit at all times when the loss of the limit decays fast enough]]) or a strong ridge penalty ([[With a strong ridge penalty a two-layer network trained by SGD stays close to its mean-field limit at all times]]).
 
 - **It concerns the population risk.** Mei et al. train on the population risk with one-pass SGD, and Rotskoff and Vanden-Eijnden train on the exact loss built from the data distribution. A finite training set used for several epochs is a different object.
 
