@@ -416,6 +416,19 @@ details.callout > summary { cursor: pointer; }
 .front-problems td { min-width: 7.5rem; }
 .front-topics { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.85rem; }
 .body .none { color: var(--muted); }
+/* The explanations of a phenomenon: room for the results on both sides, which stand under the
+   explanation on a narrow screen, so that what speaks against it is never out of sight. */
+.evidence-table { display: table; table-layout: fixed; width: 100%; }
+.evidence-table tbody th, .evidence-table td { min-width: 0; overflow-wrap: break-word; }
+.evidence-table thead th { width: 31%; }
+.evidence-table thead th:first-child { width: 38%; }
+.evidence-table .standing { font-weight: 600; }
+@media (max-width: 700px) {
+  .evidence-table, .evidence-table tbody, .evidence-table tr, .evidence-table tbody th, .evidence-table td { display: block; width: auto; }
+  .evidence-table thead { display: none; }
+  .evidence-table tr + tr { margin-top: 0.8rem; }
+  .evidence-table td::before { content: attr(data-label); display: block; font-size: 0.8rem; color: var(--muted); }
+}
 @media (max-width: 600px) { .front-facts { grid-template-columns: 1fr; gap: 0; } .front-facts dd { margin-bottom: 0.35rem; } }
 .statement-state { float: right; margin-left: 0.6rem; color: var(--muted); font-size: 0.75rem; cursor: help; }
 .statement-checked { color: var(--ok); }

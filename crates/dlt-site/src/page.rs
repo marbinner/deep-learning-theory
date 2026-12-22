@@ -1384,6 +1384,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             (crate::conditions::setting_section(ctx, i))
             (crate::conditions::condition_section(ctx, i))
             (experiment(ctx, note))
+            (explanations_section(ctx, i))
             (known_section(ctx, i))
             @if !from_this_paper.is_empty() {
                 section.listing {
@@ -2112,6 +2113,69 @@ fn known_matrix(ctx: &Ctx, topics: &[&Topic]) -> Markup {
 /// What an empty cell says, which is less than it seems to.
 const KNOWN_EMPTY: &str =
     "An empty cell means that the wiki holds no such statement. Somebody may have shown one and nobody has written it down here.";
+
+/// On a phenomenon: its explanations, each with the results that speak for it and against it.
+fn explanations_section(ctx: &Ctx, i: usize) -> Markup {
+    if ctx.vault.notes[i].kind != NoteType::Phenomenon {
+        return html! {};
+    }
+    let account = crate::explanations::account(ctx.vault, ctx.an, ctx.topics(), i);
+    if account.explanations.is_empty() {
+        return html! {};
+    }
+    let results = |list: &[usize]| {
+        html! {
+            @if list.is_empty() { span.none { "—" } } @else {
+                ul {
+                    @for &statement in list {
+                        li {
+                            (known_entry(ctx, statement))
+                            @if let Some(how) = How::of(&ctx.vault.notes[statement]) {
+                                " " span class={ "how how-" (how.key()) } { (how.key()) }
+                            }
+                            @if ctx.vault.notes[statement].is_original() { " " span.none { "(original, not peer reviewed)" } }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    html! {
+        section.known {
+            h2 #evidence { "Explanations and the evidence" }
+            p.known-words {
+                "The explanations of this phenomenon that the wiki holds as statements: a row for each, with the results that are evidence for it and those that cannot hold together with it. "
+                "Explanations need not exclude each other. An empty cell means that the wiki records no such result: a conjecture with two empty cells is one to test."
+            }
+            table.known-table.front-table.evidence-table {
+                thead {
+                    tr { th { "Explanation" } th { "Supported by" } th { "Contradicted by" } }
+                }
+                tbody {
+                    @for entry in &account.explanations {
+                        tr {
+                            th scope="row" {
+                                (known_entry(ctx, entry.note))
+                                @if ctx.vault.notes[entry.note].is_original() { " " span.none { "(original, not peer reviewed)" } }
+                                span.front-topics { (ctx.vault.notes[entry.note].summary) }
+                                span.front-topics.standing { (entry.standing.key()) }
+                            }
+                            td data-label="Supported by" { (results(&entry.supported_by)) }
+                            td data-label="Contradicted by" { (results(&entry.contradicted_by)) }
+                        }
+                    }
+                }
+            }
+            @if !account.silent.is_empty() {
+                p.known-words {
+                    @if account.silent.len() == 1 { "1 other result on this subject bears" }
+                    @else { (account.silent.len()) " other results on this subject bear" }
+                    " on none of these explanations, as far as the notes say. They are among the statements below."
+                }
+            }
+        }
+    }
+}
 
 /// On an article: the results on its subject, by setting and by how they are known. On a hub:
 /// the same for each of its articles, in numbers.
