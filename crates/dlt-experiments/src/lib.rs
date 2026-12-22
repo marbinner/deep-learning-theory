@@ -25,8 +25,10 @@ mod predictive_numbers;
 mod probe_derivatives;
 mod product_learning_time;
 mod random_delay;
+mod random_time_at_high_exponent;
 mod resolution_limited;
 mod saddle_to_saddle;
+mod search_by_width;
 mod small_transformer;
 mod spurious_minima;
 mod staircase_overfitting;
@@ -86,7 +88,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 35] = [
+static EXPERIMENTS: [&Experiment; 37] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -115,6 +117,8 @@ static EXPERIMENTS: [&Experiment; 35] = [
     &random_delay::EXPERIMENT,
     &planted_delay::EXPERIMENT,
     &predictive_numbers::EXPERIMENT,
+    &random_time_at_high_exponent::EXPERIMENT,
+    &search_by_width::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
