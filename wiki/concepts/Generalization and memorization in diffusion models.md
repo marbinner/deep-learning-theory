@@ -7,12 +7,13 @@ frameworks: []
 models: []
 architectures: ["[[Diffusion models]]"]
 explains: []
+image: random-features-denoiser-two-times
 status: partial
 review: draft
 ---
 
 > [!claim]
-> The minimizer of the denoising objective of a diffusion model reproduces its training set, and a trained model generates new samples when its training set is large enough that it does not reach that minimizer, in the experiments reported here — except when the target is changed, as when each training image is given its own class label.
+> The minimizer of the denoising objective of a diffusion model reproduces its training set, and a trained model generates new samples when its training set is large enough, or its training short enough, that it does not reach that minimizer, in the experiments reported here — except when the target is changed, as when each training image is given its own class label.
 
 **Generalization and memorization in diffusion models** is the question of whether a diffusion model learns the distribution its training images were drawn from, or only the images themselves. It matters for what a generated sample means and for privacy: a model that reproduces its training set can emit an image that was in it. The question also separates two things that are easy to confuse. The objective of a diffusion model has an optimum that is known in closed form, and that optimum memorizes; a trained network need not be at the optimum, and whether it generalizes is a question about its inductive bias, its capacity, the size of its training set and the target it is asked to model ([[gu2025memorization]]; [[kadkhodaie2024generalization]]).
 
@@ -70,7 +71,19 @@ The second measurement compares the images themselves with those of a denoiser t
 
 Two networks trained on disjoint sets of 10,000 images agree at this stage, so the agreement between networks is reached early and is not only a property of the end of training. The patch denoiser is not linear, and it is close to the network image by image.
 
-How much later the copying comes has been calculated only for denoisers in the lazy regime, whose features are fixed. There [[A lazily trained denoiser learns the covariance of the data before the noise of its training copies by a factor n over d|the modes that carry the covariance are learned first and those that carry the training noises later by a factor of order $n/d$]] ([[urfin2026first]]). In a U-Net of finite width, [[Damping the small eigenvalues of its tangent kernel keeps a U-Net denoiser from copying its training faces|damping the second group of modes]] keeps the network from copying for the whole run. The page [[Why diffusion models generalize]] says what these results leave open for networks that learn features.
+How long the network can train before it copies depends on the size of the training set. This has been measured with the network and the learning rate fixed and only the number $n$ of training images changed ([[bonnaire2025why]]).
+
+![[A U-Net denoiser starts copying its training faces after a number of steps proportional to the size of the training set]]
+
+There are two time scales. The time at which the images become good does not depend on $n$, and the time at which copying starts grows in proportion to $n$. If $n$ is large enough there is an interval between them, and a network stopped inside it generates new images. Stopping training there is a case of [[early stopping]]. A concurrent paper finds [[Diffusion models of images and of text start copying after a number of steps roughly proportional to the size of the training set|nearly the same law for color images and for text]], in models of up to half a billion parameters ([[favero2025bigger]]).
+
+The same paper shows what two networks share in that interval, with two disjoint sets of only 2,048 faces.
+
+![[Two image denoisers trained on disjoint faces generate nearly the same images until they start copying]]
+
+So the agreement of the second statement above does not need a large training set. A small one gives it too, for a limited time. Agreement early in training does not mean that the images are good: the network may know only part of the structure of the data. On synthetic strings with known rules, [[A diffusion model learns the rules of a random hierarchy before it copies only if it has enough training strings|a network with too few examples learns the simpler rules and satisfies the others only by copying]] ([[favero2025bigger]]).
+
+Why the two times differ has been calculated only for denoisers whose features are fixed. In each calculation the part of the score that all samples share is carried by large eigenvalues, which are learned fast, and the part that belongs to one sample by small ones, which are learned slowly. With random features, [[A random features denoiser learns the data distribution at a time of order one and overfits its sample at a time of order n over d|the test loss starts to rise at a time of order $n/d$]] ([[bonnaire2025why]]). In the lazy regime, with noises that are frozen before training, [[A lazily trained denoiser learns the covariance of the data before the noise of its training copies by a factor n over d|the modes that carry the noises are later than those of the covariance by the same factor]] ([[urfin2026first]]). For a kernel of the distance between two inputs, [[At low noise the kernel eigenvalues in a direction localized at one training point average to order one over the sample size|the directions localized at one training point have eigenvalues of order $1/n$ on average]] ([[favero2025bigger]]). In a U-Net of finite width, [[Damping the small eigenvalues of its tangent kernel keeps a U-Net denoiser from copying its training faces|damping the second group of modes]] keeps the network from copying for the whole run. The page [[Why diffusion models generalize]] says what these results leave open for networks that learn features.
 
 ## A boundary that can be computed
 
@@ -91,6 +104,8 @@ The empirical evidence comes from image models at the sizes the papers could tra
 These two papers answer different questions. [[gu2025memorization]] derives the optimum of the objective and measures how much of a trained model's output replicates its training set, and at which training-set sizes that stops; [[kadkhodaie2024generalization]] measures trained models directly and attributes their agreement to the inductive bias of the architecture. Neither paper derives the transition size from the architecture, the image size and the data distribution. [[hunt2026exact]] derives it for the closed-form denoiser above, from the information in its observation, and not for a trained network.
 
 The measurements early in training are on small images and at a few training-set sizes: 10,000 images of at most 64 pixels in [[hunt2026exact]], grayscale images in [[bardone2026theory]] and [[urfin2026first]]. They show what a network's output resembles at a given time. They do not show which part of the training, the architecture or the optimizer, causes the order.
+
+The law for the copying time is measured, not proved, for networks that learn features. It rests on faces and CIFAR-10 images of $32 \times 32$ pixels, on at most 16,384 training images where copies are counted, and on one language model with at most 1,024 training sequences ([[bonnaire2025why]]; [[favero2025bigger]]). On faces, full-batch training and [[Adam]] give the same dependence on $n$ ([[bonnaire2025why]], Appendix A). At a fixed batch size, a number of steps in proportion to $n$ is a fixed number of passes over the data. The law therefore does not by itself explain why the memorization ratio of [[gu2025memorization]] falls with $n$ after the same number of passes.
 
 The memorization ratio is a nearest-neighbour measure with an empirical threshold of $1/3$; it is not a likelihood. The source reports that the trends agree under an alternative criterion (Appendix F) ([[gu2025memorization]]).
 
