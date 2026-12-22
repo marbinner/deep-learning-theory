@@ -11,7 +11,8 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Multilayer perceptron]]", "[[Transformers]]"]
 shows: ["[[Grokking]]"]
 unreported: [regime]
-about: ["[[Compression of a learned algorithm]]"]
+supports: ["[[Delayed generalization is due to the late discovery of a good subnetwork]]"]
+about: ["[[Compression of a learned algorithm]]", "[[Grokking]]"]
 review: draft
 ---
 

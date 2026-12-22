@@ -10,6 +10,8 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Multilayer perceptron]]"]
 shows: ["[[Grokking]]"]
 unreported: [regime]
+supports: ["[[Delayed generalization is due to the late discovery of a good subnetwork]]"]
+contradicts: ["[[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]"]
 about: ["[[Compression of a learned algorithm]]", "[[Grokking]]"]
 review: draft
 ---
@@ -30,3 +32,4 @@ The source compares, on the modular addition setup of [[A pruning mask taken aft
 - The result concerns the timing of generalization on the task's own pairs; like [[A pruning mask taken after generalization begins removes most of the grokking delay]], it says nothing about accuracy at lengths beyond the task, so it is evidence about the page's question from the side of the mask's origin, not a measurement of length generalization.
 - The pruning-at-initialization comparison is at the sparsity of the grokked ticket, which is one point in the sparsity-accuracy curve; the source does not sweep the sparsity of the pruned-at-initialization models, so the statement is about that one comparison.
 - The source writes the norm ratio as `r_p` and the norm of the ticket's masked initialization as `\|\bm{\theta}_{0}\odot\bm{m}_{t_{\text{gen}}}^{k}\|_{p}`; the mask subscript `t_{\text{gen}}` is the step of the source's own notation, which this note translates as $t_{\mathrm{gen}}$. This note describes the construction in words instead of symbols.
+- The contradiction with [[Grokking comes from a weight norm that starts too high and has to fall to a critical value]] concerns the start only: a dense model that starts at the smaller norm of the ticket does not generalize faster than the dense model at its usual norm (Sections 1 and 4.1). The $L^2$ norm still falls in these runs as the test accuracy rises, and the source does not say that the smaller start is below a critical norm.

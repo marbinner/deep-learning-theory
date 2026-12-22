@@ -10,6 +10,7 @@ models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Multilayer perceptron]]"]
 unreported: [objective]
 shows: ["[[Grokking]]"]
+contradicts: ["[[Grokking comes from a weight norm that starts too high and has to fall to a critical value]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---

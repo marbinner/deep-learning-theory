@@ -5,6 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[liu2022towards]]"
 locator: "Section 4 and Appendix A"
+supports: ["[[On algorithmic tasks test accuracy waits for a structured representation that fitting the training set does not need]]"]
 about: ["[[Grokking]]"]
 review: draft
 ---
@@ -29,3 +30,5 @@ The toy model sums the learned embeddings of the two input symbols and passes th
 ## Remarks
 
 The phase boundaries depend on the threshold of 90% and on the budget of $10^5$ steps. The paper also induces grokking on MNIST, with a depth-three width-200 MLP, one thousand training examples and enlarged initialization, and computes a phase diagram over the weight decay of the model and the learning rate of the last layer, which has some similarity to the toy one and names the four phases there; its threshold for validation accuracy is 60%, where the toy diagrams use 90%. It presents grokking as an undesirable phase that stems from improperly tuned hyperparameters and can be remedied with proper tuning.
+
+The support for [[On algorithmic tasks test accuracy waits for a structured representation that fitting the training set does not need]] comes from a grid of the two learning rates, that of the embeddings and that of the decoder (Section 4.1, Figure 6(a)). A fast decoder with slowly learned embeddings memorizes. A very slow decoder with fast embeddings generalizes, but late. Training without a delay needs embeddings that learn faster than the decoder, but not by too much. This is shown in the toy model.

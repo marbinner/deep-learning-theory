@@ -5,6 +5,7 @@ rigor: empirical
 provenance: published
 source: "[[nanda2023progress]]"
 locator: "Section 5.2 and Figure 7"
+supports: ["[[Grokking occurs when a slowly learned generalising circuit is more norm-efficient than the memorising one]]"]
 about: ["[[Grokking]]", "[[Origin of abrupt capability transitions]]"]
 review: draft
 ---
@@ -29,3 +30,5 @@ The progress measures are computed on checkpoints of the mainline model, whose a
 
 - On [[Origin of abrupt capability transitions]]: in the setting of the open problem's second question — a jump during training on the axis of training steps — the excluded and restricted losses measure an intermediate quantity at the step at which the jump is reported: in a one-layer transformer on modular addition with weight decay, the generalizing Fourier circuit is already formed before test loss falls suddenly, and the sudden drop coincides with the shedding of the memorising solution, so the abruptness is in the model's computed solution changing rather than in a metric, and the change is located between two phases that the progress measures separate.
 - The phase boundaries are read from one training run and differ between seeds. The excluded and restricted losses are defined for a model that already has a small set of key frequencies; they are not a general measure of progress for other tasks. The paper says that the circuit forms before grokking but does not prove that weight decay is what forms it.
+- What this result supports in [[Grokking occurs when a slowly learned generalising circuit is more norm-efficient than the memorising one]] is that there is a generalizing circuit and that it grows long after the training set is fitted. It does not measure how much norm either circuit needs for its logits, and an account by the total norm fits the fall of the squared weights as well.
+- This result is not listed as support for [[On algorithmic tasks test accuracy waits for a structured representation that fitting the training set does not need]]. The structure grows after the training set is fitted, as that account says. But the test accuracy rises only in the cleanup phase, after the circuit has formed (Section 5.2), so the completion of the structure does not set the time of the rise.
