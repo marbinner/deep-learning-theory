@@ -15,6 +15,7 @@ mod dependent_inputs;
 mod feature_ansatz;
 pub mod learnability;
 mod least_squares_limit;
+mod linear_state_rank;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
@@ -88,7 +89,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 37] = [
+static EXPERIMENTS: [&Experiment; 38] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -117,6 +118,7 @@ static EXPERIMENTS: [&Experiment; 37] = [
     &random_delay::EXPERIMENT,
     &planted_delay::EXPERIMENT,
     &predictive_numbers::EXPERIMENT,
+    &linear_state_rank::EXPERIMENT,
     &random_time_at_high_exponent::EXPERIMENT,
     &search_by_width::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
