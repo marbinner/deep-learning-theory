@@ -233,10 +233,10 @@ fn run() -> Vec<Finding> {
         );
     }
     for (dimension, gamma, tensor, chain) in [
-        (40, 0.5, 19.0, 19.0),
-        (40, 0.4, 40.0, 40.0),
-        (80, 0.4, 40.0, 40.0),
-        (80, 0.35, 80.0, 80.0),
+        (40, 0.5, 19.3, 17.6),
+        (40, 0.4, 53.9, 41.4),
+        (80, 0.4, 40.9, 36.9),
+        (80, 0.35, 80.8, 73.6),
     ] {
         let real = mean(&each(400, |seed| steps_of_iteration(dimension, gamma, seed)));
         let scalar = mean(&each(20000, |seed| steps_with_fresh_noise(dimension, gamma, seed)));
