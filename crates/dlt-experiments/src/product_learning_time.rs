@@ -15,25 +15,26 @@ const WIDER: f64 = 1.8;
 
 pub static EXPERIMENT: Experiment = Experiment {
     id: "product-learning-time",
-    title: "Time that a wide two-layer network needs to learn a product of *k* input directions",
+    title: "Time that a wide two-layer network needs to learn a product of *q* input directions",
     method: "Follows the population gradient flow of an infinitely wide two-layer network in the mean-field \
              scaling, with the activation √2 cos(*u* + π/4), on centred Gaussian inputs with *d* directions of the \
-             variance 1/*d* and with the squared loss. The target is the product of *k* of the directions, each \
-             scaled to variance one, so the eigenvalue *λ* is *d*^(−*k*) and the *k*-th derivative of the \
+             variance 1/*d* and with the squared loss. The target is the product of *q* of the directions, each \
+             scaled to variance one, so the eigenvalue *μ* is *d*^(−*q*) and the *q*-th derivative of the \
              activation has the Gaussian mean *g* of size exp(−1/2). The signs of all weights are independent \
              and equally likely at the start, and the flow keeps this symmetry, so neurons that differ by it are followed \
              as one. The correlations of two neurons are products of hyperbolic sines and cosines, \
              whose power series are cut after four terms and two terms. The steps are of the fourth-order Runge–Kutta \
-             kind, and in none does a weight change by more than about 6 percent. \
-             All times are given times |*g*|√*λ*. \
+             kind, and in none does a weight change by more than about 6 percent; the time at which a level is \
+             crossed is interpolated between two steps. \
+             All times are given times |*g*|√*μ*. \
              First part: every weight has the size 1, or the output weight has another size *a*. The times are \
              those at which the loss first falls to 9/10 and to 1/10 of its start. The limits are the integral of \
-             1/(2√((*a*² + *x*)(1 + *x*)^*k*)) over *x* from 0 to infinity. \
-             Second part, with *k* = 2: the output weight and the weights in the two directions of the target are standard \
+             1/(2√((*a*² + *x*)(1 + *x*)^*q*)) over *x* from 0 to infinity. \
+             Second part, with *q* = 2: the output weight and the weights in the two directions of the target are standard \
              normal, and the other weights have the size 1. The law is represented by 600 triples of sizes, \
              drawn from a normal law with standard deviation 1.8 and weighted, each with both signs of the product. \
              The time is the first at which the overlap of the network with the target is 1/2, and the logarithm is \
-             that of 1/*λ*.",
+             that of 1/*μ*.",
     file: file!(),
     run,
 };
@@ -165,15 +166,19 @@ impl Problem {
         let mut slopes = [blank.clone(), blank.clone(), blank.clone(), blank.clone()];
         let mut trial = blank;
         let (mut time, mut times, mut half) = (0.0, Vec::new(), f64::NAN);
+        // The time, the overlap and the loss one step earlier, to interpolate a crossing.
+        let mut before = (0.0, 0.0, 1.0);
         let rate = self.rate();
         while times.len() < shares.len() || half.is_nan() {
             let (overlap, loss) = self.flow(&neurons, &mut slopes[0]);
+            let crossing = |from: f64, to: f64, level: f64| before.0 + (time - before.0) * (level - from) / (to - from);
             while times.len() < shares.len() && loss <= shares[times.len()] {
-                times.push(time);
+                times.push(crossing(before.2, loss, shares[times.len()]));
             }
             if half.is_nan() && overlap >= 0.5 {
-                half = time;
+                half = crossing(before.1, overlap, 0.5);
             }
+            before = (time, overlap, loss);
             // A step in which no weight changes by more than a few percent of its size.
             let mut fastest: f64 = 0.0;
             for (n, v) in neurons.iter().zip(&slopes[0]) {
@@ -261,7 +266,7 @@ fn run() -> Vec<Finding> {
         let within = if dimension < 1000.0 { 0.25 } else { 0.05 } * limit;
         for (time, share) in times.into_iter().zip(["9/10", "1/10"]) {
             findings.push(Finding {
-                name: format!("*k* = {degree}, |*a*| = {output}, *d* = {dimension}: time to {share} of the loss"),
+                name: format!("*q* = {degree}, |*a*| = {output}, *d* = {dimension}: time to {share} of the loss"),
                 value: time,
                 expected: Expected::Near { value: limit, within },
             });
@@ -273,13 +278,13 @@ fn run() -> Vec<Finding> {
         let (_, half) = problem.times(gaussian(2), &[]);
         halves.push(half);
         findings.push(Finding {
-            name: format!("Gaussian start, *k* = 2, *d* = {dimension}: time to an overlap of 1/2, times the root of the logarithm"),
+            name: format!("Gaussian start, *q* = 2, *d* = {dimension}: time to an overlap of 1/2, times the root of the logarithm"),
             value: half * (1.0 / problem.eigenvalue()).ln().sqrt(),
             expected: Expected::Near { value: 2.8, within: 0.4 },
         });
     }
     findings.push(Finding {
-        name: "Gaussian start, *k* = 2: time at *d* = 32768 over the time at *d* = 32".to_string(),
+        name: "Gaussian start, *q* = 2: time at *d* = 32768 over the time at *d* = 32".to_string(),
         value: halves[2] / halves[0],
         expected: Expected::AtMost(0.55),
     });
