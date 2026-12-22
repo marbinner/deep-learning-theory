@@ -344,7 +344,8 @@ details.callout > summary { cursor: pointer; }
 .statement-head { padding: 0.45rem 0.9rem 0; line-height: 1.4; }
 .statement-label { margin-right: 0.35rem; color: var(--tone, var(--info)); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
 .statement-name { color: var(--fg); font-weight: 600; }
-.statement-source { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.statement-source { color: var(--muted); font-size: 0.9rem; }
+.statement-source .cite { white-space: nowrap; }
 .statement-head .badge { margin-left: 0.25rem; vertical-align: 0.1em; }
 /* The list of statements that have been checked and of those that wait. */
 .check-table { width: 100%; font-size: 0.92rem; }
