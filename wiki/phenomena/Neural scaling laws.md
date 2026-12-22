@@ -12,7 +12,7 @@ review: draft
 ---
 
 > [!claim]
-> The test loss of a trained network falls as a power law in the number of parameters, the size of the training set and the training compute over many orders of magnitude, and no cited paper derives its value: [[hestness2017deep]] say it is "probably dependent on aspects of the problem domain or data distribution" and that no factor that changes it has been found, while [[henighan2020scaling]] find exponents that differ from modality to modality.
+> The test loss of a trained network falls as a power law in the number of parameters, the size of the training set and the training compute over many orders of magnitude, and no cited paper proves its value for a language or image model: [[hestness2017deep]] say it is "probably dependent on aspects of the problem domain or data distribution" and that no factor that changes it has been found, while [[henighan2020scaling]] find exponents that differ from modality to modality.
 
 **Neural scaling laws** are the regularities that relate the loss of a trained model to the size of the model, of its training set and of the compute spent on training it. [[hestness2017deep]] reported them in 2017 for machine translation, language modelling, image classification and speech recognition; [[kaplan2020scaling]] made them quantitative for Transformer language models in 2020, fitting a power law in each of the three sizes and then finding one equation that combines the model-size and dataset-size laws. They matter for two reasons. They make the loss at a scale nobody has reached yet predictable from smaller runs, and they turn the question of how to spend a compute budget into a calculation. They are a phenomenon and not an explanation: the curves are measured, and why they have the slopes they do is a separate question, treated on [[Theory of neural scaling laws]].
 
@@ -60,7 +60,7 @@ This model also shows where the exponent comes from: [[bahri2024explaining]] tra
 
 ## Explanations
 
-Two mechanisms have been proposed, one for each regime, and they apply in different limits.
+Five mechanisms are described here. The first two are about one size that grows while the other is held fixed or taken as unlimited. The other three are about what a model has not learned yet. They apply in different settings, and each gives an exponent of its own.
 
 The first is variance, the argument of [[bahri2024explaining]] (Section 2.1). If the trained network's output concentrates around a limit, and the loss is smooth, then the loss also approaches its limit, with a correction of the order of the variance rather than of the standard deviation. The variance falls as one over the number of samples and as one over the width.
 
@@ -77,6 +77,26 @@ The second mechanism is resolution, the argument of [[bahri2024explaining]] (Sec
 The two theorems are bounds, and the exponent they give is $1/d$. The argument is the same in both: the model and the target agree at the pinned points, both are Lipschitz, and the loss is Lipschitz, so the loss at a test point is bounded by the distance to the nearest pinned point. That distance falls as $n^{-1/d}$ for $n$ points on a $d$-dimensional manifold, which is where the exponent comes from. [[bahri2024explaining]] argue that the bound is generically attained, with the exponent multiplied by the order of the first non-vanishing term of the loss's expansion about a pinned point.
 
 The power law holds only while the hierarchy between the two sizes is maintained; [[bahri2024explaining]] report a breakdown of the predicted scaling once the hierarchy is lost (Section 4.1). The theory of [[bahri2024explaining]] does not say what the exponent of natural language should be; it says what sets the exponent when the data have a manifold structure, and it gives the rate rather than the constant.
+
+The third mechanism is learning many things one after another. Suppose that a task has many parts and that each part is learned at a time of its own. The loss is then a sum over the parts that are still missing, and it falls as a power law when the weights of the parts do. This has been proved for a linear softmax classifier with many classes. Each class is learned after a time inversely proportional to its frequency ([[In softmax regression on orthonormal class means a class is learned after a time inverse to its frequency]]), and power-law frequencies give a power law of the loss.
+
+![[The cross-entropy of softmax regression on power-law classes falls as a power of time until a time set by the noise]]
+
+At a small learning rate, [[One-pass SGD follows the power-law cross-entropy curve of gradient flow at a small learning rate|SGD follows the same curve]], so the law also holds in the number of examples. If the classifier sees only a few principal components of the inputs, the loss gains a term that is [[Softmax regression on the leading principal components has a compute-optimal power law|a power of the model size]]. The same picture holds for a target that is a sum of many functions of single directions with power-law weights. There [[The optimal recovery error of a scale-free target falls as a power of the sample size and then as one over it|the smallest possible error of finding the directions]] is a power law in the number of samples, and [[A two-layer network with a spectral first layer and a ridge readout predicts at the optimal recovery rate|a two-layer network whose first layer is a spectral estimate]] reaches it. In both models the power law of the loss comes from a power law that is put into the data.
+
+The fourth mechanism is specific to text: with more data, a language model can use words that are further back. A word at some distance helps only once the training text shows its correlation with the next word above the noise of counting. [[cagnetta2026deriving]] turn this into an exponent that two measured power laws of the text determine.
+
+![[The dataset exponent of a language model is the entropy-decay exponent over twice the correlation-decay exponent]]
+
+The derivation is an argument about scales and not a proof. On two small corpora the predicted exponents agree with the measured ones ([[The dataset exponents of small transformers on TinyStories and WikiText match the prediction from text statistics]]). One of the two power laws is measured with a trained model, so the prediction is not made from the text alone.
+
+The fifth mechanism does not need any power law in the data. If a softmax has to put almost all its weight on one entry, its logits have to grow, and they grow more and more slowly.
+
+![[The loss of a growing softmax falls as the inverse cube root of training time]]
+
+The softmax can be the last layer or an attention head. For checkpoints of Pythia and OLMo-2 models, [[liu2026emergent]] find exponents near one third after subtracting a floor that is fitted for each model ([[The loss of Pythia and OLMo-2 models above a fitted floor falls with an exponent near one third in training time]]).
+
+The last two mechanisms disagree on whether the data set the exponent of a language model. Their tests do not settle it. One fits the loss without a floor against the amount of data, at the end of tuned training. The other fits the loss above a floor against the training time. No cited paper applies both to the same runs.
 
 ## How robust is it?
 
@@ -100,9 +120,9 @@ What is robust is the form and the direction: a power law in each size and a sub
 
 ## What is not understood
 
-- **Why the exponents have the values they do.** For language models the measured exponents are 0.076, 0.095 and 0.050, and no theory derives them. The resolution-limited theory gives an exponent in terms of the dimension of a data manifold, but the paper says that a precise definition of the manifold is lacking and that its measurements of it are proxies ([[bahri2024explaining]], Section 4.1). The theorems are bounds; the step from bound to exponent is an argument, not a proof.
+- **Why the exponents have the values they do.** For the language models of [[kaplan2020scaling]] the measured exponents are 0.076, 0.095 and 0.050, and no cited paper derives these numbers. The prediction from the statistics of the text ([[cagnetta2026deriving]]) has been compared with small models on two other corpora, and it is a heuristic argument. The exponent of one third ([[liu2026emergent]]) is for the loss above a fitted floor, in training time. The resolution-limited theory gives an exponent in terms of the dimension of a data manifold, but the paper says that a precise definition of the manifold is lacking and that its measurements of it are proxies ([[bahri2024explaining]], Section 4.1). The theorems are bounds; the step from bound to exponent is an argument, not a proof.
 - **Whether the trends continue.** The loss must flatten before it reaches zero, and no experiment has reached the flattening. [[kaplan2020scaling]] extrapolate the three laws and find that they contradict one another at a scale several orders of magnitude beyond their data: the compute trend passes below the loss that the dataset trend allows, so at least one fit must break down before the crossing. [[henighan2020scaling]] reports the same inconsistency for images and says it does not know how it is resolved. Whether the crossing marks a real limit, as [[kaplan2020scaling]] conjecture, is open.
-- **Feature learning.** The derivations that give exponents exactly are for models whose features are fixed, or for networks in the large-width limit. A network whose features move during training is outside them, and the exponents of such networks are measured, not derived.
+- **Feature learning.** The derivations that give exponents exactly are for models whose features are fixed, or for networks in the large-width limit. A network whose features move during training is outside them. The two-layer network of [[defilippis2026optimal]] learns its features, but by an eigenvector computation and not by gradient descent. In the classifier of [[tsiolis2026sgd]], which is trained by SGD, the features are given. For deep networks trained by gradient descent the exponents are measured, or derived by arguments that are not proofs.
 - **Capabilities rather than loss.** A smooth decrease in the loss need not come with a qualitative change in what the model can do. [[kaplan2020scaling]] warn that smooth quantitative change can mask qualitative improvements, and [[henighan2020scaling]] find that downstream image classification improves smoothly with the size of the pretrained model. Which abilities follow the loss and which do not is the subject of [[Emergent capabilities]].
 
 ## See also

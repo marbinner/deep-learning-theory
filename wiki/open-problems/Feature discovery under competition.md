@@ -54,6 +54,8 @@ The suppression is measured by linear evaluation on the competing feature. The s
 
 This result is not a finite-time statement about gradient descent: it selects the minimum-norm minimizer among global minimizers and shows that its low-norm preference drops a class feature when easier or higher-variance features can fill the embedding. The source reports gradient-descent experiments consistent with the threshold and discusses increasing embedding dimension as a mitigation.
 
+**Without coupling a weaker feature is late and not lost.** In softmax regression on orthonormal class means, the equation of each class contains its own frequency and no other class. A rare class is then learned after a time inverse to its frequency, however frequent the others are ([[In softmax regression on orthonormal class means a class is learned after a time inverse to its frequency]]). Nothing couples the features in this model, and nothing is suppressed. When a network and its teacher are as wide as the input dimension, many neurons compete for many teacher neurons of equal weight, and the estimated time until single neurons align is longer by a factor of the width than for one neuron with one target ([[The specialization time of a network as wide as its input grows as a power set by the first higher Hermite coefficient]]).
+
 > [!notation]
 > - $\Lambda$ — the tuple $[1,\psi_1^2,\psi_2^2,\psi_3^2/(\kappa-2),\dots,\psi_\kappa^2/(\kappa-2)]$.
 > - $\psi_k$ — the strength of feature $k$.
