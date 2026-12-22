@@ -39,11 +39,17 @@ and the initialization of the eigenvalues on a ring near the unit circle, with t
 
 ![[The eigenvalues of a Glorot-initialized recurrent matrix fill the unit disk]]
 
+Training can be followed exactly in a small case: one input, one output, and a recurrent matrix of rank one that is trained through its two factors. The four weight vectors then have ten inner products, and gradient flow closes on them at every number of neurons.
+
+![[Gradient flow on a rank-one linear recurrent network closes on ten overlaps]]
+
+Two such networks can compute the same function and still learn differently, because six of the ten numbers do not enter the loss ([[ger2026learning]], Section 4.1).
+
 ## What it leaves out
 
 - **The recurrence itself computes only linear maps.** A linear recurrent network is shift-invariant and linear in the input: it cannot create frequencies the input does not have — a linear RNN scales and shifts the frequencies present in the input and cannot create new ones (Section E.1.1 of the source). The expressivity argument for deep linear stacks — the spectral effect of the ReLU, the Koopman lift — is an argument that interleaving the linear recurrence with nonlinear position-wise blocks is sufficient to approximate nonlinear transition maps, not a theorem about trained networks.
 - **The results are on six classification tasks.** The benchmark is the [[Long Range Arena]]; [[gupta2022diagonal]] reports no generation, language modelling or pretraining experiment and leaves those to future work (Section 5), and the experiments of [[orvieto2023resurrecting]] are the six tasks of the benchmark.
-- **The closed-form forward pass is at initialization, for two input processes.** Proposition 3 is a statement about the expected squared norm of the state of the untrained network for a constant or white-noise input; what training does to the eigenvalues, and what the state does on a general input, are not covered by it.
+- **The closed-form forward pass is at initialization, for two input processes.** Proposition 3 is a statement about the expected squared norm of the state of the untrained network for a constant or white-noise input; what training does to the eigenvalues, and what the state does on a general input, are not covered by it. The ten overlaps above cover training for a recurrent matrix of rank one only; the number of overlaps grows with the square of the rank ([[ger2026learning]], Appendix D).
 - **No figure on this page.** No figure of the wiki plots the spectrum of a linear recurrent matrix or the forward-pass factor of Proposition 3, so the page names none; the numbers above are read off the tables of the sources.
 
 ## See also

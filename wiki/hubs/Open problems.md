@@ -105,6 +105,7 @@ An article on a problem explains what is known and what would settle it. The fir
 - [[Escape from successive saddles]] — How close must two singular values of a teacher be for initialization noise to reverse the order in which a deep linear student learns their modes?
 - [[Collapse of attention entropy]] — Can the growth of attention logits predict which head will concentrate on a single token and whether that will destabilize training?
 - [[Onset of grokking]] — Can measurements taken before interpolation predict the delay to generalization on a new arithmetic task without fitting a new scaling law?
+- [[Closure of training on a small state]] — For which functions of the parameters does training determine their future from their present value alone, exactly or up to an error that stays bounded over a long time?
 
 ## Optimizers and schedules
 

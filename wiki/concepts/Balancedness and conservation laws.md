@@ -74,6 +74,26 @@ The general account of [[zhao2023symmetries]] is for the symmetries of the activ
 
 Balancedness is preserved but not created: an unbalanced initialization stays unbalanced along the flow, and the convergence theorem of [[arora2019convergence]] assumes balance at initialization rather than deriving it.
 
+### What balance gives beyond convergence
+
+Balance decides whether the product of the layers can be followed on its own. For two layers, gradient flow on the product needs the two matrices $W^{(2)}W^{(2)\top}$ and $W^{(1)\top}W^{(1)}$, and balance expresses both by the product. Balance is more than is needed. It is enough that the layer imbalance is a multiple of the identity, which also stays so along the flow.
+
+![[Gradient flow from a relaxed balanced start closes on the product of two linear layers]]
+
+A random initialization is not of this kind. For a hidden layer wider than the input and the output, [[A random start of two wide linear layers almost surely does not close on their product|the product almost surely has no equation of its own]] that holds for every loss, except when it is a single number. What closes from every start is a larger matrix, the [[Gradient flow on two linear layers closes on the neuron covariance at every width|neuron covariance]], and the eigenvalues that gradient flow conserves for it give [[Gradient flow on two linear layers converges exponentially from every start with a positive support gap|exponential convergence without balance]]. The general question is on [[Closure of training on a small state]].
+
+### Which layers have a conservation law at all
+
+A symmetry gives a conservation law. The converse question is whether an architecture has laws beyond the known ones, where a law has to hold for every dataset and every start. For the layers of a transformer the answer is known, one block at a time ([[tran2026conservation]]). A feed-forward block with GELU or SiLU units has none, so that none of its units is balanced in any sense that training preserves for all data:
+
+![[Feed-forward blocks with GELU or SiLU units have no conservation law]]
+
+An attention layer has the laws of two-layer linear networks, because the query and key projections enter it only through their product, and so do the value and output projections.
+
+![[Every conservation law of multi-head attention comes from two Gram differences per head]]
+
+These results are about gradient flow on a single block. Under a finite learning rate the quantities drift. For runs with full-batch gradient descent and with SGD, the source reports a drift that grows like the number of steps times the square of the learning rate, as an earlier upper bound predicts ([[tran2026conservation]], Section 6).
+
 ## Relation to other ideas
 
 The page on [[Learning dynamics of deep linear networks]] is the exact solution this page's conservation law serves: the constant $a^2-b^2$ reduces the two-dimensional dynamics of each mode to motion along a hyperbola, and with the further assumption that the two halves are equal ($a=b$), the product $ab$ obeys the logistic equation of Eq. (10), whose solution is the sigmoid of Eq. (12), of [[saxe2013exact]]. The [[approximate balancedness]] condition is the layer-wise version of the conserved layer imbalance at zero, and the convergence theorem that uses it is on [[Gradient descent on a deep linear network converges at a linear rate under approximate balancedness and a deficiency margin]].
