@@ -11,7 +11,7 @@ review: draft
 ---
 
 > [!claim]
-> When a loss sees the input only through a few projections, a few overlaps and norms of the weights follow a closed equation as the dimension grows: under SGD, momentum, Adam and Muon on fresh examples for a number of steps proportional to the dimension, and with a memory of the past if examples are reused.
+> When a loss sees the input only through a few projections, a few overlaps and norms of the weights follow a closed equation as the dimension grows. Under SGD, momentum, Adam and Muon on fresh examples the equation holds for a number of steps proportional to the dimension. If examples are reused, what closes is a random process with a memory of its past.
 
 The **effective dynamics** of a training algorithm is a closed equation for a few numbers that summarize the weights. The numbers are called **summary statistics**: for example the overlap of a weight vector with a hidden direction, and its norm. The weights themselves have millions of coordinates and move at random. If the few numbers close, the learning curve can be computed by solving a small system, with no simulation of the large one. One can then compare algorithms, find thresholds and say how many examples a phase of training takes. This page says what closes, for which algorithms, at which size of the learning rate and for how long. The last point matters most when theorems are compared, because nearly all of them stop at a number of steps that the dimension fixes.
 
@@ -75,12 +75,12 @@ Here $n$ is the number of examples and $B$ the batch size, and the results on re
 | fresh | online SGD, any closable statistics | a fixed multiple of $1/\eta$ steps: $O(d)$ at the critical learning rate | statistics, by a differential equation with or without noise | none | [[benarous2022highdimensional]] |
 | fresh | momentum, Adam, Muon | a fixed multiple of $1/\eta$ steps: $O(d)$ at the critical learning rate | statistics, by an ordinary differential equation | none | [[jagannath2026highdimensional]] |
 | fresh, not Gaussian | online SGD | $O(d)$ steps | the same equation as for Gaussian noise | none | [[gheissari2025universality]] |
-| fresh, not Gaussian | online SGD | up to a small constant times $d \log d$ steps, while the weights stay bounded | only that projections of a fresh input look Gaussian | none | [[gheissari2025universality]] |
+| fresh, not Gaussian | online SGD | up to a small constant times $d \log d$ steps, while the weights stay bounded in this run and in one on Gaussian inputs | only that projections of a fresh input look Gaussian | none | [[gheissari2025universality]] |
 | reused | SGD with batches of a smaller order than $n$ | a fixed number of epochs, that is $O(n/B)$ steps | laws of weights and training projections, by a process with memory | none | [[fan2026highdimensional]] |
 | reused | any first-order method with Lipschitz functions | a fixed number of steps | laws of weights and predictions | none | [[dandi2026rigorous]] |
 | reused | full-batch gradient descent on the first layer | a fixed number of steps; long times only after $d \to \infty$ | laws of weights, and outliers of the training Hessian | none | [[montanari2026phase]] |
 | reused | gradient descent and SGD with batches of a fixed fraction of $n$, one weight vector, labels that do not depend on the inputs | a fixed number of steps | laws, correlations and responses | $1/\sqrt n$ | [[bosch2026frozen]] |
-| reused | gradient descent, as in the row above | all times after a fixed step, if the run is then in a strongly convex region | laws of the weights and the minimum that is reached | geometric in time | [[bosch2026frozen]] |
+| reused | gradient descent, as in the row above | all times after a fixed step, if the run is then in a strongly convex region and slow enough | laws of the weights and the minimum that is reached | geometric in time | [[bosch2026frozen]] |
 
 Three things can be read from the table.
 
@@ -112,4 +112,4 @@ The equations fail, or are not known to hold, in these cases.
 - **[[Information exponent]]** tells how long online SGD stays near zero overlap. In the language of this page, the drift of the overlap near zero is of the order of the overlap raised to the exponent minus one.
 - **[[Gaussian equivalence]]** is the statement that inputs may be replaced by Gaussian ones. The universality of the limit equations is its dynamical form, and [[Projections of non-Gaussian inputs stay close to Gaussian ones along online SGD up to order d log d steps]] is the version for weights in training.
 - **[[Data reuse in multi-index learning]]** asks what the second pass over the data adds. The comparison of the two halves of the table is one way to answer: [[Repeated passes give an overlap within a fraction of an epoch where fresh examples give none]].
-- **[[Edge of stability]]** has a counterpart in these equations. With online algorithms at the critical learning rate, the population risk stops falling when a noise-weighted curvature reaches two over the step-size constant ([[jagannath2026highdimensional]], Section 3.2).
+- **[[Edge of stability]]** has a counterpart in these equations. [[The population risk of online algorithms falls only while an effective sharpness is below two over the step-size constant]].

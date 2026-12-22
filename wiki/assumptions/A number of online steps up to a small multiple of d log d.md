@@ -7,7 +7,7 @@ locator: "Theorem 1.4"
 review: draft
 ---
 
-The input dimension goes to infinity. The number of steps is at most $\varepsilon\, d \log d$, and it ends earlier if the weights leave a ball of fixed radius around zero. The constant $\varepsilon > 0$ does not depend on the dimension, but it is small: it depends on the learning rate and on how evenly the weights are spread over the coordinates.
+The input dimension goes to infinity. The number of steps is at most $\varepsilon\, d \log d$, and it ends earlier if the weights leave a ball of fixed radius around zero. In the source this also holds for the weights of the run that serves for comparison, on Gaussian inputs from the same start. The constant $\varepsilon > 0$ does not depend on the dimension, but it is small: it depends on the learning rate and on how evenly the weights are spread over the coordinates.
 
 ```quote
 There exists $\varepsilon(\zeta,c_{\textsc{lr}})>0$ such that the following holds for all $\bm{\mu}\in\mathcal{D}_{\zeta}$, and step-size $\delta=\frac{c_{\textsc{lr}}}{d}$.

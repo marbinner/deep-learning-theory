@@ -28,11 +28,12 @@ Suppose assumptions (A1)-(A4) hold in Definition 1.1. Let $T\geq 0$, and fix $L$
 
 ## Proof
 
-Section 2 and the appendices of the source. The functions are first replaced by smooth ones. Then one row or one column of the data matrix is removed, and the change of all other quantities is expanded to first order in the removed entries. The remainder is controlled by bounds on the derivatives of the iterates in the entries of the matrix. This makes the [[Cavity method]] argument, by which physicists derive these equations, a proof.
+Section 2 and the appendices of the source. The functions are first replaced by smooth ones. Then a single entry of the data matrix is set to zero, and the dependence of the other quantities on this entry is expanded by Taylor's formula. The remainder is controlled by bounds on the derivatives of the iterates in the entries of the matrix. This makes the [[Cavity method]] argument, by which physicists derive these equations, a proof.
 
 ## Remarks
 
 - **How long it covers.** A fixed number of steps. No rate is given.
 - **What is new is the proof.** The source says that the equations were known and were proved before for related classes of algorithms by other methods, and that its aim is a direct proof along the lines of the cavity argument.
-- Full-batch gradient descent on a generalized linear model with labels $y = g(x^\top\theta^\star, \varepsilon)$ is an instance, if the derivative of the loss is Lipschitz in the prediction, the planted projection and the noise. The training loss and the overlap of two iterates are averages that the theorem covers.
-- For smooth functions a stronger form holds: finitely many coordinates become independent in the limit (Theorem 2.2).
+- Full-batch gradient descent on a generalized linear model with labels $y = g(x^\top\theta^\star, \varepsilon)$ is an instance, if the derivative of the loss is Lipschitz in the prediction, the planted projection and the noise, and the noise is an independent standard Gaussian for each example.
+- The theorem is about averages of Lipschitz functions. The training loss and the overlap of two iterates are averages of functions that can grow quadratically. The source names them among the quantities that the equations describe (Section 1.1), and the theorem as stated does not include them.
+- For smooth functions a stronger form holds: the law of each single coordinate converges, and any two different coordinates become independent in the limit (Theorem 2.2).

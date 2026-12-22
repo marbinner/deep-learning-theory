@@ -28,7 +28,7 @@ Both metrics exhibit a sharp phase transition around $\delta=6$ (for ${\sf GeLU}
 
 ## Method
 
-Simulations by the source. The learning rate was chosen on a grid for each activation. The predicted thresholds come from the mean-field recursion for up to 25 steps, with Monte Carlo averages, and an extrapolation to long times by a polynomial in $1/t$.
+Simulations by the source. The Huber loss has its corner at one. The learning rate was chosen on a grid for each activation: $1.5$ for GeLU and $0.25$ for the other, and $0.5$ in the single runs. A run ends early 100 steps after its overlap first reaches $0.9$, and also if the overlap changes by less than $0.01$ over 500 steps. The predicted thresholds are for the whole Hessian of the single unit. They come from the mean-field recursion for up to 25 steps, with Monte Carlo averages, and an extrapolation to long times by a polynomial in $1/t$.
 
 ## Remarks
 

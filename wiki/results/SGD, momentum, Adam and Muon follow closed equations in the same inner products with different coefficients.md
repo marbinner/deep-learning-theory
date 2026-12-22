@@ -19,9 +19,9 @@ Collect the trained weight vectors, the fixed teacher vectors and the class mean
 
 $$\frac{\mathrm{d}G_{ij}}{\mathrm{d}t} = -F_{ij} - F_{ji} + c_\eta D_{ij} \quad (i, j \text{ trained}), \qquad \frac{\mathrm{d}G_{ij}}{\mathrm{d}t} = -F_{ij} \quad (i \text{ trained}, j \text{ not}),$$
 
-with an equation of the first order for $a$. The functions $F$ and $D$ depend on $(G, a)$ alone. They are expectations over a Gaussian vector of fixed dimension, and they differ between the algorithms.
+with an equation of the first order for $a$. The functions $F$ and $D$ depend on $(G, a)$ alone. They are expectations over the projections of the current input and, for algorithms with a memory, of the earlier inputs: a sequence of independent copies, each of fixed dimension. They differ between the algorithms.
 
-For Adam this needs in addition that the starting weights, the teachers and the class means are [[Weights, teachers and class means spread over the coordinates|spread over the coordinates]], with an exponent below $1/2$. For SGD and Muon it does not.
+For Adam this needs in addition that the starting weights, the teachers and the class means are [[Weights, teachers and class means spread over the coordinates|spread over the coordinates]], with an exponent below $1/2$. For SGD and Muon it does not. Muon trains the vectors $v_i$, with SGD or Adam for $a$.
 
 ```quote
 Apply Exact MUON or fixed-$K$ MUON–NS$K$ to the first layer, with $\beta_{M}\in[0,1)$. If $s>0$, apply either SGD or coordinatewise ADAM with its own fixed parameters $\beta_{1,w},\beta_{2,w}\in[0,1)$ and $\epsilon_{w}>0$ to $w$. If $\boldsymbol{u}(\theta_{0})\Rightarrow\nu$, the statistics converge to the system 9.9 with $F=F^{\mathsf{R}}$, $\mathcal{D}=\mathcal{D}^{\mathsf{R}}$, and the corresponding dynamics for the second layer $\dot{w}_{\nu}$.
@@ -38,8 +38,10 @@ Apply Exact MUON or fixed-$K$ MUON–NS$K$ to the first layer, with $\beta_{M}\i
 
 Section 9 of the source: it checks the conditions of the general theorem. For Adam, the $d$ coordinates of the search direction are averaged one by one, which is where the spread over the coordinates is used. For Muon, the regularized Gram matrix of the averaged gradient concentrates, because it has a fixed size.
 
+The two propositions are about Adam and Muon. For SGD the source takes the equations from earlier work. For momentum it obtains them from those of SGD: $F$ is divided by one minus the decay rate, and $D$ by the square of this (Sections 2 and 10).
+
 ## Remarks
 
 - The population risk is a function of $(G, a)$, so its path converges as well (Eq. (9.16)). The training risk plays no role: every example is used once.
-- The source compares the algorithms by solving these equations numerically for logistic regression on Gaussian mixtures and for a two-layer network on the [[Exclusive-or Gaussian mixture]] with a smooth activation. No algorithm is best at all times there: the learning curves cross. In its run on the exclusive-or task Muon ends at the lowest risk of the three, although SGD and Adam reach a better alignment with the class means (Section 3.1 and Figure 3).
+- The source solves these equations numerically and lays them over simulations with $d = 10000$. For a two-layer network with a smooth activation on the [[Exclusive-or Gaussian mixture]] no algorithm is best at all times: the curves of the risk cross. In that run Muon on the first layer, with Adam on the second, ends at the lowest risk of the three, although SGD and Adam reach a better alignment with the class means (Section 3.1 and Figure 3). For logistic regression on Gaussian mixtures it computes the learning rate below which the risk falls at the start, which differs between the algorithms (Figures 5 and 6).
 - The activation has to be smooth. The ReLU is not covered.

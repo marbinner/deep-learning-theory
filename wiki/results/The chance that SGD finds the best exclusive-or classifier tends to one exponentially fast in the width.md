@@ -48,5 +48,6 @@ Sections 9.1 to 9.4 of the source. In the limit equations the sign of a second-l
 
 - For $\lambda > 1/8$ the only fixed point is the zero network (Proposition 5.2). For $m = 4$ and smaller $\lambda$ the fixed points form 39 connected sets, of which 24 are stable.
 - The order of the limits matters: the dimension first, then the noise, then time. In simulations with $d = 500$, $\lambda = 0.1$ and four units, 500 runs of $100 d$ steps ended at the two kinds of points in the predicted proportions (Figures 9 and 10).
+- A random start has overlaps of order $1/\sqrt d$ with the class means. In the limit they are zero, and there the equation without noise is discontinuous. The source reads each of them as a zero approached from above or from below, with probability one half each (Section 9.4).
 - The source calls this a rigorous example of the lottery ticket hypothesis: a wider network has more tries at a good set of four units. The result says nothing about cutting the other units away and training again, which is how that hypothesis is tested in practice.
 - The source writes the width as `K`, the dimension as `N` and the strength of the penalty as `α`.

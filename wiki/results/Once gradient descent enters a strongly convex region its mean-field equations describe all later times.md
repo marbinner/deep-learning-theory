@@ -18,7 +18,7 @@ Minimize $\sum_{i=1}^n \ell(x_i^\top w; y_i) + \sum_{j=1}^p r(w_j)$ over $w \in 
 
 - for all $t \ge t_1$ the norm of the gradient is at most $(1-\eta\mu)^{t-t_1}$ times its value at step $t_1$, and the weights converge to the only critical point in the region, which is a strict local minimum;
 - the law of the mean-field process at step $t$ converges geometrically as $t \to \infty$;
-- averages over the coordinates have the same value whether $t \to \infty$ is taken before or after $n, p \to \infty$.
+- the average over the coordinates of a continuous function of the start and the current weight, of at most quadratic growth, has the same limit whether $t \to \infty$ is taken before or after $n, p \to \infty$.
 
 ```quote
 The theorem says: if this holds, and if at step $T_{0}$ the iterates move slowly compared with $\mu\varrho$, then gradient descent stays in the ball and converges there, at a rate that does not depend on $n$.
@@ -34,6 +34,6 @@ Section 8 and Appendix E of the source. The gradient at step $t_1$ is close to i
 ## Remarks
 
 - **It is conditional.** Whether a run enters such a region has to be shown for each problem. Proposition 8.3 gives a sufficient condition that uses only the mean-field solution at one time.
-- **The examples of the source.** In a regression with a double-well penalty, the condition holds by a numerical solution of the mean-field equations in one case. In a second case the runs look stable and the condition fails. In a third, the strongly convex region seems to shrink with the dimension (Remark 8.4).
-- SGD with a constant learning rate is not covered: it does not converge to a critical point (Remark 7.12).
+- **The examples of the source.** These are regressions with a double-well penalty. In one case a numerical solution of the mean-field equations meets the sufficient condition. In a second this condition fails, although the runs look stable at every size and seem to enter such a region. In a third the smallest eigenvalue of the Hessian falls as the dimension grows, and the hypothesis of the theorem itself seems to fail (Remark 8.4).
+- SGD with a constant learning rate and new batches at every step is not covered: it does not converge to a critical point (Remark 7.12).
 - The author states that the proof is formalized in Lean 4. This wiki has not checked it.

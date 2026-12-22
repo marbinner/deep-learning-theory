@@ -18,7 +18,7 @@ review: draft
 - Proves the same kind of limit for a stochastic differential equation that has the drift and the covariance of SGD. Its limit has a Gaussian noise in place of the Poisson process (Theorem 2.7(b)).
 - Shows that for linear regression the two limits have the same overlaps, training error and generalization error. For other models they differ, which the paper shows in simulations with a Huber loss (Section 3.3, Figures 2 and 3).
 - Recovers gradient flow on the training loss when the learning rate goes to zero, and the equation of online SGD when the number of examples per dimension goes to infinity (Sections 3.1 and 3.2).
-- Computes that SGD with repeated passes gets a positive overlap with a single-index target of [[Generative exponent|generative exponent]] one within any positive number of epochs, for generic activations, while online SGD keeps overlap zero when the [[Information exponent (definition)|information exponent]] is at least two (Remark 3.1).
+- Computes that SGD with repeated passes has a non-zero overlap with a single-index target of [[Generative exponent|generative exponent]] one at all small enough positive times, counted in epochs, for generic activations, while online SGD keeps overlap zero when the [[Information exponent (definition)|information exponent]] is at least two (Remark 3.1).
 
 ## Limits
 

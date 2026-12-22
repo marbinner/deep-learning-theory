@@ -1,11 +1,11 @@
 ---
 type: result
-summary: "For a single-index target with generative exponent one and information exponent at least two, the mean-field limit of multi-pass SGD has a non-zero overlap after any short time, while online SGD with as many examples has none."
+summary: "For a single-index target with generative exponent one and information exponent at least two, the mean-field limit of multi-pass SGD has a non-zero overlap at all small enough times, while online SGD with as many examples has none."
 rigor: heuristic
 provenance: published
 source: "[[fan2026highdimensional]]"
 locator: "Remark 3.1"
-assumes: ["[[Small random batches of one sample with a learning rate proportional to the batch size]]", "[[Independent design entries with all moments bounded]]", "[[Proportional growth of the sample and the input dimension]]", "[[A fixed number of epochs as the dimension grows]]", "[[Single-index models (definition)]]", "[[Squared loss]]", "[[Coordinates of the start and of the teacher with a joint limiting law]]"]
+assumes: ["[[Small random batches of one sample with a learning rate proportional to the batch size]]", "[[Independent design entries with all moments bounded]]", "[[Proportional growth of the sample and the input dimension]]", "[[A fixed number of epochs as the dimension grows]]", "[[Single-index models (definition)]]", "[[Squared loss]]", "[[Coordinates of the start and of the teacher with a joint limiting law]]", "[[Loss gradient of linear growth with two bounded derivatives]]"]
 uses: ["[[Generative exponent]]", "[[Information exponent (definition)]]"]
 proof-uses: ["[[Multi-pass SGD with small batches converges to a mean-field process driven by a Poisson clock]]"]
 frameworks: ["[[Dynamical mean-field theory]]"]
@@ -15,10 +15,10 @@ quantity: ["[[Order parameters of a teacher-student model]]"]
 review: draft
 ---
 
-Fit one neuron with the squared loss to labels from a single-index target whose direction is uniform on the sphere, starting from weights that are independent of it. Suppose that the information exponent of the target is at least two and its generative exponent is one.
+Fit one neuron with the squared loss and no penalty to labels from a single-index target whose direction is uniform on the sphere, starting from weights that are independent of it. Suppose that the information exponent of the target is at least two and its generative exponent is one.
 
 - **Fresh examples.** In the limit $d \to \infty$ the overlap of online SGD with the direction is zero after $\tau d$ steps, for every fixed $\tau$.
-- **Repeated examples.** Let batches be drawn from one sample with $n/d \to \omega$, for any $\omega > 0$. In the limit, the overlap as a function of the number of epochs has first derivative zero at the start and, for a generic activation, a second derivative that is not zero. The overlap is therefore non-zero at all small positive times.
+- **Repeated examples.** Let batches be drawn from one sample with $n/d \to \omega$, for any $\omega > 0$. In the limit, the overlap as a function of the number of epochs has first derivative zero at the start and, for a generic activation, a second derivative that is not zero. The overlap is therefore non-zero at all small enough positive times. The source does not say which sign it has.
 
 ```quote
 Thus $\bm{\theta}^{*}$ is learnable by multi-pass SGD with any linear sample size $n\asymp d$ and $k=tn$ iterations, for any small $t>0$ fixed irrespective of $(n,d)$.

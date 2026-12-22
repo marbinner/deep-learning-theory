@@ -15,7 +15,7 @@ review: draft
 - Proves that for any fixed number of steps the empirical law of the coordinates of the iterates converges to the law given by the equations of [[Dynamical mean-field theory]] (Theorem 1.3).
 - The entries of the data matrix are independent and sub-Gaussian. They need not be Gaussian, and the limit does not depend on their law beyond its mean and variance.
 - Proves more for smooth functions with bounded derivatives: single coordinates converge, and different coordinates are independent in the limit (Theorem 2.2).
-- The proof makes the cavity argument of physics precise: remove one coordinate, expand the effect of putting it back to first order, and bound the rest. The equations themselves were proved before, by a reduction to approximate message passing, as the source says (Section 1).
+- The proof makes the cavity argument of physics precise: set one entry of the data matrix to zero, expand in this entry, and bound the rest. The equations themselves were proved before for related algorithms by other methods, such as Gaussian conditioning and a reduction to approximate message passing, as the source says (Section 1).
 
 ## Limits
 

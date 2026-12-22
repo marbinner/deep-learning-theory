@@ -20,7 +20,7 @@ Minimize $\sum_{i=1}^n \ell(x_i^\top w; y_i) + \sum_{j=1}^p r(w_j)$ over one wei
 - the correlation functions and the response functions of the run differ from those of the mean-field process by $O(n^{-1/2})$;
 - finitely many coordinates become independent in the limit.
 
-The same holds for SGD that uses, at each step, a batch of a fixed fraction of the examples, drawn in any way that does not depend on the data. The constants depend on the number of steps.
+The same holds for SGD that uses, at each step, a batch of a fixed fraction of the examples, drawn independently of the inputs, the labels and the start. The third point then also asks that the batches treat all examples alike in law. The constants depend on the number of steps.
 
 ```quote
 In particular the empirical law of single-coordinate trajectories $(w_{j,0},\dots,w_{j,M})$ converges in $W_{2}$ to the law of the DMFT process of Lemma 7.2 at $s=0$, the empirical correlation and response functions converge to $(Q,\chi^{0})$ at rate $n^{-1/2}$, and finitely many coordinates become asymptotically independent.
@@ -39,4 +39,4 @@ Sections 4 to 7 of the source. The whole run is written as the stationary point 
 - **How long it covers.** A fixed number of steps, but with a rate. [[Once gradient descent enters a strongly convex region its mean-field equations describe all later times]] gives a condition under which all later times are covered.
 - **What is not covered.** Labels that depend on the inputs through a non-linear function of a teacher (Section 11.2). Phase retrieval and other single-index targets are therefore outside, although the loss may be non-convex. The non-convexity can come from the penalty or from a robust loss.
 - The author states that every theorem, lemma, proposition and corollary of the paper is formalized in the proof assistant Lean 4, and discloses that language models were used extensively. This wiki has not checked the formal proofs.
-- The equations themselves were proved before for related algorithms, without this rate, by other methods; the source gives the references (Remark 7.6).
+- The equations themselves were proved before for related algorithms by other methods; the source gives the references (Remark 7.6). It also extends the statement to gradient flow over a bounded time, by an argument in the same remark.

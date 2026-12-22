@@ -14,8 +14,8 @@ review: draft
 - Studies online SGD on losses that see the input only through its projections on a fixed number of weight and mean vectors. Logistic regression, narrow two-layer networks with smooth activations and multi-index models are examples (Section 1).
 - The input is a class mean plus noise with independent coordinates of mean zero and variance one.
 - Proves that the overlaps follow the same ordinary differential equation as for Gaussian noise, when the means and the initial weights are spread over the coordinates (Theorem 1.3).
-- Proves that the law of the projections stays close to that for Gaussian inputs for a small constant times $d \log d$ steps, as long as the norm of the weights stays bounded (Theorem 1.4).
-- Shows that the equation changes when the weights start on a coordinate axis: phase retrieval with noise whose fourth moment is not three has another limit (Proposition 5.1).
+- Proves that the law of the projections stays close to that for Gaussian inputs for a small constant times $d \log d$ steps, as long as the norm of the weights stays bounded, both in this run and in one on Gaussian inputs from the same start (Theorem 1.4).
+- Shows that the equation changes when the weights start on a coordinate axis: phase retrieval with noise whose fourth moment is not three has another limit, for all step-size constants except at most one (Proposition 5.1).
 - Shows that fluctuations around a fixed point are not universal. For one link function and noise with a non-zero third moment, the limiting stochastic equation differs from the Gaussian one even when the start is spread out (Theorem 1.8).
 
 ## Limits

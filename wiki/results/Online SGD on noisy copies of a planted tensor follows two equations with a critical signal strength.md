@@ -22,7 +22,7 @@ Let $c_\eta = 1$. The equations then have these isolated fixed points $(s, r)$.
 
 - $(0,0)$ is unstable.
 - $(0,1)$ has zero overlap. For $k = 2$ it is stable if $\beta < 1$ and unstable if $\beta > 1$. For $k \ge 3$ it is stable for every finite $\beta$.
-- For $k = 2$ and $\beta > 1$ there are two stable points $(\pm\sqrt{\beta-1}, 1)$. For $k \ge 3$ there is a critical value of $\beta$ above which there are two stable points $(\pm s_1, 1)$ and two unstable points $(\pm s_2, 1)$ with $0 < s_2 < s_1$.
+- For $k = 2$ and $\beta > 1$ there are two stable points $(\pm\sqrt{\beta-1}, 1)$. For $k \ge 3$ there is a critical value of $\beta$ above which there is a stable point $(s_1, 1)$ and an unstable point $(s_2, 1)$ with $0 < s_2 < s_1$. For even $k$ the points $(-s_1, 1)$ and $(-s_2, 1)$ are of the same kinds.
 
 ```quote
 An unstable fixed point at $(0,0)$ and a fixed point at $(0,1)$; if $k=2$, $(0,1)$ is stable if $\lambda<\lambda_{c}(2)$ and unstable if $\lambda>\lambda_{c}(2)$; if $k>2$ $(0,1)$ is always stable.
@@ -44,5 +44,6 @@ Sections 7.1 and 7.2 of the source. The population loss is a function of $s$ and
 
 - **Warm starts can fail.** For $k \ge 3$ a start with an overlap below $s_2$ loses it, even though the signal is strong enough for the informative points to exist. The value $s_2$ goes to zero with $c_\eta$, so this barrier comes from the size of the learning rate and vanishes for smaller orders of the learning rate (Remark 4).
 - **Random starts.** A random start has an overlap of order $1/\sqrt d$, which is zero in this limit. The equations then stay at $s = 0$ for every $T$. What happens on the smaller scale is in [[From a random start the overlap with a planted matrix follows a linear diffusion that turns unstable at a critical signal]].
+- **The sign for odd orders.** The source writes the pairs $\pm s_1$ and $\pm s_2$ for every $k \ge 3$. At a fixed point with $s \ne 0$ the equations give $\beta s^{k-2} = (s^2 + 1)^{k-1}$. For odd $k$ this has positive solutions only, so this note gives the points with a minus sign for even $k$ only.
 - For $c_\eta \ne 1$ and $k = 2$ the squared overlap at the stable points is $\beta - c_\eta$ if this is positive, by setting both right-hand sides to zero. [[Adam keeps the direction of a planted matrix at learning rates where SGD and momentum lose it]] compares this with other algorithms.
 - The source writes the overlap as `m`, the orthogonal part as `r_⊥^2`, the signal-to-noise ratio as `λ`, the learning rate as `δ_n = c_δ/n` and the dimension as `n`.

@@ -17,7 +17,7 @@ The map $\psi$ computes features of the gradient of the loss on the example, the
 
 - [[Stochastic gradient descent (definition)|online SGD]]: $\psi$ is the gradient, $A = 0$ and $\rho$ is the identity;
 - [[Stochastic gradient descent with momentum|SGD with momentum]]: $\psi$ is the gradient, and $\rho$ divides the state by one minus the decay rate;
-- [[Adam]] without bias correction: $\psi$ is the gradient together with its entrywise square, and $\rho$ divides the first average by the square root of the second plus a fixed positive constant;
+- [[Adam]] without bias correction: $\psi$ is the gradient together with its entrywise square, and $\rho$ divides the first average, entry by entry, by the square root of the sum of the second average and a fixed positive constant;
 - [[Muon]]: the parameters are a matrix with $d$ rows and a fixed number of columns, and $\rho$ multiplies the averaged gradient by the inverse square root of its regularized Gram matrix, or by a fixed number of Newton-Schulz steps in place of it;
 - a different one of these in each layer.
 

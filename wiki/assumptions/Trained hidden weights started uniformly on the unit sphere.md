@@ -3,7 +3,7 @@ type: assumption
 summary: "The weight vectors of a fixed number of hidden units are independent uniform draws from the unit sphere, independent of the data and of the target, and are then trained."
 axis: initialization
 source: "[[montanari2026phase]]"
-locator: "Section 1, Eq. (5)"
+locator: "Section 1.1.1, Eqs. (4) and (5)"
 review: draft
 ---
 

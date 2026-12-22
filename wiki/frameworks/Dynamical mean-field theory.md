@@ -44,7 +44,7 @@ There the single scalar is the projection of the weights on the noise of a typic
 
 ### What is proved when the dimension grows
 
-The equations have a proof when the network has a fixed number of weight vectors and the number of examples grows in proportion to the dimension. The physical derivation removes one row or one column of the data matrix and asks how everything else responds. This [[Cavity method]] argument can be turned into a proof that covers a whole class of first-order methods.
+The equations have a proof when the network has a fixed number of weight vectors and the number of examples grows in proportion to the dimension. The physical derivation isolates one variable and asks how the rest of the system responds to it ([[dandi2026rigorous]], Section 1). This [[Cavity method]] argument can be turned into a proof that covers a whole class of first-order methods.
 
 ![[Dynamical mean-field equations hold for Lipschitz first-order methods on independent sub-Gaussian data]]
 
@@ -52,7 +52,7 @@ The theorem covers a fixed number of steps on the full sample. For SGD with smal
 
 ![[Multi-pass SGD with small batches converges to a mean-field process driven by a Poisson clock]]
 
-Two further theorems say how accurate the equations are and how long they last, for one weight vector on Gaussian data whose labels do not depend on the inputs. After a fixed number of steps the error is of order $1/\sqrt n$, also for losses that are not convex ([[Gradient descent on non-convex losses follows its mean-field equations up to one over the root of the sample size]]). And if the run has entered a region where the training objective is strongly convex, the equations describe all later times, including the minimum that is reached ([[Once gradient descent enters a strongly convex region its mean-field equations describe all later times]]). [[Effective dynamics of summary statistics]] sets these results next to those for fresh examples, where the memory disappears and the equations become ordinary differential equations.
+Two further theorems say how accurate the equations are and how long they last, for one weight vector on Gaussian data whose labels do not depend on the inputs. After a fixed number of steps the error is of order $1/\sqrt n$, also for losses that are not convex ([[Gradient descent on non-convex losses follows its mean-field equations up to one over the root of the sample size]]). And if the run has entered a region where the training objective is strongly convex, and moves slowly enough there, the equations describe all later times, including the minimum that is reached ([[Once gradient descent enters a strongly convex region its mean-field equations describe all later times]]). [[Effective dynamics of summary statistics]] sets these results next to those for fresh examples, where the memory disappears and the equations become ordinary differential equations.
 
 ## A worked example
 

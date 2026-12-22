@@ -42,5 +42,5 @@ Section 7.3 of the source: the general theorem, applied to the statistics $\xi$ 
 ## Remarks
 
 - **What is not proved.** The limit covers $T d$ steps, in which $\xi$ stays of order one and the overlap itself of order $1/\sqrt d$. The source expects that for $\beta > 1$ SGD reaches an overlap of order one in $O(d \log d)$ steps, and says that one could show this by joining limits on many scales. It does not prove it.
-- For matrices the source calls the change at $\beta = 1$ a dynamical analogue of the transition of the top eigenvector (Section 3.3). The average of $d$ copies is one matrix whose noise entries have variance $1/d$. In that normalization the top eigenvector of a planted matrix begins to correlate with the planted direction at $\beta = 1$.
+- For matrices the source calls the change at $\beta = 1$ a dynamical analogue of the transition of the top eigenvector that is known for a planted matrix (Section 3.3). The value one belongs to $c_\eta = 1$. By the equations for a general constant, the change is at $\beta = c_\eta$.
 - For $k \ge 3$ the source also lets $\beta$ grow like $d^{(k-2)/2}$ and reports a transition (Section 3.4). The equation displayed there has a signal term that is linear in $\xi$. The calculation in Section 7.3 gives a term of power $k-1$ in $\xi$, and the two agree only for $k = 2$. This note therefore leaves that case out.

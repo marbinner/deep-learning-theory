@@ -16,4 +16,4 @@ These conditions hold, for example, with sufficiently smooth and Lipschitz activ
 
 ## Remarks
 
-- The squared loss with a smooth Lipschitz activation and a ridge penalty meet the condition, as the source says. A link that grows quadratically, such as the square in phase retrieval, does not with the squared loss.
+- The source names smooth Lipschitz activations with a smooth loss, and the ridge penalty, as examples. For the squared loss with an activation that is not linear, the derivative of the gradient contains the label times the second derivative of the activation. A uniform bound on it then also needs bounded labels, which the source does not say. A link that grows quadratically, such as the square in phase retrieval, does not meet the condition with the squared loss.

@@ -13,9 +13,9 @@ about: ["[[Effective dynamics of summary statistics]]"]
 review: draft
 ---
 
-Train by online SGD with $\eta = c_\eta/d$ and $c_\eta > 0$ on data whose noise has independent, not necessarily Gaussian coordinates, in the setting of [[The closed equations of online SGD do not depend on the noise distribution for spread-out weights]] with $\zeta < 1/8$. There is a constant $\varepsilon > 0$ that depends on $\zeta$ and $c_\eta$ only, such that the following holds for every radius $r$. With probability tending to one, for all steps up to $\varepsilon d \log d$ or until the weights leave the ball of radius $r$, whichever comes first, the law of the projections of a fresh input on the current weights is close to the law of the projections of a Gaussian mixture input with the same means on the same weights. The largest distance over these steps tends to zero as $d \to \infty$.
+Train by online SGD with $\eta = c_\eta/d$ and $c_\eta > 0$ on data whose noise has independent, not necessarily Gaussian coordinates, in the setting of [[The closed equations of online SGD do not depend on the noise distribution for spread-out weights]] with $\zeta < 1/8$. There is a constant $\varepsilon > 0$ that depends on $\zeta$ and $c_\eta$ only, such that the following holds for every radius $r$. Compare the run with a second run of SGD from the same start on a Gaussian mixture with the same means. With probability tending to one, for all steps up to $\varepsilon d \log d$ or until the weights of one of the two runs leave the ball of radius $r$, whichever comes first, the law of the projections of a fresh input on the current weights is close to the law of the projections of a Gaussian mixture input on the same weights. The largest distance over these steps tends to zero as $d \to \infty$.
 
-The distance compares the means of all functions with three derivatives bounded by one.
+The distance is the largest difference between the means of a function that is bounded by one together with its first three derivatives.
 
 ```quote
 Let $\tau_{R}$ be the exit time of $\Theta_{\ell}$ from the $\ell_{2}$ ball of radius $R$ around $0$.

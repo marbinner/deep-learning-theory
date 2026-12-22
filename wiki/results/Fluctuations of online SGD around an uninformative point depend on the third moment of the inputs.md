@@ -12,7 +12,7 @@ about: ["[[Effective dynamics of summary statistics]]"]
 review: draft
 ---
 
-Fit a single-index model whose link is the sum of the second and the third Hermite polynomial, for the target as well as for the model, by online SGD on the squared loss with $\eta = c_\eta/d$. The target vector has all coordinates equal to $\rho/\sqrt d$. The input coordinates are independent draws from one distribution with mean zero, variance one and a non-zero third moment. Start from spread-out weights at a distance of order $1/\sqrt d$ from the point of zero overlap at which the limit equation for Gaussian inputs rests.
+Fit a single-index model whose link is the sum of the second and the third Hermite polynomial, for the target as well as for the model, by online SGD on the squared loss with $\eta = c_\eta/d$. The target vector has all coordinates equal to $\rho/\sqrt d$. The input coordinates are independent draws from one distribution with mean zero, variance one and a non-zero third moment. Start from weights that are spread over the coordinates with the exponent $1/10$, at a distance of order $1/\sqrt d$ from the point of zero overlap at which the limit equation for Gaussian inputs rests.
 
 If $\rho > 0$ is small enough, then the overlap and the squared norm, measured from this point and multiplied by $\sqrt d$, do not converge to the diffusion that is their limit for standard Gaussian inputs. No subsequence does.
 
@@ -29,5 +29,6 @@ Section 6 of the source. The projections are Gaussian up to a correction of orde
 
 ## Remarks
 
-- A random start lies at this distance from the uninformative point. The first phase of learning, in which the overlap leaves zero, therefore depends on more of the input distribution than its mean and covariance, although the later phase does not ([[The closed equations of online SGD do not depend on the noise distribution for spread-out weights]]).
+- The theorem fixes the learning rate and the distribution of the inputs first, so how small $\rho$ has to be may depend on both.
+- A random start whose squared norm is that of the uninformative point lies at this distance from it. The first phase of learning, in which the overlap leaves zero, therefore depends on more of the input distribution than its mean and covariance, although the later phase does not ([[The closed equations of online SGD do not depend on the noise distribution for spread-out weights]]).
 - This is one example. The source expects the same to happen generically.
