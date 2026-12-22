@@ -34,6 +34,7 @@ mod small_transformer;
 mod spurious_minima;
 mod staircase_overfitting;
 mod symmetry_alignment;
+mod weak_tensor_iteration;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -121,6 +122,7 @@ static EXPERIMENTS: [&Experiment; 38] = [
     &linear_state_rank::EXPERIMENT,
     &random_time_at_high_exponent::EXPERIMENT,
     &search_by_width::EXPERIMENT,
+    &weak_tensor_iteration::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
