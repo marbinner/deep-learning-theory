@@ -10,6 +10,7 @@
 
 mod condensation_orientations;
 mod constrained_trajectory;
+mod curvature_after_spike;
 mod feature_ansatz;
 pub mod learnability;
 mod least_squares_limit;
@@ -78,7 +79,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 28] = [
+static EXPERIMENTS: [&Experiment; 29] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -107,6 +108,7 @@ static EXPERIMENTS: [&Experiment; 28] = [
     &mode_connectivity::EXPERIMENT,
     &mode_connectivity_mean_field::EXPERIMENT,
     &pinned_norm_delay::EXPERIMENT,
+    &curvature_after_spike::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
