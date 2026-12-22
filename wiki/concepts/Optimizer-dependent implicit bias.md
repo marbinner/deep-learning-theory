@@ -11,7 +11,7 @@ review: draft
 ---
 
 > [!claim]
-> The implicit bias of an optimizer is a property of the optimizer: on the same realizable data, mirror descent, steepest descent in another norm, and AdaGrad each converge to a different interpolator, and Adam does not converge to the maximum-margin direction that gradient descent selects.
+> The implicit bias of an optimizer is a property of the optimizer: on the same realizable data, mirror descent, steepest descent in another norm, and AdaGrad each converge to a different interpolator, and Adam does not converge to the maximum-margin direction that gradient descent selects. On homogeneous networks, if a run of Adam or Muon converges in direction, idealized versions of the two reach a stationary point of a margin problem whose norm belongs to the optimizer.
 
 A training problem with more parameters than examples and realizable data has many solutions that fit the data exactly, and the optimizer chooses among them; that choice is the [[Implicit bias|implicit bias]] of the optimizer. [[Implicit bias of gradient descent]] collects what gradient descent selects: the minimum-norm solution of least squares, the maximum-margin direction on separable classification data, the low-rank solutions of matrix factorization. Those results are statements about one algorithm. This page is about the algorithm as a variable: which parts of a bias come from the data and the loss, and which parts come from the update rule itself.
 
@@ -37,7 +37,7 @@ In classification of separable data, gradient descent with the exponential loss 
 
 ## Formal statement
 
-The statements below make the dependence precise. The first two are theorems about mirror descent and steepest descent; the third is the empirical observation that started the question; the fourth shows that the depth of a factorization is itself part of the update rule's geometry.
+The statements below make the dependence precise. They start with linear predictors: theorems about mirror descent, steepest descent and AdaGrad, and the empirical observation about Adam that started the question. Then come the depth of a factorization, which is itself part of the update rule's geometry, momentum, and last the optimizers of deep learning, Adam and Muon, on homogeneous networks.
 
 ### Mirror descent selects by Bregman divergence
 
@@ -69,7 +69,7 @@ Soudry et al. report that Adam, trained on a separable data set, converges to a 
 
 ![[Adam on separable data does not converge to the maximum-margin direction]]
 
-The observation is empirical: it is one data set and one run, and the paper does not characterize the direction Adam selects.
+The observation is empirical: it is one data set and one run, and the paper does not characterize the direction Adam selects. A later theorem says which direction it is in an idealized version of Adam; it is in the last part of this section.
 
 ### Depth as part of the geometry
 
@@ -87,6 +87,22 @@ Adding momentum to mirror descent does not change the direction the mirror geome
 
 The rates are the part of the bias that the update rule does change: they carry the homogeneity degree of the mirror potential and the step-size exponent together, and the variant that averages the raw gradients before normalizing them — the order Muon follows — selects the same direction for the logistic and exponential losses but with a slower Bregman rate at degree two and step exponent below one half [[yang2026implicit]].
 
+### Adam and Muon on homogeneous networks
+
+On a network the question is the same as for a linear predictor: which margin does the optimizer make large? Gronich and Vardi answer it for Adam and Muon in an idealized setting [[gronich2026implicit]]. The network is homogeneous and continuously differentiable in its parameters, the steps are infinitesimal, the learning rate vanishes, and Muon orthogonalizes exactly. Each optimizer then has a norm of its own. For Muon it is the largest spectral norm of a weight matrix:
+
+![[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm]]
+
+For Adam it is the $\ell_\infty$ norm, the norm of [[sign descent]]:
+
+![[A converging run of Adam without a stability constant points to a KKT point of the infinity-norm margin problem]]
+
+Both theorems start from an assumption about the run itself: [[Normalized parameters converge to a direction of positive margin|the direction of the parameters converges, to a limit with a positive margin]]. They say where a run that converges ends. They do not say that a run converges, and they give no time by which it is near the limit. The paper names the convergence as an open question. For steepest descent without momentum the assumption is not needed ([[Limit directions of normalized steepest descent flow on homogeneous networks are KKT points of the margin problem in its norm]]).
+
+The answer for Adam depends on a constant that looks harmless. In practice Adam adds a small number to its denominator. The theorem has none. With the constant, full-batch Adam on separable data with a linear predictor and a small constant step size converges to the $\ell_2$ maximum-margin direction, the one of gradient descent ([[wang2022does]], Theorem 4). The reason is that the gradients tend to zero and in the end fall below any constant. Read together, the $\ell_\infty$ answer is an idealization of runs that stop while the gradients are still far above the constant, and the $\ell_2$ answer is the limit after that. Neither theorem says how long either part lasts.
+
+In small experiments the order of the margins is the one that the theorems suggest. Networks were trained to a loss of $10^{-8}$ on subsets of MNIST and CIFAR-10, and each optimizer ended with a larger margin in its own norm than the optimizers of the other norms ([[Small homogeneous networks trained by different optimizers reach the largest margin in the norm of their own optimizer]]).
+
 > [!notation]
 > - $\psi$ — on this page, the mirror potential: the strongly convex potential of [[Mirror descent]] in the mirror-descent paragraph above, and the smoothed absolutely homogeneous potential of [[Absolutely homogeneous smoothed mirror potential]] in the momentum subsection; the two are the same kind of object, and the second is the first smoothed.
 
@@ -96,9 +112,13 @@ The theorems of [[gunasekar2018characterizing]] are proved for linear predictors
 
 The momentum theorems are proved for a linear predictor, a smoothed mirror potential — the base potential is covered only through an error of the order of the smoothing parameter — and full-batch updates; minibatch training, multiclass classification and non-separable data are left open by the source, and its two-layer network results are experiments rather than theorems [[yang2026implicit]].
 
-The Adam observation is a single experiment on a small synthetic data set, reported as a figure rather than a theorem [[soudry2018implicit]]. It shows that the bias can change; it does not say what Adam selects, and the paper leaves the characterization of the bias of adaptive methods open [[soudry2018implicit]]. The AdaGrad theorem answers that question for AdaGrad but not for Adam, whose bias the sources of this page do not characterize.
+The Adam observation is a single experiment on a small synthetic data set, reported as a figure rather than a theorem [[soudry2018implicit]]. It shows that the bias can change; it does not say what Adam selects, and the paper leaves the characterization of the bias of adaptive methods open [[soudry2018implicit]]. The AdaGrad theorem answers that question for AdaGrad. For Adam the answer is conditional: an idealized Adam that converges in direction selects a stationary point of the $\ell_\infty$ margin problem [[gronich2026implicit]].
 
 The steepest descent theorem has a limit of its own: the norm must be fixed for the whole run, the step-size bound depends on the loss as it falls, and the loss is the exponential loss [[gunasekar2018characterizing]]. Its robustness to the step size is a property of that loss: for a loss with a unique finite root the paper shows by example that the step size changes the limit of a general steepest descent even as it goes to zero [[gunasekar2018characterizing]], so mirror descent's robustness to the step size is not shared by steepest descent in a general norm or by AdaGrad, as the same paper shows.
+
+The theorems on Adam and Muon carry four limits. They assume that the direction converges. They are about infinite time and give no rate. They need a learning rate that vanishes at a speed set by the order of homogeneity, and a network without the kinks of ReLU. And for a network the limit is a stationary point of the margin problem, which need not have the largest margin [[gronich2026implicit]]. The experiments compare optimizers with each other and do not test how close a run comes to the largest possible margin.
+
+The theorems also need an update that comes from a norm. Muon gives every singular direction of its momentum the same weight. On GPT-2, updates with pseudo-random or inverted weights reach nearly the same validation loss ([[Random or inverted singular values in place of Muon's equal ones give nearly the same validation loss on GPT-2]]), and such updates are steepest descent in no norm that rotations leave unchanged ([[Steepest descent in a unitarily invariant norm keeps the order of the gradient's singular values]]). No source of this page says which solution they select. An equal loss does not show that it is the same one.
 
 None of the statements says which of the selected solutions generalizes better. That is a separate question, and the sources do not answer it: Gunasekar et al. say that whether a selected solution is good for prediction is separate from the bias that selects it [[gunasekar2017implicit]].
 

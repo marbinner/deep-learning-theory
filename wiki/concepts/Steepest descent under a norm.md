@@ -15,7 +15,7 @@ review: draft
 
 **Steepest descent under a norm** chooses each step as the update of smallest norm that gives the largest first-order decrease of the loss. The norm and the sharpness are chosen before training and the Hessian is never computed, so the method is first-order; what the choice of norm fixes is the geometry in which "smallest" is measured. The Euclidean norm gives [[Gradient descent (definition)|gradient descent]], the $\ell_1$ norm gives coordinate descent, the $\ell_\infty$ norm gives [[Sign descent (definition)|sign descent]], and the spectral norm gives the update that [[Shampoo]] makes when the accumulators of its preconditioners are switched off ([[gunasekar2018characterizing]], Section 2.4; [[bernstein2024old]], Propositions 2 and 5). The norm matters twice: it sets the direction of every step, and on separable data with the exponential loss, when the maximum-margin separator of the unit ball is unique, it sets the direction in which the iterates diverge ([[gunasekar2018characterizing]], Theorem 6).
 
-The page is about the identity that makes the family, not about which norm a network should use. The sources prove what a step is and where steepest descent goes; neither shows that one norm trains a network better than another.
+The page is about the identity that makes the family, not about which norm a network should use. The sources prove what a step is and where steepest descent goes. None shows that one norm trains a network better than another, and one experiment on GPT-2 suggests that the exact shape of the step matters little there ([[shumaylov2026muon]]).
 
 ## Intuition
 
@@ -24,6 +24,9 @@ At parameters $w$ with gradient $g$, steepest descent minimizes the local quadra
 $$g^\top \Delta w + \frac{\kappa}{2} \lVert \Delta w \rVert^2$$
 
 over the update $\Delta w$, where $\kappa$ is the sharpness and $\lVert \cdot \rVert$ is the chosen norm. The first term asks for a large first-order decrease; the second charges for the size of the step, measured in that norm. The minimizer lies on the sphere of radius $\lVert g \rVert_\star / \kappa$, where $\lVert \cdot \rVert_\star$ is the dual norm, at the point where the sphere first touches a level set of the linear function. The shape of the ball therefore decides the direction of the step, and the gradient enters only through the point of the ball that it selects.
+
+> [!notation]
+> - $g$ — the gradient of the training objective at the current parameters.
 
 The four norms that the sources work out have balls of different shapes, and each shape gives a different update:
 
@@ -64,11 +67,17 @@ The spectral norm is the member for a weight matrix. Its update is the semi-orth
 
 ![[Shampoo without accumulation is steepest descent under the spectral norm]]
 
-The norms above are examples rather than a complete list. The source generalizes them to a modular norm, which gives each layer a scale and a norm of its own and one step size for the whole network, and gives the steepest descent update for it (Proposition 7 of [[bernstein2024old]]). It argues from this that layers of the same shape may deserve different norms, because a linear layer and an embedding layer play different roles in the network ([[bernstein2024old]], Section "Epilogue").
+Not every step along the singular directions of the gradient belongs to the family. A norm of a matrix that does not change under rotations gives a step with the singular vectors of the gradient and with weights in the same order as its singular values. Equal weights, as in the spectral norm, are the extreme case.
+
+![[Steepest descent in a unitarily invariant norm keeps the order of the gradient's singular values]]
+
+The norms above are examples rather than a complete list. The anthology generalizes them to a modular norm, which gives each layer a scale and a norm of its own and one step size for the whole network, and gives the steepest descent update for it (Proposition 7 of [[bernstein2024old]]). It argues from this that layers of the same shape may deserve different norms, because a linear layer and an embedding layer play different roles in the network ([[bernstein2024old]], Section "Epilogue").
 
 The norm also decides where training goes. On separable data with the exponential loss, steepest descent in a norm converges in direction to the maximum-margin separator of the unit ball of that norm, when that separator is unique, for every initialization and every bounded step size below an explicit bound.
 
 ![[Steepest descent in a norm converges to the maximum-margin separator of its ball]]
+
+The same holds on a network that is homogeneous in its parameters, with infinitesimal steps and in a weaker form: every direction that the normalized parameters approach satisfies the first-order conditions of the maximum-margin problem in the norm of the method ([[Limit directions of normalized steepest descent flow on homogeneous networks are KKT points of the margin problem in its norm]]).
 
 ## Evidence and limits
 
@@ -80,7 +89,13 @@ For a loss with a unique finite root, such as the squared loss, a general norm d
 
 The update itself need not be unique. When the unit ball has a face on which the linear function $g^\top z$ is constant, several points of the ball attain the largest inner product, and the source says that any minimizer is a valid steepest descent update (Section 2.4 of [[gunasekar2018characterizing]]). The $\ell_1$ norm is the case that matters: when several coordinates tie for the largest gradient, coordinate descent may take any convex combination of them.
 
-What the sources do not give is a comparison of norms on a network. The anthology argues that the choice of norm should be made deliberately and by the role of the tensor, and calls turning that choice into a science beyond its scope; it reports no experiment of its own that measures one norm against another ([[bernstein2024old]], Prologue and Epilogue). The page therefore says what step each norm makes, and nothing about which is better.
+Whether the norm matters for how fast a network trains is less clear. The anthology argues that the choice of norm should be made deliberately and by the role of the tensor, and calls turning that choice into a science beyond its scope; it reports no experiment of its own that measures one norm against another ([[bernstein2024old]], Prologue and Epilogue). One paper varies the step around that of [[Muon]] and measures the final loss of a language model:
+
+![[Random or inverted singular values in place of Muon's equal ones give nearly the same validation loss on GPT-2]]
+
+Raising the singular values to powers between Muon's and gradient descent's corresponds to a family of norms, the Schatten norms, and the validation loss changes gradually along it. But it stays nearly as low on the other side of Muon, where the weights are inverted, and with pseudo-random weights, and there no such norm exists. So on this task the good loss is not explained by the step being the steepest one in some geometry. The experiment is on one model and one kind of data, it reports no seeds for the sweep, and it does not test whether the runs end at the same solution. The paper also proves that such steps are not lost: with the full gradient of one matrix they reach a stationary point ([[Spectral descent with random singular values reaches a stationary point at a rate of one over the number of steps]]).
+
+The page therefore says what step each norm makes, and does not say which is better.
 
 ## Relation to other ideas
 
@@ -93,5 +108,7 @@ Shampoo is the spectral member with its accumulators switched off, and [[Muon]] 
 For a quadratic norm, steepest descent is [[Mirror descent]] with a quadratic potential, and it then reaches the interpolator closest to the initialization in that norm; the source shows that this does not hold for a general norm, whose steepest descent limit depends on the step size ([[gunasekar2018characterizing]], Section 2.4). The source contrasts steepest descent with methods motivated by convex or approximate second-order theory, and argues that the three optimizers it studies are first-order instead ([[bernstein2024old]], Prologue).
 
 The implicit bias of the algorithm is where the choice of norm is most visible: on separable data with the exponential loss, and when the maximum-margin separator of the unit ball of the norm is unique, the direction of the iterates is that separator, so the classifier that training selects is the solution of a different maximum-margin problem for each norm ([[gunasekar2018characterizing]], Theorem 6; [[Optimizer-dependent implicit bias]]). The page [[Learning-rate-free methods]] is the other half of the design problem: once the norm is fixed, the step size still has to be chosen, and the source argues that Prodigy without its exponential moving averages is sign descent whose step size, under two approximations, grows until the weights escape the linearization of the loss at the initialization ([[bernstein2024old]], Story III).
+
+The theorems on [[Muon]] and [[Adam]] with their momentum are on the page [[Optimizer-dependent implicit bias]]. They show that with a vanishing learning rate, a run that converges in direction comes close to steepest descent, for Muon in the spectral norm and for Adam in the $\ell_\infty$ norm ([[gronich2026implicit]]).
 
 What the sources leave open is the choice itself: which norm belongs to which layer, and whether the choice can be made from the role of the tensor rather than by experiment. The anthology states that ambition and does not carry it out ([[bernstein2024old]], Epilogue).

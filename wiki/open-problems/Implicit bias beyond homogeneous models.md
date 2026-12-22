@@ -18,13 +18,15 @@ What is agreed is the shape of the answer. A network that is homogeneous in its 
 
 ## What is known
 
-For homogeneous networks the answer is complete. On [[linearly separable data]] with a smooth decreasing loss with an exponential tail, gradient descent on a linear predictor converges in direction to the maximum-margin classifier:
+For homogeneous networks trained by gradient flow or gradient descent, the problem that the limit points solve to first order is known. On [[linearly separable data]] with a smooth decreasing loss with an exponential tail, gradient descent on a linear predictor converges in direction to the maximum-margin classifier:
 
 ![[Gradient descent on separable data converges to the maximum-margin direction]]
 
 and the same holds for homogeneous networks, where the limit point satisfies the Karush–Kuhn–Tucker conditions of the maximum-margin problem:
 
 ![[Gradient flow on homogeneous networks converges to a KKT point of the maximum-margin problem]]
+
+For other optimizers the problem is the same with another norm, and less is proved even for homogeneous networks. Steepest descent in any norm, with infinitesimal steps, has the same guarantee as gradient flow ([[Limit directions of normalized steepest descent flow on homogeneous networks are KKT points of the margin problem in its norm]]). For Muon and for Adam without a stability constant the limit is characterized only for networks that are continuously differentiable, and only if the direction of the parameters is assumed to converge ([[A converging run of Muon or momentum steepest descent points to a KKT point of the margin problem in its own norm]]; [[A converging run of Adam without a stability constant points to a KKT point of the infinity-norm margin problem]]). Whether it converges is open. So a statement for a network with normalization, skip connections or attention would have to name the optimizer as well as the architecture, and the source of these theorems lists non-homogeneous models with optimizers other than gradient descent among its open questions [[gronich2026implicit]].
 
 Skip connections. A network with residual connections is not homogeneous: its output has a dominant homogeneous part plus an error term that grows more slowly than the output. For this class the margin analysis extends. Under the [[Near-homogeneous network]] and [[Strong separability condition]] conditions, gradient flow on the exponential loss has a modified margin that increases and iterates that converge in direction; the KKT part of the claim needs the added [[Weak-homogeneous gradient]] condition, and then the limit satisfies the Karush–Kuhn–Tucker conditions of the margin maximization problem of the homogenized network:
 
@@ -71,6 +73,7 @@ A solution would state, for a named architecture with normalization layers, resi
 - For a network with residual connections, a margin problem stated on the network as trained, not on its homogenization: the KKT limit of the near-homogeneous analysis is that of the homogenized network, and no source relates the two.
 - For a network with normalization layers, a statement that does not need weight decay: the sharpness-reduction result requires it, and its ablations show the effect disappears without it, while the margin results require no explicit regularization at all.
 - For attention, a statement about the full model: the margin results cover a one-layer attention with a fixed linear head, and the conjecture about which direction gradient descent reaches is open even there.
+- For the optimizers that train these architectures in practice, the norm in which the selected quantity is measured. For homogeneous networks it changes from the Euclidean norm to the $\ell_\infty$ norm for Adam and to a spectral norm for Muon, under the assumption that the direction converges. The results above for skip connections, normalization layers and attention are about gradient flow, gradient descent and the regularized path.
 - One statement that covers all three, naming the part of the setup each architecture breaks: the scale invariance of normalization, the slow-growing homogeneous part of the residual network, the parameterization of the attention layer. (The writer's framing: no source states this question, as the page says above.)
 
 The experiments that would test a candidate statement are the ones the sources already run: track the proposed quantity along training and check that it is monotone or extremal at the limit, as the margin, the spherical sharpness and the softmax saturation rate are in their sources.
