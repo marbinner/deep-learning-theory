@@ -1,17 +1,12 @@
 //! The time that an infinitely wide two-layer network in the mean-field scaling needs to learn a
 //! product of principal components of Gaussian inputs, by its exact population gradient flow.
 
-use dlt_figures::rng::Rng;
-
 use crate::{Expected, Experiment, Finding};
 
-const SEED: u64 = 2510;
-/// How many magnitudes stand for the Gaussian law of the weights in the second part, each with
-/// both signs of the product.
-const ATOMS: usize = 600;
-/// The standard deviation of the law from which they are drawn. It is wider than the law that
-/// they stand for, so that large weights are not missed.
-const WIDER: f64 = 1.8;
+/// The Gaussian law of the size of a weight stands on the middles of `CELLS` intervals of the
+/// length `CELL`, which reach far beyond the sizes that matter.
+const CELLS: usize = 10;
+const CELL: f64 = 0.5;
 
 pub static EXPERIMENT: Experiment = Experiment {
     id: "product-learning-time",
@@ -24,17 +19,21 @@ pub static EXPERIMENT: Experiment = Experiment {
              and equally likely at the start, and the flow keeps this symmetry, so neurons that differ by it are followed \
              as one. The correlations of two neurons are products of hyperbolic sines and cosines, \
              whose power series are cut after four terms and two terms. The steps are of the fourth-order Runge–Kutta \
-             kind, and in none does a weight change by more than about 6 percent; the time at which a level is \
-             crossed is interpolated between two steps. \
+             kind, and so short that no output weight and no weight in the target's directions changes by more \
+             than about 6 percent of its size plus 0.3; the time at which a level is crossed is interpolated \
+             between two steps. \
              All times are given times |*g*|√*μ*. \
              First part: every weight has the size 1, or the output weight has another size *a*. The times are \
              those at which the loss first falls to 9/10 and to 1/10 of its start. The limits are the integral of \
              1/(2√((*a*² + *x*)(1 + *x*)^*q*)) over *x* from 0 to infinity. \
-             Second part, with *q* = 2: the output weight and the weights in the two directions of the target are standard \
-             normal, and the other weights have the size 1. The law is represented by 600 triples of sizes, \
-             drawn from a normal law with standard deviation 1.8 and weighted, each with both signs of the product. \
+             Second part, with *q* = 2: the weights in the two directions of the target are standard normal, the output \
+             weight is standard normal or zero, and the other weights have the size 1. The law of each size stands on \
+             a grid of 10 points, from 0.25 to 4.75. \
              The time is the first at which the overlap of the network with the target is 1/2, and the logarithm is \
-             that of 1/*μ*.",
+             that of 1/*μ*. The theorem gives no constants, so the values expected of these times are the middles of \
+             the measured ones: that they differ by at most a sixth says that the product with the root of the \
+             logarithm changes little while √*μ* falls by a factor of a thousand or more. It does not measure the \
+             power of the logarithm.",
     file: file!(),
     run,
 };
@@ -228,19 +227,47 @@ fn signs(degree: usize, output: f64) -> Vec<Neuron> {
         .collect()
 }
 
-/// The start at which the output weight and the weights in the directions of the target are
-/// Gaussian. The atoms are drawn from a wider law and weighted.
-fn gaussian(degree: usize) -> Vec<Neuron> {
-    let mut rng = Rng::new(SEED);
+/// In how many different orders the values of a sorted list can stand.
+fn orders(sorted: &[f64]) -> f64 {
+    let mut count = 1.0;
+    let mut same = 0.0;
+    for (place, value) in sorted.iter().enumerate() {
+        same = if place > 0 && sorted[place - 1] == *value {
+            same + 1.0
+        } else {
+            1.0
+        };
+        count *= (place + 1) as f64 / same;
+    }
+    count
+}
+
+/// The start at which the weights in the directions of the target are Gaussian, and the output
+/// weight is Gaussian too or zero. The law of the sizes stands on a grid.
+fn gaussian(degree: usize, output: bool) -> Vec<Neuron> {
+    let weights = degree + usize::from(output);
     let mut neurons = Vec::new();
-    for _ in 0..ATOMS {
-        let sizes: Vec<f64> = (0..=degree).map(|_| WIDER * rng.normal().abs()).collect();
-        let square: f64 = sizes.iter().map(|x| x * x).sum();
-        let share = (-0.5 * square * (1.0 - 1.0 / (WIDER * WIDER))).exp();
-        for sign in [1.0, -1.0] {
+    for cell in 0..CELLS.pow(weights as u32) {
+        let mut index = cell;
+        let mut inside: Vec<f64> = (0..weights)
+            .map(|_| {
+                let size = CELL * ((index % CELLS) as f64 + 0.5);
+                index /= CELLS;
+                size
+            })
+            .collect();
+        let mut share = (-0.5 * inside.iter().map(|x| x * x).sum::<f64>()).exp();
+        let size = if output { inside.pop().unwrap_or(0.0) } else { 0.0 };
+        // Neurons that differ by the order of the target's directions are followed as one.
+        if inside.windows(2).any(|pair| pair[0] > pair[1]) {
+            continue;
+        }
+        share *= orders(&inside);
+        let signs: &[f64] = if output { &[1.0, -1.0] } else { &[1.0] };
+        for sign in signs {
             neurons.push(Neuron {
-                output: sign * sizes[0],
-                inside: sizes[1..].to_vec(),
+                output: sign * size,
+                inside: inside.clone(),
                 outside: 1.0,
                 share,
             });
@@ -272,22 +299,33 @@ fn run() -> Vec<Finding> {
             });
         }
     }
-    let mut halves = Vec::new();
-    for dimension in [32.0, 1024.0, 32_768.0] {
-        let problem = Problem { dimension, degree: 2 };
-        let (_, half) = problem.times(gaussian(2), &[]);
-        halves.push(half);
+    let starts = [
+        ("Gaussian output weights", true, 2.8, vec![32.0, 1024.0, 32_768.0]),
+        ("output weights zero", false, 3.5, vec![32.0, 1024.0, 32_768.0, 1_048_576.0]),
+    ];
+    for (start, output, middle, dimensions) in starts {
+        let mut halves = Vec::new();
+        for dimension in dimensions {
+            let problem = Problem { dimension, degree: 2 };
+            let (_, half) = problem.times(gaussian(2, output), &[]);
+            halves.push(half);
+            findings.push(Finding {
+                name: format!(
+                    "Gaussian start, {start}, *q* = 2, *d* = {dimension}: time to an overlap of 1/2, times the root of the logarithm"
+                ),
+                value: half * (1.0 / problem.eigenvalue()).ln().sqrt(),
+                expected: Expected::Near {
+                    value: middle,
+                    within: middle / 6.0,
+                },
+            });
+        }
         findings.push(Finding {
-            name: format!("Gaussian start, *q* = 2, *d* = {dimension}: time to an overlap of 1/2, times the root of the logarithm"),
-            value: half * (1.0 / problem.eigenvalue()).ln().sqrt(),
-            expected: Expected::Near { value: 2.8, within: 0.4 },
+            name: format!("Gaussian start, {start}, *q* = 2: time at *d* = 32768 over the time at *d* = 32"),
+            value: halves[2] / halves[0],
+            expected: Expected::AtMost(0.5),
         });
     }
-    findings.push(Finding {
-        name: "Gaussian start, *q* = 2: time at *d* = 32768 over the time at *d* = 32".to_string(),
-        value: halves[2] / halves[0],
-        expected: Expected::AtMost(0.55),
-    });
     findings
 }
 

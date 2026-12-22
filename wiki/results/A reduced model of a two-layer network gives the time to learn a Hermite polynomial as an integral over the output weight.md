@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "In a model with one weight for each input direction, the time to learn one Hermite polynomial is an integral that scales as the inverse square root of the kernel eigenvalue; wide networks match it on linear and quadratic targets."
+summary: "In a model with one weight for each input direction, the time to learn one Hermite polynomial is an integral that scales as the inverse square root of the kernel eigenvalue; wide networks match it on linear and nearly on quadratic targets."
 rigor: heuristic
 provenance: published
 source: "[[turnbull2026feature]]"
