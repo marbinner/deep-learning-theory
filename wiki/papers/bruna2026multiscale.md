@@ -21,7 +21,7 @@ review: draft
 ## Limits
 
 - The number of levels is fixed while the patch size tends to infinity. The paper names the opposite regime, a fixed patch size and a growing depth, as open (Section 8).
-- The favourable start has constant probability only once the initial overlaps have the right signs, and the paper observes that the success probability falls with the number of levels (Corollary 6.22 and Section 7).
+- The favourable start has constant probability only once the initial overlaps have the right signs (Corollary 6.22). In the simulations the signs are made right at the start, and even so only about half of the runs with four levels succeed on the correlation loss (Section 7 and Table 1).
 - The student has the architecture of the target, with one filter per level and a stride equal to the filter length. The paper calls this separation of scales an important limitation (Section 8).
 - The lower bound for two-layer networks is about approximation at a fixed error in high dimension, not about training. Its condition against cancellations is an assumption, and is not checked for a named activation (Assumptions 4.15 and 4.19, and the remark after Corollary 4.20).
 - The analysis of the squared loss beyond two levels is a comparison of orders of magnitude, not a theorem (Section 2.2, Remark 6.26 and Section 7).

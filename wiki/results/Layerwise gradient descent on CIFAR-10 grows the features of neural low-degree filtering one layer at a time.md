@@ -28,7 +28,7 @@ The network is trained by gradient descent for $200$ steps on each hidden layer 
 
 ## Remarks
 
-- The source reports the curves in a figure and gives no numbers in the text.
+- The source reports the curves in a figure and gives no numbers in the text. It does not state the learning rate, the batch size or the initial scale of this experiment.
 - The caption of the figure gives $20$, $40$, $60$ and $80$ retained directions for the four layers, and the list of settings in Appendix K.1 gives $20$. A span with more directions contains more of any other span, so the level of the score depends on this number.
 - ReLU has no derivative at zero, so [[Early layerwise gradient descent moves a weight along the label-weighted mean and covariance of its layer's input]] does not cover this network. The comparison tests the picture behind the procedure, not the theorem.
 - The source says that joint training still resembles the procedure in its test error (Figure 4), and that the clean order of the layers belongs to layerwise training.

@@ -9,7 +9,7 @@ locator: "Section 2.1, Eq. (3), and Section 2.2, Algorithm 1"
 review: draft
 ---
 
-Let $S = \{(x_i, y_i)\}_{i=1}^n$ be a training set with real labels. **Neural low-degree filtering** builds a representation layer by layer, without gradient descent. Start from $z^{(0)}(x) = x$. For $l = 1, \dots, L$, compute the label-weighted mean and the label-weighted covariance of the current representation,
+Let $S = \{(x_i, y_i)\}_{i=1}^n$ be a training set with real labels whose mean is zero. **Neural low-degree filtering** builds a representation layer by layer, without gradient descent. Start from $z^{(0)}(x) = x$. For $l = 1, \dots, L$, compute the label-weighted mean and the label-weighted covariance of the current representation,
 
 $$\hat g^{(l)} = \frac{1}{n} \sum_{i=1}^{n} y_i\, z^{(l-1)}(x_i), \qquad \hat M^{(l)} = \frac{1}{n} \sum_{i=1}^{n} y_i\, z^{(l-1)}(x_i)\, z^{(l-1)}(x_i)^\top .$$
 

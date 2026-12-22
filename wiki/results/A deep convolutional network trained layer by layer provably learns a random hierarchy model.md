@@ -1,7 +1,7 @@
 ---
 type: result
 kind: theorem
-summary: A convolutional network matched to the tree of a random hierarchy model and trained one layer at a time learns the labels from a number of samples of the order of q to the power D, up to a polynomial in the small parameters.
+summary: A convolutional network matched to the tree of a random hierarchy model and trained one layer at a time learns the labels from at most q to the power D samples, times factors for the signal strength and the small parameters.
 rigor: proved
 provenance: published
 source: "[[ren2026provable]]"
@@ -21,7 +21,7 @@ $$n \le \operatorname{poly}\bigl(\kappa, q, v, s, D, \log(1/\delta)\bigr)\, \fra
 
 The width of the layers and the number of gradient steps are bounded by a polynomial in $1/\gamma$, $\kappa$, $v$, $s$, $D$, $\log(1/\delta)$ and $q^{D}$.
 
-If the rules are drawn at random with the first symbol of a representation kept uniform, and $q$ and $v$ are of the order of $\log d$ and $D$ at most of the order of $\log d / \log\log d$ for inputs of length $d = s^D$, then the condition on the signal holds with high probability with $\gamma \ge d^{-o(1)}$. The number of samples is then $q^{D}\, d^{\,o(1)}$, which is polynomial in the length of the input.
+If the rules are drawn at random with the first symbol of a representation kept uniform, and $q$, $v$ and $s$ are of the order of $\log d$ and $D$ of the order of $\log d / \log\log d$ for inputs of length $d = s^D$, then the condition on the signal holds with high probability with $\gamma \ge d^{-o(1)}$. The number of samples is then at most $q^{D}\, d^{\,o(1)}$, which is polynomial in the length of the input.
 
 > [!notation]
 > - $\delta$ — the probability of failure allowed.
@@ -44,6 +44,6 @@ A level at which the signal is of the order of $\gamma\, q^{-(D-k+1)/2}$ needs a
 ## Remarks
 
 - **What part of training is covered.** Every layer is trained to the accuracy that the next one needs, so the result covers the whole procedure, up to a network that predicts the label. The procedure is not the usual joint training of all layers.
-- **Against the measured law.** [[Deep networks learn the random hierarchy model from polynomially many samples]] finds a number of samples of the order of $C q^D$, with $C$ classes, for networks trained by SGD on the cross-entropy. The theorem gives the same factor $q^D$, up to a polynomial in the small parameters, for another procedure, another loss and a learner that is given the tree.
+- **Against the measured law.** [[Deep networks learn the random hierarchy model from polynomially many samples]] finds a number of samples of the order of $C q^D$, with $C$ classes, for networks trained by SGD on the cross-entropy. The theorem has the same factor $q^D$ in a number of samples that suffices, times a polynomial in the small parameters, for another procedure, another loss and a learner that is given the tree. It does not show that this many samples are needed.
 - **No bound on shallow networks.** The theorem bounds the samples that suffice for this deep learner. That shallow networks need exponentially more is measured in [[Two-layer networks are cursed on the random hierarchy model]], and the source refers to that measurement for the comparison.
 - The source writes the depth `L`, the number of synonyms `m` and the vocabulary size `V`, and counts the levels from the label.

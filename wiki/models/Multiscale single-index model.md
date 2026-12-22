@@ -39,7 +39,7 @@ The learner is usually a [[Student with the levels and activations of a multisca
 | Levels $L$ | any fixed number, at least two | two |
 | Samples until every overlap is a constant | of the order of $s^{L-1}$; for $L = 2$, $s \log^2 s$ | of the order of $s \log^2 s$ |
 | Further samples | of the order of $s^{L/2} \log s$ | of the order of $s \log(1/\varepsilon)$ |
-| Overlaps at the end | $1 - o(1)$ as $s$ grows | $1 - \varepsilon$ for any small fixed $\varepsilon$ |
+| Overlaps at the end | $1 - o(1)$ as $s$ grows; for $L = 2$ see the remarks of the theorem | $1 - \varepsilon$ for any small fixed $\varepsilon$ |
 | Learning rate | $s^{-L/2}$ up to a constant, one rate for the whole run; for $L = 2$ divided by $\log s$ | $1/(s \log s)$ up to a constant, then $1/s$ |
 | Start | overlaps with the right signs and of the usual size, filters spread out | the same |
 | Activation | Lipschitz, with a number of derivatives that depends on $L$ | bounded derivatives; bounded itself at the upper level |

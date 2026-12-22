@@ -12,7 +12,7 @@ A [[Student with the levels and activations of a multiscale single-index target]
 
 $$\rho_{l,0} \ge a\, s^{-1/2}, \qquad l = 1, \dots, L,$$
 
-for a constant $a > 0$ that does not depend on the patch size $s$. At every level the student's and the planted filter also have no large entry, at most of the order of $\sqrt{\log(s)/s}$, and their mixed moments of order three and higher, the sums over the entries of a power of the one filter times a power of the other, are bounded by a constant times the overlap and a power of $s$ that depends on the order.
+for a constant $a > 0$ that does not depend on the patch size $s$. At every level the student's and the planted filter also have no large entry, at most of the order of $\sqrt{\log(s)/s}$, and their mixed moments, the sums over the entries of a power of the one filter times a power of the other, are, from order three up to a fixed order, bounded by a constant times the overlap and a power of $s$ that depends on the order.
 
 > [!notation]
 > - $a$ — the lower bound on the initial overlaps, in units of $s^{-1/2}$.
@@ -30,4 +30,4 @@ For uniform iid initialization these estimates hold with constant probability at
 ## Remarks
 
 - A uniform start satisfies the condition with a probability that does not depend on $s$, once the overlaps have the right signs (Corollary 6.22 of the source).
-- Each overlap of a uniform start is positive with probability one half, independently of the others, so all $L$ of them are positive with probability $2^{-L}$. The source observes in its simulations that the success probability falls with the number of levels (Section 7).
+- Each overlap of a uniform start is positive with probability one half, independently of the others, so all $L$ of them are positive with probability $2^{-L}$. The source removes this factor in its simulations by flipping the filters of the student until every overlap is positive. Even so, training on the correlation loss succeeds there in all runs with two and three levels, and in about half of the runs with four (Section 7 and Table 1).

@@ -58,35 +58,37 @@ Every one of these is a two-layer network on a synthetic target — Gaussian, Bo
 
 ### Networks with more than two layers
 
-Theorems that follow feature learning through several non-linear layers exist for targets that are built in levels, where each layer has one level to learn. The first is for deep quadratic networks: [[A deep quadratic network learns a hierarchical target in polynomial time]]. Two more recent ones have simpler targets.
+The smallest step beyond two layers is one more layer on top of random features. There a single gradient step already finds a feature that is not linear in the input, and this separates three layers from two: [[A three-layer network learns the positive part of a quadratic form that no two-layer network of polynomial size approximates]].
+
+Theorems that follow feature learning through several non-linear layers exist for targets that are built in levels, where each layer has one level to learn. One is for deep quadratic networks: [[A deep quadratic network learns a hierarchical target in polynomial time]]. Two more recent ones have simpler targets.
 
 In the [[Multiscale single-index model]] every layer has a single filter to find. Online SGD on all layers at once finds them, for any fixed number of layers, when the loss is the correlation of the output with the target:
 
 ![[Online SGD on the correlation loss learns every level of a multiscale single-index target]]
 
-With the squared loss the same is proved for two layers, in [[Online SGD on the squared loss learns both levels of a two-level multiscale single-index target]].
+With the squared loss the same is proved for two levels, in [[Online SGD on the squared loss learns both levels of a two-level multiscale single-index target]].
 
 In the [[Random hierarchy model]] the target is the label of a random grammar, and each layer learns to tell apart the symbols of one level. Here the layers are trained one after another:
 
 ![[A deep convolutional network trained layer by layer provably learns a random hierarchy model]]
 
-A statement that does not depend on the target is known for a short window only. When every later layer starts at a much smaller scale than the one before it, the first gradient steps on a layer are fixed by two averages over the data, the label-weighted mean and the label-weighted covariance of the layer's input:
+A statement that does not depend on the target is known for a short window only. When every later layer starts at a much smaller scale than the one before it, the first gradient steps on a layer depend on the data, up to a remainder, only through two averages, the label-weighted mean and the label-weighted covariance of the layer's input:
 
 ![[Early layerwise gradient descent moves a weight along the label-weighted mean and covariance of its layer's input]]
 
 The same paper proposes a procedure that keeps the leading eigenvectors of this covariance at every layer, [[Neural low-degree filtering]], as a picture of what deep networks learn. This step is a hypothesis. In an experiment, [[Layerwise gradient descent on CIFAR-10 grows the features of neural low-degree filtering one layer at a time]]; with all layers trained together the features do not appear layer by layer.
 
-That experiment is the only result on this page about real data. The theorem on the first gradient steps holds for every training set, and says nothing about how well the network then predicts. All other theorems here are for data that a hand-written function generates.
+That experiment is the only statement on this page about real data. The theorem on the first gradient steps holds for every training set, and says nothing about how well the network then predicts. All other theorems here are for data that a hand-written function generates.
 
 ## What a solution would have to show
 
 A solution would have to say, for a class of targets and a training rule, when gradient descent on a non-linear network leaves the kernel regime, and to prove that in that regime the network learns a feature that no fixed feature map can represent, with a sample complexity that beats every kernel method. Concretely it would have to reach three things the results above do not:
 
-- a statement for deep networks that does not fit the network to the target: the theorems above for more than two layers have as many layers as the target has levels, and the two for convolutional networks also give the learner the target's patches;
+- a statement for deep networks that does not fit the network to the target: in the theorems for targets with levels the network has as many layers as the target has levels, and the two for convolutional networks also give the learner the target's patches; the three-layer network is a general one, but its first layer is not trained and its target has a single hidden feature;
 - a class of targets, not a list, for which the separation from kernel methods is proved rather than checked case by case;
 - data that is not synthetic, or an argument for why the synthetic separations carry to data that is not hand-written.
 
-What the results above leave out is exactly these three. They treat one target or one family of targets at a time, on data drawn from a distribution the analysis writes down, and in the deep case with a learner built for that family. The results for deep networks also trade one difficulty for another. Joint training of more than two layers is proved for the correlation loss and not for the squared loss, and the theorem for the random hierarchy model trains the layers in turn. A solution that only added another target with a network made for it would not answer the question.
+What the results above leave out is exactly these three. They treat one target or one family of targets at a time, on data drawn from a distribution the analysis writes down, and beyond three layers with a learner built for that family. The results for deep networks also trade one difficulty for another. Joint training of more than two levels by plain online SGD is proved for the correlation loss and not for the squared loss, and the theorem for the random hierarchy model trains the layers in turn. A solution that only added another target with a network made for it would not answer the question.
 
 ## Approaches tried
 
@@ -102,8 +104,10 @@ The approaches below each prove a feature-learning result in one setting and sto
 
 **Teacher-student dynamics** ([[goldt2020dynamics]]) computes the expected learning dynamics of a finite-width two-layer student on teacher data in the large input dimension, tracking a closed system of ODEs to within a constant divided by the square root of the input dimension in expectation, and reads the generalisation error off the solution. It went as far as a closed description of the dynamics and of the effect of the student's size. The theorem is proved for a teacher-student pair of two layers and Gaussian inputs; the paper's experiments check MNIST images, mini-batches and finite training sets, but the analysis is for the teacher-student pair of two layers.
 
+**One more layer on random features** ([[nichani2023provable]]) keeps the first of three layers random, takes one gradient step on the second and trains the output weights. The step finds a non-linear feature of the input, the target averaged with the kernel of the random layer. It went as far as targets that are a function of a quadratic form, and a separation from two-layer networks for one of them. It stopped at a first layer that is not trained; the paper names the training of both hidden layers as a hard open question (Section 6).
+
 **Targets with one level for each layer** ([[bruna2026multiscale]], [[dai2026multiscale]], [[ren2026provable]]) goes beyond two layers by giving every layer one simple thing to learn: one filter, or the classes of patches that mean the same. The first two papers train all layers together by online SGD and follow one overlap per layer. The third trains the layers in turn and shows that the errors do not build up. They went as far as sample sizes that are powers of the input dimension, for any fixed depth under the correlation loss, and for the random hierarchy model at a depth that grows slowly. All three stop at a learner whose architecture matches the target.
 
 **Small, separated scales** ([[dandi2026deep]]) looks for a description that holds for any target. It went as far as the form of the first gradient steps on each layer, and stopped at a window in which the weights stay at their initial scale. What happens after it is conjectured from the form of the steps.
 
-None of these reaches a class of targets with a network that was not made for it, or non-synthetic data. The first five map the two-layer synthetic frontier, and the last two go beyond two layers for targets with levels and for the first steps of training.
+None of these reaches non-synthetic data, or a broad class of targets with a deep network that was not made for it. The first five map the two-layer synthetic frontier. The last three go beyond two layers: for one feature above a random layer, for targets with levels, and for the first steps of training.

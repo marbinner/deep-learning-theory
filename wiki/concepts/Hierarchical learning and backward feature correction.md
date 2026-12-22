@@ -62,7 +62,7 @@ The [[Random hierarchy model]] satisfies all three. There the best prediction of
 
 ![[A deep convolutional network trained layer by layer provably learns a random hierarchy model]]
 
-A third case lies between the two. In the [[Multiscale single-index model]] all layers are trained together, and each has a single filter to learn. No layer is corrected after the others are done, and none is finished first: the signal of each level is proportional to the overlaps that the other levels have reached, so [[Online SGD on the correlation loss learns every level of a multiscale single-index target|all levels start to grow together]].
+In a third case neither order appears. In the [[Multiscale single-index model]] all layers are trained together, and each has a single filter to learn. No layer is finished before another starts: the signal of each level is proportional to the product of the overlaps that the other levels have reached, so [[Online SGD on the correlation loss learns every level of a multiscale single-index target|all levels grow together]].
 
 ## Evidence and limits
 

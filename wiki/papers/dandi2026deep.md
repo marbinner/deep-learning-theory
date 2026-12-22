@@ -21,6 +21,6 @@ review: draft
 
 - The theorem on gradient descent covers a window that is short: its number of steps times the learning rate is a small constant times the scale of the layer. That training aligns the weights with the leading eigenvectors is an extrapolation of the update beyond this window, and the paper puts the surrogate forward as a hypothesis (Section 2.1, Eq. (5), and Theorem 2).
 - With all layers trained together, the features do not appear one layer after another (Section 4.2 and Figure 5).
-- The sample sizes at which features emerge are a criterion that the paper derives from an effective dimension and checks in simulations (Section 3.1 and Figure 6).
+- The sample size at which a feature emerges is a criterion that compares its signal with the noise of the sample. The paper bounds the noise under an assumption on the features (Appendix H, Theorem 5) and compares the criterion with CIFAR-10, where it gives the order and the rough scale and not an exact threshold (Section 3.1, Figure 6 and Appendix J.5).
 - The paper names the long-time dynamics, corrections beyond second order, attention, the reuse of data and backward feature correction as open (Section 5).
 - The experiments on images are presented as illustrations of the theory, not as a competitive training method (Section 4.2).

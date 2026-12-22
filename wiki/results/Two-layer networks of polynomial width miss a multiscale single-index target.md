@@ -15,7 +15,7 @@ about: ["[[Role of depth in feature learning]]", "[[Depth separation]]"]
 review: draft
 ---
 
-Let $f^\star$ be a [[Multiscale single-index model (definition)|multiscale single-index model]] with a fixed number $L \ge 2$ of levels and patch size $s$, with [[Planted filters of a multiscale single-index model uniform on the sphere|planted filters drawn uniformly from the sphere]], and let the input $x \in \mathbb{R}^d$, $d = s^L$, be [[Isotropic Gaussian covariates|standard Gaussian]]. Let $g$ range over all two-layer networks of width $m$ on the whole input,
+Let $f^\star$ be a [[Multiscale single-index model (definition)|multiscale single-index model]] with a fixed number $L \ge 2$ of levels and patch size $s$, with [[Planted filters of a multiscale single-index model uniform on the sphere|planted filters drawn uniformly from the sphere]], and let the input $x \in \mathbb{R}^d$, $d = s^L$, be [[Isotropic Gaussian covariates|standard Gaussian]]. The activation of the target is Lipschitz, and its derivatives exist and grow at most polynomially, up to an order that depends on $L$ and on the Hermite degrees that the proof uses. Let $g$ range over all two-layer networks of width $m$ on the whole input,
 
 $$g(x) = \sum_{j=1}^{m} a_j\, \tilde\varphi\bigl(w_j^\top x + b_j\bigr),$$
 
