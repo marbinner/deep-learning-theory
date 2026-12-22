@@ -39,6 +39,8 @@ The paper defines the pre-grokking phase by training accuracy at least 0.95 and 
 
 ## Remarks
 
+- The norm of the parameters rises and then stays level in these runs (Figure 1C); it does not fall before the transition.
+- The authors name side effects of the mixing that they did not rule out, such as changed gradients through the mixed representations and changed second-moment estimates of AdamW, and call them plausible confounders of the measured delay.
 - The entropy measurements begin at training accuracy at least 0.95; they are not measurements taken before interpolation, and the predictor uses a threshold and power-law constants fitted to the same task and seeds.
 - The paper states that $\tilde H^\star$ is task-specific and does not claim it is universal across architectures, and that the fit leaves about 45% of the variance in the remaining time unexplained.
 - The source's online MAPE of 4.1% is for a pooled fit near the transition, while the residual spread is about 3,000 steps (median relative error 21%) and the predictive interval is near $\pm6{,}000$ steps; the leave-one-out final-step MAPE of 3.21% is measured at the last pre-grokking evaluation, not at an early step.

@@ -30,6 +30,7 @@ The network is the two-layer quadratic network without biases of width $m$, in t
 
 ## Remarks
 
+- The norms of the weight matrices do not fall before the transition: the source sees no large increase, and reports that they start to grow at the onset of grokking (Figure 1b).
 - The paper gives the training fraction of its runs ($\alpha = 0.49$ in Figure 1) but no width value; it varies the width in Figure 4, and it gives no condition on the sizes in the sense of a scaling regime. This note therefore records no condition on the regime.
 - The claim that no regularization is necessary is the paper's. It is narrower than it may look: [[nanda2023progress]] reports that one-layer transformers on modular addition do not grok without weight decay or another regularizer, under a different architecture, loss and optimizer. The two observations are on different settings and neither is universal.
 - The paper says that random feature models, such as infinitely wide networks in the neural tangent kernel regime, do not exhibit grokking on tasks that involve modular functions (Section 5.1). That sentence is the paper's reading of its own results and of the literature, not a theorem it proves.

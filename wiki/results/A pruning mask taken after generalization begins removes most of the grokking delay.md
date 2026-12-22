@@ -10,7 +10,7 @@ uses: ["[[Iterative magnitude pruning]]"]
 models: ["[[Modular arithmetic tasks]]"]
 architectures: ["[[Multilayer perceptron]]", "[[Transformers]]"]
 shows: ["[[Grokking]]"]
-unreported: [initialization, regime]
+unreported: [regime]
 about: ["[[Compression of a learned algorithm]]"]
 review: draft
 ---
@@ -36,4 +36,4 @@ The source trains the dense model on the modular addition dataset with the prime
 - The result is about the timing of generalization on the task's own test set: the source does not measure accuracy on inputs of any length beyond the task's pairs, so it says nothing directly about [[Length generalization (definition)|length generalization]]. It is evidence for the page's question from the other side: a mask that preserves the task's function can be found after the generalizing solution is reached, and pruning at that point removes most of the delay.
 - The source's criterion for `grokked tickets` is that the mask is taken at a step $t \ge t_{\mathrm{gen}}$ of the dense model's training (Section 3.1); the 25k-epoch boundary of the mask timings in Figure 4 is the paper's own, and the paper does not say where $t_{\mathrm{gen}}$ falls at the default setup.
 - The mask is taken from the network that is already generalizing, so the statement is not about finding a compressible subnetwork before training; whether a mask can be chosen from the trained network before generalization begins and still preserve accuracy at longer lengths is the page's question.
-- The initialization of the subnetwork is the dense network's own initialization, reset by the mask; the source does not report the initialization scheme of the dense model beyond a normal distribution with variance $\kappa/d_{\mathrm{in}}$ (Section 3.1), so `initialization` is left unreported.
+- The initialization of the subnetwork is the dense network's own initialization, reset by the mask; that is a normal distribution which the source writes as `N(0, κ/√d_in)`, with `κ = 1` unless stated, without saying whether the second argument is the variance or the standard deviation (Section 3.1).
