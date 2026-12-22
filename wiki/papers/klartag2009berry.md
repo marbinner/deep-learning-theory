@@ -15,7 +15,7 @@ review: draft
 - The random vector has a log-concave density that does not change when coordinates change sign, and coordinates of variance one. A uniform point in a convex body with this symmetry is an example.
 - Theorem 1: weighted sums of its coordinates are close to Gaussian, with an error that is of the same order as for independent coordinates.
 - Corollary 5: the variance of a sum of the squared coordinates with non-negative weights is at most 16 times the sum of the squared weights. So the length of the vector varies by a bounded amount only.
-- The proof first fixes the sizes of the coordinates and uses that their signs are independent (Section 5).
+- The proof first fixes the sizes of the coordinates and uses that their signs are independent (Section 6).
 
 ## Limits
 

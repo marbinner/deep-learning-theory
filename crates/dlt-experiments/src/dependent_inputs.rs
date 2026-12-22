@@ -15,24 +15,38 @@ const PARTS: usize = 180;
 /// The squared lengths per dimension of the inputs that have two lengths, both equally likely.
 const LENGTHS: [f64; 2] = [0.4, 1.6];
 
+/// The squared size of the first half of the coordinates of the inputs whose halves differ, both
+/// equally likely. The second half has two minus it.
+const HALVES: [f64; 2] = [0.05, 1.95];
+
+/// The squared size of the coordinates in a block, for the inputs whose coordinates share their
+/// size in blocks, both equally likely, and the number of coordinates in a block.
+const BLOCKS: [f64; 2] = [0.1, 1.9];
+const BLOCK: usize = 8;
+
 pub static EXPERIMENT: Experiment = Experiment {
     id: "dependent-inputs-closure",
     title: "Overlaps of online SGD on inputs with dependent coordinates against their closed equation",
     method: "A neuron tanh(*w*·*x*) learns the neuron tanh(*v*·*x*) by SGD on half the squared error, with a \
              fresh input at every step and the learning rate 1/*d*, for 6*d* steps. All coordinates of *v* are \
              1/√*d*. The spread-out start has the coordinates ±1/√*d* with alternating signs, so it has \
-             length one and no overlap with *v*. Two input laws, both with coordinates of variance one that are \
+             length one and no overlap with *v*. Four input laws, all with coordinates of variance one that are \
              uncorrelated and not independent. In the first the input is uniform in the ball of the ℓ1 norm: \
              independent exponential variables with random signs, divided by their sum with one more. In the \
              second all coordinates have the same size, with random signs, and the size squared is 0.4 or 1.6 for \
-             the whole input, each with probability one half. The overlaps are the squared length of *w* and its inner \
+             the whole input, each with probability one half. In the third the signs are random and the size \
+             squared is 0.1 or 1.9 with equal probability, the same within each block of 8 coordinates and \
+             independent between blocks. There the signs of the start alternate between blocks. The overlaps are the squared length of *w* and its inner \
              product with *v*. The closed equation is integrated by the fourth-order Runge–Kutta method \
              with 180 steps, and its Gaussian means are sums over a grid of 41 by 41 points with the distance 0.35. \
              The distance of a run from the equation is the largest over 16 times per unit of time of the \
              root of the summed squares of the entries of the difference of the two overlap matrices. It is averaged over 400 runs for \
              *d* = 64, 200 runs for 256, 30 runs for 1024 and 4 runs for 4096. The start on two coordinates has \
              the coordinates √2 and −√2 and otherwise zeros, and its inputs are random signs. It is compared \
-             with the Gaussian equation from the same overlaps.",
+             with the Gaussian equation from the same overlaps. In the fourth law the signs are random and the size squared is \
+             *a* for the first half of the coordinates and 2 − *a* for the second, where *a* is 0.05 or 1.95 with \
+             equal probability. They are run from the spread-out start and from one that is ±√(2/*d*) with \
+             alternating signs on the first half and zero on the second, which has the same overlaps.",
     file: file!(),
     run,
 };
@@ -117,6 +131,16 @@ enum Inputs {
     Ball,
     /// Random signs times the root of one of the given numbers.
     Signs(&'static [f64]),
+    /// Random signs. The first half of the coordinates has the root of one of the given numbers as
+    /// its size, and the second half the root of two minus this number.
+    Halves(&'static [f64]),
+    /// Random signs times the root of one of the given numbers, drawn anew for each block.
+    Blocks(&'static [f64]),
+}
+
+/// One of the numbers, each as likely as the others.
+fn pick(numbers: &[f64], rng: &mut Rng) -> f64 {
+    numbers[((rng.uniform() * numbers.len() as f64) as usize).min(numbers.len() - 1)]
 }
 
 impl Inputs {
@@ -133,7 +157,20 @@ impl Inputs {
             }
             Inputs::Signs(lengths) => {
                 x.fill(1.0);
-                lengths[((rng.uniform() * lengths.len() as f64) as usize).min(lengths.len() - 1)].sqrt()
+                pick(lengths, rng).sqrt()
+            }
+            Inputs::Halves(sizes) => {
+                let size = pick(sizes, rng);
+                let (first, second) = x.split_at_mut(d / 2);
+                first.fill(size.sqrt());
+                second.fill((2.0 - size).sqrt());
+                1.0
+            }
+            Inputs::Blocks(sizes) => {
+                for block in x.chunks_mut(BLOCK) {
+                    block.fill(pick(sizes, rng).sqrt());
+                }
+                1.0
             }
         };
         for chunk in x.chunks_mut(32) {
@@ -180,6 +217,24 @@ fn spread_out(d: usize) -> Vec<f64> {
     (0..d).map(|j| if j % 2 == 0 { 1.0 } else { -1.0 } / (d as f64).sqrt()).collect()
 }
 
+/// The start whose signs alternate between blocks and not within them.
+fn in_blocks(d: usize) -> Vec<f64> {
+    (0..d).map(|j| [1.0, -1.0][j / BLOCK % 2] / (d as f64).sqrt()).collect()
+}
+
+/// The start with the same overlaps whose weights are on the first half of the coordinates.
+fn on_one_half(d: usize) -> Vec<f64> {
+    (0..d)
+        .map(|j| {
+            if j < d / 2 {
+                [1.0, -1.0][j % 2] * (2.0 / d as f64).sqrt()
+            } else {
+                0.0
+            }
+        })
+        .collect()
+}
+
 /// The mean over the runs of what `train` returns.
 fn mean(inputs: Inputs, start: &[f64], solutions: &[&[Overlaps]]) -> (Vec<f64>, f64) {
     let runs = match start.len() {
@@ -201,58 +256,77 @@ fn mean(inputs: Inputs, start: &[f64], solutions: &[&[Overlaps]]) -> (Vec<f64>, 
 }
 
 fn run() -> Vec<Finding> {
+    const SIZES: [usize; 3] = [64, 256, 1024];
     let mut found = Vec::new();
-    let mut add = |name: String, value: f64, expected: Expected| {
-        found.push(Finding { name, value, expected });
+    let mut add = |name: String, value: f64, expected: f64, within: f64| {
+        found.push(Finding {
+            name,
+            value,
+            expected: Expected::Near { value: expected, within },
+        });
     };
     let rate = |distance: f64, d: usize| distance * (d as f64).sqrt();
-    let near = Expected::Near { value: 1.25, within: 0.15 };
     let gaussian = solution([1.0, 0.0], &[1.0]);
     let lengths = solution([1.0, 0.0], &LENGTHS);
     let mut spread = 0.0f64;
-    for d in [64, 256, 1024] {
+    for (d, expected) in SIZES.into_iter().zip([1.17, 1.19, 1.15]) {
         let (worst, wide) = mean(Inputs::Ball, &spread_out(d), &[&gaussian]);
         spread = spread.max(wide * d as f64);
         let name = format!("ball of the ℓ1 norm, *d* = {d}: distance from the Gaussian equation times √*d*");
-        add(name, rate(worst[0], d), near);
+        add(name, rate(worst[0], d), expected, 0.02);
+    }
+    for (d, expected) in SIZES.into_iter().zip([1.22, 1.16, 1.20]) {
+        let (worst, wide) = mean(Inputs::Blocks(&BLOCKS), &in_blocks(d), &[&gaussian]);
+        spread = spread.max(wide * d as f64);
+        let name = format!("sizes shared in blocks, *d* = {d}: distance from the Gaussian equation times √*d*");
+        add(name, rate(worst[0], d), expected, 0.02);
     }
     let mut wrong = 0.0;
-    for d in [64, 256, 1024] {
+    for (d, expected) in SIZES.into_iter().zip([1.29, 1.33, 1.25]) {
         let (worst, wide) = mean(Inputs::Signs(&LENGTHS), &spread_out(d), &[&lengths, &gaussian]);
         spread = spread.max(wide * d as f64);
         let name = format!("two lengths, *d* = {d}: distance from the equation with this law of the length times √*d*");
-        add(name, rate(worst[0], d), near);
+        add(name, rate(worst[0], d), expected, 0.02);
         wrong = worst[1];
     }
     add(
         "two lengths, *d* = 1024: distance from the Gaussian equation".to_string(),
         wrong,
-        Expected::Near {
-            value: 0.073,
-            within: 0.005,
-        },
+        0.073,
+        0.001,
     );
     add(
         "largest distance between the two equations".to_string(),
         lengths.iter().zip(&gaussian).map(|(a, b)| distance(*a, *b)).fold(0.0, f64::max),
-        Expected::Near {
-            value: 0.063,
-            within: 0.001,
-        },
-    );
-    add(
-        "largest sum over the coordinates of (*w*² + *v*²)², times *d*, in all these runs; it is 4 at the start".to_string(),
-        spread,
-        Expected::AtMost(10.0),
+        0.063,
+        0.001,
     );
     let far = solution([4.0, 0.0], &[1.0]);
-    for d in [256, 1024, 4096] {
+    for (d, expected) in [256, 1024, 4096].into_iter().zip([0.79, 0.79, 0.78]) {
         let mut start = vec![0.0; d];
         (start[0], start[1]) = (2f64.sqrt(), -(2f64.sqrt()));
         let (worst, _) = mean(Inputs::Signs(&[1.0]), &start, &[&far]);
-        let name = format!("start on two coordinates, *d* = {d}: distance from the Gaussian equation");
-        add(name, worst[0], Expected::AtLeast(0.7));
+        let name = format!("start of length 2 on two coordinates, *d* = {d}: distance from the Gaussian equation");
+        add(name, worst[0], expected, 0.01);
     }
+    for (d, expected) in SIZES.into_iter().zip([0.20, 0.16, 0.15]) {
+        let (worst, _) = mean(Inputs::Halves(&HALVES), &on_one_half(d), &[&gaussian]);
+        let name = format!("two halves, start on one half, *d* = {d}: distance from the Gaussian equation");
+        add(name, worst[0], expected, 0.01);
+    }
+    for (d, expected) in SIZES.into_iter().zip([1.18, 1.17, 1.24]) {
+        let (worst, wide) = mean(Inputs::Halves(&HALVES), &spread_out(d), &[&gaussian]);
+        spread = spread.max(wide * d as f64);
+        let name = format!("two halves, start on all coordinates, *d* = {d}: the same distance times √*d*");
+        add(name, rate(worst[0], d), expected, 0.02);
+    }
+    found.push(Finding {
+        name: "largest sum over the coordinates of (*w*² + *v*²)², times *d*, in all runs from starts on all \
+               coordinates; it is 4 at the start"
+            .to_string(),
+        value: spread,
+        expected: Expected::AtMost(10.0),
+    });
     found
 }
 
@@ -263,7 +337,12 @@ mod tests {
     #[test]
     fn inputs_have_uncorrelated_coordinates_of_variance_one() {
         let mut rng = Rng::new(1);
-        for inputs in [Inputs::Ball, Inputs::Signs(&LENGTHS)] {
+        for inputs in [
+            Inputs::Ball,
+            Inputs::Signs(&LENGTHS),
+            Inputs::Halves(&HALVES),
+            Inputs::Blocks(&BLOCKS),
+        ] {
             let mut x = [0.0; 8];
             let mut second = [[0.0; 8]; 8];
             const DRAWS: usize = 200_000;
