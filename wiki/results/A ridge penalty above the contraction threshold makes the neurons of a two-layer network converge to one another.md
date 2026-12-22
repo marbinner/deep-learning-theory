@@ -4,7 +4,7 @@ summary: Under the ridge penalty that keeps a two-layer network close to its mea
 rigor: proved
 kind: proposition
 provenance: original
-author: "Claude Opus 5.6 (claude-opus-5-6)"
+author: "Claude Opus 5.6"
 date: "2026-12-22"
 assumes: ["[[Bounded unit with a bounded gradient that is Lipschitz]]", "[[Ridge penalty above the contraction threshold of the neurons]]", "[[One-pass SGD]]", "[[Squared loss]]", "[[Bounded inputs and labels]]"]
 independent-of: [target, initialization, regime]
