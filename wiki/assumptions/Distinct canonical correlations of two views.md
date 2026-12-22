@@ -17,5 +17,5 @@ Under (A) of Section A.1 and assuming that $c_{1},\dots,c_{{{\color[rgb]{0,0,0}R
 ## Remarks
 
 - Each canonical direction is then unique up to its sign. With repeated correlations only the space spanned by the directions of one value is determined.
-- The source assumes it for clarity. With repeated correlations its equilibria keep their form up to a rotation inside each group of equal correlations. That its results on stability carry over is a conjecture of the source (Appendix B.6).
-- It excludes isotropic data, in which all correlations other than that of the constant function agree.
+- The source assumes it for clarity. With repeated correlations its equilibria keep their form up to a rotation inside each group of equal correlations. That its results on stability carry over is a conjecture of the source. Its Appendix B.6 words both for the gradient flow of the [[PEIRA objective]].
+- It excludes data with a symmetry between coordinates. Suppose that the two views are standard Gaussian vectors and that every coordinate of the one has the same correlation with the matching coordinate of the other, and none with the rest. Then the coordinates are canonical directions with one common correlation, and in two or more dimensions the condition fails.

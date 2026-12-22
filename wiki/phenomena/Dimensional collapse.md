@@ -26,7 +26,7 @@ The embedding dimension was $128$, and the spectrum was plotted on a logarithmic
 
 In [[Non-contrastive self-supervised learning]] by self-distillation, where a network predicts its own embedding of another view and the gradient is stopped at the target, the collapse can be strong:
 
-![[Self-distillation of a ResNet-18 on CIFAR-10 ends with a low effective rank at every initialization scale]]
+![[Self-distillation of a ResNet-18 on CIFAR-10 ends with a low effective rank at four initialization scales]]
 
 ## The smallest model that shows it
 
@@ -66,7 +66,7 @@ Self-distillation has no negative examples, and the mechanism is a different one
 
 ![[Collapse is a stable equilibrium of self-distillation with an optimal linear predictor]]
 
-A direction disappears here for one of two reasons. Its correlation across the views may be below the threshold that the penalty sets, and then no equilibrium holds it. Or its correlation is large enough but it started too small, and then the penalty shrinks it to zero although an equilibrium that holds it exists. The first is a property of the data and the penalty, the second of the start.
+When the embedding has room for every direction, one can be missing for two reasons. Its correlation across the views may be below the threshold that the penalty sets, and then no equilibrium holds it. Or its correlation is large enough but it started too small, and then the penalty shrinks it to zero although an equilibrium that holds it exists. The first is a property of the data and the penalty, the second of the start. The second was found before in a linear model with isotropic data, where modes that start below a threshold are trapped at zero (Section 3.2 of [[tian2021dynamics]]).
 
 ## How robust is it?
 

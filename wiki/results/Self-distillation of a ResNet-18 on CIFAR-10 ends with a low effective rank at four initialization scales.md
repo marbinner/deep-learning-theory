@@ -27,8 +27,8 @@ Both methods use a ResNet-18, a projector with $1024$ outputs, the same augmenta
 ## Remarks
 
 - The baseline is the authors' own version of self-distillation. It is not a run of SimSiam or BYOL as published. The appendix does not name its optimizer or the strength of its penalty.
-- The two methods use different learning rates and different clipping. The source says that each was given settings that worked better for it. So the comparison is between two tuned procedures, and does not isolate the objective.
+- The two methods use different learning rates and different clipping. The source keeps settings specific to each method, and says of those of self-distillation that they improved its results. So the comparison is between two procedures with their own settings, and does not isolate the objective.
 - PEIRA collapses too in one case. At the scale $10$ the variant with two moving averages stays near rank one, while the other recovers after a drop.
 - At the smallest scale the accuracy varies strongly between seeds: $49.6\% \pm 24.1\%$.
-- The source calls the result consistent with [[Collapse is a stable equilibrium of self-distillation with an optimal linear predictor]] (Section 6). The theorem is about exact predictors, continuous time and unrestricted encoders. It predicts that the start can decide between equilibria, and it does not predict the ranks measured here.
+- The source calls the result consistent with [[Collapse is a stable equilibrium of self-distillation with an optimal linear predictor]] (Section 6). The theorem is about exact predictors, continuous time and unrestricted encoders. It predicts that the start can decide between equilibria, and it does not predict the ranks measured here. The barrier in it is one for small starts, and the source offers no explanation for the low accuracy at the scale $10$.
 - [[Effective rank of a matrix (definition)]] defines the entropy without the exponential.

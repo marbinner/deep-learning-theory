@@ -17,7 +17,7 @@ Let two encoders $U$ and $V$ with values in $\mathbb{R}^m$ follow the [[Self-dis
 
 $$\Lambda(U, V) = \frac13 \operatorname{tr}\Bigl[ \bigl( C_{\mathrm{in}} + \lambda I \bigr)^3 \Bigr] - \frac12 \operatorname{tr}\bigl[ C_{\mathrm{cross}}^2 \bigr]$$
 
-never increases. As $t \to \infty$ the encoders converge to an equilibrium. Every equilibrium has the form
+never increases. As $t \to \infty$ the encoders converge in mean square to an equilibrium. Every equilibrium has the form
 
 $$U(x_1) = \frac{1}{\sqrt2} \sum_{(i, s) \in D} h_{i,s} \, u_i(x_1) \, q_{i,s} , \qquad V(x_2) = \frac{1}{\sqrt2} \sum_{(i, s) \in D} s \, h_{i,s} \, v_i(x_2) \, q_{i,s} ,$$
 
@@ -43,7 +43,7 @@ Appendices B to F of the source. In [[Coordinates of two encoders in the canonic
 
 $$\frac{\mathrm{d}\Lambda}{\mathrm{d}t} = -2\lambda \operatorname{tr}\bigl[ G M_3^2 \bigr] \le 0 , \qquad M_3 = M_1^{1/2} M_2 M_1^{1/2} .$$
 
-Convergence of the encoders themselves needs more, because a function can stop decreasing while the state still wanders. The source bounds the velocity from both sides by the gradient of $\Lambda$, shows that $\Lambda$ grows at infinity and is bounded below, and applies a gradient inequality of Łojasiewicz–Simon type for functions on a Hilbert space (Propositions B.3 to B.5). The form of the equilibria comes from the equation $\Phi M_1 M_2 M_1 = 0$. It forces $G$ to be diagonal when the correlations are distinct, and then splits into one equation for each direction, $(h^2 + \lambda)^2 = h^2 c_i^2$ (Proposition B.6 and Appendix F.1).
+Convergence of the encoders themselves needs more, because a function can stop decreasing while the state still wanders. The source bounds the squared velocity from above by the rate at which $\Lambda$ falls and from below by its squared gradient. It shows that $\Lambda$ grows at infinity and is bounded below, and applies a gradient inequality of Łojasiewicz–Simon type for functions on a Hilbert space (Propositions B.3 to B.5). The form of the equilibria comes from the equation $\Phi M_1 M_2 M_1 = 0$. It forces $G$ to be diagonal when the correlations are distinct, and then splits into one equation for each direction, $(h^2 + \lambda)^2 = h^2 c_i^2$ (Proposition B.6 and Appendix F.1).
 
 > [!notation]
 > - $M_1$, $M_2$, $M_3$ — matrices with a row and a column for each canonical pair, defined from $G$ and $\Delta$ in this proof.
@@ -55,6 +55,6 @@ Convergence of the encoders themselves needs more, because a function can stop d
 - **Not a gradient flow, and close to one.** The velocity is in general not the gradient of any function. But the two formulas in the proof give, for the velocity, $-\frac{\lambda}{2} (C_{\mathrm{in}} + \lambda I)^{-1} \, \nabla\Lambda \, (G + \lambda I)^{-1}$, because $\Phi (G + \lambda I)^{-1} = (C_{\mathrm{in}} + \lambda I)^{-1} \Phi$. It is the gradient of $\Lambda$ between two positive definite matrices that depend on the state. The source does not spell this out.
 - **The equilibria are many.** The set $D$ is arbitrary, so this result alone does not say that the leading directions are learned. [[Collapse is a stable equilibrium of self-distillation with an optimal linear predictor]] says which equilibria are stable.
 - **The first direction can be the constant.** The second moments are not centred, so $c_1 = 1$ belongs to the constant function of each view.
-- With repeated correlations the flow still converges (the source's Proposition B.5 does not use that they are distinct). The equilibria then have a free rotation within each group of equal correlations (its Appendix B.6).
+- With repeated correlations the flow still converges (the source's Proposition B.5 does not use that they are distinct). The equilibria then have a free rotation within each group of equal correlations. The source works this out in words for the gradient flow of the [[PEIRA objective]] (its Appendix B.6), and says of all its proofs that the condition can be relaxed (Section 7).
 - For a target that follows the online encoder by a moving average the source has the same equilibria, citing Ponce et al. 2026, and leaves convergence open (its footnote 2).
 - The source writes the Lyapunov function `L(U,V)`, the matrices $C_{\mathrm{in}}$ and $C_{\mathrm{cross}}$ as `N_{U,V}` and `Σ_{U,V}`, and the two sizes as `f_{1}` and `f_{-1}`.

@@ -1,6 +1,6 @@
 ---
 type: result
-summary: "The self-distillation flow with an exact linear predictor moves the Gram matrix of the encoders in canonical coordinates by an equation of its own, while the two second moments that fix the predictor need a third one."
+summary: "Under self-distillation with an exact linear predictor the Gram matrix of the encoders in canonical coordinates follows an equation of its own; the two second moments that fix the predictor in general do not."
 rigor: proved
 kind: proposition
 provenance: original
@@ -29,16 +29,16 @@ the second moment of what each view says on average about the embedding of the o
 
    $$\frac{\mathrm{d}C_{\mathrm{in}}}{\mathrm{d}t} = -2\lambda \bigl( C_{\mathrm{in}} - P^\top P \bigr), \qquad \frac{\mathrm{d}C_{\mathrm{cross}}}{\mathrm{d}t} = -2\lambda C_{\mathrm{cross}} + P^\top \bigl( C_2 - P C_{\mathrm{cross}} \bigr) + \bigl( C_2 - P C_{\mathrm{cross}} \bigr)^\top P .$$
 
-   If $\Delta$ has at least three different diagonal entries, there are two pairs of encoders with the same $C_{\mathrm{in}}$ and the same $C_{\mathrm{cross}}$ for which $C_{\mathrm{cross}}$ has different velocities. Two different canonical correlations are enough for this.
+   If the diagonal of $\Delta$ has three different values, there are two pairs of encoders with the same $C_{\mathrm{in}}$ and the same $C_{\mathrm{cross}}$ for which $C_{\mathrm{cross}}$ has different velocities. Two different canonical correlations are enough for this, because $\Delta$ has each of them with both signs.
 
-3. **An isotropic exception.** If every column of $\Phi_0$ that is not zero belongs to an entry $c$ or $-c$ of $\Delta$, with one number $c$, then this stays so, $C_2 = c^2 C_{\mathrm{in}}$ at all times, and the pair $(C_{\mathrm{in}}, C_{\mathrm{cross}})$ closes.
+3. **With at most two values they do.** Suppose that the columns of $\Phi_0$ that are not zero belong to entries of $\Delta$ with at most two different values $\gamma_1$ and $\gamma_2$. Then this stays so, $C_2 = (\gamma_1 + \gamma_2)\, C_{\mathrm{cross}} - \gamma_1\gamma_2\, C_{\mathrm{in}}$ at all times, and the pair $(C_{\mathrm{in}}, C_{\mathrm{cross}})$ closes. If the encoders hold directions of a single canonical correlation $c_i$, with either sign, this reads $C_2 = c_i^2\, C_{\mathrm{in}}$.
 
 > [!notation]
 > - $C_2$ — the second moment of the conditional mean of each embedding given the other view, an $m \times m$ matrix.
 > - $\bar U$, $\bar V$ — the conditional mean of an embedding given the other view.
 > - $M_1$ — the matrix $(G + \lambda I)^{-1}$, with a row and a column for each canonical pair.
 > - $\Psi$ — the symmetric matrix that multiplies $\Phi$ in the velocity of the flow, a function of $G$.
-> - $c$ — the common absolute value of the entries of $\Delta$ in part 3.
+> - $\gamma_1$, $\gamma_2$ — the two values that the entries of $\Delta$ take on the columns of $\Phi_0$ that are not zero, in part 3.
 
 ## Proof
 
@@ -78,7 +78,7 @@ $$-2\lambda\kappa + \frac{2\kappa}{\nu + \lambda} \Bigl( \mu - \frac{\kappa^2}{\
 
 Choose the $\alpha_i$ with $\kappa \neq 0$. There is a vector $z \ne 0$ in $\mathbb{R}^3$ with $\sum_i z_i = 0$ and $\sum_i \delta_i z_i = 0$. The three vectors with entries $1$, $\delta_i$ and $\delta_i^2$ are linearly independent, because the $\delta_i$ are different (Vandermonde), so $\sum_i \delta_i^2 z_i \ne 0$. For small $\varepsilon > 0$ the numbers $\alpha_i + \varepsilon z_i$ are positive. They give the same $\nu$ and $\kappa$ and a different $\mu$, and therefore a different velocity. With two different canonical correlations $c_1$ and $c_2$ the diagonal of $\Delta$ has the four different entries $\pm c_1$ and $\pm c_2$.
 
-**Part 3.** Suppose that column $j$ of $\Phi$ is zero. Then row and column $j$ of $G$ are zero, column $j$ of $M_1$ is $1/\lambda$ times the $j$-th unit vector, and column $j$ of $M_1\Delta G\Delta M_1$ is zero. So the velocity of column $j$ is $-\lambda$ times the column, which is zero. By uniqueness of the solution the column stays zero. On the remaining columns $\Delta^2 = c^2 I$, hence $C_2 = c^2 C_{\mathrm{in}}$, and both equations of part 2 are equations in $C_{\mathrm{in}}$ and $C_{\mathrm{cross}}$.
+**Part 3.** Suppose that column $j$ of $\Phi$ is zero. Then row and column $j$ of $G$ are zero, column $j$ of $M_1$ is $1/\lambda$ times the $j$-th unit vector, and column $j$ of $M_1\Delta G\Delta M_1$ is zero. So the velocity of column $j$ is $-\lambda$ times the column, which is zero. By uniqueness of the solution the column stays zero. On the remaining columns every entry of $\Delta$ is $\gamma_1$ or $\gamma_2$, so $(\Delta - \gamma_1 I)(\Delta - \gamma_2 I) = 0$ there, which is $\Delta^2 = (\gamma_1 + \gamma_2)\Delta - \gamma_1\gamma_2 I$. Multiplying by $\Phi$ on the left and $\Phi^\top$ on the right gives the formula for $C_2$, and both equations of part 2 become equations in $C_{\mathrm{in}}$ and $C_{\mathrm{cross}}$. With $\gamma_1 = c_i$ and $\gamma_2 = -c_i$ the formula is $C_2 = c_i^2\, C_{\mathrm{in}}$.
 
 > [!notation]
 > - $M_{\mathrm{in}}$ — the matrix $(C_{\mathrm{in}} + \lambda I)^{-1}$.
@@ -90,10 +90,10 @@ Choose the $\alpha_i$ with $\kappa \neq 0$. There is a vector $z \ne 0$ in $\mat
 
 ## Remarks
 
-- **What this adds.** [[arbel2026peira]] proves convergence with a Lyapunov function that is written in $C_{\mathrm{in}}$ and $C_{\mathrm{cross}}$. One could take this to mean that the two matrices are the state of training. They fix the predictor and the value of the Lyapunov function. They do not fix their own future.
-- **How large the closed state is.** $G$ has a row for every canonical pair, so for arbitrary encoders it is infinite. Suppose that the two views are jointly Gaussian with mean zero, in $d_1$ and $d_2$ dimensions, and that the encoders start linear. Conditional means are then linear, so the encoders stay linear, and $G$ is a symmetric matrix with $d_1 + d_2$ rows, whatever $m$ is.
+- **What this adds.** [[arbel2026peira]] proves convergence with a Lyapunov function that is written in $C_{\mathrm{in}}$ and $C_{\mathrm{cross}}$. One could take this to mean that the two matrices are the state of training. They fix the predictor and the value of the Lyapunov function. In general they do not fix their own future.
+- **How large the closed state is.** $G$ has a row for every canonical pair, so for arbitrary encoders it is infinite. Suppose that the two views are jointly Gaussian with mean zero, in $d_1$ and $d_2$ dimensions, and that the encoders start linear. Conditional means are then linear, so the encoders stay linear, and at most $d_1 + d_2$ rows of $G$ are not zero, whatever $m$ is.
 - **It is a hierarchy.** The same computation gives for $\Phi\Delta^j\Phi^\top$ a velocity that contains $\Phi\Delta^{j+1}\Phi^\top$. If $\Delta$ has finitely many different entries, finitely many of these matrices close.
 - **The first equation is a balance.** At rest $C_{\mathrm{in}} = P^\top P$. It is the counterpart, for a predictor at its optimum, of [[Weight decay balances the predictor and the online network]].
 - **The gradient flow of the [[PEIRA objective]]** behaves alike. There $\mathrm{d}\Phi/\mathrm{d}t = -\lambda\,\Phi\,(I - M_1\Delta M_1)$, so $G$ closes, and the velocity of $C_{\mathrm{cross}}$ contains $M_{\mathrm{in}}(C_2 - P C_{\mathrm{cross}})$.
 - **What it does not cover.** The predictor is exact and the expectations are those of the population. With second moments estimated on mini-batches, or with moving averages of them, the state has to contain more, and nothing is claimed here. For steps of finite size only the closure is shown, and not that the Lyapunov function decreases or that the iteration converges.
-- We compared the velocity of $\Phi$ and both formulas of part 2 with the defining equations in floating point, for random encoders with $m = 3$ and ten canonical pairs. They agree to rounding.
+- **Check in floating point.** For $m = 3$ and random encoders we compared the velocity of $\Phi$, the step of part 1, both formulas of part 2 and its two encoders with the defining equations. They agree to rounding. For part 3 we integrated the pair $(C_{\mathrm{in}}, C_{\mathrm{cross}})$ by its own equations next to the encoders, with two values of the correlation and an end point that is stable. The two agree to rounding at all times.

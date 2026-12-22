@@ -25,4 +25,4 @@ The density ratio $f(x,y)$, i.e., Radon-Nikodym derivative, of $\mathbb{P}$ with
 
 - Under this condition the two views have [[Nonlinear canonical correlations of two views|canonical correlations and canonical directions]], and if there are infinitely many correlations they tend to zero (Appendix A.2 and Proposition A.1 of the source, which credits Michaeli et al. 2015).
 - It rules out views that determine each other, such as two equal copies of a continuous input.
-- It holds, for example, on a bounded input space when each view is a noisy version of a latent variable and the noise densities are bounded above and away from zero (Remark A.1 of the source).
+- It holds, for example, on a compact input space when the two views come from a pair of latent samples, each perturbed by noise of its own, and the noise densities are bounded above and away from zero (Remark A.1 of the source).
