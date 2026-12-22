@@ -11,6 +11,7 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod curvature_after_spike;
+mod dependent_inputs;
 mod feature_ansatz;
 pub mod learnability;
 mod least_squares_limit;
@@ -107,6 +108,7 @@ static EXPERIMENTS: [&Experiment; 31] = [
     &saddle_to_saddle::EXPERIMENT,
     &probe_derivatives::EXPERIMENT,
     &product_learning_time::EXPERIMENT,
+    &dependent_inputs::EXPERIMENT,
     &resolution_limited::EXPERIMENT,
     &feature_ansatz::EXPERIMENT,
     &spurious_minima::EXPERIMENT,
