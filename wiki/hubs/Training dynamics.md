@@ -26,6 +26,7 @@ Knowing that training converges says little about which of the many solutions it
 - [[Saddle-to-saddle dynamics]] — from small initialization, training jumps between saddles and adds one unit of complexity at each jump.
 - [[Balancedness and conservation laws]] — quantities that gradient flow conserves because of symmetries of the parametrization.
 - [[Online learning dynamics in teacher-student models]] — closed equations for the order parameters of one-pass SGD, with plateaus and specialization.
+- [[Effective dynamics of summary statistics]] — in high dimension a few overlaps and norms follow a closed equation under SGD, momentum, Adam and Muon, for a stated number of steps.
 
 ## Large learning rates
 
