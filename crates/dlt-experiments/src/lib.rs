@@ -18,6 +18,7 @@ mod landscape_from_curve;
 pub mod learnability;
 mod least_squares_limit;
 mod linear_state_rank;
+mod linear_twin;
 mod loss_curve_data_rank;
 mod loss_curve_every_run;
 mod mode_connectivity;
@@ -99,7 +100,8 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 48] = [
+static EXPERIMENTS: [&Experiment; 49] = [
+    &linear_twin::EXPERIMENT,
     &narrow_twin::EXPERIMENT,
     &reweighted_part::EXPERIMENT,
     &least_squares_limit::EXPERIMENT,

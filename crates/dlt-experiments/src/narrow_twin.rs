@@ -84,7 +84,7 @@ pub(crate) fn add(to: &mut [f64], factor: f64, from: &[f64]) {
 }
 
 /// The largest absolute value, or infinity if a value is not a number.
-fn largest(values: impl Iterator<Item = f64>) -> f64 {
+pub(crate) fn largest(values: impl Iterator<Item = f64>) -> f64 {
     values.fold(
         0.0,
         |largest, value| if value.is_nan() { f64::INFINITY } else { largest.max(value.abs()) },
@@ -382,7 +382,7 @@ impl Machine {
 }
 
 /// The matrix between the kept units that has the recorded products, by the formula of the theorem.
-fn new_matrix(to: &[(usize, f64)], from: &[(usize, f64)], forward: &[[Vec<f64>; 2]], backward: &[[Vec<f64>; 2]]) -> Matrix {
+pub(crate) fn new_matrix(to: &[(usize, f64)], from: &[(usize, f64)], forward: &[[Vec<f64>; 2]], backward: &[[Vec<f64>; 2]]) -> Matrix {
     let part = |units: &[(usize, f64)], family: &[[Vec<f64>; 2]], which: usize| {
         Matrix::from_fn(units.len(), family.len(), |at, s| {
             units[at].1.sqrt() * family[s][which][units[at].0]
