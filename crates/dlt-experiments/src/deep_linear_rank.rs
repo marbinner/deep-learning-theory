@@ -16,10 +16,10 @@ pub static EXPERIMENT: Experiment = Experiment {
              rank of the matrix of these derivatives is the number of independent numbers of the start that the loss \
              curve depends on near this start. A rank modulo a prime can only be too small. It is compared with the \
              number of weights that the data see, less the dimension of a typical orbit of the rotations of the hidden \
-             layers, less one for each hidden layer that is at least as wide as its two neighbours together, where the \
-             width of the input counts as the smaller of *n* and *d*. The shapes are all those with *d* and *c* up to 2, \
-             *n* up to 3, and two hidden layers with up to 5 units or three with up to 3 units, that have at most 42 \
-             weights and at most one more output than examples.",
+             layers, less that of the rotations of the outputs that the loss does not see, less one for each hidden layer \
+             that is at least as wide as its two neighbours together. The width of the input counts as the smaller of *n* \
+             and *d*. The shapes are all those with *d* up to 2, *c* up to 4, *n* up to 3, and two hidden layers with up to \
+             5 units or three with up to 3 units, that have at most 42 weights.",
     file: file!(),
     run,
 };
@@ -36,10 +36,12 @@ impl Shape {
     fn quotient(&self) -> usize {
         let mut widths = self.widths.clone();
         widths[0] = widths[0].min(self.examples);
+        let (inputs, last) = (widths[0], widths.len() - 1);
+        let unseen = orbit(widths[last].saturating_sub(inputs), widths[last - 1]);
         let layers = widths
             .windows(3)
             .map(|w| orbit(w[1], w[0] + w[2]) + usize::from(w[1] >= w[0] + w[2]));
-        self.seen() - layers.sum::<usize>()
+        self.seen() - layers.sum::<usize>() - unseen
     }
 
     /// The number of the lower bound for three or more layers.
@@ -97,7 +99,7 @@ fn run() -> Vec<Finding> {
     let hidden: Vec<Vec<usize>> = two.chain(three).collect();
     let mut shapes = Vec::new();
     for inputs in 1..=2 {
-        for outputs in 1..=2 {
+        for outputs in 1..=4 {
             for n in 1..=3 {
                 shapes.extend(hidden.iter().map(|hidden| Shape::new(inputs, hidden, outputs, n)));
             }
