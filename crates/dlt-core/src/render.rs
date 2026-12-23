@@ -817,10 +817,11 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                 }
             }
             Event::Html(raw) | Event::InlineHtml(raw) => {
-                // A comment is dropped. One that spans several lines arrives line by line.
+                // A comment is dropped. One that spans several lines arrives line by line, and in a file with
+                // the line ends of Windows the end of its last line arrives on its own.
                 if in_comment || raw.trim_start().starts_with("<!--") {
                     in_comment = !raw.contains("-->");
-                } else {
+                } else if !raw.trim().is_empty() {
                     r.diagnostics.push(Diagnostic::error(
                         "raw-html",
                         path,
