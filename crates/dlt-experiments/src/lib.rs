@@ -34,6 +34,7 @@ mod product_learning_time;
 mod random_delay;
 mod random_time_at_high_exponent;
 mod resolution_limited;
+mod reweighted_part;
 mod saddle_to_saddle;
 mod search_by_width;
 mod small_transformer;
@@ -98,8 +99,9 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 47] = [
+static EXPERIMENTS: [&Experiment; 48] = [
     &narrow_twin::EXPERIMENT,
+    &reweighted_part::EXPERIMENT,
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,

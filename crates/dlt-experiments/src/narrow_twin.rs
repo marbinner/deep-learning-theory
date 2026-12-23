@@ -31,20 +31,20 @@ pub static EXPERIMENT: Experiment = Experiment {
 
 /// A matrix, stored by columns.
 #[derive(Clone)]
-struct Matrix {
-    rows: usize,
-    data: Vec<f64>,
+pub(crate) struct Matrix {
+    pub(crate) rows: usize,
+    pub(crate) data: Vec<f64>,
 }
 
 impl Matrix {
-    fn zeros(rows: usize, columns: usize) -> Matrix {
+    pub(crate) fn zeros(rows: usize, columns: usize) -> Matrix {
         Matrix {
             rows,
             data: vec![0.0; rows * columns],
         }
     }
 
-    fn from_fn(rows: usize, columns: usize, entry: impl Fn(usize, usize) -> f64) -> Matrix {
+    pub(crate) fn from_fn(rows: usize, columns: usize, entry: impl Fn(usize, usize) -> f64) -> Matrix {
         let mut matrix = Matrix::zeros(rows, columns);
         for j in 0..columns {
             for i in 0..rows {
@@ -54,19 +54,19 @@ impl Matrix {
         matrix
     }
 
-    fn columns(&self) -> usize {
+    pub(crate) fn columns(&self) -> usize {
         self.data.len() / self.rows
     }
 
-    fn column(&self, j: usize) -> &[f64] {
+    pub(crate) fn column(&self, j: usize) -> &[f64] {
         &self.data[j * self.rows..(j + 1) * self.rows]
     }
 
-    fn column_mut(&mut self, j: usize) -> &mut [f64] {
+    pub(crate) fn column_mut(&mut self, j: usize) -> &mut [f64] {
         &mut self.data[j * self.rows..(j + 1) * self.rows]
     }
 
-    fn at(&self, i: usize, j: usize) -> f64 {
+    pub(crate) fn at(&self, i: usize, j: usize) -> f64 {
         self.data[j * self.rows + i]
     }
 
@@ -75,11 +75,11 @@ impl Matrix {
     }
 }
 
-fn dot(a: &[f64], b: &[f64]) -> f64 {
+pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
-fn add(to: &mut [f64], factor: f64, from: &[f64]) {
+pub(crate) fn add(to: &mut [f64], factor: f64, from: &[f64]) {
     to.iter_mut().zip(from).for_each(|(t, f)| *t += factor * f);
 }
 
@@ -92,17 +92,17 @@ fn largest(values: impl Iterator<Item = f64>) -> f64 {
 }
 
 /// The matrix as an orthogonal matrix times a triangular one, by reflections that take the longest column first.
-struct Factored {
+pub(crate) struct Factored {
     /// The vectors of the reflections, each of length one.
-    reflections: Vec<Vec<f64>>,
+    pub(crate) reflections: Vec<Vec<f64>>,
     /// The columns after the reflections.
-    triangle: Matrix,
+    pub(crate) triangle: Matrix,
     /// The columns in the order in which they were taken.
-    order: Vec<usize>,
+    pub(crate) order: Vec<usize>,
 }
 
 impl Factored {
-    fn new(mut matrix: Matrix, tolerance: f64) -> Factored {
+    pub(crate) fn new(mut matrix: Matrix, tolerance: f64) -> Factored {
         let (rows, columns) = (matrix.rows, matrix.columns());
         let mut order: Vec<usize> = (0..columns).collect();
         let mut reflections = Vec::new();
@@ -137,17 +137,17 @@ impl Factored {
         }
     }
 
-    fn rank(&self) -> usize {
+    pub(crate) fn rank(&self) -> usize {
         self.reflections.len()
     }
 
     /// The orthogonal matrix applied to a vector.
-    fn rotate(&self, vector: &mut [f64]) {
+    pub(crate) fn rotate(&self, vector: &mut [f64]) {
         self.reflections.iter().rev().for_each(|r| reflect(r, vector));
     }
 
     /// An orthonormal basis of the vectors that are orthogonal to all columns.
-    fn complement(&self) -> Matrix {
+    pub(crate) fn complement(&self) -> Matrix {
         let rows = self.triangle.rows;
         let mut basis = Matrix::zeros(rows, rows - self.rank());
         for j in 0..basis.columns() {
@@ -159,7 +159,7 @@ impl Factored {
     }
 
     /// The shortest vector whose products with the columns are `products`, if there is one.
-    fn with_products(&self, products: &[f64]) -> Vec<f64> {
+    pub(crate) fn with_products(&self, products: &[f64]) -> Vec<f64> {
         let mut vector = vec![0.0; self.triangle.rows];
         for i in 0..self.rank() {
             let column = self.triangle.column(self.order[i]);
@@ -210,7 +210,7 @@ fn eliminate(weights: &mut [f64], costs: &[f64], mut basis: Matrix) {
 
 /// Weights on few units with the same sums as the old weights on all units. `values` has a column for each sum. The
 /// units in `reserved` keep at least half of their weight.
-fn few_units(values: &Matrix, old: &[f64], reserved: &[usize]) -> Vec<(usize, f64)> {
+pub(crate) fn few_units(values: &Matrix, old: &[f64], reserved: &[usize]) -> Vec<(usize, f64)> {
     let (units, sums) = (values.rows, values.columns());
     let scaled = Matrix::from_fn(units, sums, |j, r| {
         let size = values.column(r).iter().map(|v| v * v).sum::<f64>().sqrt();
@@ -266,26 +266,26 @@ fn few_units(values: &Matrix, old: &[f64], reserved: &[usize]) -> Vec<(usize, f6
 
 /// What a program starts from: the units of each type with their weights, the matrices between types, and the vectors.
 #[derive(Clone)]
-struct Start {
-    weights: Vec<Vec<f64>>,
+pub(crate) struct Start {
+    pub(crate) weights: Vec<Vec<f64>>,
     /// For each type the units of the wide network that these are.
-    units: Vec<Vec<usize>>,
+    pub(crate) units: Vec<Vec<usize>>,
     /// The type of the result, the type of the argument, and the entries.
-    matrices: Vec<(usize, usize, Matrix)>,
-    vectors: Vec<(usize, Vec<f64>)>,
+    pub(crate) matrices: Vec<(usize, usize, Matrix)>,
+    pub(crate) vectors: Vec<(usize, Vec<f64>)>,
 }
 
 /// Runs a program and records every sum over units and every product with a matrix.
-struct Machine {
-    start: Start,
-    sums: Vec<(usize, Vec<f64>)>,
+pub(crate) struct Machine {
+    pub(crate) start: Start,
+    pub(crate) sums: Vec<(usize, Vec<f64>)>,
     /// For each matrix the arguments and the results of its products, then those of the products with its transpose.
-    forward: Vec<Vec<[Vec<f64>; 2]>>,
-    backward: Vec<Vec<[Vec<f64>; 2]>>,
+    pub(crate) forward: Vec<Vec<[Vec<f64>; 2]>>,
+    pub(crate) backward: Vec<Vec<[Vec<f64>; 2]>>,
 }
 
 impl Machine {
-    fn new(start: &Start) -> Machine {
+    pub(crate) fn new(start: &Start) -> Machine {
         let empty = vec![Vec::new(); start.matrices.len()];
         Machine {
             start: start.clone(),
@@ -427,7 +427,7 @@ fn pointwise(a: &[f64], b: &[f64], f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
 
 impl Start {
     /// The parts of vectors of the wide network that belong to the units of this one.
-    fn restricted(&self, vectors: &[(usize, Vec<f64>)]) -> Vec<(usize, Vec<f64>)> {
+    pub(crate) fn restricted(&self, vectors: &[(usize, Vec<f64>)]) -> Vec<(usize, Vec<f64>)> {
         vectors
             .iter()
             .map(|(kind, v)| (*kind, self.units[*kind].iter().map(|&j| v[j]).collect()))
@@ -435,7 +435,7 @@ impl Start {
     }
 
     /// The same network with the weight one on every unit: vectors and matrices take up the roots of the weights.
-    fn ordinary(&self) -> Start {
+    pub(crate) fn ordinary(&self) -> Start {
         let roots: Vec<Vec<f64>> = self.weights.iter().map(|w| w.iter().map(|w| w.sqrt()).collect()).collect();
         Start {
             units: self.units.clone(),
@@ -473,10 +473,10 @@ impl Start {
 
 /// The rule of training: gradient descent with momentum, and a decay of all weights by the same factor in each step.
 #[derive(Clone, Copy)]
-struct Rule {
-    rate: f64,
-    momentum: f64,
-    decay: f64,
+pub(crate) struct Rule {
+    pub(crate) rate: f64,
+    pub(crate) momentum: f64,
+    pub(crate) decay: f64,
 }
 
 impl Rule {
@@ -495,7 +495,7 @@ struct Weights {
 }
 
 impl Weights {
-    fn new(value: Vec<f64>) -> Weights {
+    pub(crate) fn new(value: Vec<f64>) -> Weights {
         Weights {
             buffer: vec![0.0; value.len()],
             value,
@@ -511,7 +511,7 @@ impl Weights {
 }
 
 /// A trained matrix: a multiple of the one at the start and products of a column and a row, one for each use.
-struct Trained {
+pub(crate) struct Trained {
     matrix: usize,
     to: usize,
     from: usize,
@@ -521,7 +521,7 @@ struct Trained {
 }
 
 impl Trained {
-    fn new(machine: &Machine, matrix: usize) -> Trained {
+    pub(crate) fn new(machine: &Machine, matrix: usize) -> Trained {
         let (to, from, _) = machine.start.matrices[matrix];
         Trained {
             matrix,
@@ -562,7 +562,7 @@ impl Trained {
 }
 
 #[derive(Clone, Copy)]
-enum Activation {
+pub(crate) enum Activation {
     Relu,
     Tanh,
 }
@@ -585,27 +585,27 @@ impl Activation {
 
 /// What a network is trained on: inputs with labels, the steps, and inputs on which it is tried at the end.
 #[derive(Clone)]
-struct Task {
+pub(crate) struct Task {
     /// The number of units of the wide network, by which the learning rates of the parts differ.
-    width: f64,
-    inputs: Vec<Vec<f64>>,
-    labels: Vec<f64>,
-    batches: Vec<Vec<usize>>,
-    fresh: Vec<Vec<f64>>,
-    rule: Rule,
-    activation: Activation,
+    pub(crate) width: f64,
+    pub(crate) inputs: Vec<Vec<f64>>,
+    pub(crate) labels: Vec<f64>,
+    pub(crate) batches: Vec<Vec<usize>>,
+    pub(crate) fresh: Vec<Vec<f64>>,
+    pub(crate) rule: Rule,
+    pub(crate) activation: Activation,
 }
 
 /// What a run of training gives: the predictions in their order and the weights at the end.
-struct Run {
-    predictions: Vec<f64>,
-    vectors: Vec<Vec<f64>>,
-    matrices: Vec<Trained>,
+pub(crate) struct Run {
+    pub(crate) predictions: Vec<f64>,
+    pub(crate) vectors: Vec<Vec<f64>>,
+    pub(crate) matrices: Vec<Trained>,
 }
 
 /// Trains a fully connected network with the squared loss. The predictions are those on every example when it is used
 /// and then those on the fresh inputs at the end.
-fn perceptron(machine: &mut Machine, task: &Task) -> Run {
+pub(crate) fn perceptron(machine: &mut Machine, task: &Task) -> Run {
     let layers = machine.start.weights.len();
     let inputs = task.inputs[0].len();
     let mut first: Vec<Weights> = (0..inputs).map(|i| Weights::new(machine.vector(i))).collect();
@@ -679,7 +679,7 @@ fn perceptron(machine: &mut Machine, task: &Task) -> Run {
 }
 
 /// The random start of a fully connected network with the given numbers of units in the hidden layers.
-fn perceptron_start(widths: &[usize], inputs: usize, seed: u64) -> Start {
+pub(crate) fn perceptron_start(widths: &[usize], inputs: usize, seed: u64) -> Start {
     let mut rng = Rng::new(seed);
     let layers = widths.len();
     let mut normal = |count: usize, size: f64| -> Vec<f64> { (0..count).map(|_| size * rng.normal()).collect() };
@@ -914,7 +914,7 @@ fn transformer_start(widths: &[usize], seed: u64) -> Start {
     Start::wide(widths, matrices, vectors)
 }
 
-fn difference(a: &[f64], b: &[f64]) -> f64 {
+pub(crate) fn difference(a: &[f64], b: &[f64]) -> f64 {
     largest(a.iter().zip(b).map(|(a, b)| a - b))
 }
 
@@ -1025,22 +1025,22 @@ fn run() -> Vec<Finding> {
     })
 }
 
-const RULE: Rule = Rule {
+pub(crate) const RULE: Rule = Rule {
     rate: 0.3,
     momentum: 0.5,
     decay: 0.001,
 };
 
-fn batches(steps: usize, size: usize, examples: usize) -> Vec<Vec<usize>> {
+pub(crate) fn batches(steps: usize, size: usize, examples: usize) -> Vec<Vec<usize>> {
     (0..steps).map(|k| (0..size).map(|i| (k * size + i) % examples).collect()).collect()
 }
 
-fn random_inputs(count: usize, size: usize, seed: u64) -> Vec<Vec<f64>> {
+pub(crate) fn random_inputs(count: usize, size: usize, seed: u64) -> Vec<Vec<f64>> {
     let mut rng = Rng::new(seed);
     (0..count).map(|_| (0..size).map(|_| rng.normal()).collect()).collect()
 }
 
-fn deep_task(width: usize) -> Task {
+pub(crate) fn deep_task(width: usize) -> Task {
     Task {
         width: width as f64,
         inputs: random_inputs(4, 4, 1),
