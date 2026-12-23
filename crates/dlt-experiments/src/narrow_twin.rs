@@ -73,6 +73,16 @@ impl Matrix {
     fn transposed(&self) -> Matrix {
         Matrix::from_fn(self.columns(), self.rows, |i, j| self.at(j, i))
     }
+
+    fn product(&self, other: &Matrix) -> Matrix {
+        let mut result = Matrix::zeros(self.rows, other.columns());
+        for j in 0..other.columns() {
+            for (i, x) in other.column(j).iter().enumerate() {
+                add(result.column_mut(j), *x, self.column(i));
+            }
+        }
+        result
+    }
 }
 
 pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
@@ -282,6 +292,8 @@ pub(crate) struct Machine {
     /// For each matrix the arguments and the results of its products, then those of the products with its transpose.
     pub(crate) forward: Vec<Vec<[Vec<f64>; 2]>>,
     pub(crate) backward: Vec<Vec<[Vec<f64>; 2]>>,
+    /// With Adam, for each of these products the number of steps that the matrix has made before it.
+    pub(crate) steps: [Vec<Vec<usize>>; 2],
 }
 
 impl Machine {
@@ -292,6 +304,7 @@ impl Machine {
             sums: Vec::new(),
             forward: empty.clone(),
             backward: empty,
+            steps: [vec![Vec::new(); start.matrices.len()], vec![Vec::new(); start.matrices.len()]],
         }
     }
 
@@ -421,7 +434,7 @@ pub(crate) fn new_matrix(to: &[(usize, f64)], from: &[(usize, f64)], forward: &[
     result
 }
 
-fn pointwise(a: &[f64], b: &[f64], f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
+pub(crate) fn pointwise(a: &[f64], b: &[f64], f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
     a.iter().zip(b).map(|(&a, &b)| f(a, b)).collect()
 }
 
@@ -466,18 +479,33 @@ impl Start {
         }
     }
 
-    fn widths(&self) -> Vec<usize> {
+    pub(crate) fn widths(&self) -> Vec<usize> {
         self.weights.iter().map(Vec::len).collect()
     }
 }
 
-/// The rule of training: gradient descent with momentum, and a decay of all weights by the same factor in each step.
+/// The rule of training: gradient descent with momentum, Adam, or Muon for the matrices between units and gradient
+/// descent for all other weights. All weights decay by the same factor in each step.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Method {
+    Descent,
+    Adam,
+    Muon,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct Rule {
+    pub(crate) method: Method,
     pub(crate) rate: f64,
     pub(crate) momentum: f64,
     pub(crate) decay: f64,
 }
+
+/// For Adam the factor of the mean of the squares, and the small constant in the denominator.
+const SQUARES: f64 = 0.99;
+const SMALL: f64 = 1e-8;
+/// The polynomial that Muon applies five times to the normalized momentum.
+const MUON: [f64; 3] = [3.4445, -4.7750, 2.0315];
 
 impl Rule {
     fn times(self, factor: f64) -> Rule {
@@ -486,23 +514,58 @@ impl Rule {
             ..self
         }
     }
+
+    /// The rule for weights from the input, embeddings and biases, if the network has `width` units in a layer.
+    fn first(self, width: f64) -> Rule {
+        self.times(if self.method == Method::Adam { 1.0 } else { width })
+    }
+
+    /// The rule for the matrices between units.
+    fn middle(self, width: f64) -> Rule {
+        self.times(if self.method == Method::Adam { 1.0 / width } else { 1.0 })
+    }
+
+    /// The rule for the weights to the output.
+    fn last(self, width: f64) -> Rule {
+        self.times(1.0 / width)
+    }
+
+    /// One step of Adam for one weight. The means of the gradient and of its square are changed.
+    fn adam(self, step: i32, gradient: f64, mean: &mut f64, square: &mut f64) -> f64 {
+        *mean = self.momentum * *mean + (1.0 - self.momentum) * gradient;
+        *square = SQUARES * *square + (1.0 - SQUARES) * gradient * gradient;
+        let size = (*square / (1.0 - SQUARES.powi(step))).sqrt();
+        self.rate * *mean / (1.0 - self.momentum.powi(step)) / (size + SMALL)
+    }
 }
 
 /// A vector of trained weights, one for each unit of a type.
 struct Weights {
     value: Vec<f64>,
     buffer: Vec<f64>,
+    squares: Vec<f64>,
+    steps: i32,
 }
 
 impl Weights {
     pub(crate) fn new(value: Vec<f64>) -> Weights {
         Weights {
             buffer: vec![0.0; value.len()],
+            squares: vec![0.0; value.len()],
+            steps: 0,
             value,
         }
     }
 
     fn step(&mut self, rule: Rule, gradient: &[f64]) {
+        self.steps += 1;
+        if rule.method == Method::Adam {
+            let own = self.value.iter_mut().zip(&mut self.buffer).zip(&mut self.squares);
+            for (((value, mean), square), g) in own.zip(gradient) {
+                *value = (1.0 - rule.decay) * *value - rule.adam(self.steps, *g, mean, square);
+            }
+            return;
+        }
         for ((value, buffer), g) in self.value.iter_mut().zip(&mut self.buffer).zip(gradient) {
             *buffer = rule.momentum * *buffer + g;
             *value = (1.0 - rule.decay) * *value - rule.rate * *buffer;
@@ -510,33 +573,57 @@ impl Weights {
     }
 }
 
-/// A trained matrix: a multiple of the one at the start and products of a column and a row, one for each use.
+/// A column, a row, and the factors of their product in the matrix and in the buffer of the momentum.
+type Term = (Vec<f64>, Vec<f64>, [f64; 2]);
+
+/// A trained matrix: a multiple of the one at the start and a change. For gradient descent and Muon the change consists
+/// of products of a column and a row, one for each use. For Adam it is a full matrix.
 pub(crate) struct Trained {
     matrix: usize,
     to: usize,
     from: usize,
     start: f64,
-    /// Column, row, and the factors in the matrix and in the buffer of the momentum.
-    terms: Vec<(Vec<f64>, Vec<f64>, [f64; 2])>,
+    terms: Vec<Term>,
+    /// For Muon the factors of the products of all columns and rows in the matrix.
+    factors: Matrix,
+    /// For Adam the factor of the start and the change after each step, and the means of the gradient and its square.
+    pub(crate) changes: Vec<(f64, Matrix)>,
+    means: [Matrix; 2],
 }
 
 impl Trained {
     pub(crate) fn new(machine: &Machine, matrix: usize) -> Trained {
-        let (to, from, _) = machine.start.matrices[matrix];
+        let (to, from, entries) = &machine.start.matrices[matrix];
+        let zeros = Matrix::zeros(entries.rows, entries.columns());
         Trained {
             matrix,
-            to,
-            from,
+            to: *to,
+            from: *from,
             start: 1.0,
             terms: Vec::new(),
+            factors: Matrix::zeros(1, 0),
+            changes: vec![(1.0, zeros.clone())],
+            means: [zeros.clone(), zeros],
         }
     }
 
     fn times(&self, machine: &mut Machine, argument: &[f64]) -> Vec<f64> {
         let mut result = machine.times(self.matrix, argument);
         result.iter_mut().for_each(|r| *r *= self.start);
-        for (column, row, factor) in &self.terms {
-            add(&mut result, factor[0] * machine.sum(self.from, row, argument), column);
+        machine.steps[0][self.matrix].push(self.changes.len() - 1);
+        if let [.., _, (_, change)] = &self.changes[..] {
+            for (j, (x, q)) in argument.iter().zip(&machine.start.weights[self.from]).enumerate() {
+                add(&mut result, x * q, change.column(j));
+            }
+        }
+        let sums: Vec<f64> = self.terms.iter().map(|t| machine.sum(self.from, &t.1, argument)).collect();
+        for (r, (column, _, factor)) in self.terms.iter().enumerate() {
+            let factor = if self.factors.columns() > 0 {
+                (0..sums.len()).map(|s| self.factors.at(r, s) * sums[s]).sum()
+            } else {
+                factor[0] * sums[r]
+            };
+            add(&mut result, factor, column);
         }
         result
     }
@@ -544,20 +631,98 @@ impl Trained {
     fn transposed_times(&self, machine: &mut Machine, argument: &[f64]) -> Vec<f64> {
         let mut result = machine.transposed_times(self.matrix, argument);
         result.iter_mut().for_each(|r| *r *= self.start);
-        for (column, row, factor) in &self.terms {
-            add(&mut result, factor[0] * machine.sum(self.to, column, argument), row);
+        machine.steps[1][self.matrix].push(self.changes.len() - 1);
+        if let [.., _, (_, change)] = &self.changes[..] {
+            let weighted = pointwise(argument, &machine.start.weights[self.to], |u, q| u * q);
+            for (j, r) in result.iter_mut().enumerate() {
+                *r += dot(change.column(j), &weighted);
+            }
+        }
+        let sums: Vec<f64> = self.terms.iter().map(|t| machine.sum(self.to, &t.0, argument)).collect();
+        for (s, (_, row, factor)) in self.terms.iter().enumerate() {
+            let factor = if self.factors.columns() > 0 {
+                (0..sums.len()).map(|r| self.factors.at(r, s) * sums[r]).sum()
+            } else {
+                factor[0] * sums[s]
+            };
+            add(&mut result, factor, row);
         }
         result
     }
 
-    fn step(&mut self, rule: Rule, gradient: Vec<(Vec<f64>, Vec<f64>)>) {
+    fn step(&mut self, machine: &mut Machine, rule: Rule, gradient: Vec<(Vec<f64>, Vec<f64>)>) {
+        self.start *= 1.0 - rule.decay;
+        if rule.method == Method::Adam {
+            let mut change = self.changes[self.changes.len() - 1].1.clone();
+            let step = self.changes.len() as i32;
+            let [means, squares] = &mut self.means;
+            for j in 0..change.columns() {
+                let mut own = vec![0.0; change.rows];
+                gradient.iter().for_each(|(column, row)| add(&mut own, row[j], column));
+                let states = means.column_mut(j).iter_mut().zip(squares.column_mut(j));
+                for ((entry, g), (mean, square)) in change.column_mut(j).iter_mut().zip(own).zip(states) {
+                    *entry = (1.0 - rule.decay) * *entry - rule.adam(step, g, mean, square);
+                }
+            }
+            self.changes.push((self.start, change));
+            return;
+        }
         self.terms.iter_mut().for_each(|t| t.2[1] *= rule.momentum);
         self.terms
             .extend(gradient.into_iter().map(|(column, row)| (column, row, [0.0, 1.0])));
+        if rule.method == Method::Muon {
+            let old = &self.factors;
+            let count = self.terms.len();
+            let new = self.muon(machine);
+            self.factors = Matrix::from_fn(count, count, |r, s| {
+                let old = if r < old.columns() && s < old.columns() {
+                    old.at(r, s)
+                } else {
+                    0.0
+                };
+                (1.0 - rule.decay) * old - rule.rate * new.at(r, s)
+            });
+            return;
+        }
         self.terms
             .iter_mut()
             .for_each(|t| t.2[0] = (1.0 - rule.decay) * t.2[0] - rule.rate * t.2[1]);
-        self.start *= 1.0 - rule.decay;
+    }
+
+    /// The direction of Muon. The momentum is a sum of products of columns and rows, and so is every polynomial of it.
+    /// Its factors follow from the inner products of the columns and of the rows.
+    fn muon(&self, machine: &mut Machine) -> Matrix {
+        let count = self.terms.len();
+        let mut inner = |kind: usize, of: fn(&Term) -> &Vec<f64>| {
+            let mut result = Matrix::zeros(count, count);
+            for r in 0..count {
+                for s in 0..=r {
+                    let sum = machine.sum(kind, of(&self.terms[r]), of(&self.terms[s]));
+                    result.data[r * count + s] = sum;
+                    result.data[s * count + r] = sum;
+                }
+            }
+            result
+        };
+        let (columns, rows) = (inner(self.to, |t| &t.0), inner(self.from, |t| &t.1));
+        let mut size = 0.0;
+        for (r, a) in self.terms.iter().enumerate() {
+            for (s, b) in self.terms.iter().enumerate() {
+                size += a.2[1] * b.2[1] * columns.at(r, s) * rows.at(r, s);
+            }
+        }
+        let start = |r: usize, s: usize| if r == s { self.terms[r].2[1] / size.sqrt() } else { 0.0 };
+        let mut factors = Matrix::from_fn(count, count, start);
+        for _ in 0..5 {
+            let square = rows.product(&factors.transposed()).product(&columns).product(&factors);
+            let fourth = square.product(&square);
+            let polynomial = Matrix::from_fn(count, count, |r, s| {
+                let one = if r == s { MUON[0] } else { 0.0 };
+                one + MUON[1] * square.at(r, s) + MUON[2] * fourth.at(r, s)
+            });
+            factors = factors.product(&polynomial);
+        }
+        factors
     }
 }
 
@@ -656,16 +821,18 @@ pub(crate) fn perceptron(machine: &mut Machine, task: &Task) -> Run {
             }
             gradient_first.iter_mut().zip(x).for_each(|(g, x)| add(g, *x, &back));
         }
-        last.step(task.rule.times(1.0 / task.width), &gradient_last);
+        last.step(task.rule.last(task.width), &gradient_last);
         first
             .iter_mut()
             .zip(&gradient_first)
-            .for_each(|(w, g)| w.step(task.rule.times(task.width), g));
+            .for_each(|(w, g)| w.step(task.rule.first(task.width), g));
         biases
             .iter_mut()
             .zip(&gradient_biases)
-            .for_each(|(w, g)| w.step(task.rule.times(task.width), g));
-        middle.iter_mut().zip(gradient_middle).for_each(|(w, g)| w.step(task.rule, g));
+            .for_each(|(w, g)| w.step(task.rule.first(task.width), g));
+        for (matrix, gradient) in middle.iter_mut().zip(gradient_middle) {
+            matrix.step(machine, task.rule.middle(task.width), gradient);
+        }
     }
     for x in &task.fresh {
         forward(machine, x, &first, &middle, &biases, &last);
@@ -738,10 +905,14 @@ fn recurrent(machine: &mut Machine, task: &Task) -> Run {
             }
         }
         for (i, (weight, gradient)) in weights.iter_mut().zip(&gradients).enumerate() {
-            let factor = if i == inputs + 1 { 1.0 / task.width } else { task.width };
-            weight.step(task.rule.times(factor), gradient);
+            let own = if i == inputs + 1 {
+                task.rule.last(task.width)
+            } else {
+                task.rule.first(task.width)
+            };
+            weight.step(own, gradient);
         }
-        matrix.step(task.rule, terms);
+        matrix.step(machine, task.rule.middle(task.width), terms);
     }
     Run {
         predictions,
@@ -878,10 +1049,16 @@ fn transformer(machine: &mut Machine, task: &Task) -> Run {
             }
         }
         for (i, (weight, gradient)) in weights.iter_mut().zip(&gradients).enumerate() {
-            let factor = if i == read { 1.0 / task.width } else { task.width };
-            weight.step(task.rule.times(factor), gradient);
+            let own = if i == read {
+                task.rule.last(task.width)
+            } else {
+                task.rule.first(task.width)
+            };
+            weight.step(own, gradient);
         }
-        matrices.iter_mut().zip(terms).for_each(|(m, t)| m.step(task.rule, t));
+        for (matrix, terms) in matrices.iter_mut().zip(terms) {
+            matrix.step(machine, task.rule.middle(task.width), terms);
+        }
     }
     Run {
         predictions,
@@ -920,7 +1097,7 @@ pub(crate) fn difference(a: &[f64], b: &[f64]) -> f64 {
 
 /// Trains the wide network, takes its narrow twin as an ordinary network and trains that by itself. `random` makes a
 /// random start of given widths.
-fn compare(
+pub(crate) fn compare(
     name: &str,
     start: &Start,
     random: &dyn Fn(&[usize]) -> Start,
@@ -948,6 +1125,7 @@ fn compare(
         rate: 0.0,
         momentum: 0.0,
         decay: 0.0,
+        ..task.rule
     };
     let still = train(
         &mut Machine::new(start),
@@ -1026,6 +1204,7 @@ fn run() -> Vec<Finding> {
 }
 
 pub(crate) const RULE: Rule = Rule {
+    method: Method::Descent,
     rate: 0.3,
     momentum: 0.5,
     decay: 0.001,
@@ -1079,6 +1258,7 @@ mod tests {
     /// The gradient that one step uses, against differences of the loss.
     fn check_gradient(start: &Start, task: &Task, train: fn(&mut Machine, &Task) -> Run, loss: &dyn Fn(&[f64]) -> f64) {
         let rule = Rule {
+            method: Method::Descent,
             rate: 1.0,
             momentum: 0.0,
             decay: 0.0,
@@ -1125,6 +1305,42 @@ mod tests {
             let slope = (moved(1e-5) - moved(-1e-5)) / 2e-5;
             let gradient: f64 = trained.terms.iter().map(|t| -t.2[0] * dot(&t.0, &column) * dot(&t.1, &row)).sum();
             assert!((slope - gradient).abs() < 1e-6, "matrix {m}: {slope} {gradient}");
+        }
+    }
+
+    /// Muon with factors of columns and rows against Muon on the full matrix.
+    #[test]
+    fn muon_is_that_of_the_full_matrix() {
+        let mut machine = Machine::new(&perceptron_start(&[7, 6], 2, 3));
+        let mut trained = Trained::new(&machine, 0);
+        let mut rng = Rng::new(4);
+        let mut vector = |size: usize| -> Vec<f64> { (0..size).map(|_| rng.normal()).collect() };
+        let (mut buffer, mut matrix) = (Matrix::zeros(6, 7), Matrix::zeros(6, 7));
+        let rule = Rule {
+            method: Method::Muon,
+            ..RULE
+        };
+        let combined = |a: f64, x: &Matrix, b: f64, y: &Matrix| Matrix::from_fn(6, 7, |i, j| a * x.at(i, j) + b * y.at(i, j));
+        for _ in 0..3 {
+            let terms = vec![(vector(6), vector(7)), (vector(6), vector(7))];
+            let gradient = Matrix::from_fn(6, 7, |i, j| terms.iter().map(|(u, g)| u[i] * g[j]).sum());
+            buffer = combined(rule.momentum, &buffer, 1.0, &gradient);
+            let size = dot(&buffer.data, &buffer.data).sqrt();
+            let mut x = combined(1.0 / size, &buffer, 0.0, &buffer);
+            for _ in 0..5 {
+                let cube = x.product(&x.transposed().product(&x));
+                let fifth = cube.product(&x.transposed().product(&x));
+                x = combined(1.0, &combined(MUON[0], &x, MUON[1], &cube), MUON[2], &fifth);
+            }
+            matrix = combined(1.0 - rule.decay, &matrix, -rule.rate, &x);
+            trained.step(&mut machine, rule, terms);
+        }
+        let argument = vector(7);
+        let own = trained.times(&mut machine, &argument);
+        let start = machine.times(0, &argument);
+        for (i, own) in own.iter().enumerate() {
+            let full: f64 = trained.start * start[i] + (0..7).map(|j| matrix.at(i, j) * argument[j]).sum::<f64>();
+            assert!((own - full).abs() < 1e-12, "{own} {full}");
         }
     }
 

@@ -500,6 +500,7 @@ fn compare(case: &Case) -> Vec<Finding> {
         rate: 0.0,
         momentum: 0.0,
         decay: 0.0,
+        ..RULE
     };
     let (before, _) = train(&wide, &task);
     let units = (widths.len() * case.units) as f64;
