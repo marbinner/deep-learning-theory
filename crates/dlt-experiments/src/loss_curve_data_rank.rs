@@ -39,23 +39,23 @@ pub static EXPERIMENT: Experiment = Experiment {
 
 /// The widths of all layers, from the input to the output, and the number of examples.
 #[derive(Clone)]
-struct Shape {
-    widths: Vec<usize>,
-    examples: usize,
+pub(crate) struct Shape {
+    pub(crate) widths: Vec<usize>,
+    pub(crate) examples: usize,
 }
 
 impl Shape {
-    fn new(inputs: usize, hidden: &[usize], outputs: usize, examples: usize) -> Self {
+    pub(crate) fn new(inputs: usize, hidden: &[usize], outputs: usize, examples: usize) -> Self {
         let widths = [&[inputs], hidden, &[outputs]].concat();
         Shape { widths, examples }
     }
 
-    fn weights(&self) -> usize {
+    pub(crate) fn weights(&self) -> usize {
         self.widths.windows(2).map(|pair| pair[0] * pair[1]).sum()
     }
 
     /// The weights that the training set sees.
-    fn seen(&self) -> usize {
+    pub(crate) fn seen(&self) -> usize {
         self.weights() - self.widths[1] * self.widths[0].saturating_sub(self.examples)
     }
 
@@ -68,7 +68,7 @@ impl Shape {
 }
 
 /// The training set and the start.
-struct Problem {
+pub(crate) struct Problem {
     shape: Shape,
     activation: Activation,
     /// The weights layer by layer and row by row, then the inputs and then the labels by example.
@@ -78,7 +78,7 @@ struct Problem {
 }
 
 impl Problem {
-    fn random(shape: Shape, activation: Activation) -> Self {
+    pub(crate) fn random(shape: Shape, activation: Activation) -> Self {
         let mut rng = Rng::new(SEED + shape.widths.iter().fold(shape.examples as u64, |sum, &m| 10 * sum + m as u64));
         let outer = shape.widths[0] + shape.widths[shape.widths.len() - 1];
         let count = shape.weights() + shape.examples * outer;
@@ -160,7 +160,7 @@ impl Problem {
     }
 
     /// The rank of the derivatives in the first `directions` numbers.
-    fn rank(mut self, directions: usize) -> usize {
+    pub(crate) fn rank(mut self, directions: usize) -> usize {
         let columns = (0..directions)
             .map(|direction| {
                 self.numbers[direction].1 = 1;

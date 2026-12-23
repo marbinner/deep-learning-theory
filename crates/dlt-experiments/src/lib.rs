@@ -11,6 +11,7 @@
 mod condensation_orientations;
 mod constrained_trajectory;
 mod curvature_after_spike;
+mod deep_linear_rank;
 mod dependent_inputs;
 mod feature_ansatz;
 mod landscape_from_curve;
@@ -94,7 +95,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 43] = [
+static EXPERIMENTS: [&Experiment; 44] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -127,6 +128,7 @@ static EXPERIMENTS: [&Experiment; 43] = [
     &nonlinear_state_rank::EXPERIMENT,
     &loss_curve_data_rank::EXPERIMENT,
     &loss_curve_every_run::EXPERIMENT,
+    &deep_linear_rank::EXPERIMENT,
     &random_time_at_high_exponent::EXPERIMENT,
     &search_by_width::EXPERIMENT,
     &weak_tensor_iteration::EXPERIMENT,
