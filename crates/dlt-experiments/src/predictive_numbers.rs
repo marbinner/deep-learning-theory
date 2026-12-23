@@ -61,7 +61,7 @@ fn delta_amplitude(u: f64, co: f64) -> f64 {
 }
 
 /// The rates of the summary with `count` numbers for eigenvalues between `1/ratio` and one.
-fn rates(count: usize, ratio: f64) -> Vec<f64> {
+pub(crate) fn rates(count: usize, ratio: f64) -> Vec<f64> {
     let period = quarter_period(1.0 / ratio);
     (0..count)
         .map(|j| delta_amplitude((2 * j + 1) as f64 * period / (2 * count) as f64, 1.0 / ratio))
@@ -69,7 +69,7 @@ fn rates(count: usize, ratio: f64) -> Vec<f64> {
 }
 
 /// The weight with which the eigenvalue `mu` counts for each rate.
-fn weights(mu: f64, rates: &[f64]) -> Vec<f64> {
+pub(crate) fn weights(mu: f64, rates: &[f64]) -> Vec<f64> {
     (0..rates.len())
         .map(|j| {
             let own = rates[j];
@@ -179,7 +179,7 @@ fn bounds(epsilon: f64, ratio: f64) -> (usize, usize) {
 }
 
 /// The eigenvalues and eigenvectors (in rows) of a symmetric matrix, by the method of Jacobi.
-fn eigen(mut a: Vec<Vec<f64>>) -> (Vec<f64>, Vec<Vec<f64>>) {
+pub(crate) fn eigen(mut a: Vec<Vec<f64>>) -> (Vec<f64>, Vec<Vec<f64>>) {
     let n = a.len();
     let mut v: Vec<Vec<f64>> = (0..n).map(|i| (0..n).map(|j| f64::from(u8::from(i == j))).collect()).collect();
     for _ in 0..30 {
