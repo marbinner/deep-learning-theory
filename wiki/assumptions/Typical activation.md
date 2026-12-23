@@ -6,7 +6,7 @@ axis: architecture
 review: draft
 ---
 
-A statement holds for a **typical activation** if there is a degree $r_0$, which may depend on the shape of the network and on the number of examples, with the following property. For every function $\varphi_0:\mathbb{R}\to\mathbb{R}$ with derivatives of all orders and every $r\ge r_0$, the statement holds for the activation
+A statement holds for a **typical activation** if there is a degree $r_0$, which may depend on the shapes of the networks and the numbers of examples in the statement, with the following property. For every function $\varphi_0:\mathbb{R}\to\mathbb{R}$ with derivatives of all orders and every $r\ge r_0$, the statement holds for the activation
 
 $$\varphi(z)=\varphi_0(z)+\sum_{k=0}^{r}\xi_kz^k$$
 

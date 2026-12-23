@@ -24,7 +24,8 @@ pub static EXPERIMENT: Experiment = Experiment {
              hidden unit and two outputs, and two examples with one input and one hidden unit. Regular means the \
              conditions of the theorem: different inputs of all units, no zero among their velocities, the derivatives of \
              the loss in the values of the units, the weights above the first layer, the inner products of inputs and \
-             those of the values of a layer below the last hidden one, and inputs of different length. For each run the \
+             those of the values of a layer below the last hidden one, and inputs of different length. With two \
+             outputs the runs whose labels are parallel to the last weights are left out. For each run the \
              loss and its first 15 derivatives in time are computed, and all runs of all shapes are compared. By chance \
              alone a pair would agree with the probability 13⁻¹⁶. The same is done for a random odd activation, where the \
              sign of a unit can be changed together with its weights, and the sign of an input together with its \
