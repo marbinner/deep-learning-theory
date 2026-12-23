@@ -11,7 +11,7 @@ review: draft
 
 ## What it shows
 
-- **When a state closes.** The outputs on the training inputs have an equation of their own exactly if the tangent kernel is a function of these outputs (Theorem 1). A list of functions of the weights closes exactly if its velocity is constant wherever the list is constant (Theorem 2).
+- **When a state closes.** For a family of losses whose gradients point in all directions, the outputs on the training inputs have an equation of their own exactly if the tangent kernel is a function of these outputs (Theorem 1). For one loss this is enough but not necessary. A list of functions of the weights closes exactly if its velocity is constant wherever the list is constant (Theorem 2).
 - **A bound by the rank.** If an observation is a smooth function of a state, the state has at least as many coordinates as the derivative of the observation has rank (Theorem 3b).
 - **ReLU units with fixed patterns.** In a two-layer ReLU network with one input, a bias and a trained output layer, the units that are active on the same training examples form a pattern. As long as no unit changes its pattern, five averages over each pattern follow a closed equation: those of $aw$, $ab$, $a^2+w^2$, $a^2+b^2$ and $wb$ (Eqs. 5 to 10). In an experiment with 240 units and three patterns, 15 moments reproduce the training of 720 weights up to numerical accuracy.
 - **The whole function needs more.** For $m$ units with different kinks a smooth state that determines the function on the whole line has at least $2m$ coordinates (text after Theorem 3).
