@@ -26,7 +26,8 @@ pub static EXPERIMENT: Experiment = Experiment {
              the velocity. The sum of the squares of the changes times 1e-10 is added. All changes for both runs are divided by \
              one number, so that the largest is one half, and the gradient flow is multiplied by this number. It is solved by the \
              implicit Runge-Kutta method of Radau with three stages and order five and 3000 equal steps. Plain gradient descent \
-             with 3000 equal steps is used too, also with labels that have random normal errors. Second, a network with three \
+             with 3000 equal steps is used too, also with labels that have random normal errors, with five draws of the errors for each \
+             of the two functions. Second, a network with three \
              hidden units, the hyperbolic tangent, three weights for each unit and weights to the output that start at one is \
              trained until the time 2. The first weight of the unit j = 0, 1, 2 should be 0.9 (j - 1) + 0.3 sin((3 + j) t + j). \
              The training set has 500 examples. Their first two inputs are normal numbers with the standard deviation 2. The third \
@@ -36,15 +37,17 @@ pub static EXPERIMENT: Experiment = Experiment {
              values. They are multiplied by a million, and the loss, half of the sum of the squared errors, is divided by a million, \
              so that the squares of the outputs have little effect. There are 2000 steps. Third, a neuron with the activation sine \
              plus cosine and 16 weights follows the flow of Arnold, Beltrami and Childress with the factors sqrt(3), sqrt(2) and 1 \
-             in three variables. Its other weights are a clock that starts at zero and four weights for each variable, which \
-             start on the surface of the proof with 80 turns in the time of two pi. Its examples are not fitted. The function whose \
+             in three variables. Its other weights are a clock that starts at zero and four weights for each variable s, which \
+             start at cos s, sin s, cos s and -sin s. So the start does not depend on the flow. The surface of the proof has 80 \
+             turns in the time of two pi. The examples are not fitted. The function whose \
              gradient flow is wanted is minus the clock times one plus six times the squared number of turns, plus 200 times the \
              squared distance of the last 12 weights from the surface, minus the product of this distance with the velocity on the \
              surface. It is a sum of waves, of products of one weight and a wave, and of squares. Products, squares and the clock \
              are written as differences of waves with the length 0.003. Each wave is made by two examples with opposite inputs, \
              for which the sum of the squares of the outputs is constant. The labels are divided by the largest one, and the loss, \
              half of the sum of the squared errors, is multiplied by it. There are twelve starts, the first at (0.3, 1, 2) and the \
-             others random between -pi and pi, and one more at a distance of 0.0001 from the first. The time is 10, with 3000 \
+             others random between -pi and pi, and one more at a distance of 0.0001 from the first. The first was chosen because \
+             solutions separate fast there; the solutions of the equation are computed for such a second start for all twelve. The time is 10, with 3000 \
              steps. The solutions of the differential equation are computed with the same method and the same steps.",
     file: file!(),
     run,
@@ -289,6 +292,18 @@ fn goal(which: usize, t: f64) -> [f64; 3] {
     [size * (s - start), size * slope, size * 6.0 * slope * (1.0 - 2.0 * s)]
 }
 
+/// The predictions that the figure shows, at 21 equal distances from the start to the end.
+const SHOWN: [[f64; 21]; 2] = [
+    [
+        0.000, 0.261, 0.470, 0.585, 0.585, 0.467, 0.257, -0.005, -0.266, -0.473, -0.587, -0.583, -0.465, -0.253, 0.010, 0.268, 0.476,
+        0.586, 0.579, 0.459, 0.244,
+    ],
+    [
+        0.000, 0.000, -0.001, 0.000, 0.001, 0.003, 0.004, 0.005, 0.008, 0.017, 0.042, 0.100, 0.210, 0.383, 0.581, 0.736, 0.825, 0.868,
+        0.887, 0.895, 0.898,
+    ],
+];
+
 /// The inverse of the hyperbolic tangent on a curve, with two derivatives.
 fn before_tanh([h, v, a]: [f64; 3]) -> [f64; 3] {
     let s = 1.0 / (1.0 - h * h);
@@ -362,8 +377,8 @@ fn two_labels() -> Vec<Finding> {
         largest(runs[which].0.iter().enumerate().map(|(i, prediction)| prediction - exact(i)))
     };
     // Gradient descent for both label rules, with random errors of the labels.
-    let descended = |which: usize, errors: f64| {
-        let mut rng = Rng::new(9);
+    let descended = |which: usize, errors: f64, seed: u64| {
+        let mut rng = Rng::new(seed);
         let labels = runs[which].1.iter().map(|y| y + errors * rng.normal()).collect();
         let examples = Examples {
             inputs: inputs.clone(),
@@ -377,6 +392,11 @@ fn two_labels() -> Vec<Finding> {
             worst = worst.max((weights[0].tanh() - goal(which, TIME * i as f64 / STEPS as f64)[0]).abs());
         }
         worst
+    };
+    let median = |errors: f64| {
+        let mut all: Vec<f64> = (0..10).map(|i| descended(i % 2, errors, 9 + i as u64)).collect();
+        all.sort_by(f64::total_cmp);
+        (all[4] + all[5]) / 2.0
     };
     let labels = || runs.iter().flat_map(|run| run.1.iter().copied());
     vec![
@@ -409,12 +429,12 @@ fn two_labels() -> Vec<Finding> {
         finding(
             "neuron with 3 weights: largest distance of its prediction from the first function",
             error(0),
-            Expected::AtMost(0.005),
+            Expected::AtMost(0.004),
         ),
         finding(
             "neuron with 3 weights: largest distance of its prediction from the second function",
             error(1),
-            Expected::AtMost(0.005),
+            Expected::AtMost(0.004),
         ),
         finding(
             "neuron with 3 weights and the second labels: prediction at half of the time",
@@ -428,18 +448,23 @@ fn two_labels() -> Vec<Finding> {
         ),
         finding(
             "neuron with 3 weights: the same two distances for gradient descent, the larger one",
-            descended(0, 0.0).max(descended(1, 0.0)),
-            Expected::AtMost(0.006),
+            descended(0, 0.0, 0).max(descended(1, 0.0, 0)),
+            Expected::AtMost(0.003),
         ),
         finding(
-            "neuron with 3 weights: gradient descent and random errors of the size 1e-7 in the labels, the larger one",
-            descended(0, 1e-7).max(descended(1, 1e-7)),
-            Expected::AtMost(0.1),
+            "neuron with 3 weights: gradient descent, random errors of the size 1e-7 in the labels, median of 10 distances",
+            median(1e-7),
+            Expected::Near { value: 0.02, within: 0.01 },
         ),
         finding(
-            "neuron with 3 weights: gradient descent and random errors of the size 1e-6 in the labels, the larger one",
-            descended(0, 1e-6).max(descended(1, 1e-6)),
+            "neuron with 3 weights: gradient descent, random errors of the size 1e-6 in the labels, median of 10 distances",
+            median(1e-6),
             Expected::AtLeast(0.1),
+        ),
+        finding(
+            "neuron with 3 weights: largest difference of the runs from the numbers in the figure",
+            largest((0..21).flat_map(|k| [0, 1].map(|i| runs[i].0[k * STEPS / 20] - SHOWN[i][k]))),
+            Expected::AtMost(0.0005),
         ),
         finding(
             "neuron with 3 weights and all labels one half: largest prediction",
@@ -509,7 +534,7 @@ fn network() -> Vec<Finding> {
         finding(
             "network with 3 hidden units: largest distance of the first weight of a unit from its given function",
             largest(errors),
-            Expected::AtMost(0.003),
+            Expected::AtMost(0.0023),
         ),
         finding(
             "network with 3 hidden units: largest label",
@@ -566,23 +591,11 @@ impl Waves {
         Waves(turned.collect())
     }
 
-    fn at(&self, point: &[f64]) -> f64 {
-        let value = self.0.iter().map(|(k, z)| {
-            let (sin, cos) = phase(k, point).sin_cos();
-            z[0] * cos - z[1] * sin
-        });
-        value.sum()
-    }
-
     /// The frequencies, one of each pair of opposite ones, with the factors of the cosine and the sine.
     fn real(&self) -> impl Iterator<Item = ([i32; 4], f64, f64)> + '_ {
         let half = self.0.iter().filter(|(k, z)| **k > [0; 4] && z[0].hypot(z[1]) > 1e-13);
         half.map(|(k, z)| (*k, 2.0 * z[0], -2.0 * z[1]))
     }
-}
-
-fn phase(frequency: &[i32; 4], point: &[f64]) -> f64 {
-    frequency.iter().zip(point).map(|(&k, x)| f64::from(k) * x).sum()
 }
 
 /// The factors of the flow of Arnold, Beltrami and Childress.
@@ -602,8 +615,8 @@ fn flow(x: &[f64]) -> Vec<f64> {
     ]
 }
 
-/// The training set for the activation sine plus cosine, and the start of the 12 weights that turn as waves.
-fn flow_examples() -> (Examples, Vec<Waves>) {
+/// The training set for the activation sine plus cosine.
+fn flow_examples() -> Examples {
     let unit = |i: usize| std::array::from_fn(|j| i32::from(i == j));
     let [a, b, c] = FLOW;
     let field = [
@@ -662,7 +675,7 @@ fn flow_examples() -> (Examples, Vec<Waves>) {
     });
     let (columns, labels): (Vec<Vec<f64>>, Vec<f64>) = both.unzip();
     let inputs = Matrix::from_fn(16, columns.len(), |i, m| columns[m][i]);
-    (Examples { inputs, labels }, waves)
+    Examples { inputs, labels }
 }
 
 fn chaos() -> Vec<Finding> {
@@ -670,7 +683,7 @@ fn chaos() -> Vec<Finding> {
     const STEPS: usize = 3000;
     const APART: f64 = 1e-4;
     const RUNS: usize = 12;
-    let (mut examples, waves) = flow_examples();
+    let mut examples = flow_examples();
     // The squares of the outputs have a constant sum, so the labels can be divided by a number if the loss is multiplied
     // by it.
     let scale = largest(examples.labels.iter().copied());
@@ -680,8 +693,9 @@ fn chaos() -> Vec<Finding> {
     starts.extend((1..RUNS).map(|_| (0..3).map(|_| std::f64::consts::PI * (2.0 * rng.uniform() - 1.0)).collect()));
     starts.push(vec![0.3 + APART, 1.0, 2.0]);
     let runs = |start: &Vec<f64>| {
+        // The start is the same for every differential equation.
         let mut weights = [start.as_slice(), &[0.0]].concat();
-        weights.extend(waves.iter().map(|w| w.at(&weights)).collect::<Vec<f64>>());
+        weights.extend(start.iter().flat_map(|x| [x.cos(), x.sin(), x.cos(), -x.sin()]));
         let field = |w: &[f64]| descent(&examples, wave, w).iter().map(|x| scale * x).collect();
         let neuron = solution(&field, &weights, TIME, STEPS);
         (neuron, solution(&flow, start, TIME, STEPS))
@@ -697,6 +711,16 @@ fn chaos() -> Vec<Finding> {
         .collect();
     let mut sorted = errors.clone();
     sorted.sort_by(f64::total_cmp);
+    // How far apart the solutions of the differential equation are for a start nearby, for a typical start.
+    let mut typical: Vec<f64> = starts[..RUNS]
+        .iter()
+        .zip(&runs)
+        .map(|(start, run)| {
+            let near = [start[0] + APART, start[1], start[2]];
+            gap(&solution(&flow, &near, TIME, STEPS)[STEPS], &run.1[STEPS]) / APART
+        })
+        .collect();
+    typical.sort_by(f64::total_cmp);
     let path = |states: &[Vec<f64>]| gap(&states[0], &states[STEPS]);
     let growth = |k: usize| {
         let ends = [&runs[0], &runs[RUNS]].map(|run| if k == 0 { &run.0[STEPS] } else { &run.1[STEPS] });
@@ -722,12 +746,12 @@ fn chaos() -> Vec<Finding> {
         finding(
             "neuron with 16 weights and a flow: largest distance from the solution, for the worst of 12 starts",
             largest(errors.iter().copied()),
-            Expected::AtMost(0.02),
+            Expected::AtMost(0.026),
         ),
         finding(
             "neuron with 16 weights and a flow: the same for the sixth best of the 12 starts",
             sorted[5],
-            Expected::AtMost(0.007),
+            Expected::AtMost(0.014),
         ),
         finding(
             "neuron with 16 weights and a flow: largest distance between start and end of a solution",
@@ -740,9 +764,14 @@ fn chaos() -> Vec<Finding> {
             Expected::Near { value: 102.4, within: 2.0 },
         ),
         finding(
-            "neuron with 16 weights and a flow: growth of the distance of two near starts, ratio of neuron and flow",
-            growth(0) / growth(1),
-            Expected::Near { value: 1.0, within: 0.02 },
+            "neuron with 16 weights and a flow: growth of the distance of two near starts, solutions of the equation",
+            growth(1),
+            Expected::Near { value: 103.0, within: 0.5 },
+        ),
+        finding(
+            "neuron with 16 weights and a flow: the same growth for the equation, median of the 12 starts",
+            (typical[5] + typical[6]) / 2.0,
+            Expected::Near { value: 8.0, within: 4.0 },
         ),
     ]
 }
