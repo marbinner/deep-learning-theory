@@ -70,7 +70,8 @@ series: weights, three layers | 4 * x + x * x | grey
 > - $Z$ — the product of two neighbouring weight matrices.
 > - $G$ — the derivative of the loss in this product.
 > - $\varrho$ — a small number, the size of the quadratic part of the loss in part 3.
-> - $v$ — all entries of $A$, $B$ and $V$ together in part 3. $\mathcal{M}$ is the matrix of their linear flow.
+> - $v$ — all entries of $A$, $B$ and $V$ together in part 3.
+> - $\mathcal{M}$ — the matrix of their linear flow at the order zero.
 > - $\mu_{ik}$ — the rates of the modes in part 3. $p_{ik}$ and $p_{ik}'$ are their sizes at the start.
 > - $\mathcal{R}_i$ — the matrix whose eigenvalues are the squares of these rates.
 > - $\mathcal{T}_i$ — the matrix $C^{-2}$ in the basis of its eigenvectors.
