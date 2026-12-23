@@ -1,6 +1,6 @@
 ---
 type: result
-summary: In the proportional limit, the risk of minimum-norm least squares on isotropic features is pure variance below the interpolation threshold, diverges as the aspect ratio approaches one from either side when the noise variance is positive, and beyond it is a falling variance plus a rising bias.
+summary: In proportional limits, minimum-norm least squares risk on isotropic features is pure variance below interpolation and falling variance plus rising bias above it. With positive noise, risk diverges on approach from either side.
 rigor: proved
 kind: theorem
 provenance: published
@@ -46,7 +46,7 @@ $$\lim_{n\to\infty}R_{X}(\hat{\beta};\beta)=\sigma^{2}\frac{\gamma}{1-\gamma}.$$
 
 ## Proof
 
-In the source. The case $\gamma > 1$ is Theorem 1 of [[hastie2022surprises]], proved in their Appendix C.2; they note that it also follows from their more general Theorem 3 for correlated features. The case $\gamma < 1$ is their Proposition 2, which they describe as a known result of random matrix theory and which needs only a finite fourth moment.
+In the source. The case $\gamma > 1$ is Theorem 1 of [[hastie2022surprises]]. It follows from their more general Theorem 3 for correlated features. The simpler proof in Appendix C.2 assumes a stronger condition: a finite moment of order $8 + \delta$. The case $\gamma < 1$ is their Proposition 2, which they describe as a known result of random matrix theory and which needs only a finite fourth moment.
 
 ## Remarks
 
