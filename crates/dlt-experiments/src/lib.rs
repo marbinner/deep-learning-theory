@@ -19,6 +19,7 @@ mod linear_state_rank;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
+mod nonlinear_state_rank;
 pub mod onset;
 mod pinned_norm_delay;
 mod planted_delay;
@@ -90,7 +91,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 39] = [
+static EXPERIMENTS: [&Experiment; 40] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -120,6 +121,7 @@ static EXPERIMENTS: [&Experiment; 39] = [
     &planted_delay::EXPERIMENT,
     &predictive_numbers::EXPERIMENT,
     &linear_state_rank::EXPERIMENT,
+    &nonlinear_state_rank::EXPERIMENT,
     &random_time_at_high_exponent::EXPERIMENT,
     &search_by_width::EXPERIMENT,
     &weak_tensor_iteration::EXPERIMENT,

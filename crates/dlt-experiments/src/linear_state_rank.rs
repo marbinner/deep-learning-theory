@@ -28,19 +28,19 @@ pub static EXPERIMENT: Experiment = Experiment {
     run,
 };
 
-fn times(a: u64, b: u64) -> u64 {
+pub(crate) fn times(a: u64, b: u64) -> u64 {
     ((a as u128 * b as u128) % PRIME as u128) as u64
 }
 
-fn plus(a: u64, b: u64) -> u64 {
+pub(crate) fn plus(a: u64, b: u64) -> u64 {
     (a + b) % PRIME
 }
 
-fn minus(a: u64, b: u64) -> u64 {
+pub(crate) fn minus(a: u64, b: u64) -> u64 {
     (a + PRIME - b) % PRIME
 }
 
-fn inverse(a: u64) -> u64 {
+pub(crate) fn inverse(a: u64) -> u64 {
     let (mut base, mut power, mut result) = (a, PRIME - 2, 1);
     while power > 0 {
         if power & 1 == 1 {
@@ -50,6 +50,12 @@ fn inverse(a: u64) -> u64 {
         power >>= 1;
     }
     result
+}
+
+/// A random element of the field.
+pub(crate) fn random(rng: &mut Rng) -> u64 {
+    let mut half = || (rng.uniform() * (1u64 << 30) as f64) as u64;
+    ((half() << 30) + half()) % PRIME
 }
 
 /// A matrix with the derivatives of its entries along one direction.
@@ -70,8 +76,7 @@ impl Matrix {
     }
 
     fn random(rows: usize, columns: usize, rng: &mut Rng) -> Self {
-        let mut entry = || ((rng.uniform() * (1u64 << 30) as f64) as u64) << 30;
-        let entries = (0..rows * columns).map(|_| ((entry() + (entry() >> 30)) % PRIME, 0)).collect();
+        let entries = (0..rows * columns).map(|_| (random(rng), 0)).collect();
         Matrix { rows, columns, entries }
     }
 
@@ -253,7 +258,7 @@ impl Shape {
     }
 }
 
-fn rank(mut rows: Vec<Vec<u64>>) -> usize {
+pub(crate) fn rank(mut rows: Vec<Vec<u64>>) -> usize {
     let mut found = 0;
     for column in 0..rows[0].len() {
         let Some(pivot) = (found..rows.len()).find(|&i| rows[i][column] != 0) else {
