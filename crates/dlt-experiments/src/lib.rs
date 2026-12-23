@@ -13,6 +13,7 @@ mod constrained_trajectory;
 mod curvature_after_spike;
 mod dependent_inputs;
 mod feature_ansatz;
+mod landscape_from_curve;
 pub mod learnability;
 mod least_squares_limit;
 mod linear_state_rank;
@@ -91,7 +92,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 40] = [
+static EXPERIMENTS: [&Experiment; 41] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -132,6 +133,7 @@ static EXPERIMENTS: [&Experiment; 40] = [
     &mode_connectivity_mean_field::EXPERIMENT,
     &pinned_norm_delay::EXPERIMENT,
     &curvature_after_spike::EXPERIMENT,
+    &landscape_from_curve::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
