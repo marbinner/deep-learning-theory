@@ -46,6 +46,7 @@ This is the number of the weights that a typical training set sees. For a typica
 > - $\nu$ — the highest order of a derivative in time that is used.
 > - $\zeta$ — a value of $z_u$.
 > - $\xi$ — the coefficients of the polynomial that is added to the activation.
+> - $\gamma$ — the vector of the numbers $\varphi^{(k)}(\zeta)$ in the proof of Lemma 1.
 > - $\bar u$ — the partner of $u$ in the other run.
 > - $s_u$ — a free number in the place of the slope of the activation.
 > - $\tau_l$ — the order of the units of the layer $l$ in the other run. $\varsigma$ is the order of the examples.
