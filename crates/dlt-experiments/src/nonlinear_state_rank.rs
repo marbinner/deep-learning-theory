@@ -31,21 +31,21 @@ pub static EXPERIMENT: Experiment = Experiment {
 };
 
 /// A number and its derivative along one direction in the space of the weights.
-type Number = (u64, u64);
+pub(crate) type Number = (u64, u64);
 
 fn add(x: Number, y: Number) -> Number {
     (plus(x.0, y.0), plus(x.1, y.1))
 }
 
-fn scaled(factor: u64, x: Number) -> Number {
+pub(crate) fn scaled(factor: u64, x: Number) -> Number {
     (times(factor, x.0), times(factor, x.1))
 }
 
-fn product(x: Number, y: Number) -> Number {
+pub(crate) fn product(x: Number, y: Number) -> Number {
     (times(x.0, y.0), plus(times(x.0, y.1), times(x.1, y.0)))
 }
 
-fn difference(x: Number, y: Number) -> Number {
+pub(crate) fn difference(x: Number, y: Number) -> Number {
     (minus(x.0, y.0), minus(x.1, y.1))
 }
 
@@ -54,17 +54,17 @@ fn quotient(x: Number, y: Number) -> Number {
     (value, times(minus(x.1, times(value, y.1)), over))
 }
 
-fn sum(terms: impl Iterator<Item = Number>) -> Number {
+pub(crate) fn sum(terms: impl Iterator<Item = Number>) -> Number {
     terms.fold((0, 0), add)
 }
 
 /// The coefficient of order `k` of the product of two power series.
-fn coefficient(x: &[Number], y: &[Number], k: usize) -> Number {
+pub(crate) fn coefficient(x: &[Number], y: &[Number], k: usize) -> Number {
     sum((0..=k).map(|i| product(x[i], y[k - i])))
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Activation {
+pub(crate) enum Activation {
     Linear,
     Square,
     Cube,
@@ -78,7 +78,7 @@ enum Activation {
 use Activation::{Cube, Exponential, Linear, Logistic, Root, Square, Tangent};
 
 impl Activation {
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Linear => "linear",
             Square => "square",
@@ -93,10 +93,10 @@ impl Activation {
 
 /// The input, the value and the slope of one hidden unit on one example, as power series in time.
 #[derive(Clone, Default)]
-struct Unit {
+pub(crate) struct Unit {
     input: Vec<Number>,
-    value: Vec<Number>,
-    slope: Vec<Number>,
+    pub(crate) value: Vec<Number>,
+    pub(crate) slope: Vec<Number>,
     /// The inner variable *t* of the activation with the slope √(1 + *t*²).
     inner: Vec<Number>,
 }
@@ -104,7 +104,7 @@ struct Unit {
 impl Unit {
     /// Adds the next coefficient of the three series. `free` is the value at the start for the
     /// activations whose value is not a polynomial in the input.
-    fn extend(&mut self, activation: Activation, input: Number, free: u64) {
+    pub(crate) fn extend(&mut self, activation: Activation, input: Number, free: u64) {
         self.input.push(input);
         let k = self.input.len() - 1;
         let one = u64::from(k == 0);

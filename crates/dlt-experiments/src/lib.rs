@@ -17,6 +17,8 @@ mod landscape_from_curve;
 pub mod learnability;
 mod least_squares_limit;
 mod linear_state_rank;
+mod loss_curve_data_rank;
+mod loss_curve_every_run;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 pub mod neuron_growth;
@@ -92,7 +94,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 41] = [
+static EXPERIMENTS: [&Experiment; 43] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -123,6 +125,8 @@ static EXPERIMENTS: [&Experiment; 41] = [
     &predictive_numbers::EXPERIMENT,
     &linear_state_rank::EXPERIMENT,
     &nonlinear_state_rank::EXPERIMENT,
+    &loss_curve_data_rank::EXPERIMENT,
+    &loss_curve_every_run::EXPERIMENT,
     &random_time_at_high_exponent::EXPERIMENT,
     &search_by_width::EXPERIMENT,
     &weak_tensor_iteration::EXPERIMENT,
