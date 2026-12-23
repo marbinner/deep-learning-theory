@@ -39,6 +39,7 @@ mod small_transformer;
 mod spurious_minima;
 mod staircase_overfitting;
 mod symmetry_alignment;
+mod training_path_dimension;
 mod weak_tensor_iteration;
 
 use std::collections::BTreeMap;
@@ -95,7 +96,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 44] = [
+static EXPERIMENTS: [&Experiment; 45] = [
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
     &onset::EXPERIMENT,
@@ -124,6 +125,7 @@ static EXPERIMENTS: [&Experiment; 44] = [
     &random_delay::EXPERIMENT,
     &planted_delay::EXPERIMENT,
     &predictive_numbers::EXPERIMENT,
+    &training_path_dimension::EXPERIMENT,
     &linear_state_rank::EXPERIMENT,
     &nonlinear_state_rank::EXPERIMENT,
     &loss_curve_data_rank::EXPERIMENT,
