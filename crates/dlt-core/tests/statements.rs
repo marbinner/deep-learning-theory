@@ -1649,3 +1649,16 @@ fn a_reading_path_puts_each_page_after_what_it_rests_on() {
         ["Ground", "Basics", "Middle"]
     );
 }
+
+#[test]
+fn a_comment_is_dropped_whatever_the_line_ends() {
+    // With the line ends of Windows the parser gives the end of the line of a comment on its own.
+    for ends in ["\n", "\r\n"] {
+        let fixture = Fixture::new(&format!("comment-{}", ends.len()));
+        let text = format!("{ARTICLE}Introduction.\n\n<!-- one line -->\n\nMore.\n\n<!-- two\nlines -->\n\nDiscussion.\n");
+        fixture.write("concepts/Article.md", &text.replace('\n', ends));
+        let (_, analysis) = fixture.analyze();
+        let found: Vec<_> = analysis.diagnostics.iter().filter(|found| found.code == "raw-html").collect();
+        assert!(found.is_empty(), "{found:?}");
+    }
+}
