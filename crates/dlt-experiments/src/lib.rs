@@ -41,6 +41,7 @@ mod spurious_minima;
 mod staircase_overfitting;
 mod symmetry_alignment;
 mod training_path_dimension;
+mod training_paths_with_many_dimensions;
 mod weak_tensor_iteration;
 
 use std::collections::BTreeMap;
@@ -97,7 +98,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 46] = [
+static EXPERIMENTS: [&Experiment; 47] = [
     &narrow_twin::EXPERIMENT,
     &least_squares_limit::EXPERIMENT,
     &learnability::EXPERIMENT,
@@ -128,6 +129,7 @@ static EXPERIMENTS: [&Experiment; 46] = [
     &planted_delay::EXPERIMENT,
     &predictive_numbers::EXPERIMENT,
     &training_path_dimension::EXPERIMENT,
+    &training_paths_with_many_dimensions::EXPERIMENT,
     &linear_state_rank::EXPERIMENT,
     &nonlinear_state_rank::EXPERIMENT,
     &loss_curve_data_rank::EXPERIMENT,
