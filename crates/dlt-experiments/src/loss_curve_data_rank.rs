@@ -24,8 +24,9 @@ pub static EXPERIMENT: Experiment = Experiment {
              There are four more rows than there are weights and data. For the hyperbolic tangent, the logistic \
              function and the exponential function the time derivatives are polynomials in the weights, the data and \
              the values of the hidden units, and these values are drawn at random too. This is no restriction: \
-             exponentials of linear forms that are independent over the rational numbers, as for typical inputs, satisfy no polynomial equation, so a rank \
-             that is full for free values is full for typical real weights. A rank modulo a prime can only be too small. \
+             by Ax's theorem, which is Schanuel's conjecture for functions, the weights, the data and the exponentials \
+             of the inputs of the units satisfy no polynomial equation, so a rank that is full for free values is full \
+             for typical real weights. A rank modulo a prime can only be too small. \
              The shapes are all those with one to three inputs, one or two outputs, 1, 2, 3, 4 or 6 examples and one of \
              eleven choices of hidden layers with up to three units, for which the number to be found is at most 40. \
              The last findings are in ordinary arithmetic: for one network with the hyperbolic tangent, 2 inputs, 4 \

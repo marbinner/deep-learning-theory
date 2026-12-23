@@ -18,8 +18,9 @@ pub static EXPERIMENT: Experiment = Experiment {
     method: "All numbers are integers modulo the prime 13. The time derivatives of the loss under gradient flow are \
              polynomials with integer coefficients in the weights, the data and the derivatives of the activation at the \
              inputs of the units, so they make sense there. The activation is a table of its derivatives of the orders 0 \
-             to 16 at each of the 13 points, drawn at random. This is the same as a random polynomial of a high degree. \
-             All regular runs are listed, up to the symmetries that never change the loss curve, for six shapes: one \
+             to 16 at each of the 13 points, drawn at random. For runs of integers this is the reduction modulo 13 of a \
+             polynomial of a high degree whose derivatives at the integers are random and depend on the residue only. \
+             The regular runs are listed, up to the symmetries that never change the loss curve, for six shapes: one \
              example with one hidden layer of one or two units, with two or three hidden layers of one unit, and with one \
              hidden unit and two outputs, and two examples with one input and one hidden unit. Regular means the \
              conditions of the theorem: different inputs of all units, no zero among their velocities, the derivatives of \
