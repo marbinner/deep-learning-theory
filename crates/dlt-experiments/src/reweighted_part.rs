@@ -381,6 +381,7 @@ fn run() -> Vec<Finding> {
         rate: 0.0,
         momentum: 0.0,
         decay: 0.0,
+        ..RULE
     };
     let still = perceptron(
         &mut Machine::new(&start),

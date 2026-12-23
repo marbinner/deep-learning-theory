@@ -8,6 +8,7 @@
 //! An experiment takes no arguments and draws everything random from a fixed seed, so it
 //! gives the same numbers on every machine.
 
+mod adam_twin;
 mod condensation_orientations;
 mod constrained_trajectory;
 mod curvature_after_spike;
@@ -100,8 +101,9 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 49] = [
+static EXPERIMENTS: [&Experiment; 50] = [
     &linear_twin::EXPERIMENT,
+    &adam_twin::EXPERIMENT,
     &narrow_twin::EXPERIMENT,
     &reweighted_part::EXPERIMENT,
     &least_squares_limit::EXPERIMENT,
