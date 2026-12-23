@@ -112,7 +112,9 @@ if ! fresh "$@"; then
       fi
       if [ -z "$wrong" ]; then
         case "$package" in
-          *.zip) (cd "$new" && { unzip -q -o "$package" 2> /dev/null || tar -xf "$package"; }) ;;
+          # The shell of Git for Windows has a `tar` that cannot read a zip file, and may have no
+          # `unzip`. The `tar` that is part of Windows reads it.
+          *.zip) (cd "$new" && { unzip -q -o "$package" || "${SYSTEMROOT:-C:/Windows}/System32/tar.exe" -xf "$package"; }) ;;
           *) (cd "$new" && tar -xzf "$package") ;;
         esac
         chmod +x "$new/$name"
