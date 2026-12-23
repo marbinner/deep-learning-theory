@@ -1,6 +1,6 @@
 ---
 type: result
-summary: In the proportional limit, the risk of minimum-norm least squares on isotropic features is pure variance below the interpolation threshold, diverges at it, and beyond it is a falling variance plus a rising bias.
+summary: In proportional limits, minimum-norm least squares risk on isotropic features is pure variance below interpolation and falling variance plus rising bias above it. With positive noise, risk diverges on approach from either side.
 rigor: proved
 kind: theorem
 provenance: published
@@ -14,14 +14,15 @@ explains: ["[[Double descent]]"]
 models: ["[[Linear regression]]"]
 frameworks: ["[[Random matrix theory]]"]
 experiment: least-squares-risk-limit
-review: draft
+review: source-checked
+checked-by: "OpenAI GPT-6.3 Astra"
 ---
 
 Assume the [[linear model with additive noise]] with signal strength $\lVert \beta \rVert^2 = r^2$ and [[proportional asymptotics]] with $p/n \to \gamma$. Assume further that the inputs are [[isotropic features with independent entries]]. Then the [[out-of-sample prediction risk]] of the [[minimum-norm least squares estimator]] $\hat\beta$ of [[Linear regression (definition)|linear regression]] converges almost surely:
 
 $$R_X(\hat\beta; \beta) \to \begin{cases} \sigma^2 \dfrac{\gamma}{1-\gamma} & \text{for } \gamma < 1, \\[2ex] r^2 \left(1 - \dfrac{1}{\gamma}\right) + \sigma^2 \dfrac{1}{\gamma - 1} & \text{for } \gamma > 1. \end{cases}$$
 
-The two halves have different conditions. The $\gamma < 1$ half is Proposition 2, which needs only a finite fourth moment; it does not require the covariance to be the identity, and holds for any input that is a fixed positive-definite covariance matrix times a vector with i.i.d. zero-mean unit-variance entries with a finite fourth moment, provided the smallest eigenvalue of that covariance stays above a positive constant. The $\gamma > 1$ half is Theorem 1, which needs the finite moment of order $4 + \eta$ of [[isotropic features with independent entries]].
+The two halves have different conditions. The $\gamma < 1$ half is Proposition 2, which needs only a finite fourth moment; it does not require the covariance to be the identity, and holds for any input that is the square root of a deterministic positive-definite covariance matrix times a vector with i.i.d. zero-mean unit-variance entries with a finite fourth moment, provided the smallest eigenvalue of that covariance stays above a positive constant. The $\gamma > 1$ half is Theorem 1, which needs the finite moment of order $4 + \eta$ of [[isotropic features with independent entries]].
 
 For $\gamma > 1$ the first term is the limit of the squared bias and the second is the limit of the variance. For $\gamma < 1$ there is no bias.
 
@@ -45,7 +46,7 @@ $$\lim_{n\to\infty}R_{X}(\hat{\beta};\beta)=\sigma^{2}\frac{\gamma}{1-\gamma}.$$
 
 ## Proof
 
-In the source. The case $\gamma > 1$ is Theorem 1 of [[hastie2022surprises]], proved in their Appendix C.2; they note that it also follows from their more general Theorem 3 for correlated features. The case $\gamma < 1$ is their Proposition 2, which they describe as a known result of random matrix theory and which needs only a finite fourth moment.
+In the source. The case $\gamma > 1$ is Theorem 1 of [[hastie2022surprises]]. It follows from their more general Theorem 3 for correlated features. The simpler proof in Appendix C.2 assumes a stronger condition: a finite moment of order $8 + \delta$. The case $\gamma < 1$ is their Proposition 2, which they describe as a known result of random matrix theory and which needs only a finite fourth moment.
 
 ## Remarks
 
