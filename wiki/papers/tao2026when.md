@@ -15,6 +15,7 @@ review: draft
 - In both families the equation is the one that a narrower network with a scalar imbalance already has, so they give no new motions of the product matrix (Proposition 3.10).
 - An initialization with a joint density has the property with probability zero, unless the product matrix is a single number, in which case it has it with probability one (Corollary 3.11).
 - Under regularity conditions on the function and on the Lie algebra of its gradients, the property for trajectories from one fixed start is equivalent to the metric being a function of the value and of local conservation laws (Theorem 4.2).
+- Take a smooth curve of parameters whose velocity is at each time a combination of the gradients of the represented functions, with smooth coefficients. If its image under these functions is a regular embedded compact arc that can be extended a little, the curve is a path of gradient flow on one smooth loss of the represented functions (Lemma 2.3). If the parameters themselves are the represented functions, every smooth embedded arc of this kind is a path of gradient flow.
 - Testing with linear losses only does not detect a failure near a regular point (Proposition 6.1). In an example with three parameters, the squared losses with one fixed readout and a varying target already detect it (Corollary 6.4).
 
 ## Limits
