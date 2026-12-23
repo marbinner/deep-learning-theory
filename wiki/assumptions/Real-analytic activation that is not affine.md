@@ -1,22 +1,18 @@
 ---
 type: assumption
-aliases: [Smooth nonlinear activation in the sense of the state count]
-summary: "The activation is real-analytic on the whole line and not affine, and it does not grow on both sides like one of the powers 3/2, 5/3, 7/4 and so on below two."
+aliases: [Real-analytic nonlinear activation]
+summary: "The activation is the sum of its Taylor series near every point of the line, and it is not of the form slope times input plus constant."
 axis: architecture
 review: draft
 ---
 
-The activation $\varphi:\mathbb{R}\to\mathbb{R}$ is real-analytic: near every point it is the sum of its Taylor series. It is not of the form $\varphi(z)=\alpha z+\alpha'$. And there is no odd number $r\ge3$ for which $\lvert\varphi(z)\rvert\,\lvert z\rvert^{-2r/(r+1)}$ has finite limits different from zero both for $z\to\infty$ and for $z\to-\infty$.
+The activation $\varphi:\mathbb{R}\to\mathbb{R}$ is real-analytic: near every point of the line it is the sum of its Taylor series. And it is not affine: there are no numbers $\alpha$ and $\alpha'$ with $\varphi(z)=\alpha z+\alpha'$ for all $z$.
 
 > [!notation]
 > - $\alpha$ — the slope of an affine function. $\alpha'$ is its value at zero.
-> - $r$ — an odd number, which sets an excluded power.
 > - $z$ — the input of the activation.
 
 ## Remarks
 
 - **What it includes.** The hyperbolic tangent, the logistic function, softplus, GELU, swish, sine, the exponential function and every polynomial of degree two or more.
-- **What it excludes.** The ReLU and its relatives, which are not analytic at zero, and affine functions. The excluded powers are $\frac{2r}{r+1}=\frac32,\frac53,\frac74,\ldots$, which are between $\frac32$ and two. We know of no activation in use that grows like this. Such functions exist. For $r=3$ let $\rho$ be an integral of $\sqrt{1+t^2}$ and let $\varphi$ be the function with $\varphi'(\rho(t))=\sqrt{1+t^2}$ for all $t$.
-
-> [!notation]
-> - $\rho$ — an increasing function from the line onto itself.
+- **What it excludes.** The ReLU and its relatives, which are not analytic at zero. Also functions with derivatives of all orders that are affine on an interval: an analytic function that is affine on an interval is affine everywhere.

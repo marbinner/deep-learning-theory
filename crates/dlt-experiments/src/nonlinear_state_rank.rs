@@ -23,7 +23,9 @@ pub static EXPERIMENT: Experiment = Experiment {
              weights, the data and the values of the hidden units, because the slope of the activation is a polynomial \
              in its value. The values at the start are drawn at random too. This is no restriction. By the theorem of Lindemann \
              and Weierstrass the exponentials of typical algebraic numbers satisfy no polynomial equation, so a rank \
-             that is full for free values is full for typical real weights. A rank modulo a prime can only be too small.",
+             that is full for free values is full for typical real weights. A rank modulo a prime can only be too small. \
+             The last activation is the function φ with φ′(ρ(t)) = √(1 + t²), where ρ is an integral of √(1 + t²). It is \
+             run with as many examples as inputs, where the values at the start are free coordinates of the weights.",
     file: file!(),
     run,
 };
@@ -43,6 +45,15 @@ fn product(x: Number, y: Number) -> Number {
     (times(x.0, y.0), plus(times(x.0, y.1), times(x.1, y.0)))
 }
 
+fn difference(x: Number, y: Number) -> Number {
+    (minus(x.0, y.0), minus(x.1, y.1))
+}
+
+fn quotient(x: Number, y: Number) -> Number {
+    let (value, over) = (times(x.0, inverse(y.0)), inverse(y.0));
+    (value, times(minus(x.1, times(value, y.1)), over))
+}
+
 fn sum(terms: impl Iterator<Item = Number>) -> Number {
     terms.fold((0, 0), add)
 }
@@ -60,9 +71,11 @@ enum Activation {
     Tangent,
     Logistic,
     Exponential,
+    /// The function *φ* with *φ′*(*ρ*(*t*)) = √(1 + *t*²) for an integral *ρ* of √(1 + *t*²).
+    Root,
 }
 
-use Activation::{Cube, Exponential, Linear, Logistic, Square, Tangent};
+use Activation::{Cube, Exponential, Linear, Logistic, Root, Square, Tangent};
 
 impl Activation {
     fn name(self) -> &'static str {
@@ -73,6 +86,7 @@ impl Activation {
             Tangent => "tanh",
             Logistic => "logistic",
             Exponential => "exponential",
+            Root => "slope √(1 + t²)",
         }
     }
 }
@@ -83,6 +97,8 @@ struct Unit {
     input: Vec<Number>,
     value: Vec<Number>,
     slope: Vec<Number>,
+    /// The inner variable *t* of the activation with the slope √(1 + *t*²).
+    inner: Vec<Number>,
 }
 
 impl Unit {
@@ -105,6 +121,27 @@ impl Unit {
             Cube => {
                 self.slope.push(scaled(3, square(&self.input)));
                 self.value.push(scaled(inverse(3), coefficient(&self.slope, &self.input, k)));
+            }
+            Root => {
+                if k == 0 {
+                    // Every point of the curve slope² = 1 + t² but one has this form.
+                    let half = inverse(times(2, free));
+                    let (t, slope) = (times(minus(1, times(free, free)), half), times(plus(1, times(free, free)), half));
+                    let moved = times(input.1, inverse(slope));
+                    self.inner.push((t, moved));
+                    self.slope.push((slope, times(times(t, moved), inverse(slope))));
+                } else {
+                    // slope · t′ = input′ and slope² = 1 + t², order by order.
+                    let known = sum((1..k).map(|i| scaled(i as u64, product(self.inner[i], self.slope[k - i]))));
+                    let left = difference(scaled(k as u64, input), known);
+                    self.inner.push(quotient(left, scaled(k as u64, self.slope[0])));
+                    let known = sum((1..k).map(|i| product(self.slope[i], self.slope[k - i])));
+                    let left = difference(square(&self.inner), known);
+                    self.slope.push(quotient(left, scaled(2, self.slope[0])));
+                }
+                let squares: Vec<_> = (0..=k).map(|i| coefficient(&self.inner, &self.inner, i)).collect();
+                let cube = coefficient(&squares, &self.inner, k);
+                self.value.push(add(self.inner[k], scaled(inverse(3), cube)));
             }
             Tangent | Logistic | Exponential => {
                 let slope = |value: Number, square: Number| match activation {
@@ -352,6 +389,33 @@ fn run() -> Vec<Finding> {
             steps.len(),
         );
     }
+    let count = |cases: Vec<(Shape, Activation)>, lost: usize| {
+        let right = each(cases.len() as u64, |i| {
+            let (shape, activation) = cases[i as usize];
+            Problem::random(shape, activation).rank(Problem::flow) + lost == shape.seen()
+        });
+        (right.iter().filter(|&&right| right).count(), right.len())
+    };
+    let square = (1..=5).flat_map(|inputs| (1..=2).map(move |width| (inputs, width, inputs, 1)));
+    let (full, all) = count(square.map(|sizes| (shape(sizes), Root)).collect(), 0);
+    exactly(
+        format!(
+            "gradient flow, {}, *n* = *d*: cases in which the loss curve depends on all weights, of {all}",
+            Root.name()
+        ),
+        full,
+        all,
+    );
+    let sizes = (1..=3).flat_map(|inputs| (1..=3).map(move |width| (inputs, width, 1, 3)));
+    let cases = sizes.flat_map(|sizes| nonlinear.map(|activation| (shape(sizes), activation)));
+    let (right, all) = count(cases.collect(), 1);
+    exactly(
+        format!(
+            "gradient flow, *c* = 3, *n* = 1: cases in which the loss curve depends on one number less than the data see weights, of {all}"
+        ),
+        right,
+        all,
+    );
     found
 }
 
@@ -368,6 +432,24 @@ mod tests {
         // 7 exp(3 t) = 7 + 21 t + 63/2 t² + 63/2 t³ + …, and its derivative in the start of the line is itself.
         let half = times(63, inverse(2));
         assert_eq!(unit.value, vec![(7, 7), (21, 21), (half, half), (half, half)]);
+    }
+
+    #[test]
+    fn the_slope_and_the_value_of_the_last_activation_agree() {
+        let mut unit = Unit::default();
+        for input in [(5, 1), (3, 4), (2, 0), (9, 7), (1, 0)] {
+            unit.extend(Root, input, 7);
+        }
+        for k in 0..5 {
+            let one = (u64::from(k == 0), 0);
+            let squares = |x: &[Number]| coefficient(x, x, k);
+            assert_eq!(squares(&unit.slope), add(one, squares(&unit.inner)));
+            // The derivative of the value is the slope times the derivative of the input.
+            if k > 0 {
+                let chain = sum((1..=k).map(|i| scaled(i as u64, product(unit.input[i], unit.slope[k - i]))));
+                assert_eq!(scaled(k as u64, unit.value[k]), chain);
+            }
+        }
     }
 
     #[test]
