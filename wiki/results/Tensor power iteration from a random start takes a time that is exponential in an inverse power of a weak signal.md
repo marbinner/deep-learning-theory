@@ -45,3 +45,4 @@ The source compares the overlap with the recursion $q_{t+1}=\gamma_d(q_t+g_t)^{\
 
 - Solved for the signal, the bounds say that $T$ iterations succeed from $\beta^2$ of the order $d^{\kappa-1}/(\log T)^{\kappa-2}$ on. More tries lower the signal that is needed by a power of the logarithm of their number.
 - The source writes `n` for the dimension, `k` for the order, `λ_n` for the signal, `η` for $\varepsilon$ and `T_δ^conv` for $T$. Its theorem also covers signals with $\gamma_d$ of order one and larger, as long as they grow more slowly than every power of $d$.
+- The two constants in the exponent differ by a factor of $16$ for $\kappa=3$. [[The number of steps of tensor power iteration at a weak signal has a sharp exponent]], an original result, finds the constant in between.
