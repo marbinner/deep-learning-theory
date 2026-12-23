@@ -119,6 +119,8 @@ Original work of this wiki has a bound for the overlaps of one-pass SGD. [[Onlin
 
 Affine layers are the exception among networks with an analytic activation. [[The loss curve of a two-layer network with an analytic nonlinear activation depends on every weight that the data see]]: for almost every training set an exact state of a network with one output that is continuous has at least as many numbers as there are weights that the training set sees, at every width. So for such a network a small exact state exists only for exceptional data, such as a law with a symmetry, or for special starts. For typical data and starts what is left is approximate closure. A ReLU network has a smaller exact state as long as no unit changes the examples on which it is active: [[wang2026dynamical]] derives five moments for each pattern for one input with a bias. No lower bounds are known here for networks that learn features up to an error, or for stochastic or adaptive training.
 
+How much one exact loss curve can contain is shown by [[The loss curve of a run into a generic minimum determines the whole loss landscape]]: if the loss is real-analytic and the run ends in a nondegenerate minimum whose curvatures satisfy no relation with integer coefficients, then the curve fixes the number of weights and the loss at all weights, up to a rotation and a shift. It is an original result of this wiki that no person has checked.
+
 A negative answer would also settle a part: a network and a data distribution for which every state on which training closes up to a fixed error has a dimension that grows with the width.
 
 ## Approaches tried
