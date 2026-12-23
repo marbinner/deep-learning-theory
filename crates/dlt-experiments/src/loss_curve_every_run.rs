@@ -35,27 +35,27 @@ pub static EXPERIMENT: Experiment = Experiment {
 };
 
 /// The derivatives of the activation at each point, by the order.
-type Table = Vec<[u32; ORDERS + 1]>;
+type Table = Vec<Vec<u32>>;
 
 fn below(rng: &mut Rng, count: usize) -> u32 {
     (rng.uniform() * count as f64) as u32
 }
 
 fn typical(rng: &mut Rng) -> Table {
-    (0..P).map(|_| std::array::from_fn(|_| below(rng, P))).collect()
+    (0..P).map(|_| (0..=ORDERS).map(|_| below(rng, P)).collect()).collect()
 }
 
 /// A random activation with *φ*(−*z*) = −*φ*(*z*).
 fn odd_table(rng: &mut Rng) -> Table {
     let mut table = typical(rng);
     for z in 0..=P / 2 {
-        for order in 0..=ORDERS {
-            let value = table[z][order];
-            let turned = if order % 2 == 0 { negative(value) } else { value };
-            if z == 0 && order % 2 == 0 {
-                table[0][order] = 0;
-            }
-            table[(P - z) % P][order] = if z == 0 { table[0][order] } else { turned };
+        let entries = table[z].iter().enumerate();
+        let turned: Vec<u32> = entries.map(|(k, &x)| if k % 2 == 0 { negative(x) } else { x }).collect();
+        if z == 0 {
+            let pairs = table[0].iter().zip(turned);
+            table[0] = pairs.map(|(&x, y)| if x == y { x } else { 0 }).collect();
+        } else {
+            table[P - z] = turned;
         }
     }
     table
@@ -64,7 +64,7 @@ fn odd_table(rng: &mut Rng) -> Table {
 /// A random polynomial of a given degree.
 fn polynomial(degree: usize, rng: &mut Rng) -> Table {
     let mut coefficients: Vec<u32> = (0..=degree).map(|_| 1 + below(rng, P - 1)).collect();
-    let mut table = vec![[0; ORDERS + 1]; P];
+    let mut table = vec![vec![0; ORDERS + 1]; P];
     for order in 0..=degree {
         for (z, row) in table.iter_mut().enumerate() {
             let value = coefficients.iter().rev().fold(0, |sum, &c| (sum * z as u32 + c) % P as u32);
@@ -120,8 +120,8 @@ impl Unit {
             along: vec![[0; ORDERS + 1]; ORDERS + 1],
         };
         unit.input[0] = input;
-        for (path, value) in unit.along.iter_mut().zip(calculus.table[input as usize]) {
-            path[0] = value;
+        for (path, value) in unit.along.iter_mut().zip(&calculus.table[input as usize]) {
+            path[0] = *value;
         }
         unit
     }
@@ -242,7 +242,7 @@ fn curve(start: &Start, odd: bool, calculus: &Calculus) -> Option<[u32; ORDERS]>
         for l in 0..hidden {
             let (lower, upper) = layers.split_at_mut(l);
             for (j, unit) in upper[0].iter_mut().enumerate() {
-                for i in 0..examples {
+                for (i, unit) in unit.iter_mut().enumerate() {
                     let next = if l == 0 {
                         negative(reduced((0..examples).map(|e| pulls[0][j][e][k] * start.gram[e][i])))
                     } else {
@@ -252,8 +252,8 @@ fn curve(start: &Start, odd: bool, calculus: &Calculus) -> Option<[u32; ORDERS]>
                     if k == 0 && next == 0 {
                         return None;
                     }
-                    unit[i].input[k + 1] = next;
-                    unit[i].advance(k + 1, calculus);
+                    unit.input[k + 1] = next;
+                    unit.advance(k + 1, calculus);
                 }
             }
         }
@@ -329,7 +329,7 @@ fn listed(shape: usize, number: u64, odd: bool, planes: &[bool]) -> Option<Start
             // The curve depends on the last weights and the labels through their inner products only. Two
             // vectors that are not parallel are listed if they are the first with their inner products.
             let (z, gram, a, y) = (next(), next(), [next(), next()], [next(), next()]);
-            let independent = (a[0] * y[1] + negative(a[1] * y[0] % P as u32)) % P as u32 != 0;
+            let independent = a[0] * y[1] % P as u32 != a[1] * y[0] % P as u32;
             let new = independent && planes[place(a, y)] && (!odd || half(z));
             kept(
                 single(vec![z], gram, &[], a.map(|a| vec![a]).into(), y.map(|y| vec![y]).into()),
