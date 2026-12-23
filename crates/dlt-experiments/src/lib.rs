@@ -25,6 +25,7 @@ mod loss_curve_every_run;
 mod mode_connectivity;
 mod mode_connectivity_mean_field;
 mod narrow_twin;
+mod neuron_dynamics;
 pub mod neuron_growth;
 mod nonlinear_state_rank;
 pub mod onset;
@@ -101,7 +102,8 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 50] = [
+static EXPERIMENTS: [&Experiment; 51] = [
+    &neuron_dynamics::EXPERIMENT,
     &linear_twin::EXPERIMENT,
     &adam_twin::EXPERIMENT,
     &narrow_twin::EXPERIMENT,

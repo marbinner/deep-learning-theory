@@ -168,6 +168,20 @@ impl Factored {
         basis
     }
 
+    /// The factors of the columns for which their sum is nearest to `goal`. Columns beyond the rank get zero.
+    pub(crate) fn nearest(&self, goal: &[f64]) -> Vec<f64> {
+        let mut rest = goal.to_vec();
+        self.reflections.iter().for_each(|r| reflect(r, &mut rest));
+        let mut factors = vec![0.0; self.order.len()];
+        for i in (0..self.rank()).rev() {
+            let column = self.triangle.column(self.order[i]);
+            let factor = rest[i] / column[i];
+            factors[self.order[i]] = factor;
+            add(&mut rest[..i], -factor, &column[..i]);
+        }
+        factors
+    }
+
     /// The shortest vector whose products with the columns are `products`, if there is one.
     pub(crate) fn with_products(&self, products: &[f64]) -> Vec<f64> {
         let mut vector = vec![0.0; self.triangle.rows];
