@@ -11,7 +11,8 @@ independent-of: [data, target]
 uses: ["[[Minimum-norm least squares estimator]]"]
 shows: ["[[Implicit bias]]"]
 models: ["[[Linear regression]]"]
-review: draft
+review: source-checked
+checked-by: "OpenAI GPT-6.3 Astra"
 ---
 
 Run [[Gradient descent (definition)|gradient descent]] on the least squares loss of [[Linear regression (definition)|linear regression]], without a penalty, from [[zero initialization]], $\theta_0 = 0$:
@@ -36,5 +37,6 @@ The bound on the learning rate guarantees that the iterates converge to some lea
 
 ## Remarks
 
+- The displayed step-size bound presumes $X \ne 0$. If $X = 0$, every update is zero for any positive step size, so the limit is still the minimum-norm solution.
 - The source writes the iterates as `\beta^{(k)}` and the learning rate as `t`.
-- The source states this as a well-known fact. It is the simplest instance of the implicit bias of gradient descent: the algorithm selects one interpolant among many without being told to.
+- The source states this as a well-known fact. It is the simplest instance of the implicit bias of gradient descent: when there are multiple interpolants, the algorithm selects the one of minimum norm.
