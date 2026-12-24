@@ -9,7 +9,8 @@ use maud::{PreEscaped, html};
 use dlt_core::render::render_inline;
 use dlt_figures::Figure;
 
-use crate::page::{Ctx, Page, layout, view};
+use crate::page::{Ctx, LICENSE, Page, layout, view};
+use crate::pictures;
 
 /// Where each figure is shown: the note, and the caption that the note gives it.
 pub type Uses = BTreeMap<&'static str, Vec<(usize, String)>>;
@@ -134,6 +135,20 @@ pub fn figure_page(ctx: &Ctx, figure: &Figure, shown: &[(usize, String)]) -> Str
                         kbd { "0" } " shows the whole figure."
                     }
                 } }
+                section.fv-picture {
+                    h2 { "This figure as a picture" }
+                    p {
+                        a href={ (ctx.prefix) (pictures::path(figure)) } {
+                            img src={ (ctx.prefix) (pictures::path(figure)) } alt=(figure.title_text())
+                                width=(pictures::WIDTH) height=(pictures::HEIGHT) loading="lazy" decoding="async";
+                        }
+                    }
+                    p {
+                        "You may use it in a talk, a course, an article or a post, under the licence "
+                        a.external rel="license" href=(LICENSE) { "CC BY 4.0" }
+                        ". Credit it as \"" (pictures::credit(ctx.cfg)) "\" and link to this page where you can."
+                    }
+                }
                 div.fv-table { (PreEscaped(drawing.table)) }
                 p.fv-source {
                     @if repo.is_empty() {

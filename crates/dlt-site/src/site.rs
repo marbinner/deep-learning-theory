@@ -15,6 +15,7 @@ use crate::figures;
 use crate::graphs;
 use crate::history::{Change, History, Moment};
 use crate::page::{self, Ctx};
+use crate::pictures;
 use crate::search::{self, page_path};
 use dlt_core::analyze::{Analysis, prefix_for};
 use dlt_core::config::{Config, built_pages};
@@ -185,7 +186,12 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         prefix: "../../",
     };
     let shown = figures::uses(&two_up);
-    for figure in dlt_figures::all() {
+    // Each figure as a file too, for whoever links to a page or looks for a picture.
+    let all = dlt_figures::all();
+    dlt_core::parallel::map(all.len(), |k| write(&pictures::path(all[k]), &pictures::png(cfg, all[k])?))
+        .into_iter()
+        .collect::<Result<()>>()?;
+    for figure in all {
         let uses = shown.get(figure.id).map_or(&[][..], Vec::as_slice);
         write(
             &format!("figures/{}/index.html", figure.id),
@@ -652,12 +658,17 @@ fn xml(text: &str) -> String {
 /// so a page has the change of what it shows, and one whose changes nothing records has none.
 fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> String {
     let base = &cfg.base_url;
-    let mut out =
-        String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-    let mut entry = |path: &str, changed: Option<i64>| {
+    let mut out = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n",
+    );
+    let mut entry = |path: &str, changed: Option<i64>, picture: Option<&dlt_figures::Figure>| {
         out.push_str(&format!("  <url><loc>{}</loc>", xml(&format!("{base}{path}"))));
         if let Some(time) = changed {
             out.push_str(&format!("<lastmod>{}</lastmod>", Moment::of(time).iso()));
+        }
+        if let Some(figure) = picture {
+            let address = xml(&format!("{base}{}", pictures::path(figure)));
+            out.push_str(&format!("<image:image><image:loc>{address}</image:loc></image:image>"));
         }
         out.push_str("</url>\n");
     };
@@ -673,8 +684,8 @@ fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> Str
     for (i, note) in vault.notes.iter().enumerate() {
         let changed = page::changed(vault, an, history, i);
         match note.kind {
-            NoteType::Home => entry("", changed.or(any)),
-            _ if page::is_listed(note) => entry(&page_path(note), changed),
+            NoteType::Home => entry("", changed.or(any), None),
+            _ if page::is_listed(note) => entry(&page_path(note), changed, None),
             _ => {}
         }
     }
@@ -689,10 +700,10 @@ fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> Str
             "figures" => None,
             _ => any,
         };
-        entry(page.path, changed);
+        entry(page.path, changed, None);
     }
     for axis in Axis::ALL {
-        entry(&conditions::axis_path(axis), newest(&|note| note.kind.is_statement()));
+        entry(&conditions::axis_path(axis), newest(&|note| note.kind.is_statement()), None);
     }
     for line in crate::research::lines(vault, history) {
         let changed = line
@@ -700,14 +711,14 @@ fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> Str
             .filter_map(|i| history.last_change(&vault.notes[i].display_path))
             .map(|commit| commit.time)
             .max();
-        entry(&format!("research/{}/", vault.notes[line.topic].slug), changed);
+        entry(&format!("research/{}/", vault.notes[line.topic].slug), changed, None);
     }
     for family in &FAMILIES {
         let entries = newest(&|note| note.family.is_some_and(|of| of.key == family.key));
-        entry(&catalogue::family_path(family), entries);
+        entry(&catalogue::family_path(family), entries, None);
     }
     for figure in dlt_figures::all() {
-        entry(&format!("figures/{}/", figure.id), None);
+        entry(&format!("figures/{}/", figure.id), None, Some(figure));
     }
     out.push_str("</urlset>\n");
     out

@@ -120,6 +120,7 @@ Every article and every statement ends with a box "Cite this page": the citation
 Contributions from people and from language models are both welcome, on the same terms.
 
 - The code is under the [MIT licence](LICENSE).
+- The fonts in `crates/dlt-site/assets/pictures/` are cut down from Noto Sans and Noto Sans Math, which are under the [SIL Open Font License](crates/dlt-site/assets/pictures/OFL.txt).
 - The wiki content, everything under `wiki/`, is under [Creative Commons Attribution 4.0](LICENSE-CONTENT). You may reuse it for any purpose, including in papers, courses and the training of models, as long as you credit the Deep Learning Theory wiki.
 
 By opening a pull request you agree to license your contribution under these terms.

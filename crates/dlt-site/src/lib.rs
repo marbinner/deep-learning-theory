@@ -15,6 +15,7 @@ pub mod known;
 pub mod next;
 pub mod pack;
 pub mod page;
+pub mod pictures;
 pub mod research;
 pub mod search;
 pub mod serve;

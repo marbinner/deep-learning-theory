@@ -284,6 +284,18 @@ fn a_figure_has_a_page_of_its_own() {
     assert!(shows.contains("From <a") && shows.contains("href=\"../../wiki/article/\""));
     assert!(page.contains("The curve is the limiting risk") && page.contains("crates/dlt-figures/src/least_squares.rs"));
     assert!(page.contains("<title>Risk of minimum-norm least squares on isotropic features · Test</title>"));
+    // The figure is a file too, shown on its page with how to credit it.
+    let file = std::fs::read(site.dir.join(format!("out/figures/{id}.png"))).unwrap();
+    assert!(file.starts_with(b"\x89PNG") && file.len() < 150_000, "{}", file.len());
+    let shown = part(&page, "<section class=\"fv-picture\">", "</section>");
+    assert!(
+        shown.contains(&format!("<img src=\"../../figures/{id}.png\" alt=\"Risk of")),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("rel=\"license\"") && shown.contains("Credit it as &quot;Test, CC BY 4.0&quot;"),
+        "{shown}"
+    );
     // A figure that no page shows has a page all the same, which leads back to the list.
     let unused = site.page("figures/double-descent-random-features/index.html");
     assert!(unused.contains("<a class=\"view-back\" href=\"../\" data-back>") && !unused.contains("What it shows"));
@@ -1376,7 +1388,25 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     );
     assert!(head.contains("<meta property=\"og:title\" content=\"Article\">"));
     assert!(head.contains("<meta property=\"og:type\" content=\"article\">"));
-    assert!(head.contains("<meta property=\"og:image\" content=\"https://example.org/dlt/assets/card.png\">"));
+    // A page with a figure is shown with the picture of the figure, and any other with the card.
+    let picture = "https://example.org/dlt/figures/double-descent-least-squares.png";
+    assert!(head.contains(&format!("<meta property=\"og:image\" content=\"{picture}\">")));
+    assert!(head.contains("<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">"));
+    assert!(head.contains("<meta property=\"og:image:alt\" content=\"Risk of minimum-norm least squares on isotropic features\">"));
+    // The picture itself as data, with its licence, and beside the figure's page in the sitemap.
+    let page = site.page("figures/double-descent-least-squares/index.html");
+    assert!(page.contains("Credit it as &quot;Test (example.org/dlt), CC BY 4.0&quot;"));
+    let shown = part(&page, "\"primaryImageOfPage\":", "</script>");
+    assert!(shown.contains(&format!("\"contentUrl\":\"{picture}\"")), "{shown}");
+    assert!(
+        shown.contains("\"license\":\"https://creativecommons.org/licenses/by/4.0/\""),
+        "{shown}"
+    );
+    assert!(site.page("sitemap.xml").contains(&format!(
+        "figures/double-descent-least-squares/</loc><image:image><image:loc>{picture}</image:loc></image:image></url>"
+    )));
+    let paper = site.page("wiki/smith2020result/index.html");
+    assert!(paper.contains("<meta property=\"og:image\" content=\"https://example.org/dlt/assets/card.png\">"));
     assert!(head.contains("type=\"text/markdown\"") && head.contains("href=\"../../wiki/article.md\""));
     assert!(head.contains("type=\"application/atom+xml\"") && head.contains("href=\"../../feed.xml\""));
     assert!(head.contains("href=\"../../assets/icon.svg\"") && head.contains("href=\"../../site.webmanifest\""));
