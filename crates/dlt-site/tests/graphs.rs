@@ -318,10 +318,20 @@ fn the_front_page_shows_the_ways_in_and_the_tools() {
     );
     assert!(page.contains("<h1 class=\"home-title\">Test</h1>"));
     let article = fs::read_to_string(site.dir.join("named/wiki/article/index.html")).unwrap();
+    // The name of the site beside its title is the one that the front page has before its colon.
     assert!(
-        article.contains("<title>Article · Test</title>"),
+        article.contains("<title>Article · Test Wiki</title>")
+            && article.contains("<meta property=\"og:site_name\" content=\"Test Wiki\">"),
         "{}",
         part(&article, "<title>", "</title>")
+    );
+    // A paper is named as it is cited, and a title that leaves no room for the name of the site
+    // stands alone.
+    let paper = fs::read_to_string(site.dir.join("named/wiki/smith2020result/index.html")).unwrap();
+    assert!(
+        part(&paper, "<title>", "</title>").ends_with(" (Smith 2020) · Test Wiki"),
+        "{}",
+        part(&paper, "<title>", "</title>")
     );
     assert!(hero.contains("See <a ") && hero.contains("<svg class=\"gs\"") && hero.contains("href=\"graph/\""));
     // It counts nothing: how much the wiki holds is on the pages that list it.
@@ -527,7 +537,18 @@ fn the_site_says_what_changed_last() {
         sitemap.contains("<url><loc>https://example.org/dlt/wiki/article/</loc><lastmod>"),
         "{sitemap}"
     );
-    assert!(sitemap.contains("<loc>https://example.org/dlt/</loc>") && sitemap.contains("<loc>https://example.org/dlt/recent/</loc>"));
+    assert!(sitemap.contains("<loc>https://example.org/dlt/</loc>") && sitemap.contains("<loc>https://example.org/dlt/known/</loc>"));
+    // The pages for whoever works on the wiki are not for a search engine's list.
+    for path in ["recent/", "wanted/", "checking/", "search/"] {
+        assert!(
+            !sitemap.contains(&format!("<loc>https://example.org/dlt/{path}</loc>")),
+            "{sitemap}"
+        );
+        assert!(
+            site.page(&format!("{path}index.html"))
+                .contains("<meta name=\"robots\" content=\"noindex\">")
+        );
+    }
     assert!(sitemap.contains("<loc>https://example.org/dlt/figures/double-descent-least-squares/</loc>"));
     let feed = site.page("feed.xml");
     assert_eq!(feed.matches("<entry>").count(), 2);
@@ -988,7 +1009,9 @@ fn the_site_says_what_is_open_and_what_bears_on_it() {
     let page = site.page("wiki/problems/index.html");
     let moved = site.page("open/index.html");
     assert!(
-        moved.contains("<link rel=\"canonical\" href=\"../wiki/problems/\">") && moved.contains("noindex"),
+        moved.contains("<link rel=\"canonical\" href=\"../wiki/problems/\">")
+            && moved.contains("<meta http-equiv=\"refresh\" content=\"0; url=../wiki/problems/\">")
+            && !moved.contains("noindex"),
         "{moved}"
     );
     // The written problem: what states it, what is known and how, and the wiki's own work.
@@ -1370,6 +1393,11 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     assert_eq!(data[0]["url"], "https://example.org/dlt/wiki/article/");
     assert_eq!(data[1]["@type"], "BreadcrumbList");
     assert_eq!(data[1]["itemListElement"][1]["item"], "https://example.org/dlt/wiki/topic/");
+    // The last step of the way is the page itself, and needs no address.
+    assert_eq!(data[1]["itemListElement"][2]["name"], "Article");
+    assert!(data[1]["itemListElement"][2]["item"].is_null());
+    // The article names the papers that it cites, by where they can be read.
+    assert_eq!(data[0]["citation"][0], "https://arxiv.org/abs/2001.00001");
     // The front page is the site itself, and the Markdown it names exists.
     let home = site.page("index.html");
     assert!(home.contains("<link rel=\"canonical\" href=\"https://example.org/dlt/\">"));
@@ -1378,6 +1406,65 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     // A paper is described as the paper it is.
     let paper = site.page("wiki/smith2020result/index.html");
     assert!(paper.contains("\"@type\":\"ScholarlyArticle\"") && paper.contains("https://arxiv.org/abs/2001.00001"));
+    // Every page says the way to it: a statement is under the article that shows it, below the
+    // hub of the article, a paper in the bibliography, a page of the site under its list.
+    let data_of = |page: &str| -> serde_json::Value {
+        let data =
+            part(page, "<script type=\"application/ld+json\">", "</script>").trim_start_matches("<script type=\"application/ld+json\">");
+        serde_json::from_str(&data.replace("<\\/", "</")).unwrap()
+    };
+    let way = |page: &str| -> Vec<String> {
+        let data = data_of(page);
+        let steps = data
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|part| part["@type"] == "BreadcrumbList")
+            .unwrap();
+        let steps = steps["itemListElement"].as_array().unwrap();
+        steps.iter().map(|step| step["name"].as_str().unwrap().to_string()).collect()
+    };
+    let theorem = site.page("wiki/main-theorem/index.html");
+    assert_eq!(way(&theorem), ["Test", "Topic", "Article", "Main theorem"]);
+    assert_eq!(
+        part(&theorem, "<nav class=\"crumbs trail\"", "</nav>")
+            .matches("<a href=\"../../wiki/")
+            .count(),
+        2
+    );
+    assert!(
+        data_of(&theorem)[0]["citation"][0]
+            .as_str()
+            .unwrap()
+            .contains("arxiv.org/abs/2001.00001")
+    );
+    assert_eq!(way(&paper)[..2], ["Test", "Bibliography"]);
+    assert_eq!(way(&site.page("all/result/index.html")), ["Test", "All pages", "All results"]);
+    assert_eq!(way(&site.page("known/index.html")), ["Test", "What is known"]);
+    // A definition is a term with what it means, under the list of definitions if no article
+    // shows it. One of a few words is not offered to a search engine yet.
+    let margin = site.page("wiki/margin/index.html");
+    assert_eq!(data_of(&margin)[0]["mainEntity"]["@type"], "DefinedTerm");
+    assert_eq!(way(&margin)[1], "Definitions");
+    assert!(margin.contains("<meta name=\"robots\" content=\"noindex\">") && !site.page("sitemap.xml").contains("wiki/margin/"));
+    assert!(article.contains("<meta name=\"robots\" content=\"max-image-preview:large\">"));
+    // The files for programs are described as a set of data on the page of the graph.
+    let graph = data_of(&site.page("graph/index.html"));
+    let data = graph.as_array().unwrap().iter().find(|part| part["@type"] == "Dataset").unwrap();
+    for file in data["distribution"].as_array().unwrap() {
+        let name = file["contentUrl"]
+            .as_str()
+            .unwrap()
+            .strip_prefix("https://example.org/dlt/")
+            .unwrap();
+        assert!(site.dir.join("out").join(name).is_file(), "{name}");
+    }
+    // The address that a note had before sends a search engine on, in full, and stays in its list.
+    let moved = site.page("wiki/population-risk/index.html");
+    assert!(
+        moved.contains("<link rel=\"canonical\" href=\"https://example.org/dlt/wiki/risk/\">") && !moved.contains("noindex"),
+        "{moved}"
+    );
     // The page for an address that does not exist is not for a search engine.
     let missing = site.page("404.html");
     assert!(missing.contains("<meta name=\"robots\" content=\"noindex\">") && !missing.contains("rel=\"canonical\""));
@@ -1411,7 +1498,16 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
     assert!(!site.page("cards/n/article.html").contains("hub-symbol card-emblem"));
 
     // The files for crawlers and language models.
-    assert!(site.page("robots.txt").contains("Sitemap: https://example.org/dlt/sitemap.xml"));
+    let robots = site.page("robots.txt");
+    assert!(robots.contains("Sitemap: https://example.org/dlt/sitemap.xml"));
+    // A search engine is sent to the pages and not to their copies, and everybody else may
+    // fetch all of it.
+    let (search, others) = robots.split_once("User-agent: *\n").unwrap();
+    assert!(
+        search.contains("User-agent: Googlebot\n") && search.contains("Disallow: /dlt/*.md$\n"),
+        "{robots}"
+    );
+    assert!(others.starts_with("Allow: /\n") && !others.contains("Disallow"), "{robots}");
     let manifest: serde_json::Value = serde_json::from_str(&site.page("site.webmanifest")).unwrap();
     assert_eq!(manifest["name"], "Test");
     for icon in manifest["icons"].as_array().unwrap() {

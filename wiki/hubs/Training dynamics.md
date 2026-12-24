@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Training dynamics of neural networks]
 summary: What path does training take through weight space and function space, and what does that path select?
 symbol: '\theta_t'
 ---

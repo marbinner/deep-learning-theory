@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Architectures of neural networks]
 summary: "Theory that is specific to an architecture: what its structure assumes, enables and limits."
 symbol: 'f\circ g'
 ---

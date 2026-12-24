@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Expressivity of neural networks]
 summary: What functions can a neural network represent, and what does it cost in width, depth and parameters?
 symbol: '\mathcal{F}'
 ---

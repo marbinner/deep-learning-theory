@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Model systems of deep learning theory]
 summary: The small, solvable settings in which deep learning theory is actually worked out.
 symbol: '\models'
 lists: model

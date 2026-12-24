@@ -67,6 +67,8 @@ pub struct Page<'a> {
     pub path: Option<&'a str>,
     /// The note that the page shows, if it shows one.
     pub note: Option<usize>,
+    /// Whether a search engine should list the page: see [`is_listed`] and [`UNLISTED`].
+    pub listed: bool,
 }
 
 impl<'a> Page<'a> {
@@ -76,7 +78,58 @@ impl<'a> Page<'a> {
             description,
             path: Some(path),
             note: None,
+            listed: !UNLISTED.contains(&path),
         }
+    }
+}
+
+/// The pages of the site that are for whoever works on it or is on it already, and that answer
+/// nothing that somebody asks a search engine: they ask to be left out of its list, and the
+/// sitemap does not name them. A crawler follows their links all the same.
+pub const UNLISTED: [&str; 4] = ["checking/", "recent/", "search/", "wanted/"];
+
+/// A statement with fewer words of its own than this is not offered to search engines yet.
+const FEWEST_WORDS: usize = 60;
+
+/// Whether a search engine should list the page of a note. A definition or a condition of one
+/// sentence is worth a page to a reader who follows a link to it, and is less than somebody
+/// who arrives from a search expects. Its page is offered once it says more. What counts is
+/// what the note says itself: not the words it quotes from its source.
+pub fn is_listed(note: &Note) -> bool {
+    !note.kind.is_statement() || own_words(&note.body) >= FEWEST_WORDS
+}
+
+/// The words of a note outside its fenced blocks, with a formula as one word.
+fn own_words(body: &str) -> usize {
+    let mut fenced = false;
+    let mut words = 0;
+    for line in body.lines() {
+        if line.trim_start().starts_with("```") {
+            fenced = !fenced;
+            continue;
+        }
+        if fenced {
+            continue;
+        }
+        // Every second part of the line, cut at the dollar signs, is a formula.
+        for (k, part) in line.split('$').enumerate() {
+            words += if k % 2 == 1 { 1 } else { part.split_whitespace().count() };
+        }
+    }
+    words
+}
+
+/// The longest title that search engines show whole, in characters. They cut what is longer,
+/// and show the name of the site beside every title in any case.
+const TITLE_SHOWN: usize = 65;
+
+/// What stands in the title of the window: the name of the page, and after it the name of the
+/// site where both have room.
+fn window_title(cfg: &Config, named: &str) -> String {
+    let whole = format!("{named} · {}", cfg.site_name());
+    match whole.chars().count() <= TITLE_SHOWN {
+        true => whole,
+        false => named.to_string(),
     }
 }
 
@@ -186,16 +239,21 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             meta charset="utf-8";
             meta name="viewport" content="width=device-width, initial-scale=1";
             title {
-                @if front { (named) } @else { (named) " · " (cfg.title) }
+                @if front { (named) } @else { (window_title(cfg, named)) }
             }
             meta name="description" content=(description);
-            @if page.path.is_none() { meta name="robots" content="noindex"; }
+            @if !page.listed {
+                meta name="robots" content="noindex";
+            } @else {
+                // A search engine may show the page with a picture as wide as its list.
+                meta name="robots" content="max-image-preview:large";
+            }
             @if let Some(address) = &address {
                 link rel="canonical" href=(address);
                 meta property="og:url" content=(address);
                 meta property="og:image" content={ (cfg.base_url) "assets/card.png" };
             }
-            meta property="og:site_name" content=(cfg.title);
+            meta property="og:site_name" content=(cfg.site_name());
             meta property="og:title" content=(named);
             meta property="og:description" content=(description);
             meta property="og:type" content=(if note.is_some_and(|note| note.kind != NoteType::Home) { "article" } else { "website" });
@@ -279,7 +337,8 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
             body data-prefix=(pre) data-stamp=(ctx.stamp) {
                 a.skip href="#content" { "Skip to content" }
                 header.topbar {
-                    a.brand href=(home) {
+                    // On a narrow screen the name is not shown: the link keeps it for whoever hears the page.
+                    a.brand href=(home) aria-label={ (cfg.title) ": front page" } {
                         span.brand-mark aria-hidden="true" { "∇" }
                         span.brand-text { (cfg.title) }
                     }
@@ -530,20 +589,29 @@ fn review_notice(ctx: &Ctx, i: usize) -> Markup {
 
 /// The page at an address that a note used to have, or has under another name. It sends the
 /// reader on to the note, with the place in the page that the address named.
-pub fn moved(title: &str, slug: &str) -> String {
-    moved_to(title, &format!("../{slug}/"))
+pub fn moved(cfg: &Config, title: &str, slug: &str) -> String {
+    moved_to(cfg, title, &format!("../{slug}/"), &format!("wiki/{slug}/"))
 }
 
-/// A page that leads to the address `to`, relative to its own, where what it showed now is.
-fn moved_to(title: &str, to: &str) -> String {
+/// A page that leads to the address `to`, relative to its own, where what it showed now is;
+/// `path` is the same address from the root of the site.
+///
+/// The host answers with no redirect of its own, so the page says it in the way that search
+/// engines read as a permanent one: a refresh after no time at all, with the full address of
+/// the page as the canonical one. It does not ask to be left out of their lists: a page that
+/// does is dropped, and what the links to the old address were worth is dropped with it.
+fn moved_to(cfg: &Config, title: &str, to: &str, path: &str) -> String {
+    let address = match cfg.base_url.as_str() {
+        "" => to.to_string(),
+        base => format!("{base}{path}"),
+    };
     html! {
         (DOCTYPE)
         html lang="en" {
             head {
                 meta charset="utf-8";
                 title { (title) }
-                link rel="canonical" href=(to);
-                meta name="robots" content="noindex";
+                link rel="canonical" href=(address);
                 script { (PreEscaped(format!("location.replace({:?} + location.search + location.hash);", to))) }
                 meta http-equiv="refresh" content={ "0; url=" (to) };
             }
@@ -801,15 +869,65 @@ fn emblem(note: &Note, class: &str) -> Markup {
     }
 }
 
-/// The hubs that a page belongs to, above its title.
-fn crumbs(ctx: &Ctx, note: &Note) -> Markup {
+/// The article that shows a statement, for the way to its page: the first of those that embed
+/// it, by title. Nothing for a statement that no article shows.
+fn shown_on(ctx: &Ctx, i: usize) -> Option<usize> {
+    let notes = &ctx.vault.notes;
+    ctx.an.embedded_in[i]
+        .iter()
+        .copied()
+        .filter(|&n| notes[n].kind.is_knowledge())
+        .min_by_key(|&n| notes[n].title.to_lowercase())
+}
+
+/// The hub that an article names first as its home.
+fn first_hub(ctx: &Ctx, i: usize) -> Option<usize> {
+    ctx.vault.resolve(&ctx.vault.notes[i].linked("home").first()?.target)
+}
+
+/// The pages between the front page and the page of a note, from the outermost, each with its
+/// name and its address from the root of the site. An article is under its first hub, a
+/// statement under the article that shows it, a paper in the bibliography, and a statement
+/// that no article shows in the list of its type.
+fn trail(ctx: &Ctx, i: usize) -> Vec<(String, String)> {
+    let note = &ctx.vault.notes[i];
+    let page = |n: usize| (ctx.vault.notes[n].title.clone(), format!("wiki/{}/", ctx.vault.notes[n].slug));
+    let above = |n: usize| first_hub(ctx, n).map(page).into_iter().collect::<Vec<_>>();
+    match note.kind {
+        NoteType::Paper => site_page("bibliography")
+            .map(|page| (page.title.to_string(), page.path.to_string()))
+            .into_iter()
+            .collect(),
+        kind if kind.is_statement() => match shown_on(ctx, i) {
+            Some(article) => {
+                let mut trail = above(article);
+                trail.push(page(article));
+                trail
+            }
+            None => vec![(note.kind.plural().to_string(), format!("all/{}/", note.kind.key()))],
+        },
+        _ => above(i),
+    }
+}
+
+/// Where a page belongs, above its title: every hub of an article, and for a statement or a
+/// paper the way to it from the front page.
+fn crumbs(ctx: &Ctx, i: usize) -> Markup {
+    let note = &ctx.vault.notes[i];
     let homes = note.linked("home");
-    if homes.is_empty() {
+    if !homes.is_empty() {
+        return html! {
+            nav.crumbs aria-label="Part of" {
+                @for link in homes { (ctx.target_link(&link.target)) }
+            }
+        };
+    }
+    if !note.kind.is_statement() && note.kind != NoteType::Paper {
         return html! {};
     }
     html! {
-        nav.crumbs aria-label="Part of" {
-            @for link in homes { (ctx.target_link(&link.target)) }
+        nav.crumbs.trail aria-label="Part of" {
+            @for (name, path) in &trail(ctx, i) { a href={ (ctx.prefix) (path) } { (name) } }
         }
     }
 }
@@ -875,8 +993,25 @@ pub(crate) fn other_names(note: &Note) -> Vec<String> {
 /// The name of a page as a search engine shows it: its title, with its abbreviation after it
 /// ("Neural tangent kernel (NTK)"), or, when the title is the abbreviation, with what it stands
 /// for ("RoPE (Rotary position embedding)"). A title with a qualifier of its own stays as it is.
+///
+/// A paper is named as it is cited, "Reconciling ... (Belkin et al. 2019)": the page is about
+/// the paper and is not the paper. A hub, whose title is a word or two that stand for a subject
+/// inside the wiki, goes by the other name that says the subject in full, if it has one:
+/// "Open problems in deep learning theory".
 pub(crate) fn search_title(note: &Note) -> String {
     let title = note.title.as_str();
+    match note.kind {
+        NoteType::Paper if !note.cite.is_empty() => return format!("{title} ({})", note.cite),
+        NoteType::Hub => {
+            let start = title.to_lowercase();
+            let full = note
+                .aliases
+                .iter()
+                .find(|name| name.to_lowercase().starts_with(&start) && name.len() > title.len() + 1);
+            return full.map_or(title, String::as_str).to_string();
+        }
+        _ => {}
+    }
     if bare(title) != title.trim() {
         return title.to_string();
     }
@@ -894,28 +1029,110 @@ pub(crate) fn search_title(note: &Note) -> String {
     }
 }
 
-/// What the head of a page tells search engines and programs about it, as JSON-LD.
+/// Where the papers behind a page can be read: the address that identifies each.
+fn paper_addresses(ctx: &Ctx, papers: impl IntoIterator<Item = usize>) -> Vec<String> {
+    papers
+        .into_iter()
+        .filter_map(|p| {
+            let paper = &ctx.vault.notes[p];
+            match (&paper.arxiv, &paper.doi) {
+                (Some(id), _) => Some(format!("https://arxiv.org/abs/{id}")),
+                (None, Some(doi)) => Some(format!("https://doi.org/{doi}")),
+                (None, None) => paper.url.clone(),
+            }
+        })
+        .collect()
+}
+
+/// The page of the site above another one, by their addresses: "figures/" above "figures/x/".
+fn site_trail(path: &str) -> Vec<(String, String)> {
+    let above = path.trim_end_matches('/').rsplit_once('/').map(|(above, _)| format!("{above}/"));
+    dlt_core::config::SITE_PAGES
+        .iter()
+        .filter(|page| above.as_deref() == Some(page.path))
+        .map(|page| (page.title.to_string(), page.path.to_string()))
+        .collect()
+}
+
+/// What the head of a page tells search engines and programs about it, as JSON-LD: what the
+/// page is, and the way to it from the front page.
 fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
     let cfg = ctx.cfg;
-    let site = serde_json::json!({ "@type": "WebSite", "name": cfg.title, "url": cfg.base_url });
-    // Who publishes every page: the wiki, with the icon that search engines show beside it.
-    let publisher = serde_json::json!({
-        "@type": "Organization",
-        "name": cfg.title,
-        "url": cfg.base_url,
-        "logo": { "@type": "ImageObject", "url": format!("{}assets/icon-192.png", cfg.base_url) },
-    });
-    let host = cfg.base_url.split("://").nth(1).unwrap_or_default().trim_end_matches('/');
-    let note = &ctx.vault.notes[page.note?];
+    let base = &cfg.base_url;
+    let path = page.path?;
+    let (data, trail) = match page.note {
+        Some(i) => (note_data(ctx, i, address), trail(ctx, i)),
+        None => {
+            // The pages that the site builds itself are lists, but for the figures.
+            let kind = if path.starts_with("figures/") && path != "figures/" {
+                "WebPage"
+            } else {
+                "CollectionPage"
+            };
+            let data = serde_json::json!({
+                "@context": "https://schema.org",
+                "@type": kind,
+                "name": page.title,
+                "description": page.description,
+                "url": address,
+                "isPartOf": { "@type": "WebSite", "name": cfg.site_name(), "url": base },
+            });
+            (data, site_trail(path))
+        }
+    };
+    let mut graph = vec![data];
+    if path == "graph/" {
+        graph.push(dataset(cfg));
+    }
+    if !path.is_empty() {
+        let mut steps = vec![serde_json::json!({ "@type": "ListItem", "position": 1, "name": cfg.site_name(), "item": base })];
+        for (name, path) in &trail {
+            steps.push(
+                serde_json::json!({ "@type": "ListItem", "position": steps.len() + 1, "name": name, "item": format!("{base}{path}") }),
+            );
+        }
+        // The last step is the page itself, whose address the page has said already.
+        steps.push(serde_json::json!({ "@type": "ListItem", "position": steps.len() + 1, "name": page.title }));
+        graph.push(serde_json::json!({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": steps }));
+    }
+    let text = if graph.len() == 1 {
+        graph.remove(0).to_string()
+    } else {
+        serde_json::Value::Array(graph).to_string()
+    };
+    // Inside a script element, "</" would end it.
+    Some(text.replace("</", "<\\/"))
+}
+
+/// The page of a note as data.
+fn note_data(ctx: &Ctx, i: usize, address: &str) -> serde_json::Value {
+    let cfg = ctx.cfg;
+    let base = &cfg.base_url;
+    let note = &ctx.vault.notes[i];
+    // Who publishes the wiki, with the icon that search engines show beside it.
+    let publisher = || {
+        serde_json::json!({
+            "@type": "Organization",
+            "name": cfg.site_name(),
+            "url": base,
+            "logo": { "@type": "ImageObject", "url": format!("{base}assets/icon-192.png") },
+        })
+    };
+    let host = base.split("://").nth(1).unwrap_or_default().trim_end_matches('/').to_lowercase();
     let mut data = match note.kind {
-        NoteType::Home => serde_json::json!({
-            "@type": "WebSite",
-            "name": cfg.title,
-            "alternateName": [cfg.home_title.as_deref().and_then(|title| title.split(':').next()).unwrap_or(&cfg.title), host],
-            "description": note.summary,
-            "url": cfg.base_url,
-            "publisher": publisher,
-        }),
+        // The names that the site goes by, the one to show first and the host's last.
+        NoteType::Home => {
+            let mut others = vec![cfg.title.clone(), host];
+            others.retain(|name| name != cfg.site_name());
+            serde_json::json!({
+                "@type": "WebSite",
+                "name": cfg.site_name(),
+                "alternateName": others,
+                "description": note.summary,
+                "url": base,
+                "publisher": publisher(),
+            })
+        }
         NoteType::Hub => serde_json::json!({ "@type": "CollectionPage", "name": note.title }),
         NoteType::Paper => {
             let mut same: Vec<String> = Vec::new();
@@ -936,51 +1153,98 @@ fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
             }
             serde_json::json!({ "@type": "WebPage", "name": note.title, "about": paper })
         }
-        kind if kind.is_knowledge() => serde_json::json!({ "@type": "Article", "headline": note.title, "author": publisher }),
+        kind if kind.is_knowledge() => {
+            let author = serde_json::json!({ "@type": "Organization", "name": cfg.site_name(), "url": base });
+            serde_json::json!({ "@type": "Article", "headline": note.title, "author": author, "publisher": publisher() })
+        }
+        // The page of a definition is about the term that it defines.
+        NoteType::Definition => {
+            let mut term = serde_json::json!({ "@type": "DefinedTerm", "name": bare(&note.title), "description": note.summary });
+            if site_page("all").is_some() {
+                term["inDefinedTermSet"] = format!("{base}all/{}/", note.kind.key()).into();
+            }
+            serde_json::json!({ "@type": "WebPage", "name": note.title, "mainEntity": term })
+        }
         _ => serde_json::json!({ "@type": "WebPage", "name": note.title }),
     };
     data["@context"] = "https://schema.org".into();
     data["inLanguage"] = "en".into();
-    if note.kind != NoteType::Home {
-        data["description"] = note.summary.clone().into();
-        data["url"] = address.into();
-        data["isPartOf"] = site;
-        data["license"] = "https://creativecommons.org/licenses/by/4.0/".into();
-        data["publisher"] = publisher;
-        data["image"] = format!("{}assets/card.png", cfg.base_url).into();
-        let others = other_names(note);
-        if !others.is_empty() {
-            data["alternateName"] = others.into();
-        }
-        if let Some(commit) = ctx.history.first_change(&note.display_path) {
-            data["datePublished"] = Moment::of(commit.time).iso().into();
-        }
-        if let Some(commit) = ctx.history.last_change(&note.display_path) {
-            data["dateModified"] = Moment::of(commit.time).iso().into();
-        }
+    if note.kind == NoteType::Home {
+        return data;
     }
-    // The way from the front page to this page, through the first hub it belongs to.
-    let mut graph = vec![data];
-    if let Some(hub) = note.linked("home").first().and_then(|link| ctx.vault.resolve(&link.target)) {
-        let hub = &ctx.vault.notes[hub];
-        let step = |position: usize, name: &str, url: String| serde_json::json!({ "@type": "ListItem", "position": position, "name": name, "item": url });
-        graph.push(serde_json::json!({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                step(1, &cfg.title, cfg.base_url.clone()),
-                step(2, &hub.title, format!("{}wiki/{}/", cfg.base_url, hub.slug)),
-                step(3, &note.title, address.to_string()),
-            ],
-        }));
+    data["description"] = note.summary.clone().into();
+    data["url"] = address.into();
+    data["isPartOf"] = serde_json::json!({ "@type": "WebSite", "name": cfg.site_name(), "url": base });
+    data["license"] = LICENSE.into();
+    data["image"] = format!("{base}assets/card.png").into();
+    let others = other_names(note);
+    if !others.is_empty() {
+        data["alternateName"] = others.into();
     }
-    let text = if graph.len() == 1 {
-        graph.remove(0).to_string()
-    } else {
-        serde_json::Value::Array(graph).to_string()
+    // What the page rests on: the papers that an article cites, and the source of a statement.
+    let papers = match note.kind {
+        kind if kind.is_knowledge() => paper_addresses(ctx, ctx.an.cites[i].iter().copied()),
+        _ => paper_addresses(ctx, note.linked("source").iter().filter_map(|link| ctx.vault.resolve(&link.target))),
     };
-    // Inside a script element, "</" would end it.
-    Some(text.replace("</", "<\\/"))
+    if !papers.is_empty() {
+        data["citation"] = papers.into();
+    }
+    if let Some(commit) = ctx.history.first_change(&note.display_path) {
+        data["datePublished"] = Moment::of(commit.time).iso().into();
+    }
+    if let Some(time) = changed(ctx.vault, ctx.an, ctx.history, i) {
+        data["dateModified"] = Moment::of(time).iso().into();
+    }
+    data
+}
+
+/// The licence of the text and the figures of the wiki (`LICENSE-CONTENT`).
+pub(crate) const LICENSE: &str = "https://creativecommons.org/licenses/by/4.0/";
+
+/// The wiki as a set of data, for the search engines of datasets: what the files for programs
+/// hold and where they are.
+fn dataset(cfg: &Config) -> serde_json::Value {
+    let base = &cfg.base_url;
+    let file = |name: &str, format: &str, what: &str| serde_json::json!({ "@type": "DataDownload", "name": what, "encodingFormat": format, "contentUrl": format!("{base}{name}") });
+    let maker = serde_json::json!({ "@type": "Organization", "name": cfg.site_name(), "url": base });
+    let mut data = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": format!("{}: graph of statements, papers and open problems", cfg.site_name()),
+        "description": format!(
+            "{} The data hold every page of the wiki and the typed links between them: definitions, assumptions, \
+             theorems, empirical findings and conjectures, each with its source paper, the conditions it holds under, \
+             what it supports, contradicts or implies, and how far it has been checked; the open problems; and the \
+             bibliography.",
+            cfg.tagline
+        ).trim(),
+        "url": format!("{base}graph/"),
+        "license": LICENSE,
+        "isAccessibleForFree": true,
+        "creator": maker,
+        "distribution": [
+            file("graph.json", "application/json", "Pages, typed links and symbols"),
+            file("llms-full.txt", "text/markdown", "The text of every page"),
+            file("bibliography.bib", "application/x-bibtex", "Every cited paper"),
+            file("open.json", "application/json", "Open problems and conjectures"),
+        ],
+    });
+    if let Some(doi) = &cfg.doi {
+        data["identifier"] = format!("https://doi.org/{doi}").into();
+    }
+    if !cfg.repo_url.is_empty() {
+        data["sameAs"] = cfg.repo_url.clone().into();
+    }
+    data
+}
+
+/// When what the page of a note shows was last changed, in seconds since 1970: the note, or a
+/// statement that it shows.
+pub(crate) fn changed(vault: &Vault, an: &Analysis, history: &History, i: usize) -> Option<i64> {
+    let own = history.last_change(&vault.notes[i].display_path)?.time;
+    let shown = shown_in(vault, an, i);
+    let others = shown.iter().filter_map(|note| history.last_change(&note.display_path));
+    Some(others.map(|commit| commit.time).max().map_or(own, |time| time.max(own)))
 }
 
 /// The newest changes to the wiki: for each commit, the pages it added, edited, renamed or
@@ -1306,20 +1570,21 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
         description: &note.summary,
         path: Some(""),
         note: Some(i),
+        listed: true,
     };
     layout(ctx, &page, main)
 }
 
 /// The notes that the page of a note shows in it: the statements it embeds, and those that
 /// they embed in turn.
-fn shown_in<'a>(ctx: &Ctx<'a>, i: usize) -> Vec<&'a Note> {
+fn shown_in<'a>(vault: &'a Vault, an: &Analysis, i: usize) -> Vec<&'a Note> {
     let mut seen = BTreeSet::from([i]);
     let mut waiting = vec![i];
     let mut shown = Vec::new();
     while let Some(next) = waiting.pop() {
-        for embed in &ctx.an.rendered[next].embeds {
+        for embed in &an.rendered[next].embeds {
             if seen.insert(embed.to) {
-                shown.push(&ctx.vault.notes[embed.to]);
+                shown.push(&vault.notes[embed.to]);
                 waiting.push(embed.to);
             }
         }
@@ -1361,7 +1626,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         article {
             header.page-head {
                 (tabs(ctx, note))
-                (crumbs(ctx, note))
+                (crumbs(ctx, i))
                 h1.page-title { (emblem(note, "title-symbol")) (title) }
                 p.page-summary { (note.summary) }
                 @let others = other_names(note);
@@ -1399,7 +1664,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
                 }
             }
             @if crate::cite::has_citation(note) {
-                @let citation = crate::cite::citation(ctx.cfg, ctx.history, note, &shown_in(ctx, i));
+                @let citation = crate::cite::citation(ctx.cfg, ctx.history, note, &shown_in(ctx.vault, ctx.an, i));
                 details.bibtex.cite-page {
                     summary { "Cite this page" }
                     p { (citation.text) }
@@ -1462,6 +1727,7 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
         description: &note.summary,
         path: Some(&path),
         note: Some(i),
+        listed: is_listed(note),
     };
     layout(ctx, &page, main)
 }
@@ -2762,7 +3028,7 @@ pub fn open(ctx: &Ctx) -> String {
 /// What stands at the address of the page of what is open when a hub shows it: the way there.
 pub fn open_moved(ctx: &Ctx, hub: usize) -> String {
     let note = &ctx.vault.notes[hub];
-    moved_to(&note.title, &ctx.href(hub))
+    moved_to(ctx.cfg, &note.title, &ctx.href(hub), &format!("wiki/{}/", note.slug))
 }
 
 /// How many statements the page "Original research" shows under "Latest". Every statement is on
@@ -3060,6 +3326,7 @@ pub fn not_found(ctx: &Ctx) -> String {
         description: "There is no page at this address.",
         path: None,
         note: None,
+        listed: false,
     };
     layout(ctx, &page, main)
 }
@@ -3070,7 +3337,10 @@ mod tests {
 
     /// Notes with the names and aliases given, loaded as the vault loads them.
     fn notes(files: &[(&str, &str)]) -> Vec<Note> {
-        let root = std::env::temp_dir().join(format!("dlt-page-names-{}", std::process::id()));
+        // The tests of one run share a process and run at once: each has a folder of its own.
+        static MADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let made = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!("dlt-page-names-{}-{made}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for (path, text) in files {
             let file = root.join(path);
@@ -3122,5 +3392,34 @@ mod tests {
         let krr = by("Kernel ridge regression (definition)");
         assert_eq!(search_title(krr), "Kernel ridge regression (definition)");
         assert_eq!(other_names(krr), ["KRR"]);
+    }
+
+    #[test]
+    fn a_hub_and_a_paper_are_named_in_full_for_a_search_engine() {
+        let notes = notes(&[
+            (
+                "hubs/Open problems.md",
+                "---\ntype: hub\nsummary: \"Questions.\"\naliases: [Unsolved questions, Open problems in deep learning theory]\n---\n",
+            ),
+            ("hubs/Phenomena.md", "---\ntype: hub\nsummary: \"Regularities.\"\n---\n"),
+            (
+                "papers/smith2020result.md",
+                "---\ntype: paper\ntitle: A result\nauthors: [Ann Smith]\nyear: 2020\narxiv: \"2001.00001\"\nsummary: \"A result.\"\n---\n",
+            ),
+        ]);
+        let by = |title: &str| notes.iter().find(|note| note.title == title).unwrap();
+        assert_eq!(search_title(by("Open problems")), "Open problems in deep learning theory");
+        assert_eq!(search_title(by("Phenomena")), "Phenomena");
+        assert_eq!(search_title(by("A result")), "A result (Smith 2020)");
+    }
+
+    #[test]
+    fn the_words_of_a_note_are_its_own() {
+        // A formula is one word, and what the note quotes from its source is not counted.
+        assert_eq!(
+            own_words("The risk is $R(f) = 0$ here.\n\n```quote\nmany words of a paper\n```\n\nAnd more."),
+            7
+        );
+        assert_eq!(own_words(""), 0);
     }
 }

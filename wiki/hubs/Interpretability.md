@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Interpretability of neural networks]
 summary: What algorithms do trained networks implement, and how can they be read off the weights and activations?
 symbol: '\sum_i z_i d_i'
 ---

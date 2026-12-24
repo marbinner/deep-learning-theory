@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Feature learning in neural networks]
 summary: What representations do networks build, by what mechanism, and when do learned features beat fixed ones?
 symbol: '\phi(x)'
 ---

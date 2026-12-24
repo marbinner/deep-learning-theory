@@ -148,7 +148,10 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             // A note keeps the addresses of its other names: a note that was renamed lists its
             // old name among them, and a link to the old address still arrives.
             for old in vault.old_slugs(note) {
-                write(&format!("wiki/{old}/index.html"), page::moved(&note.title, &note.slug).as_bytes())?;
+                write(
+                    &format!("wiki/{old}/index.html"),
+                    page::moved(cfg, &note.title, &note.slug).as_bytes(),
+                )?;
             }
         }
         Ok(())
@@ -308,7 +311,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("llms-full.txt", llms_full(cfg, vault).as_bytes())?;
     write("feed.xml", feed(cfg, vault, history).as_bytes())?;
-    write("sitemap.xml", sitemap(cfg, vault, history).as_bytes())?;
+    write("sitemap.xml", sitemap(cfg, vault, an, history).as_bytes())?;
     write("robots.txt", robots(cfg).as_bytes())?;
     Ok(())
 }
@@ -643,9 +646,11 @@ fn xml(text: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-/// Every page of the site, for search engines, with the moment each note was last changed: to
-/// the second, so that a page changed twice in a day is fetched again after the second change.
-fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
+/// The pages of the site that search engines should list, each with the moment at which what it
+/// shows was last changed: to the second, so that a page changed twice in a day is fetched
+/// again after the second change. Search engines go by these moments only as long as they hold,
+/// so a page has the change of what it shows, and one whose changes nothing records has none.
+fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> String {
     let base = &cfg.base_url;
     let mut out =
         String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
@@ -656,19 +661,38 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
         }
         out.push_str("</url>\n");
     };
-    let newest = history.commits.first().map(|commit| commit.time);
-    for note in &vault.notes {
-        let changed = history.last_change(&note.display_path).map(|commit| commit.time);
+    // The last change of any note that a list holds.
+    let newest = |holds: &dyn Fn(&Note) -> bool| -> Option<i64> {
+        let listed = vault.notes.iter().filter(|note| holds(note));
+        listed
+            .filter_map(|note| history.last_change(&note.display_path))
+            .map(|commit| commit.time)
+            .max()
+    };
+    let any = history.commits.first().map(|commit| commit.time);
+    for (i, note) in vault.notes.iter().enumerate() {
+        let changed = page::changed(vault, an, history, i);
         match note.kind {
-            NoteType::Home => entry("", changed.or(newest)),
-            _ => entry(&page_path(note), changed),
+            NoteType::Home => entry("", changed.or(any)),
+            _ if page::is_listed(note) => entry(&page_path(note), changed),
+            _ => {}
         }
     }
     for page in built_pages(vault.hub_of(NoteType::OpenProblem).is_some()) {
-        entry(page.path, newest);
+        if page::UNLISTED.contains(&page.path) {
+            continue;
+        }
+        let changed = match page.key {
+            "bibliography" | "authors" => newest(&|note| note.kind == NoteType::Paper),
+            "catalogue" => newest(&|note| note.family.is_some()),
+            "research" => newest(&Note::is_original),
+            "figures" => None,
+            _ => any,
+        };
+        entry(page.path, changed);
     }
     for axis in Axis::ALL {
-        entry(&conditions::axis_path(axis), newest);
+        entry(&conditions::axis_path(axis), newest(&|note| note.kind.is_statement()));
     }
     for line in crate::research::lines(vault, history) {
         let changed = line
@@ -679,7 +703,8 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
         entry(&format!("research/{}/", vault.notes[line.topic].slug), changed);
     }
     for family in &FAMILIES {
-        entry(&catalogue::family_path(family), newest);
+        let entries = newest(&|note| note.family.is_some_and(|of| of.key == family.key));
+        entry(&catalogue::family_path(family), entries);
     }
     for figure in dlt_figures::all() {
         entry(&format!("figures/{}/", figure.id), None);
@@ -688,10 +713,39 @@ fn sitemap(cfg: &Config, vault: &Vault, history: &History) -> String {
     out
 }
 
+/// The crawlers of search engines that show people a list of pages to open.
+const SEARCH_ENGINES: [&str; 8] = [
+    "Googlebot",
+    "Bingbot",
+    "DuckDuckBot",
+    "Applebot",
+    "YandexBot",
+    "SeznamBot",
+    "Yeti",
+    "Baiduspider",
+];
+
+/// What the site has beside its pages and says the same: the pages as Markdown, the previews
+/// shown on hover, and the files that the search reads.
+const COPIES: [&str; 6] = ["*.md$", "cards/", "llms/", "llms-full.txt", "search-index.txt", "search.json"];
+
 /// What a crawler may fetch, and where the sitemap is. A crawler reads this file at the root of
 /// a host only: it takes effect when the site has a host of its own.
+///
+/// Every page is there three times: as the page, as its Markdown, and as its Markdown with
+/// everything it depends on. The files are for programs and language models, which may fetch
+/// all of it. A search engine that reads them spends two thirds of its visits on copies, and may
+/// list a copy in place of the page: the crawlers of search engines are sent to the pages.
 fn robots(cfg: &Config) -> String {
-    let mut out = String::from("User-agent: *\nAllow: /\n");
+    let root = cfg.base_path();
+    let mut out = String::from("# The pages, for search engines. The same text as Markdown is for programs: see llms.txt.\n");
+    for name in SEARCH_ENGINES {
+        out.push_str(&format!("User-agent: {name}\n"));
+    }
+    for copy in COPIES {
+        out.push_str(&format!("Disallow: {root}{copy}\n"));
+    }
+    out.push_str("Allow: /\n\nUser-agent: *\nAllow: /\n");
     if !cfg.base_url.is_empty() {
         out.push_str(&format!("\nSitemap: {}sitemap.xml\n", cfg.base_url));
     }
@@ -1137,7 +1191,7 @@ fn llms_txt(cfg: &Config, vault: &Vault, an: &Analysis) -> String {
          the results of each line of work in the order in which they were written, its conjectures and its setups\n\
          - [symbols.md]({base}symbols.md): the symbols that single notes declare, by note, each with what it stands for\n\
          - [llms-full.txt]({base}llms-full.txt): every page of the wiki in one Markdown file\n\
-         - [sitemap.xml]({base}sitemap.xml): the address of every page, with the moment it was last changed\n\
+         - [sitemap.xml]({base}sitemap.xml): the address of every page that search engines should list, with the moment it was last changed\n\
          - [feed.xml]({base}feed.xml): the newest changes as an Atom feed; the same as a page is at {base}recent/\n"
     ));
     out.push_str(

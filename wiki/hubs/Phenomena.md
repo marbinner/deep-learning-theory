@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Phenomena of deep learning]
 summary: Empirical regularities of trained networks that any theory of deep learning has to explain.
 symbol: '\exists'
 lists: phenomenon

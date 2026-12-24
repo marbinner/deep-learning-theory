@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Training methods for neural networks]
 summary: "The optimizers, learning-rate schedules and losses that networks are trained with, each with the properties that define it."
 symbol: '\theta - \eta \nabla L'
 ---

@@ -526,14 +526,18 @@ pub fn setting_section(ctx: &Ctx, i: usize) -> Markup {
 }
 
 /// A statement in a list of what holds under a condition.
-fn under_entry(ctx: &Ctx, under: &Under) -> Markup {
+///
+/// Without `gloss` the line leaves out the summary. The page of a part of the setup lists a
+/// statement again under every condition that it names: there the name, which says what the
+/// statement claims, is enough, and the summaries were half of the page.
+fn under_entry(ctx: &Ctx, under: &Under, gloss: bool) -> Markup {
     let note = &ctx.vault.notes[under.statement];
     html! {
         li {
             span.kind-tag { (note.statement_label()) } " "
             (ctx.note_link(under.statement))
             @if let Some(via) = under.through { " " span.setting-through { "(through " (ctx.note_link(via)) ")" } }
-            span.gloss { " — " (note.summary) }
+            @if gloss { span.gloss { " — " (note.summary) } }
         }
     }
 }
@@ -553,17 +557,17 @@ fn under_lists(ctx: &Ctx, under: &[Under]) -> Markup {
             @let here = published(Some(how));
             @if !here.is_empty() {
                 h3 class={ "how how-" (how.key()) } { (how.heading()) }
-                ul.page-list { @for u in here { (under_entry(ctx, u)) } }
+                ul.page-list { @for u in here { (under_entry(ctx, u, true)) } }
             }
         }
         @let settled = published(None);
         @if !settled.is_empty() {
             h3 { "Settled conjectures" }
-            ul.page-list { @for u in settled { (under_entry(ctx, u)) } }
+            ul.page-list { @for u in settled { (under_entry(ctx, u, true)) } }
         }
         @if !original.is_empty() {
             h3 { "Original research, not peer reviewed" }
-            ul.page-list { @for u in original { (under_entry(ctx, u)) } }
+            ul.page-list { @for u in original { (under_entry(ctx, u, true)) } }
         }
     }
 }
@@ -630,7 +634,7 @@ fn node(ctx: &Ctx, statements: &Statements, axis: Axis, node: &Node) -> Markup {
             @if !under.is_empty() {
                 details.condition-holds {
                     summary { (crate::page::counted(under.len(), "statement", "statements")) ": " (how_counts(ctx, &listed)) }
-                    ul.page-list { @for u in &under { (under_entry(ctx, u)) } }
+                    ul.page-list { @for u in &under { (under_entry(ctx, u, false)) } }
                 }
             }
             @if !node.stronger.is_empty() {

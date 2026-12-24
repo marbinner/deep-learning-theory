@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Network components of deep learning]
 summary: "The parts that networks are built from: activation functions, normalizations, initializations, positional encodings, token mixers, residual connections, expert routing and regularizers, each with its defining properties."
 symbol: '\sigma(Wx + b)'
 ---
