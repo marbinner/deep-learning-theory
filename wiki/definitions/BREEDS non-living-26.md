@@ -1,7 +1,7 @@
 ---
 type: definition
 kind: object
-summary: An image classification dataset whose training and out-of-distribution test sets contain the same classes but distinct subclasses.
+summary: The non-living-26 dataset of BREEDS, an image classification benchmark whose training and out-of-distribution test sets contain the same classes but distinct subclasses.
 axis: [data, target]
 source: "[[kang2023deep]]"
 locator: "Table 1 and Appendix B.1"
