@@ -14,11 +14,12 @@ about: A schematic of the Mess3 process's belief geometry: the three vertices of
 frame: -0.35 .. 1.35 | -0.25 .. 1.25
 let: q1 = 0.45
 let: q2 = 0.3
-region: (0, 0) (1, 0) (0.5, sqrt(3)/2) | the belief simplex | grey
+region: (0, 0) (1, 0) (0.5, sqrt(3)/2) | | grey
+text: (0.5, 0.1) | the belief simplex
 dot: (0, 0) | *S*₁ | grey below
 dot: (1, 0) | *S*₂ | grey below
 dot: (0.5, sqrt(3)/2) | *S*₃ | grey above
-dot: (q1, q2) | *q*, the belief state | second above
+dot: (q1, q2) | *q*, the belief state | second left
 arrow: (q1, q2) (0.62, 0.42) | the Bayes update after one token | second right
 ```
 

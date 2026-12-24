@@ -18,17 +18,19 @@ review: draft
 id: transformer-forward-pass-circuit
 title: The circuit class that contains a transformer's forward pass, set by its attention and precision
 about: A schematic of the three bounds the article states as theorems it embeds: a unique hard-attention transformer lies in AC0 ([[Unique hard-attention transformers recognize only languages in AC0]], [[hao2022formal]] Theorem 1); a saturated transformer — averaging hard attention — over floats lies in the non-uniform TC0 ([[Saturated transformers over the rationals are universal and over floats lie in TC0]], [[merrill2022saturated]] Theorem 5); and a log-precision transformer with any attention lies in the uniform, hence narrower, TC0 ([[Log-precision transformers recognize only languages in uniform TC0]], [[merrill2023parallelism]] Theorem 2). Above the three bounds is one transformer layer, whose operations are a fixed sequence, as the article's Intuition says, and the constant-depth circuit family that simulates it.
-frame: -0.3 .. 10.3 | -0.2 .. 5.9
-box: (0.2, 3.6) (3.2, 5.7) | one layer | above
-text: (1.7, 5.15) | score positions
-text: (1.7, 4.7) | normalize
-text: (1.7, 4.25) | mix values
-text: (1.7, 3.85) | position-wise network
+frame: -0.3 .. 10.3 | -0.2 .. 6.4
+box: (0.2, 3.6) (3.2, 5.7)
+text: (1.7, 6) | one layer
+text: (1.7, 5.35) | score positions
+text: (1.7, 4.9) | normalize
+text: (1.7, 4.45) | mix values
+text: (1.7, 4) | position-wise network
 arrow: (3.2, 4.65) (5.6, 4.65) | constant depth | above
-box: (5.8, 3.6) (9.8, 5.7) | circuit family | above
-text: (7.9, 5.15) | AND, OR | left
-text: (7.9, 4.65) | threshold gates | left
-text: (7.9, 4.15) | depth fixed by layers | left
+box: (5.8, 3.6) (9.8, 5.7)
+text: (7.8, 6) | circuit family
+text: (7.8, 5.15) | AND, OR
+text: (7.8, 4.65) | threshold gates
+text: (7.8, 4.15) | depth fixed by layers
 dot: (1.6, 1.7) | unique hard attention | above
 dot: (4.9, 1.7) | saturated, floats | above
 dot: (8.6, 1.7) | log precision | above

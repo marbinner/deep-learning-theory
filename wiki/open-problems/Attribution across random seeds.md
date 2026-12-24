@@ -37,13 +37,13 @@ frame: 0 .. 16 | 0 .. 6.5
 line: (5.2, 0.8) (5.2, 5.6) | | grey
 text: (2.6, 5.9) | effect larger than the spread
 text: (10.6, 5.9) | effect smaller than the spread
-box: (1.2, 3.4) (3.2, 4.9) | with $i$
-box: (1.2, 1.4) (3.2, 2.9) | without $i$
-box: (9.2, 3.4) (11.2, 4.9) | with $i$
-box: (9.2, 2.4) (11.2, 3.9) | without $i$
-arrow: (5.2, 4.15) (5.2, 2.15) | $\Delta$ | right
+box: (1.2, 3.4) (3.2, 4.9) | with *i*
+box: (1.2, 1.4) (3.2, 2.9) | without *i*
+box: (9.2, 3.4) (11.2, 4.9) | with *i*
+box: (9.2, 2.4) (11.2, 3.9) | without *i*
+arrow: (5.2, 4.15) (5.2, 2.15) | *Δ* | right
 arrow: (12.6, 4.15) (12.6, 3.45) | | grey
-text: (13.6, 3.8) | seed spread | grey left
+text: (12.8, 3.8) | seed spread | grey right
 ```
 
 ## What is known
