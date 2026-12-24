@@ -286,7 +286,10 @@ pub fn family_page(ctx: &Ctx, family: &Family) -> String {
             }
         }
     };
-    layout(ctx, &Page::of(family.label, family.about, &path), main)
+    // A page of the wiki can have the same name, as "Activation functions" does: this one is
+    // the table.
+    let title = format!("{}, compared", family.label);
+    layout(ctx, &Page::of(&title, family.about, &path), main)
 }
 
 /// The page that lists the families, with what each holds and how many entries it has.

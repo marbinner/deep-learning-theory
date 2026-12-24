@@ -195,6 +195,17 @@ impl Config {
         Ok(cfg)
     }
 
+    /// The name of the site where it stands beside those of others, as in the list of a search
+    /// engine: what the name of the front page has before its colon, or the title. A title of
+    /// general words, such as the name of a field, is no name that a search engine takes for a
+    /// site's.
+    pub fn site_name(&self) -> &str {
+        match self.home_title.as_deref() {
+            Some(title) => title.split(':').next().unwrap_or(title).trim(),
+            None => &self.title,
+        }
+    }
+
     pub fn vault_dir(&self) -> PathBuf {
         self.root.join(&self.vault)
     }

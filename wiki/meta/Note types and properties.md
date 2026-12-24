@@ -52,6 +52,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 - A result is named by what it says: `Optimal ridge regression is monotone in the sample size.md`.
 - When a definition would have the name of an article, add `(definition)`.
 - Paper notes are named by citation key: the first author's surname, the year and the first significant word of the title, in lower case, as in `belkin2019reconciling.md`.
+- A definition, assumption, result or conjecture with fewer than 60 words of its own, not counting its `quote` block, has its page like any other, but the page asks search engines not to list it yet. Say what it means and where it is used, and it is offered to them.
 - When you rename a note, keep the old name in `aliases` so that links and web addresses keep working. Every alias has a web address of its own, which leads to the note, so an alias must not spell the address of another note: `Main-theorem` would take the address of `Main theorem`.
 
 ## Properties of every note
@@ -61,7 +62,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `type` | One of the types above. Required. |
 | `summary` | One sentence, at most 240 characters, that says what this is. Required. It is shown under the title, in search results and in link previews. |
 | `title` | Display title, if it differs from the file name. Required for papers. |
-| `aliases` | Other names that should resolve to this note: abbreviations, synonyms, plurals. |
+| `aliases` | Other names that should resolve to this note: abbreviations, synonyms, plurals. In the list of a search engine a page carries its abbreviation after its title, and a hub goes by the alias that begins with its title and says the subject in full (`Open problems in deep learning theory`). |
 | `tags` | Tags for Obsidian. The tool does not read them. |
 
 ## Properties of hubs

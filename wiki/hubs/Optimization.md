@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Optimization in deep learning]
 summary: Why does gradient-based training reach low loss on a non-convex objective, and what makes a network trainable at all?
 symbol: '\nabla\mathcal{L}'
 ---

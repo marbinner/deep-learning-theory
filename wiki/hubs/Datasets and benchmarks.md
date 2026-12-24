@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Datasets and benchmarks for deep learning]
 summary: "The datasets networks are trained on and the benchmarks they are evaluated on, with what each contains and measures."
 symbol: '\{(x_i, y_i)\}_{i=1}^{n}'
 ---

@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Scale and emergence in deep learning]
 summary: How does a network's behaviour change with model size, data and compute, and why do new abilities appear?
 symbol: '\infty'
 ---

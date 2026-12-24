@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Generalization in deep learning]
 summary: Why do networks with enough capacity to fit anything generalize from the data they are trained on?
 symbol: 'R-\hat R'
 ---

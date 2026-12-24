@@ -1,5 +1,6 @@
 ---
 type: hub
+aliases: [Open problems in deep learning theory]
 summary: Research questions in deep learning theory, with starting points for investigating them.
 symbol: '\overset{?}{=}'
 lists: open-problem
