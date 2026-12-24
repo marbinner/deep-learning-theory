@@ -1,6 +1,6 @@
 ---
 type: result
-summary: Under a bounded condition number of the tail Gram matrix, ridge regression has a variance of order k/n plus a tail term and a bias concentrated on the signal left in the tail.
+summary: In upper bounds on the bias and variance of ridge regression, the explicit penalty and the energy of the tail of the covariance enter only as their sum, an effective penalty on the first directions.
 rigor: proved
 kind: theorem
 provenance: published
