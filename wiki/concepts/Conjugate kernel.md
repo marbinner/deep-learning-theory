@@ -19,18 +19,18 @@ review: draft
 id: conjugate-kernel-recursion
 title: The conjugate kernel is built by a recursion over the layers of the network
 about: The recursion of the conjugate kernel, [[Conjugate kernel (definition)]] and equation (CK) of Yang and Salman (2019), arXiv:1907.10599. The input kernel is the rescaled inner product of the inputs; each hidden layer maps a kernel to the conjugate activation of the activation at that kernel, plus the bias variance; the kernel of the last layer is the conjugate kernel. The diagram draws the recursion for a network of depth three.
-frame: 0 .. 12 | 0 .. 8
-box: (0.5, 6.4) (3, 7.6) | input kernel *K*⁽¹⁾
-box: (4.7, 6.4) (7.3, 7.6) | layer 2 kernel *K*⁽²⁾
-box: (8.9, 6.4) (11.5, 7.6) | conjugate kernel *K*⁽ᴸ⁾
-box: (0.5, 3.4) (3, 4.6) | layer 1 activation
-box: (4.7, 3.4) (7.3, 4.6) | layer 2 activation
-box: (8.9, 3.4) (11.5, 4.6) | last-layer activation
-arrow: (1.75, 6.4) (1.75, 4.6) | 
-arrow: (5.95, 6.4) (5.95, 4.6) | 
-arrow: (10.15, 6.4) (10.15, 4.6) | 
-arrow: (3, 7) (4.7, 7) | apply activation
-arrow: (7.3, 7) (8.9, 7) | conjugate kernel
+frame: 0 .. 18 | 2 .. 9
+box: (0.5, 6.4) (4.5, 7.6) | input kernel *K*⁽¹⁾
+box: (7, 6.4) (11, 7.6) | layer 2 kernel *K*⁽²⁾
+box: (13.5, 6.4) (17.5, 7.6) | conjugate kernel *K*⁽ᴸ⁾
+box: (0.5, 3.4) (4.5, 4.6) | layer 1 activation
+box: (7, 3.4) (11, 4.6) | layer 2 activation
+box: (13.5, 3.4) (17.5, 4.6) | last-layer activation
+arrow: (2.5, 6.4) (2.5, 4.6) | 
+arrow: (9, 6.4) (9, 4.6) | 
+arrow: (15.5, 6.4) (15.5, 4.6) | 
+arrow: (4.5, 7) (7, 7) | apply activation
+arrow: (11, 7) (13.5, 7) | conjugate kernel
 ```
 
 ## Intuition
