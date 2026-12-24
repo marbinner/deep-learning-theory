@@ -17,6 +17,8 @@ use dlt_core::vault::{Note, Vault, display_author};
 use crate::front;
 use crate::history::{Change, History, Moment};
 use crate::known::{self, How, Topic};
+use crate::pictures;
+use dlt_figures::Figure;
 
 pub struct Ctx<'a> {
     pub cfg: &'a Config,
@@ -251,7 +253,11 @@ fn head(ctx: &Ctx, page: &Page) -> Markup {
             @if let Some(address) = &address {
                 link rel="canonical" href=(address);
                 meta property="og:url" content=(address);
-                meta property="og:image" content={ (cfg.base_url) "assets/card.png" };
+                @let picture = pictures::of_page(ctx, page);
+                meta property="og:image" content={ (cfg.base_url) (picture.map_or_else(|| "assets/card.png".to_string(), pictures::path)) };
+                meta property="og:image:width" content=(pictures::WIDTH);
+                meta property="og:image:height" content=(pictures::HEIGHT);
+                meta property="og:image:alt" content=(picture.map_or_else(|| cfg.site_name().to_string(), Figure::title_text));
             }
             meta property="og:site_name" content=(cfg.site_name());
             meta property="og:title" content=(named);
@@ -1069,7 +1075,7 @@ fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
             } else {
                 "CollectionPage"
             };
-            let data = serde_json::json!({
+            let mut data = serde_json::json!({
                 "@context": "https://schema.org",
                 "@type": kind,
                 "name": page.title,
@@ -1077,6 +1083,9 @@ fn structured(ctx: &Ctx, page: &Page, address: &str) -> Option<String> {
                 "url": address,
                 "isPartOf": { "@type": "WebSite", "name": cfg.site_name(), "url": base },
             });
+            if let Some(figure) = pictures::of_page(ctx, page) {
+                data["primaryImageOfPage"] = pictures::data(cfg, figure);
+            }
             (data, site_trail(path))
         }
     };
@@ -1176,7 +1185,10 @@ fn note_data(ctx: &Ctx, i: usize, address: &str) -> serde_json::Value {
     data["url"] = address.into();
     data["isPartOf"] = serde_json::json!({ "@type": "WebSite", "name": cfg.site_name(), "url": base });
     data["license"] = LICENSE.into();
-    data["image"] = format!("{base}assets/card.png").into();
+    data["image"] = match pictures::of_note(ctx, i) {
+        Some(figure) => pictures::data(cfg, figure),
+        None => format!("{base}assets/card.png").into(),
+    };
     let others = other_names(note);
     if !others.is_empty() {
         data["alternateName"] = others.into();
