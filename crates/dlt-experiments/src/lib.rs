@@ -23,6 +23,7 @@ pub mod learnability;
 mod least_squares_limit;
 mod linear_state_rank;
 mod linear_twin;
+mod loss_curve_bound;
 mod loss_curve_data_rank;
 mod loss_curve_every_run;
 mod mode_connectivity;
@@ -106,7 +107,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 54] = [
+static EXPERIMENTS: [&Experiment; 55] = [
     &neuron_dynamics::EXPERIMENT,
     &linear_twin::EXPERIMENT,
     &adam_twin::EXPERIMENT,
@@ -161,6 +162,7 @@ static EXPERIMENTS: [&Experiment; 54] = [
     &price_of_direction::EXPERIMENT,
     &layer_balance::EXPERIMENT,
     &escape_with_decay::EXPERIMENT,
+    &loss_curve_bound::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
