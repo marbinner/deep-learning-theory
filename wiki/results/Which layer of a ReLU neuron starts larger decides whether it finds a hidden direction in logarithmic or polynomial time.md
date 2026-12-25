@@ -17,7 +17,9 @@ review: draft
 
 **Setting.** A neuron $f(x)=a\,\varphi(\langle w,x\rangle)$ with the ReLU $\varphi$ is trained on [[Isotropic Gaussian covariates|standard Gaussian inputs]] in $\mathbb{R}^d$. The [[Label whose mean depends on one hidden direction|mean of the label]] is $h_\kappa(\langle w^\star,x\rangle)$ with a unit vector $w^\star$ and the Hermite polynomial $h_\kappa$ of an even degree $\kappa\ge4$, normalized to $\mathbb{E}\,h_\kappa(z)^2=1$ for $z\sim\mathcal{N}(0,1)$. Both $a$ and $w$ follow [[Gradient flow on the population loss|gradient flow on the risk]] $R=\frac12\mathbb{E}(f(x)-y)^2$, with [[Weight decay (definition)|weight decay]] of strength $\lambda\ge0$. Let
 
-$$c=\lvert\mathbb{E}\,\varphi(z)h_\kappa(z)\rvert>0,\qquad s=\frac{\langle w^\star,w\rangle}{\lVert w\rVert},\qquad q=\lVert w_0\rVert^2-a_0^2,\qquad r=\frac{\lvert a_0\rvert}{\lVert w_0\rVert}.$$
+$$c=\lvert\mathbb{E}\,\varphi(z)h_\kappa(z)\rvert>0,\qquad s=\frac{\langle w^\star,w\rangle}{\lVert w\rVert},$$
+
+$$q=\lVert w_0\rVert^2-a_0^2,\qquad r=\frac{\lvert a_0\rvert}{\lVert w_0\rVert}.$$
 
 [[Output weight of the right sign and a small positive overlap at the start|The sign of $a_0$ is that of $\mathbb{E}\,\varphi(z)h_\kappa(z)$, and the overlap $s_0$ at the start is positive and tends to zero]]. (If $s_0<0$, the neuron finds $-w^\star$ in the same way, because $\kappa$ is even. If $a_0$ has the other sign, the overlap falls to zero and the direction is never found, except in the third row: there the output weight changes its sign, and the time is the same. A random start has the right sign with probability one half.) Without weight decay $\lVert w\rVert^2-a^2$ is a [[Conserved quantity|conserved quantity]], so it keeps the value $q$.
 

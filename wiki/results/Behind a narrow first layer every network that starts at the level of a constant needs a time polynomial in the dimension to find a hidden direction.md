@@ -24,7 +24,9 @@ $$T^\star=\frac{(\kappa-1)^{2\kappa-2}}{\kappa^{2\kappa}}\;\frac{\varsigma^2}{V}
 
 1. *The bound.* For every $t<T^\star$
 
-$$\rho_t<\frac{\kappa}{\kappa-1}\,\rho_0\qquad\text{and}\qquad R(\theta_t)\ge R_{\mathrm{c}}-V\Bigl(\frac{\kappa}{\kappa-1}\,\rho_0\Bigr)^{2\kappa}.$$
+$$\rho_t<\frac{\kappa}{\kappa-1}\,\rho_0,$$
+
+$$R(\theta_t)\ge R_{\mathrm{c}}-V\Bigl(\frac{\kappa}{\kappa-1}\,\rho_0\Bigr)^{2\kappa}.$$
 
 If $\rho_0=0$, then $W_t=W_0$ and $R(\theta_t)\ge R_{\mathrm{c}}$ at all times.
 
