@@ -2,6 +2,7 @@
 type: assumption
 summary: "Every label is plus or minus one, and its mean given the input is a fixed function of the coordinate of the input along one hidden direction."
 axis: target
+implies: ["[[Label whose mean depends on one hidden direction]]"]
 review: draft
 ---
 

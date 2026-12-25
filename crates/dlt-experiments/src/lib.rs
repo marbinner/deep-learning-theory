@@ -14,8 +14,11 @@ mod constrained_trajectory;
 mod curvature_after_spike;
 mod deep_linear_rank;
 mod dependent_inputs;
+mod escape_with_decay;
 mod feature_ansatz;
+mod integrate;
 mod landscape_from_curve;
+mod layer_balance;
 pub mod learnability;
 mod least_squares_limit;
 mod linear_state_rank;
@@ -32,6 +35,7 @@ pub mod onset;
 mod pinned_norm_delay;
 mod planted_delay;
 mod predictive_numbers;
+mod price_of_direction;
 mod probe_derivatives;
 mod product_learning_time;
 mod random_delay;
@@ -102,7 +106,7 @@ impl Finding {
     }
 }
 
-static EXPERIMENTS: [&Experiment; 51] = [
+static EXPERIMENTS: [&Experiment; 54] = [
     &neuron_dynamics::EXPERIMENT,
     &linear_twin::EXPERIMENT,
     &adam_twin::EXPERIMENT,
@@ -154,6 +158,9 @@ static EXPERIMENTS: [&Experiment; 51] = [
     &pinned_norm_delay::EXPERIMENT,
     &curvature_after_spike::EXPERIMENT,
     &landscape_from_curve::EXPERIMENT,
+    &price_of_direction::EXPERIMENT,
+    &layer_balance::EXPERIMENT,
+    &escape_with_decay::EXPERIMENT,
 ];
 
 pub fn all() -> &'static [&'static Experiment] {
