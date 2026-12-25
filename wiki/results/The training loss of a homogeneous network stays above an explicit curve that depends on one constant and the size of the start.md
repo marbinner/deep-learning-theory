@@ -38,11 +38,15 @@ If $\Psi$ is bounded, as for the two losses below, $\nu_t$ exists at all times. 
 
 1. *Half the squared loss*, $\ell=\frac12\lVert\hat y-y\rVert^2$, with $Y=\mathbb{E}\lVert y\rVert^2>0$:
 
-$$\ell_\star(\rho)=\frac{\max(Y-\rho,0)^2}{2Y},\qquad\Psi(\rho)=\begin{cases}\rho\,(1-\rho/Y),&\rho\le Y/2,\\Y/4,&\rho\ge Y/2.\end{cases}$$
+$$\ell_\star(\rho)=\frac{\max(Y-\rho,0)^2}{2Y},$$
+
+$$\Psi(\rho)=\begin{cases}\rho\,(1-\rho/Y),&\rho\le Y/2,\\Y/4,&\rho\ge Y/2.\end{cases}$$
 
 2. *Cross-entropy with $C\ge2$ classes*, where the prediction is the vector of the $C$ logits and each label is one class. With $A=\frac{C}{C-1}\,\rho$ and the solution $A_\star$ of $(A_\star-1)\,\mathrm{e}^{A_\star}=C-1$:
 
-$$\ell_\star(\rho)=\log\bigl(1+(C-1)\mathrm{e}^{-A}\bigr),\qquad\Psi(\rho)=\begin{cases}\dfrac{(C-1)A}{C-1+\mathrm{e}^A},&A\le A_\star,\\A_\star-1,&A\ge A_\star.\end{cases}$$
+$$\ell_\star(\rho)=\log\bigl(1+(C-1)\mathrm{e}^{-A}\bigr),$$
+
+$$\Psi(\rho)=\begin{cases}\dfrac{(C-1)A}{C-1+\mathrm{e}^A},&A\le A_\star,\\A_\star-1,&A\ge A_\star.\end{cases}$$
 
 **The curve is attained.** Take half the squared loss, one example with $xy>0$, the network $f=w_L\cdots w_1x$ with $L$ equal positive weights, and $\nu_0=\lVert\theta_0\rVert^2/L$. Then both parts of (2) are equalities for as long as $\gamma\,\nu_t^{L/2}\le Y/2$. When this ends, three quarters of the loss of the output zero are gone. The same holds for cross-entropy with one example and $x>0$, if $w_L$ is a vector along $g_0(y)$ whose norm is the common value of the other weights, until $A=A_\star$.
 
