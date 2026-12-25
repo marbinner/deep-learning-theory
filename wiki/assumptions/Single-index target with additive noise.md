@@ -4,6 +4,7 @@ summary: The labels are a link function of one unknown direction of a Gaussian i
 axis: target
 source: "[[benarous2021online]]"
 locator: "Eq. (2.1), Section 2.1 and Proposition 2.1"
+implies: ["[[Label whose mean depends on one hidden direction]]"]
 review: draft
 ---
 

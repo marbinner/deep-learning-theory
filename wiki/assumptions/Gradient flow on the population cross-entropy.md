@@ -5,6 +5,7 @@ axis: algorithm
 source: "[[tsiolis2026sgd]]"
 locator: "Section 2, Eq. (2.1)"
 uses: ["[[Gradient flow (definition)]]", "[[Cross-entropy loss]]"]
+implies: ["[[Gradient flow on the population loss]]"]
 review: draft
 ---
 

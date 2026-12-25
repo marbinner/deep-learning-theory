@@ -4,6 +4,7 @@ summary: The target is a Lipschitz single-index function of one unit direction w
 axis: target
 source: "[[ba2022highdimensional]]"
 locator: "Assumption 1 and Assumption 2"
+implies: ["[[Label whose mean depends on one hidden direction]]"]
 review: draft
 ---
 
