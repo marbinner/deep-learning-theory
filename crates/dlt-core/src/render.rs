@@ -336,7 +336,7 @@ fn unique_id(used: &mut HashSet<String>, base: String) -> String {
 }
 
 /// The box that shows the statement of note `idx` inside another page.
-fn render_embed(env: Env, idx: usize, anchor: &str) -> String {
+fn render_embed(env: Env, idx: usize, ids: &mut HashSet<String>) -> String {
     let note = &env.vault.notes[idx];
     // What is wrong inside the statement is reported where the statement lives, not here.
     let mut scratch = Rendered::default();
@@ -348,11 +348,11 @@ fn render_embed(env: Env, idx: usize, anchor: &str) -> String {
         note.body_line,
         Mode::Embedded,
     );
-    statement_box(env.vault, idx, env.prefix, &inner, Some(anchor))
+    statement_box(env.vault, idx, env.prefix, &inner, Some(ids))
 }
 
 /// A statement in its frame: what kind of statement it is, its name, where it comes from.
-fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, anchor: Option<&str>) -> String {
+fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, ids: Option<&mut HashSet<String>>) -> String {
     let note = &vault.notes[idx];
     let mut classes = format!("statement statement-{}", note.kind.key());
     if let Some(rigor) = &note.rigor {
@@ -361,9 +361,23 @@ fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, anchor: O
     if note.is_original() {
         classes.push_str(" original");
     }
-    let embedded = anchor.is_some();
-    let id = anchor.map(|id| format!(" id=\"{id}\"")).unwrap_or_default();
-    let mut out = format!("<section class=\"{classes}\"{id}><div class=\"statement-head\">");
+    let embedded = ids.is_some();
+    let mut out = format!("<section class=\"{classes}\"");
+    if let Some(ids) = ids {
+        let id = unique_id(ids, format!("stmt-{}", note.slug));
+        out.push_str(&format!(" id=\"{id}\">"));
+        // A bookmark can point to a statement inside an article under its old name.
+        // Keep that destination on the first appearance only.
+        for old in vault.old_slugs(note) {
+            let alias = format!("stmt-{old}");
+            if ids.insert(alias.clone()) {
+                out.push_str(&format!("<span id=\"{alias}\"></span>"));
+            }
+        }
+    } else {
+        out.push('>');
+    }
+    out.push_str("<div class=\"statement-head\">");
     out.push_str(&format!("<span class=\"statement-label\">{}</span>", note.statement_label()));
     if embedded {
         out.push_str(&format!(
@@ -728,8 +742,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     Some(n) if vault.notes[n].kind.is_statement() => {
                         if mode == Mode::Article {
                             r.embeds.push(Embed { to: n, line });
-                            let id = unique_id(&mut ids, format!("stmt-{}", vault.notes[n].slug));
-                            out.push(Event::Html(render_embed(env, n, &id).into()));
+                            out.push(Event::Html(render_embed(env, n, &mut ids).into()));
                         } else {
                             r.diagnostics.push(Diagnostic::error(
                                 "nested-embed",

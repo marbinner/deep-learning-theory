@@ -1956,6 +1956,11 @@ fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties
 #[test]
 fn each_paper_links_to_the_right_spelling_and_each_embed_has_its_own_address() {
     let site = Site::new("fragments");
+    let theorem = fs::read_to_string(site.dir.join("wiki/results/Main theorem.md")).unwrap();
+    site.write(
+        "results/Main theorem.md",
+        &theorem.replace("type: result", "type: result\naliases: [Earlier theorem]"),
+    );
     let paper = fs::read_to_string(site.dir.join("wiki/papers/smith2020result.md")).unwrap();
     site.write(
         "papers/smith2020result.md",
@@ -1989,6 +1994,7 @@ fn each_paper_links_to_the_right_spelling_and_each_embed_has_its_own_address() {
     for id in [
         "stmt-main-theorem",
         "stmt-main-theorem-2",
+        "stmt-earlier-theorem",
         "example",
         "example-2",
         "example-3",
@@ -1998,6 +2004,7 @@ fn each_paper_links_to_the_right_spelling_and_each_embed_has_its_own_address() {
         assert_eq!(article.matches(&format!("id=\"{id}\"")).count(), 1, "{id}");
     }
     assert!(article.contains("href=\"#example-3\">Example</a>"));
+    assert!(article.contains("id=\"stmt-main-theorem\"><span id=\"stmt-earlier-theorem\"></span>"));
     assert!(article.contains("id=\"references\">References</h2>"));
     assert!(article.contains("id=\"references--cited\">Cited papers</h2>"));
 }
