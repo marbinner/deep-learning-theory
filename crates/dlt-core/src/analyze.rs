@@ -273,6 +273,20 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
     };
 
     for (from, note) in vault.notes.iter().enumerate() {
+        // The destination may appear later in the vault or later on this very page.
+        // Warn rather than reject: some sections are added by the site template.
+        for link in &rendered[from].section_links {
+            let target = &rendered[link.to];
+            if !target.toc.iter().any(|heading| heading.id == link.id) && !target.html.contains(&format!(" id=\"{}\"", link.id)) {
+                let name = &vault.notes[link.to].name;
+                diags.push(Diagnostic::warning(
+                    "missing-section",
+                    &note.display_path,
+                    Some(link.line),
+                    format!("[[{name}]] has no section with the address #{} in its text. Check the heading or link to the note without the section", link.id),
+                ));
+            }
+        }
         // Links in the body.
         for link in &rendered[from].links {
             match &link.to {
