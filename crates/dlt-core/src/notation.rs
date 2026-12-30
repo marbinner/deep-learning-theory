@@ -61,6 +61,8 @@ pub struct Notation {
     pub scopes: Vec<BTreeMap<String, usize>>,
     /// For each entry, the notes whose formulas use it.
     pub used_by: Vec<BTreeSet<usize>>,
+    /// For each note, the entries it declares or uses, once each.
+    pub by_note: Vec<Vec<usize>>,
 }
 
 impl Notation {
@@ -154,6 +156,7 @@ fn parse_spelling(item: &str) -> Option<(String, String, String)> {
 /// Read every declaration in the vault. Scopes and uses are filled in by [`check`].
 pub fn load(vault: &Vault, diags: &mut Vec<Diagnostic>) -> Notation {
     let mut notation = Notation {
+        by_note: vec![Vec::new(); vault.notes.len()],
         local: vec![Vec::new(); vault.notes.len()],
         scopes: vec![BTreeMap::new(); vault.notes.len()],
         ..Notation::default()
@@ -293,6 +296,7 @@ pub fn load(vault: &Vault, diags: &mut Vec<Diagnostic>) -> Notation {
                     continue;
                 }
                 let entry = notation.entries.len();
+                notation.by_note[idx].push(entry);
                 notation.entries.push(Entry {
                     tag: tag(&note.slug, &key, &mut tags),
                     note: idx,
@@ -369,7 +373,9 @@ pub fn check(vault: &Vault, notation: &mut Notation, builds_on: &[Vec<usize>], f
             for atom in atoms {
                 match notation.resolve(idx, &atom.key).filter(|_| atom.known) {
                     Some(entry) => {
-                        notation.used_by[entry].insert(idx);
+                        if notation.used_by[entry].insert(idx) && notation.entries[entry].note != idx {
+                            notation.by_note[idx].push(entry);
+                        }
                         if let Some((first, other)) = clashes.remove(&atom.key) {
                             let (first, other) = (&notation.entries[first], &notation.entries[other]);
                             diags.push(Diagnostic::warning(

@@ -657,6 +657,28 @@ fn with_notation(name: &str) -> Fixture {
 }
 
 #[test]
+fn looking_up_one_note_agrees_with_reading_the_whole_vault() {
+    let fixture = with_notation("note-index");
+    let (vault, an) = fixture.analyze();
+    for i in 0..vault.notes.len() {
+        for (p, prop) in LINK_PROPS.iter().enumerate() {
+            let links = an.relations.iter().filter(|r| r.prop == p);
+            let outgoing: Vec<_> = links.clone().filter(|r| r.from == i).map(|r| r.to).collect();
+            let incoming: Vec<_> = links.filter(|r| r.to == i).map(|r| r.from).collect();
+            assert_eq!(an.outgoing(i, prop.key), outgoing);
+            assert_eq!(an.incoming(i, prop.key), incoming);
+        }
+        let notation = &an.notation;
+        let symbols: Vec<_> = (0..notation.entries.len())
+            .filter(|&e| notation.entries[e].note == i || notation.used_by[e].contains(&i))
+            .collect();
+        let mut found = notation.by_note[i].clone();
+        found.sort_unstable();
+        assert_eq!(found, symbols);
+    }
+}
+
+#[test]
 fn symbols_are_declared_once_and_inherited() {
     let fixture = with_notation("notation");
     let (vault, an) = fixture.analyze();

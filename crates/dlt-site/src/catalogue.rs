@@ -44,9 +44,8 @@ pub fn statements_about(ctx: &Ctx, i: usize) -> Vec<usize> {
     let skip = [dlt_core::model::link_prop("built-from"), dlt_core::model::link_prop("variant-of")];
     let mut found: Vec<usize> = ctx
         .an
-        .relations
-        .iter()
-        .filter(|r| r.to == i && !skip.contains(&r.prop))
+        .relations_to(i)
+        .filter(|r| !skip.contains(&r.prop))
         .map(|r| r.from)
         .filter(|&from| {
             let note = &ctx.vault.notes[from];

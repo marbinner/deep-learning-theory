@@ -56,8 +56,10 @@ pub struct Analysis {
     /// For each note, the unwritten pages its body links to.
     pub wanted_links: Vec<Vec<String>>,
     pub wanted: BTreeMap<String, Wanted>,
-    /// Every typed link, sorted, without duplicates.
+    /// Every typed link, sorted by source, destination and property, without duplicates.
     pub relations: Vec<Relation>,
+    /// Positions in `relations` for each destination, in the same order.
+    by_destination: Vec<Vec<usize>>,
     /// For each note, the statements it embeds, in order of appearance.
     pub embeds: Vec<Vec<usize>>,
     /// For each statement, the notes that embed it.
@@ -155,24 +157,28 @@ impl Analysis {
         self.diagnostics.len() - self.errors()
     }
 
+    /// The relations of one note in the order of the whole graph. Those with a common
+    /// source are already consecutive. Only the other direction needs an index.
+    pub fn relations_from(&self, note: usize) -> impl Iterator<Item = &Relation> {
+        let first = self.relations.partition_point(|r| r.from < note);
+        self.relations[first..].iter().take_while(move |r| r.from == note)
+    }
+
+    /// Relations pointing to a note, in order of source and then property.
+    pub fn relations_to(&self, note: usize) -> impl Iterator<Item = &Relation> {
+        self.by_destination.get(note).into_iter().flatten().map(|&i| &self.relations[i])
+    }
+
     /// Notes that `note` points to through the link property `key`, declared or derived.
     pub fn outgoing(&self, note: usize, key: &str) -> Vec<usize> {
         let prop = link_prop(key);
-        self.relations
-            .iter()
-            .filter(|r| r.from == note && r.prop == prop)
-            .map(|r| r.to)
-            .collect()
+        self.relations_from(note).filter(|r| r.prop == prop).map(|r| r.to).collect()
     }
 
     /// Notes that point to `note` through the link property `key`.
     pub fn incoming(&self, note: usize, key: &str) -> Vec<usize> {
         let prop = link_prop(key);
-        self.relations
-            .iter()
-            .filter(|r| r.to == note && r.prop == prop)
-            .map(|r| r.from)
-            .collect()
+        self.relations_to(note).filter(|r| r.prop == prop).map(|r| r.from).collect()
     }
 }
 
@@ -480,6 +486,10 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         .into_iter()
         .map(|((from, to, prop), derived)| Relation { from, to, prop, derived })
         .collect();
+    let mut by_destination = vec![Vec::new(); n];
+    for (i, relation) in relations.iter().enumerate() {
+        by_destination[relation.to].push(i);
+    }
 
     // A link to an unwritten page is fine only if a hub lists that page: the hubs are the
     // register of planned pages, which is what separates a red link from a typo.
@@ -1153,6 +1163,7 @@ pub fn analyze(cfg: &Config, vault: &Vault) -> Analysis {
         wanted_links: wanted_links.into_iter().map(|s| s.into_iter().collect()).collect(),
         wanted,
         relations,
+        by_destination,
         embeds,
         embedded_in: embedded_in.into_iter().map(|s| s.into_iter().collect()).collect(),
         notation,

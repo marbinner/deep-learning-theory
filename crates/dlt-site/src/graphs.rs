@@ -105,12 +105,12 @@ pub fn neighbourhood(ctx: &Ctx, i: usize) -> Markup {
         .iter()
         .map(|prop| (prop.inverse.unwrap_or("Linked from").to_string(), Vec::new()))
         .collect();
-    for relation in &ctx.an.relations {
-        if relation.from == i {
-            to[relation.prop].1.push(relation.to);
-        }
+    for relation in ctx.an.relations_from(i) {
+        to[relation.prop].1.push(relation.to);
+    }
+    for relation in ctx.an.relations_to(i) {
         // A relation whose other direction has no name counts as a plain link.
-        if relation.to == i && LINK_PROPS[relation.prop].inverse.is_some() {
+        if LINK_PROPS[relation.prop].inverse.is_some() {
             from[relation.prop].1.push(relation.from);
         }
     }
