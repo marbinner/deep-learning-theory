@@ -394,9 +394,8 @@ pub fn pack(cfg: &Config, vault: &Vault, an: &Analysis, topics: &[known::Topic],
     let mut notes: BTreeSet<usize> = rests.iter().copied().collect();
     notes.insert(i);
     notes.extend(an.embeds[i].iter().copied());
-    let symbols: Vec<usize> = (0..an.notation.entries.len())
-        .filter(|&e| notes.contains(&an.notation.entries[e].note) || an.notation.used_by[e].iter().any(|n| notes.contains(n)))
-        .collect();
+    // Preserve registry order, including a symbol only once across all the notes.
+    let symbols: BTreeSet<usize> = notes.iter().flat_map(|&n| an.notation.by_note[n].iter().copied()).collect();
     if !symbols.is_empty() {
         out.push_str("# Symbols\n\n");
         let (wide, local): (Vec<usize>, Vec<usize>) = symbols.iter().partition(|&&e| an.notation.entries[e].global);
