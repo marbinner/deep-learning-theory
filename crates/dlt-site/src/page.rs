@@ -3,7 +3,7 @@
 
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;
 
 use dlt_core::analyze::{Analysis, NavEntry, Wanted};
@@ -43,6 +43,8 @@ pub struct Ctx<'a> {
 #[derive(Default)]
 pub struct Cache {
     topics: OnceLock<Vec<Topic>>,
+    authors: OnceLock<Vec<Author>>,
+    author_ids: OnceLock<HashMap<Name, String>>,
     statements: OnceLock<crate::conditions::Statements>,
 }
 
@@ -50,6 +52,15 @@ impl<'a> Ctx<'a> {
     /// Every article with the results and conjectures on its subject: [`known::topics`].
     pub fn topics(&self) -> &'a [Topic] {
         self.cache.topics.get_or_init(|| known::topics(self.vault, self.an))
+    }
+
+    /// One ordering for the author index and for the links to it from papers.
+    pub(crate) fn authors(&self) -> &'a [Author] {
+        self.cache.authors.get_or_init(|| bib::authors(self.vault))
+    }
+
+    fn author_id(&self, name: &Name) -> &str {
+        &self.cache.author_ids.get_or_init(|| author_ids(self.authors()))[name]
     }
 
     /// Every result and conjecture with what it holds under.
@@ -1711,7 +1722,12 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
             }
             @if !cited.is_empty() && note.kind != NoteType::Paper {
                 section.references {
-                    h2 #references { "References" }
+                    @if rendered.toc.iter().any(|entry| entry.id == "references") {
+                        // The note's own References section keeps its address.
+                        h2 id="references--cited" { "Cited papers" }
+                    } @else {
+                        h2 #references { "References" }
+                    }
                     ol { @for &p in &cited { (reference(ctx, p)) } }
                 }
             }
@@ -1744,13 +1760,36 @@ pub fn article(ctx: &Ctx, i: usize) -> String {
     layout(ctx, &page, main)
 }
 
+/// Keep the first destination of each old link. Distinct names can fold to the same
+/// ASCII text, but we cannot assume they are the same person. A double hyphen cannot
+/// occur in a name slug, so a suffix cannot take another author's original address.
+fn author_ids(authors: &[Author]) -> HashMap<Name, String> {
+    let mut counts = HashMap::new();
+    let mut ids = HashMap::new();
+    for author in authors {
+        let name = &author.name;
+        let base = name.slug();
+        let count = counts.entry((name.index_page(), base.clone())).or_insert(0);
+        *count += 1;
+        let id = if base.is_empty() {
+            format!("author--other-{count}")
+        } else if *count == 1 {
+            base
+        } else {
+            format!("{base}--{count}")
+        };
+        ids.insert(name.clone(), id);
+    }
+    ids
+}
+
 /// The authors of a paper, each linked to the page of the author index that lists them.
 fn author_links(ctx: &Ctx, paper: &Note) -> Markup {
     html! {
         @for (k, author) in paper.authors.iter().enumerate() {
             @let name = Name::parse(author);
             @if k > 0 { ", " }
-            a.author href={ (ctx.prefix) "authors/" (name.index_page()) "/#" (name.slug()) } { (name.full()) }
+            a.author href={ (ctx.prefix) "authors/" (name.index_page()) "/#" (ctx.author_id(&name)) } { (name.full()) }
         }
     }
 }
@@ -1830,7 +1869,7 @@ pub fn bibliography(ctx: &Ctx) -> String {
     let mut hubs: Vec<usize> = topics.values().flatten().copied().collect::<BTreeSet<_>>().into_iter().collect();
     hubs.sort_by_key(|&h| vault.notes[h].title.to_lowercase());
     let years: BTreeSet<i64> = papers.iter().filter_map(|&p| vault.notes[p].year).collect();
-    let authors = bib::authors(vault).len();
+    let authors = ctx.authors().len();
     // On how many pages that are not statements each paper is cited.
     let mut cited_on = vec![0usize; vault.notes.len()];
     for i in (0..vault.notes.len()).filter(|&i| !vault.notes[i].kind.is_statement()) {
@@ -2022,7 +2061,7 @@ pub fn authors_of_letter(ctx: &Ctx, authors: &[Author], page: &str) -> String {
                 (author_letters(ctx, &pages, Some(page)))
                 ul.page-list.author-list {
                     @for author in group {
-                        li id=(author.name.slug()) {
+                        li id=(ctx.author_id(&author.name)) {
                             span.author-name { (author.name.inverted()) }
                             ul {
                                 @for &p in &author.papers {

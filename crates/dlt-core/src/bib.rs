@@ -7,7 +7,7 @@ use crate::model::{Diagnostic, NoteType};
 use crate::vault::{Note, Vault, display_author, surname};
 
 /// An author's name in its two parts.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Name {
     pub given: String,
     pub family: String,
@@ -62,7 +62,7 @@ impl Name {
         }
     }
 
-    /// The anchor of the author in the author index.
+    /// The base of the anchor in the author index. Several spellings can have the same base.
     pub fn slug(&self) -> String {
         let mut slug = String::new();
         for c in fold(&self.full()).chars() {

@@ -2,7 +2,7 @@
 //! embedded statements. The same pass records every link and embed, which is what the checks
 //! and the graph are built from.
 
-use std::collections::HashMap;
+use std::collections::HashSet;
 use std::ops::Range;
 
 use pulldown_cmark::utils::TextMergeWithOffset;
@@ -255,7 +255,7 @@ pub fn render(vault: &Vault, idx: usize, prefix: &str, notation: Option<&Notatio
         let parts = note.statement_parts();
         let statement = render_source(&mut r, env, idx, parts.statement, note.body_line, Mode::Statement);
         let rest = render_source(&mut r, env, idx, parts.rest, parts.rest_line, Mode::Rest);
-        r.html = statement_box(vault, idx, prefix, &statement, false);
+        r.html = statement_box(vault, idx, prefix, &statement, None);
         r.html.push_str(&rest);
     } else {
         r.html = render_source(&mut r, env, idx, &note.body, note.body_line, Mode::Article);
@@ -323,8 +323,20 @@ fn checked_mark(note: &Note) -> String {
     )
 }
 
+/// Headings and embedded statements share the page's fragment identifiers. A repeated
+/// heading must also skip identifiers taken literally, e.g. “Proof 2” before a second “Proof”.
+fn unique_id(used: &mut HashSet<String>, base: String) -> String {
+    let mut id = base.clone();
+    let mut count = 1;
+    while !used.insert(id.clone()) {
+        count += 1;
+        id = format!("{base}-{count}");
+    }
+    id
+}
+
 /// The box that shows the statement of note `idx` inside another page.
-fn render_embed(env: Env, idx: usize) -> String {
+fn render_embed(env: Env, idx: usize, anchor: &str) -> String {
     let note = &env.vault.notes[idx];
     // What is wrong inside the statement is reported where the statement lives, not here.
     let mut scratch = Rendered::default();
@@ -336,11 +348,11 @@ fn render_embed(env: Env, idx: usize) -> String {
         note.body_line,
         Mode::Embedded,
     );
-    statement_box(env.vault, idx, env.prefix, &inner, true)
+    statement_box(env.vault, idx, env.prefix, &inner, Some(anchor))
 }
 
 /// A statement in its frame: what kind of statement it is, its name, where it comes from.
-fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded: bool) -> String {
+fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, anchor: Option<&str>) -> String {
     let note = &vault.notes[idx];
     let mut classes = format!("statement statement-{}", note.kind.key());
     if let Some(rigor) = &note.rigor {
@@ -349,11 +361,8 @@ fn statement_box(vault: &Vault, idx: usize, prefix: &str, inner: &str, embedded:
     if note.is_original() {
         classes.push_str(" original");
     }
-    let id = if embedded {
-        format!(" id=\"stmt-{}\"", note.slug)
-    } else {
-        String::new()
-    };
+    let embedded = anchor.is_some();
+    let id = anchor.map(|id| format!(" id=\"{id}\"")).unwrap_or_default();
     let mut out = format!("<section class=\"{classes}\"{id}><div class=\"statement-head\">");
     out.push_str(&format!("<span class=\"statement-label\">{}</span>", note.statement_label()));
     if embedded {
@@ -450,7 +459,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
     let mut swap_text: Option<String> = None;
     // Set while the title line of a callout is being written.
     let mut title_open = false;
-    let mut heading_ids: HashMap<String, usize> = HashMap::new();
+    let mut ids = HashSet::new();
     let mut in_comment = false;
 
     let mut i = 0;
@@ -569,9 +578,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     s if s.is_empty() => "section".to_string(),
                     s => s,
                 };
-                let count = heading_ids.entry(base.clone()).or_insert(0);
-                *count += 1;
-                let id = if *count == 1 { base } else { format!("{base}-{count}") };
+                let id = unique_id(&mut ids, base);
                 let depth = level as u8;
                 if note.kind == NoteType::OpenProblem && depth <= 2 {
                     part = if depth == 2 && text.trim() == "What is known" {
@@ -721,7 +728,8 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     Some(n) if vault.notes[n].kind.is_statement() => {
                         if mode == Mode::Article {
                             r.embeds.push(Embed { to: n, line });
-                            out.push(Event::Html(render_embed(env, n).into()));
+                            let id = unique_id(&mut ids, format!("stmt-{}", vault.notes[n].slug));
+                            out.push(Event::Html(render_embed(env, n, &id).into()));
                         } else {
                             r.diagnostics.push(Diagnostic::error(
                                 "nested-embed",
