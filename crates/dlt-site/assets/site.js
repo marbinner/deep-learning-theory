@@ -611,26 +611,29 @@ const wasmModule = (() => {
 // as text.
 const searchIndex = (() => {
   let asked = null;
+  const load = async () => {
+    // Neither download depends on the other. The index changes with every note, so
+    // ask whether a cached copy is still current without stamping every page.
+    const text = fetch((document.body.dataset.prefix || "") + "search-index.txt", { cache: "no-cache" })
+      .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))));
+    const [index, wasm] = await Promise.all([text, wasmModule.load().catch(() => null)]);
+    if (wasm) {
+      try {
+        wasmModule.call(wasm, "search\nload\n" + index);
+        return { wasm };
+      } catch {
+        // A module that could not read the index still leaves the plain search.
+      }
+    }
+    return { index };
+  };
   return () =>
     asked ||
-    // The index changes with every note, so the page does not name a version of it: the browser
-    // asks whether the one it has is still the newest, and fetches it again only if it is not.
-    (asked = fetch((document.body.dataset.prefix || "") + "search-index.txt", { cache: "no-cache" })
-      .then((response) => (response.ok ? response.text() : Promise.reject(new Error("no index"))))
-      .then((index) =>
-        wasmModule
-          .load()
-          .then((wasm) => {
-            wasmModule.call(wasm, "search\nload\n" + index);
-            return { wasm, index };
-          })
-          .catch(() => ({ wasm: null, index })),
-      )
-      .catch((error) => {
-        // An index that did not arrive is asked for again the next time.
-        asked = null;
-        throw error;
-      }));
+    (asked = load().catch((error) => {
+      // An index that did not arrive is asked for again the next time.
+      asked = null;
+      throw error;
+    }));
 })();
 
 // Search. The engine is the tool's own, compiled to WebAssembly, so that the site finds what
@@ -692,21 +695,32 @@ const searchIndex = (() => {
         engine = null;
         throw error;
       }));
-  const find = (query, options) =>
-    ready().then((ask) => ask(["q=" + query.replace(/\s+/g, " ").trim(), "prefix=" + prefix, ...options].join("\n")));
+  // Each box keeps its own latest query. While the index loads, a reader may type a
+  // whole phrase or close the menu. Only the last query still wanted should run.
+  const finder = (show, loading, failed) => {
+    let asked = 0;
+    let waiting = 0;
+    return async (query, options) => {
+      const mine = ++asked;
+      clearTimeout(waiting);
+      if (!query) return show("");
+      waiting = setTimeout(() => show(loading), 200);
+      try {
+        const ask = await ready();
+        if (mine === asked) show(ask(["q=" + query.replace(/\s+/g, " "), "prefix=" + prefix, ...options].join("\n")));
+      } catch {
+        if (mine === asked) show(failed);
+      } finally {
+        if (mine === asked) clearTimeout(waiting);
+      }
+    };
+  };
 
   // The box at the top of every page: the best matches under it while the reader types.
   if (input && list) {
-    let asked = 0;
     let active = -1;
     const links = () => [...list.querySelectorAll("a")];
     const mark = () => links().forEach((link, i) => link.parentElement.classList.toggle("active", i === active));
-    const close = () => {
-      asked += 1;
-      list.hidden = true;
-      list.replaceChildren();
-      active = -1;
-    };
     const show = (html) => {
       list.innerHTML = html;
       list.hidden = !html;
@@ -714,15 +728,13 @@ const searchIndex = (() => {
       active = list.querySelector("li:not(.more) > a") ? 0 : -1;
       mark();
     };
-    const update = () => {
-      const query = input.value.trim();
-      if (!query) return close();
-      const mine = ++asked;
-      find(query, ["shape=menu", "limit=8"]).then(
-        (html) => mine === asked && show(html),
-        () => mine === asked && show('<li class="empty">The search could not be loaded.</li>'),
-      );
-    };
+    const find = finder(
+      show,
+      '<li class="empty"><span role="status">Loading search…</span></li>',
+      '<li class="empty"><span role="status">The search could not be loaded.</span></li>',
+    );
+    const update = () => find(input.value.trim(), ["shape=menu", "limit=8"]);
+    const close = () => find("");
     input.addEventListener("input", update);
     input.addEventListener("focus", update);
     // The index is on its way before the first letter is typed.
@@ -766,19 +778,16 @@ const searchIndex = (() => {
       return window.location.pathname + (text ? "?" + text : "");
     };
     let state = read();
-    let asked = 0;
     let settled = 0;
+    const find = finder(
+      (html) => (results.innerHTML = html || help),
+      '<p class="search-hint">Loading search…</p>',
+      `<p class="search-hint">The search could not be loaded. Every page is listed under <a href="${prefix}all/">All pages</a>.</p>`,
+    );
     const show = () => {
-      const mine = ++asked;
       const query = state.q.trim();
       document.title = query ? query + " · " + title : title;
-      if (!query) return void (results.innerHTML = help);
-      find(query, ["shape=page", "limit=60", "in=" + state.in]).then(
-        (html) => mine === asked && (results.innerHTML = html),
-        () =>
-          mine === asked &&
-          (results.innerHTML = `<p class="search-hint">The search could not be loaded. Every page is listed under <a href="${prefix}all/">All pages</a>.</p>`),
-      );
+      find(query, ["shape=page", "limit=60", "in=" + state.in]);
     };
     const arrive = () => {
       clearTimeout(settled);
