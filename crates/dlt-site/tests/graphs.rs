@@ -2081,6 +2081,7 @@ fn a_page_carries_nothing_that_every_page_would_carry_again() {
             + "\n"),
     );
     let cfg = Config {
+        repo_url: "https://example.org/repo".to_string(),
         nav: vec![NavSection {
             title: "Questions".to_string(),
             items: vec![NavItem::Note("Topic".to_string())],
@@ -2109,6 +2110,11 @@ fn a_page_carries_nothing_that_every_page_would_carry_again() {
     // A link to a note does not repeat the note's summary: the preview shows it. A citation
     // says which paper it is.
     let page = site.page("wiki/main-theorem/index.html");
+    // The repository link still reads as text without the stylesheet, which holds
+    // the single copy of its mark.
+    let repository = part(&page, "<a class=\"topnav-icon\"", "</a>");
+    assert!(repository.contains("href=\"https://example.org/repo\""));
+    assert!(repository.contains(">GitHub<") && !repository.contains("<svg"), "{repository}");
     assert!(
         page.contains("<a href=\"../../wiki/key-lemma/\" class=\"wikilink\">key lemma</a>"),
         "{page}"
