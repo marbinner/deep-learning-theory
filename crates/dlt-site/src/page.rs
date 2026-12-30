@@ -365,9 +365,10 @@ pub fn layout(ctx: &Ctx, page: &Page, main: Markup) -> String {
                             }
                         }
                     }
+                    button.site-menu type="button" popovertarget="site-nav" hidden { "Menu" }
                 }
                 div.shell {
-                    nav.sidebar aria-label="Site" {
+                    nav.sidebar id="site-nav" aria-label="Site" {
                         @for (section, items) in &ctx.an.nav {
                             div.nav-section {
                                 h2 { (section) }

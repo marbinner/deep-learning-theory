@@ -1,3 +1,28 @@
+// On a small screen, open the same navigation from the top bar. Without popovers
+// or without this script it stays below the article, with every link accessible.
+(() => {
+  const menu = document.querySelector(".site-menu");
+  const nav = document.getElementById("site-nav");
+  if (!menu || !nav) return;
+  for (const link of nav.querySelectorAll("a")) {
+    if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+  }
+  if (!("popoverTargetElement" in menu)) return;
+
+  const narrow = matchMedia("(max-width: 56rem)");
+  const layout = () => {
+    menu.hidden = !narrow.matches;
+    if (narrow.matches) nav.setAttribute("popover", "auto");
+    else nav.removeAttribute("popover");
+  };
+  layout();
+  narrow.addEventListener("change", layout);
+  // Escape and outside clicks are native. Tab and the search shortcut can also leave the menu.
+  document.addEventListener("focusin", (event) => {
+    if (nav.matches(":popover-open") && event.target !== menu && !nav.contains(event.target)) nav.hidePopover();
+  });
+})();
+
 // Cards: a preview for every link to a page and for every symbol in a formula. Each card is
 // a small file. The cards of what is on the screen or near it are fetched ahead of time, so
 // that a card is there as soon as the pointer is on its link.
@@ -57,7 +82,7 @@ const cards = (() => {
   // What has a card: a symbol, and a link to a page of the wiki, wherever the link stands.
   const SOURCES = "[data-sym], a[href]";
   const target = (node) => {
-    if (!(node instanceof Element) || node.closest(".card-pop")) return null;
+    if (!(node instanceof Element) || node.closest(".card-pop, .sidebar[popover]")) return null;
     const el = node.closest(SOURCES);
     // The page that is selected in the graph has its card in the panel beside the graph.
     if (!el || (el.classList.contains("found") && el.closest(".gx-frame"))) return null;
@@ -744,9 +769,11 @@ const searchIndex = (() => {
       if (chosen || !input.value.trim()) event.preventDefault();
       if (chosen) window.location.href = chosen.href;
     });
-    document.addEventListener("click", (event) => {
+    const closeOutside = (event) => {
       if (!input.form.contains(event.target)) close();
-    });
+    };
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
   }
 
   // The page of results. What is looked for is in the address, so that a search is a link
