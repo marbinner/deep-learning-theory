@@ -1,7 +1,7 @@
 //! Writing the static site: one page per note, the special pages, and the machine-readable
 //! files (raw Markdown, graph.json, llms.txt, search index).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -113,6 +113,15 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("site.webmanifest", manifest(cfg).as_bytes())?;
     let history = History::read(cfg);
     let history = &history;
+    // Downloads cannot redirect like HTML. Keep a copy only at addresses that
+    // belonged to a note in the history. Most aliases are just synonyms.
+    let published: HashSet<_> = history
+        .commits
+        .iter()
+        .flat_map(|commit| &commit.files)
+        .filter_map(|(file, _)| Path::new(file).file_stem()?.to_str())
+        .map(slugify)
+        .collect();
     fs::create_dir_all(out.join("assets/katex"))?;
     KATEX.extract(out.join("assets/katex")).context("cannot write the KaTeX assets")?;
     write(KATEX_CSS, formulas.as_bytes())?;
@@ -139,13 +148,17 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
             write("home.md", note.raw.as_bytes())?;
         } else {
             write(&format!("wiki/{}/index.html", note.slug), html.as_bytes())?;
-            write(&format!("wiki/{}.md", note.slug), note.raw.as_bytes())?;
-            if crate::pack::has_pack(note) {
-                write(
-                    &crate::pack::path(note),
-                    crate::pack::pack(cfg, vault, an, ctx.topics(), i).as_bytes(),
-                )?;
-            }
+            let pack = crate::pack::has_pack(note).then(|| crate::pack::pack(cfg, vault, an, ctx.topics(), i));
+            // A page still open in a reader's browser asks for the preview by its old name.
+            let card = page::note_card(&Ctx { prefix: "", ..ctx }, i);
+            let write_files = |slug: &str| -> Result<()> {
+                write(&format!("wiki/{slug}.md"), note.raw.as_bytes())?;
+                if let Some(pack) = &pack {
+                    write(&crate::pack::path_for_slug(slug), pack.as_bytes())?;
+                }
+                write(&format!("cards/n/{slug}.html"), card.as_bytes())
+            };
+            write_files(&note.slug)?;
             // A note keeps the addresses of its other names: a note that was renamed lists its
             // old name among them, and a link to the old address still arrives.
             for old in vault.old_slugs(note) {
@@ -153,6 +166,9 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
                     &format!("wiki/{old}/index.html"),
                     page::moved(cfg, &note.title, &note.slug).as_bytes(),
                 )?;
+                if published.contains(&old) {
+                    write_files(&old)?;
+                }
             }
         }
         Ok(())
@@ -263,11 +279,6 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
         cache: &cache,
         prefix: "",
     };
-    for (i, note) in vault.notes.iter().enumerate() {
-        if note.kind != NoteType::Home {
-            write(&format!("cards/n/{}.html", note.slug), page::note_card(&from_root, i).as_bytes())?;
-        }
-    }
     for e in 0..an.notation.entries.len() {
         write(
             &format!("cards/s/{}.html", an.notation.entries[e].tag),
