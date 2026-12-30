@@ -7,7 +7,7 @@ provenance: published
 source: "[[jiang2022assessing]]"
 locator: "Proposition B.1, Appendix B.4"
 assumes: ["[[Two independent runs of one stochastic training algorithm]]"]
-independent-of: [data, target, architecture, initialization, objective, algorithm, regime]
+independent-of: [data, target, architecture, initialization, objective, regime]
 about: ["[[Deep ensembles]]"]
 uses: ["[[Generalization disagreement equality of a stochastic learning algorithm]]", "[[Class-aggregated calibration]]"]
 review: draft
@@ -24,6 +24,17 @@ For a stochastic algorithm ${\mathcal{A}}$ to satisfy GDE, it is not necessary t
 > [!notation]
 > - $\varepsilon_1$ — the true probability that the label is class $0$ on the inputs where the ensemble gives class $0$ the confidence $0.1$.
 > - $\varepsilon_2$ — the true probability that the label is class $0$ on the inputs where the ensemble gives class $0$ the confidence $0.2$.
+
+```figure
+id: disagreement-without-calibration
+title: Disagreement can equal test error without calibration
+about: In the binary example of Proposition B.1, the ensemble assigns class 0 a probability of 0.1 on half the inputs and 0.2 on the rest. The true fractions of class 0 are x in the first group (0 to 0.35) and s in the second (0 to 0.3). Expected test error is 0.15 + 0.4x + 0.3s. Expected disagreement stays at 0.25. With the slider at zero the lines meet at x = 0.25, although both groups are miscalibrated. Set the slider to 0.2 to see the calibrated crossing at x = 0.1.
+x: class 0 frequency at score 0.1 | 0 .. 0.35
+y: probability | 0.1 .. 0.4
+control: s | Class 0 frequency at score 0.2 | 0 .. 0.3 step 0.01 | 0
+series: expected test error | 0.15 + 0.4*x + 0.3*s
+series: expected disagreement | 0.25
+```
 
 ## Proof
 

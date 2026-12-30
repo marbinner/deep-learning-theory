@@ -16,7 +16,9 @@ review: draft
 
 ## The phenomenon
 
-The first measurement is the Agreement Property of [[nakkiran2020distributional]]: two classifiers of the same architecture trained on two independent train sets drawn from the same distribution agree with each other on a test input about as often as either one is correct on it, on ResNets, kernels and decision trees. The source states it as a conjecture and proves one case, the 1-nearest-neighbour classifier under a coupling condition.
+[[nakkiran2020distributional]] measured agreement on classifiers trained on disjoint samples. Their conjecture asks when the pattern extends beyond the pairs they tested.
+
+![[Two networks trained on independent datasets agree with each other about as often as one agrees with the true label]]
 
 ![[The agreement property holds for interpolating classifiers]]
 
@@ -35,12 +37,11 @@ The behaviour persists at high test error: on CIFAR-100 and on a 2000-example su
 
 ## The smallest model that shows it
 
-The smallest setting in which the equality has been proved is not a network: the 1-nearest-neighbour classifier under a coupling condition on the distribution and the nearest-neighbour rule ([[nakkiran2020distributional]], Theorem 2, Appendix G.2). If the coupling that takes a random training input with its nearest neighbour in the other train set is statistically close to the coupling that takes the two nearest neighbours in the two train sets of a random test input, then the test accuracy of the 1-NN classifier on a random test point is close to the agreement of two independently trained 1-NN classifiers, within the same $\delta$. The source views the theorem as evidence that the classifiers it measures have local properties similar to 1-nearest-neighbours, and its Theorem 1 does not extend to the $k$-nearest-neighbour classifier, though it does to a randomized $k$-NN that picks one of the $K$ neighbours at random instead of taking the plurality.
+For the 1-nearest-neighbour rule, [[nakkiran2020distributional]] bound the gap using only how the inputs are paired. The bound is in Theorem 2 of Appendix G.2.
 
-The theorems of [[jiang2022assessing]] for trained networks all take calibration of the ensemble as a hypothesis. They say when the equality follows from calibration of the ensemble of all the runs: class-wise calibration suffices, and the weaker class-aggregated calibration also suffices, with the deviation from the equality bounded by the class aggregated calibration error,
+![[Agreement and accuracy of 1-nearest-neighbour classifiers differ by at most the coupling error]]
 
-> [!notation]
-> - $\delta$ — in the statement of [[The agreement property holds exactly for the 1-nearest-neighbour classifier under a coupling condition]], the distance in total variation between the two couplings of the nearest-neighbour rule; the equality between test accuracy and agreement then holds within the same $\delta$.
+[[jiang2022assessing]] give a different explanation for trained networks. If the ensemble of all runs is calibrated, the expected disagreement equals the expected test error. The weaker condition of class-aggregated calibration suffices. When calibration is imperfect, the class aggregated calibration error bounds the gap.
 
 ![[The calibration error of an SGD-trained ensemble bounds the gap between its test error and its disagreement]]
 
@@ -48,7 +49,7 @@ The theorems of [[jiang2022assessing]] for trained networks all take calibration
 
 ![[Calibration of the ensemble implies the generalization disagreement equality]]
 
-Calibration is sufficient but not necessary: it is not necessary that the ensemble of the runs be class-aggregated calibrated, and a binary example has infinitely many non-calibrated configurations with the same expected disagreement and test error,
+Does agreement with the test error imply that the ensemble is calibrated? The binary example of [[jiang2022assessing]] gives a counterexample.
 
 ![[Calibration is not necessary for the generalization disagreement equality]]
 
