@@ -64,10 +64,14 @@ const cards = (() => {
     return cards.addressOf(el) ? el : null;
   };
 
-  // Fetching ahead: whatever has a card and comes within a screen of the window. The graph
-  // of all pages has every page in view at once, so there a card is fetched when it is
-  // pointed at. A reader who has asked to save data gets no card that was not asked for.
-  if (window.IntersectionObserver && !(navigator.connection && navigator.connection.saveData)) {
+  // Fetch nearby cards ahead of the pointer on devices that can hover. A tap on
+  // a symbol or keyboard focus still loads its card on demand on every device.
+  // The graph of all pages can have every page in view, so it always waits.
+  if (
+    window.IntersectionObserver &&
+    window.matchMedia("(any-hover: hover)").matches &&
+    !(navigator.connection && navigator.connection.saveData)
+  ) {
     const ahead = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
