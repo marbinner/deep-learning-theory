@@ -447,6 +447,7 @@ details.callout > summary { cursor: pointer; }
 .statement-result.rigor-heuristic, .statement-conjecture { --tone: var(--warn); }
 .statement.original { border-style: dashed; border-left-style: solid; }
 .statement:target { background: var(--mark); }
+.statement:has(> span:target) { background: var(--mark); }
 /* ---- Cards: previews on hover ----------------------------------------------------- */
 
 .card-pop { position: absolute; z-index: 30; width: min(27rem, calc(100vw - 16px)); max-height: min(26rem, 80vh); overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); font-size: 0.9rem; line-height: 1.5; }

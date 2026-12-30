@@ -1954,6 +1954,62 @@ fn the_catalogue_shows_each_family_in_a_table_and_each_entry_with_its_properties
 }
 
 #[test]
+fn each_paper_links_to_the_right_spelling_and_each_embed_has_its_own_address() {
+    let site = Site::new("fragments");
+    let theorem = fs::read_to_string(site.dir.join("wiki/results/Main theorem.md")).unwrap();
+    site.write(
+        "results/Main theorem.md",
+        &theorem.replace("type: result", "type: result\naliases: [Earlier theorem]"),
+    );
+    let paper = fs::read_to_string(site.dir.join("wiki/papers/smith2020result.md")).unwrap();
+    site.write(
+        "papers/smith2020result.md",
+        &paper.replace("Ann Smith", "José Garcia, Jose Garcia, 李明, 王兰"),
+    );
+    let article = fs::read_to_string(site.dir.join("wiki/concepts/Article.md")).unwrap();
+    site.write(
+        "concepts/Article.md",
+        &(article + "\n## Example\n\n![[Main theorem]]\n\n## Example 2\n\nAgain.\n\n## Example\n\nMore.\n\n## References\n\nSee [[smith2020result]].\n"),
+    );
+    site.build("out", None);
+
+    let paper = site.page("wiki/smith2020result/index.html");
+    let letter = site.page("authors/g/index.html");
+    // Both names fold to the same address, and the original link still points to
+    // the first in the index even where the paper lists them in the opposite order.
+    for (given, id) in [("Jose", "jose-garcia"), ("José", "jose-garcia--2")] {
+        assert!(paper.contains(&format!("href=\"../../authors/g/#{id}\">{given} Garcia</a>")));
+        assert_eq!(letter.matches(&format!("id=\"{id}\"")).count(), 1);
+        assert!(letter.contains(&format!("id=\"{id}\"><span class=\"author-name\">Garcia, {given}</span>")));
+    }
+    let other = site.page("authors/other/index.html");
+    for name in ["李明", "王兰"] {
+        let before = paper.split_once(&format!("\">{name}</a>")).unwrap().0;
+        let id = before.rsplit_once("authors/other/#").unwrap().1;
+        assert!(!id.is_empty());
+        assert_eq!(other.matches(&format!("id=\"{id}\"")).count(), 1);
+        assert!(other.contains(&format!("id=\"{id}\"><span class=\"author-name\">{name}</span>")));
+    }
+    let article = site.page("wiki/article/index.html");
+    for id in [
+        "stmt-main-theorem",
+        "stmt-main-theorem-2",
+        "stmt-earlier-theorem",
+        "example",
+        "example-2",
+        "example-3",
+        "references",
+        "references--cited",
+    ] {
+        assert_eq!(article.matches(&format!("id=\"{id}\"")).count(), 1, "{id}");
+    }
+    assert!(article.contains("href=\"#example-3\">Example</a>"));
+    assert!(article.contains("id=\"stmt-main-theorem\"><span id=\"stmt-earlier-theorem\"></span>"));
+    assert!(article.contains("id=\"references\">References</h2>"));
+    assert!(article.contains("id=\"references--cited\">Cited papers</h2>"));
+}
+
+#[test]
 fn a_list_of_everything_is_divided_and_its_entries_are_lean() {
     let site = Site::new("lists");
     // A paper with more authors than an entry of the bibliography names. One of them has

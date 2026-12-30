@@ -242,12 +242,12 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     write("search/index.html", page::search(&one_up).as_bytes())?;
     write("symbols/index.html", page::symbols(&one_up).as_bytes())?;
     write("bibliography/index.html", page::bibliography(&one_up).as_bytes())?;
-    let authors = dlt_core::bib::authors(vault);
-    write("authors/index.html", page::authors(&one_up, &authors).as_bytes())?;
-    for (letter, _, _) in page::author_pages(&authors) {
+    let authors = one_up.authors();
+    write("authors/index.html", page::authors(&one_up, authors).as_bytes())?;
+    for (letter, _, _) in page::author_pages(authors) {
         write(
             &format!("authors/{letter}/index.html"),
-            page::authors_of_letter(&two_up, &authors, &letter).as_bytes(),
+            page::authors_of_letter(&two_up, authors, &letter).as_bytes(),
         )?;
     }
     write("bibliography.bib", page::bibtex_file(vault).as_bytes())?;
