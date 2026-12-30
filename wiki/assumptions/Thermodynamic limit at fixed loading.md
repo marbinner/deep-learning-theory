@@ -4,7 +4,7 @@ summary: The number of neurons tends to infinity while the block size of correla
 axis: regime
 models: ["[[Hopfield network]]"]
 source: "[[callegaris2026dmft]]"
-locator: "Section II, Eqs. (1) and (2)"
+locator: "Section II, before Eq. (1) and after Eq. (2)"
 review: draft
 ---
 
@@ -16,12 +16,9 @@ The **thermodynamic limit at fixed loading** takes the number of neurons $N \to 
 > - $\alpha$ — the loading rate: the number of blocks of correlated patterns per neuron, held fixed as $N \to \infty$.
 
 ```quote
-We consider $N$ neurons and $p$ independent blocks. Each block contains
-$s$ correlated binary memory patterns. The block size $s$ remains fixed to
-$O(1)$ as $N\to\infty$.
+We consider $N$ neurons and $p$ independent blocks of binary memory patterns. Each block contains $s$ patterns, with $s=O(1)$ fixed as $N\to\infty$.
 [...]
-The loading rate $\alpha=p/N$ is held fixed in the thermodynamic limit.
-The number of stored patterns per neuron is $s\alpha$.
+The loading rate $\alpha=p/N$ is held fixed in the thermodynamic limit. The number of stored patterns per neuron is $s\alpha$.
 ```
 
 ## Remarks

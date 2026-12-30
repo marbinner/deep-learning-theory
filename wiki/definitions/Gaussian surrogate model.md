@@ -19,7 +19,7 @@ $$\mu_0 = \mathbb{E}\big[\varphi(G)\big], \qquad \mu_1 = \mathbb{E}\big[G\,\varp
 for a standard normal $G$. The surrogate is a model that is linear in its inputs: its feature vector is Gaussian, and two of them are jointly Gaussian. Its mean and covariance are those of $r_t$ up to the terms of second and higher order in the inner products of the first-layer weights, which vanish as those weights become nearly orthogonal.
 
 ```quote
-Fortunately, it has been observed by many authors (see, e.g., [9, 10, 11, 12, 13, 14, 17, 22, 23, 24], and also [25, 26, 8] in the context of random kernel matrices) that the random feature model considered above should be asymptotically equivalent to a Gaussian model, where we set the regressors in (2) to
+[...] we set the regressors in (2) to
 $$\boldsymbol{r}_{t}=\boldsymbol{b}_{t}\overset{\text{def}}{=}\mu_{0}\boldsymbol{1}+\mu_{1}\boldsymbol{F}^{\mkern-1.5mu\mathsf{T}}\boldsymbol{g}_{t}+\mu_{2}\boldsymbol{z}_{t}.$$
 (7)
 Here, $\boldsymbol{1}$ denotes an all-one vector in $\mathbb{R}^{p}$, $\boldsymbol{z}_{t}\overset{\text{i.i.d.}}{\sim}\mathcal{N}(0,\boldsymbol{I}_{p})$ is independent of $\boldsymbol{g}_{t}$, and $\mu_{0},\mu_{1},\mu_{2}$ are three constants defined as follows. Let $z$ be a standard Gaussian random variable, then

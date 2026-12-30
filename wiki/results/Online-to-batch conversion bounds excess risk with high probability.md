@@ -15,17 +15,16 @@ about: ["[[Online learning and regret]]"]
 review: draft
 ---
 
-Let $\mathcal{C}$ be the hypothesis class, a convex subset of Euclidean parameter space ([[Convex hypothesis class]]), let $T$ examples $(x_1, y_1), \dots, (x_T, y_T)$ be drawn independently from a data distribution $\mathcal{D}$ ([[Training set drawn independently from the data distribution]]), and let the loss $\ell$ be convex in the parameters ([[Convex loss in the parameters]]) and take values in $[0, 1]$ ([[Loss values in the unit interval]]). Run any online algorithm $\mathcal{A}$ on the losses $\ell_t(\theta) = \ell(f(x_t; \theta), y_t)$, producing hypotheses $\theta_1, \dots, \theta_T$ in the class, and let $\bar{\theta} = \frac{1}{T}\sum_{t=1,\dots,T} \theta_t$ be their average. Then, for every $\delta > 0$, with probability at least $1 - \delta$ over the draw of the $T$ examples,
+Let $\mathcal{C}$ be the hypothesis class, a convex subset of Euclidean parameter space ([[Convex hypothesis class]]), let $T$ examples $(x_1, y_1), \dots, (x_T, y_T)$ be drawn independently from a data distribution $\mathcal{D}$ ([[Training set drawn independently from the data distribution]]), and let the loss $\ell$ be convex in the parameters ([[Convex loss in the parameters]]) and take values in $[0, 1]$ ([[Loss values in the unit interval]]). Run any online algorithm $\mathcal{A}$ on the losses $\ell_t(\theta) = \ell(f(x_t; \theta), y_t)$, producing hypotheses $\theta_1, \dots, \theta_T$ in the class, and let $\bar{\theta} = \frac{1}{T}\sum_{t=1,\dots,T} \theta_t$ be their average. Then, for every $0 < \delta < 1$, with probability at least $1 - \delta$ over the draw of the $T$ examples,
 
 $$R(\bar{\theta}) \le R(\theta^\star) + \frac{\mathcal{R}_T(\mathcal{A})}{T} + \sqrt{\frac{8 \log(2/\delta)}{T}} ,$$
 
 where $R(\theta) = \mathbb{E}_{(x,y) \sim \mathcal{D}}[\ell(f(x;\theta), y)]$ is the [[Population risk|population risk]], $\theta^\star$ is a minimizer of $R$ over the hypothesis class, and $\mathcal{R}_T(\mathcal{A})$ is the [[Regret of an online optimizer|regret]] of $\mathcal{A}$ after $T$ steps. The left side minus $R(\theta^\star)$ is the [[Excess risk|excess risk]] of the averaged hypothesis.
 
 ```quote
-#### Theorem 9.5 .
+Theorem 9.5.
 
-Let ${\mathcal{A}}$ be an OCO algorithm whose regret after $T$ iterations is guaranteed to be bounded by $\mathrm{{Regret}}_{T}({\mathcal{A}})$.
-Then for any $\delta>0$, with probability at least $1-\delta$, it holds that
+Let ${\mathcal{A}}$ be an OCO algorithm whose regret after $T$ iterations is guaranteed to be bounded by $\mathrm{{Regret}}_{T}({\mathcal{A}})$. Then for losses in $[0,1]$ and any $0<\delta<1$, with probability at least $1-\delta$, it holds that
 
 $$\mathop{\mbox{\rm error}}(\bar{h})\leq\mathop{\mbox{\rm error}}(h^{\star})+\frac{\mathrm{{Regret}}_{T}({\mathcal{A}})}{T}+\sqrt{\frac{8\log(\frac{2}{\delta})}{T}}.$$
 ```
@@ -40,7 +39,7 @@ $$\mathop{\mbox{\rm error}}(\bar{h})\leq\mathop{\mbox{\rm error}}(h^{\star})+\fr
 
 ## Proof
 
-The source proves the theorem in Section 9.2.2. Under the assumption that the loss lies in $[0, 1]$, the differences $R(\theta_t) - \ell_t(\theta_t)$ form a bounded martingale difference sequence with increments at most one in absolute value, and Azuma's inequality bounds their average with probability at least $1 - \delta/2$ by $\sqrt{2\log(2/\delta)/T}$. The analogous martingale for $\theta^\star$ gives a second such bound, and combining both with the regret inequality for the average of the hypotheses and convexity of the loss gives the displayed bound. The reduction and the theorem assume that the hypothesis class is convex and the loss is convex (Algorithm 29 and Section 9.2 of the source), and the boundedness of the loss is stated at the start of the proof (Section 9.2.2).
+The source proves the theorem in Section 9.2.2. Under the assumption that the loss lies in $[0, 1]$, the differences $R(\theta_t) - \ell_t(\theta_t)$ form a bounded martingale difference sequence with increments at most one in absolute value, and Azuma's inequality bounds their average with probability at least $1 - \delta/2$ by $\sqrt{2\log(2/\delta)/T}$. The analogous martingale for $\theta^\star$ gives a second such bound, and combining both with the regret inequality for the average of the hypotheses and convexity of the loss gives the displayed bound. The reduction and the theorem assume that the hypothesis class is convex and the loss is convex (Algorithm 29 and Section 9.2 of the source), and Theorem 9.5 states the loss bound explicitly.
 
 ## Remarks
 
