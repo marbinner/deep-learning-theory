@@ -303,7 +303,7 @@ impl Whole {
 
 /// The whole graph as a small picture, for a page that links to it.
 pub fn sketch(ctx: &Ctx) -> Markup {
-    PreEscaped(draw::sketch(&ctx.graph.graph, draw::SKETCHED_SMALL))
+    PreEscaped(draw::thumbnail(&ctx.graph.graph))
 }
 
 /// The colours of the small picture as a file of its own, which the stylesheet of the site does

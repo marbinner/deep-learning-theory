@@ -797,7 +797,7 @@ canvas.gx-names { position: absolute; inset: 0; width: 100%; height: 100%; point
 .gx-still img { display: block; max-width: 100%; max-height: 100%; }
 /* The whole graph as a small picture, where a page links to it. */
 svg.gs { display: block; width: 100%; height: auto; }
-.gs-links { fill: none; stroke: var(--border); stroke-width: 1.5px; }
+.gs-links { fill: none; stroke: var(--muted); stroke-width: 0.45px; opacity: 0.45; vector-effect: non-scaling-stroke; }
 svg.gs circle { fill: var(--c); }
 
 /* ---- The front page --------------------------------------------------------------- */
@@ -807,7 +807,9 @@ svg.gs circle { fill: var(--c); }
 .home-lede { margin: 0.5rem 0 0.75rem; font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; }
 .home-words .body { color: var(--muted); }
 .home-graph { display: block; padding: 0.5rem 0.5rem 0.6rem; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 0.8125rem; text-align: center; }
-.home-graph:hover { border-color: var(--link); color: var(--link); text-decoration: none; }
+.home-graph span { color: var(--link); font-weight: 500; }
+.home-graph:is(:hover, :focus-visible) { border-color: var(--link); text-decoration: none; }
+.home-graph:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 0.16em; }
 .home-graph svg { max-height: 15rem; margin-bottom: 0.3rem; }
 .home-section { clear: both; }
 .home-section > .body:empty { display: none; }
