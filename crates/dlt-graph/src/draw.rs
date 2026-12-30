@@ -66,8 +66,9 @@ pub fn wrap(text: &str, width: usize, lines: usize) -> Vec<String> {
 // ---- The whole graph as a small picture ---------------------------------------------------
 
 /// The radius of a node with the given number of links.
-fn radius(links: usize) -> f64 {
-    4.0 + 1.6 * (links as f64).sqrt()
+fn radius(links: usize, preview: bool) -> f64 {
+    let root = (links as f64).sqrt();
+    if preview { (0.8 + 0.075 * root).min(4.0) } else { 5.0 + 1.6 * root }
 }
 
 /// How many pages the small picture shows at most: those with the most links. Beyond that it
@@ -76,13 +77,22 @@ pub const SKETCHED: usize = 6000;
 
 /// How many pages the picture on the front page shows at most. It is part of that page and a
 /// few hundred points wide on a screen, where more dots are not more to see.
-pub const SKETCHED_SMALL: usize = 1000;
+pub const SKETCHED_SMALL: usize = 320;
+
+/// The front page shows only the most connected pages at the scale of a thumbnail.
+pub fn thumbnail(graph: &Graph) -> String {
+    draw_sketch(graph, SKETCHED_SMALL, true)
+}
 
 /// The whole graph as a small picture without names: a dot for each page and a line for each
 /// link, coloured by the family of the page's type. It stands for the graph where a page links
 /// to it, and where the graph cannot be explored. It shows the `most` pages with the most
 /// links, and the links between them.
 pub fn sketch(graph: &Graph, most: usize) -> String {
+    draw_sketch(graph, most, false)
+}
+
+fn draw_sketch(graph: &Graph, most: usize, preview: bool) -> String {
     let n = graph.nodes();
     let mut degree = vec![0usize; n];
     for &(a, b) in &graph.ends {
@@ -98,19 +108,32 @@ pub fn sketch(graph: &Graph, most: usize) -> String {
             kept[i] = true;
         }
     }
-    let at = |i: u32| {
+    let position = |i: u32| {
         let (x, y) = graph.at[i as usize];
         (f64::from(x), f64::from(y))
     };
-    let pad = 24.0;
     let (mut left, mut top, mut right, mut bottom) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
     for i in (0..n).filter(|&i| kept[i]) {
-        let (x, y) = at(i as u32);
+        let (x, y) = position(i as u32);
         (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x), bottom.max(y));
     }
-    if n == 0 {
+    if n == 0 || most == 0 {
         (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0);
     }
+    // A large layout spans tens of thousands of units. On the front page that
+    // leaves even a well-connected page smaller than one pixel. Give the preview
+    // its own coordinates, roughly one unit per pixel, and size the dots there.
+    // The same transform places a dot and the ends of its links.
+    let span = (right - left).max(bottom - top);
+    let scale = if preview && span > 0.0 { 260.0 / span } else { 1.0 };
+    let pad = if preview { 6.0 } else { 24.0 };
+    let project = |x, y| if preview { ((x - left) * scale, (y - top) * scale) } else { (x, y) };
+    let (left, top) = project(left, top);
+    let (right, bottom) = project(right, bottom);
+    let at = |i| {
+        let (x, y) = position(i);
+        project(x, y)
+    };
     let mut out = String::new();
     let _ = write!(
         out,
@@ -138,7 +161,7 @@ pub fn sketch(graph: &Graph, most: usize) -> String {
             esc(colour),
             px(x),
             px(y),
-            px(radius(degree[i]) + 1.0)
+            px(radius(degree[i], preview))
         );
     }
     out.push_str("</svg>");
@@ -302,7 +325,22 @@ mod tests {
         // A large graph shows its pages with the most links.
         let large = crate::synthetic::wiki_like(SKETCHED + 500, 3 * SKETCHED, &crate::synthetic::tables());
         assert_eq!(sketch(&large, SKETCHED).matches("<circle").count(), SKETCHED);
-        assert_eq!(sketch(&large, SKETCHED_SMALL).matches("<circle").count(), SKETCHED_SMALL);
+        assert_eq!(thumbnail(&large).matches("<circle").count(), SKETCHED_SMALL);
+    }
+
+    #[test]
+    fn the_preview_fits_the_page_even_as_the_graph_spreads_out() {
+        let mut graph = crate::synthetic::wiki_like(3, 2, &crate::synthetic::tables());
+        graph.ends = vec![(0, 1), (1, 2)];
+        graph.at = vec![(-50.0, 10.0), (50.0, 60.0), (0.0, 10.0)];
+        let preview = thumbnail(&graph);
+        assert!(preview.contains("viewBox=\"-6 -6 272 142\""));
+        assert!(preview.contains("d=\"M0 0L260 130M260 130L130 0\""));
+        assert!(preview.contains("cx=\"260\" cy=\"130\" r=\"0.9\""));
+        graph.at = vec![(0.0, 0.0), (20000.0, 10000.0), (10000.0, 0.0)];
+        assert_eq!(thumbnail(&graph), preview);
+        graph.at.fill((0.0, 0.0));
+        assert!(thumbnail(&graph).contains("viewBox=\"-6 -6 12 12\""));
     }
 
     #[test]

@@ -1550,7 +1550,7 @@ pub fn home(ctx: &Ctx, i: usize) -> String {
                 }
                 a.home-graph href={ (pre) "graph/" } {
                     (crate::graphs::sketch(ctx))
-                    span { "The graph of all pages" }
+                    span { "Explore the full graph" }
                 }
             }
             @if last_ways.is_none() { (tools) }
