@@ -54,7 +54,8 @@ a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 a.new { color: var(--link-new); }
 /* In running text, a link needs a cue besides colour. Keep the line clear of descenders. */
-:where(main p, .body li, .way-words, .tool-words, .known-words, .part-excludes, .footer) a {
+:where(main p, main dd, .body li, .body td, .references li, .listing .page-list,
+       .way-words, .tool-words, .known-words, .part-excludes, .part-numbers, .footer) a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 0.16em;
