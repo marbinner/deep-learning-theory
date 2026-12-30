@@ -40,6 +40,13 @@ jobs:
           curl -sf --max-time 60 "$(sed -n 's/^base_url: *//p' site.yaml)sitemap.xml" -o previous-sitemap.xml || true
       - name: Build the site
         run: cargo run --locked --release -- build --out dist
+      - name: Record the files to check after publication
+        working-directory: dist
+        run: |
+          sha256sum index.html search/index.html search-index.txt \
+            graph/index.html graph/graph.bin graph/names.txt \
+            assets/site.js assets/style.css assets/katex/katex.min.css assets/dlt.wasm \
+            sitemap.xml > ../published.sha256
       - name: List the pages that changed
         run: |
           python3 - <<'PY'
@@ -62,12 +69,16 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: changed-pages
-          path: changed-pages.txt
+          path: |
+            changed-pages.txt
+            published.sha256
           retention-days: 1
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -75,6 +86,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
+  # Check the public files against the build before announcing the changed pages.
   # Search engines that take IndexNow (Bing, Yandex, Seznam, Naver) learn at once which pages
   # changed, instead of when they next read the sitemap. Google does not take it and reads the
   # sitemap. A failure here is reported and does not fail the deployment.
@@ -85,6 +97,33 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: changed-pages
+      - name: Verify the published pages, search, graph and assets
+        timeout-minutes: 5
+        env:
+          SITE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          test -n "$SITE"
+          test -s published.sha256
+          copy=$(mktemp)
+          trap 'rm -f "$copy"' EXIT
+          while read -r expected file; do
+            # Ask for the same directory addresses a reader follows. Give Pages
+            # time to switch builds and use a fresh cache key on each attempt.
+            url="${SITE%/}/${file%index.html}"
+            for delay in 0 5 15 30; do
+              sleep "$delay"
+              if curl --fail --silent --show-error --location --proto '=https' \
+                  --compressed --connect-timeout 10 --max-time 40 \
+                  "$url?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$delay" -o "$copy" &&
+                  echo "$expected  $copy" | sha256sum --check --status; then
+                echo "$file matches the build"
+                continue 2
+              fi
+            done
+            echo "::error::The published $url could not be fetched or did not match the build."
+            exit 1
+          done < published.sha256
       - name: Send the changed pages to IndexNow
         continue-on-error: true
         run: |
