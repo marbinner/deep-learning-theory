@@ -487,7 +487,8 @@ fn the_site_says_what_changed_last() {
     // Two commits: the first writes the wiki, the second edits the article and adds a page.
     site.git(&["init", "-q", "-b", "main"]);
     site.git(&["add", "wiki"]);
-    site.git(&["commit", "-q", "-m", "Write the wiki", "--date", "2026-03-01T10:00:00Z"]);
+    let written = "2026-03-01T10:00:00Z";
+    site.git_at(&["commit", "-q", "-m", "Write the wiki", "--date", written], Some(written));
     let article = fs::read_to_string(site.dir.join("wiki/concepts/Article.md")).unwrap();
     site.write("concepts/Article.md", &(article + "\nMore.\n"));
     site.write(
@@ -499,7 +500,11 @@ fn the_site_says_what_changed_last() {
         &(fs::read_to_string(site.dir.join("wiki/concepts/Article.md")).unwrap() + "\nSee [[width]].\n"),
     );
     site.git(&["add", "wiki"]);
-    site.git(&["commit", "-q", "-m", "Say <more> & add the width", "--date", "2026-03-02T11:30:00Z"]);
+    let revised = "2026-03-02T11:30:00Z";
+    site.git_at(
+        &["commit", "-q", "-m", "Say <more> & add the width", "--date", revised],
+        Some(revised),
+    );
     let cfg = Config {
         base_url: "https://example.org/dlt/".to_string(),
         repo_url: "https://example.org/repo".to_string(),
@@ -550,6 +555,15 @@ fn the_site_says_what_changed_last() {
         "{sitemap}"
     );
     assert!(sitemap.contains("<loc>https://example.org/dlt/</loc>") && sitemap.contains("<loc>https://example.org/dlt/known/</loc>"));
+    // Only directories whose entries changed take the date of the second commit.
+    for (path, date) in [
+        ("all/concept/", revised),
+        ("all/definition/", revised),
+        ("authors/s/", written),
+        ("all/paper/", written),
+    ] {
+        assert!(sitemap.contains(&format!("<loc>https://example.org/dlt/{path}</loc><lastmod>{date}</lastmod>")));
+    }
     // The pages for whoever works on the wiki are not for a search engine's list.
     for path in ["recent/", "wanted/", "checking/", "search/"] {
         assert!(
@@ -2011,6 +2025,18 @@ fn a_list_of_everything_is_divided_and_its_entries_are_lean() {
     let other = body("authors/other/index.html");
     assert!(other.contains("007, Agent") && other.contains("明, Li"), "{other}");
     assert_eq!(index.matches("href=\"../authors/other/\"").count(), 1, "{index}");
+    // The sitemap lists each directory that was built, even without a git history.
+    let sitemap = site.page("sitemap.xml");
+    for root in ["authors", "all"] {
+        let directories = fs::read_dir(site.dir.join("out").join(root)).unwrap();
+        let mut count = 0;
+        for dir in directories.map(Result::unwrap).filter(|dir| dir.path().is_dir()) {
+            let name = dir.file_name().into_string().unwrap();
+            assert!(sitemap.contains(&format!("<loc>{root}/{name}/</loc></url>")), "{root}/{name}");
+            count += 1;
+        }
+        assert_eq!(sitemap.matches(&format!("<loc>{root}/")).count(), count + 1);
+    }
     // A paper names its authors with the page that lists each.
     let paper = site.page("wiki/smith2020result/index.html");
     assert!(

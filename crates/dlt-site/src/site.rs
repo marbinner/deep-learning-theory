@@ -317,7 +317,7 @@ pub fn build(cfg: &Config, vault: &Vault, an: &Analysis, out: &Path, module: Opt
     }
     write("llms-full.txt", llms_full(cfg, vault).as_bytes())?;
     write("feed.xml", feed(cfg, vault, history).as_bytes())?;
-    write("sitemap.xml", sitemap(cfg, vault, an, history).as_bytes())?;
+    write("sitemap.xml", sitemap(cfg, vault, an, history, authors.iter()).as_bytes())?;
     write("robots.txt", robots(cfg).as_bytes())?;
     Ok(())
 }
@@ -656,7 +656,13 @@ fn xml(text: &str) -> String {
 /// shows was last changed: to the second, so that a page changed twice in a day is fetched
 /// again after the second change. Search engines go by these moments only as long as they hold,
 /// so a page has the change of what it shows, and one whose changes nothing records has none.
-fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> String {
+fn sitemap<'a>(
+    cfg: &Config,
+    vault: &Vault,
+    an: &Analysis,
+    history: &History,
+    authors: impl Iterator<Item = &'a dlt_core::bib::Author>,
+) -> String {
     let base = &cfg.base_url;
     let mut out = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n",
@@ -681,8 +687,18 @@ fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> Str
             .max()
     };
     let any = history.commits.first().map(|commit| commit.time);
+    // Each type and initial gets a directory only if it has entries, even if none has a date.
+    let mut directories = BTreeMap::<String, Option<i64>>::new();
+    let mut include = |path: String, changed: Option<i64>| {
+        let last = directories.entry(path).or_default();
+        *last = (*last).max(changed);
+    };
+    let edited = |note: &Note| history.last_change(&note.display_path).map(|commit| commit.time);
     for (i, note) in vault.notes.iter().enumerate() {
         let changed = page::changed(vault, an, history, i);
+        if note.kind != NoteType::Home {
+            include(format!("all/{}/", note.kind.key()), edited(note));
+        }
         match note.kind {
             NoteType::Home => entry("", changed.or(any), None),
             _ if page::is_listed(note) => entry(&page_path(note), changed, None),
@@ -701,6 +717,13 @@ fn sitemap(cfg: &Config, vault: &Vault, an: &Analysis, history: &History) -> Str
             _ => any,
         };
         entry(page.path, changed, None);
+    }
+    for author in authors {
+        let changed = author.papers.iter().filter_map(|&i| edited(&vault.notes[i])).max();
+        include(format!("authors/{}/", author.name.index_page()), changed);
+    }
+    for (path, changed) in directories {
+        entry(&path, changed, None);
     }
     for axis in Axis::ALL {
         entry(&conditions::axis_path(axis), newest(&|note| note.kind.is_statement()), None);
