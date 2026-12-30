@@ -21,7 +21,12 @@ pub fn has_pack(note: &Note) -> bool {
 
 /// The address of a note's pack, from the root of the site.
 pub fn path(note: &Note) -> String {
-    format!("wiki/{}.pack.md", note.slug)
+    path_for_slug(&note.slug)
+}
+
+/// The same download under a current or former name of the note.
+pub(crate) fn path_for_slug(slug: &str) -> String {
+    format!("wiki/{slug}.pack.md")
 }
 
 /// Each line of a text as a line of a quoted block.

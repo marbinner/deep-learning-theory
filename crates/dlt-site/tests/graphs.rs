@@ -450,6 +450,38 @@ fn another_name_of_a_note_has_an_address_that_leads_to_it() {
 }
 
 #[test]
+fn a_renamed_note_keeps_its_markdown_downloads() {
+    let site = Site::new("downloads");
+    // Every alias leads to the HTML page, but only a former filename needs a copy of the downloads.
+    assert!(!site.dir.join("out/wiki/expected-loss.md").exists());
+    site.git(&["init", "-q", "-b", "main"]);
+    site.write(
+        "definitions/Expected loss.md",
+        "---\ntype: definition\nkind: quantity\n---\nEarlier text.\n",
+    );
+    site.write("meta/Old rules.md", "---\ntype: meta\n---\nEarlier rules.\n");
+    site.git(&["add", "wiki/definitions/Expected loss.md", "wiki/meta/Old rules.md"]);
+    site.git(&["commit", "-q", "-m", "Write the original notes"]);
+    site.git(&["rm", "-q", "wiki/definitions/Expected loss.md", "wiki/meta/Old rules.md"]);
+    site.write(
+        "meta/Rules.md",
+        "---\ntype: meta\naliases: [Old rules]\nsummary: Rules.\n---\nSee [[Article]].\n",
+    );
+    site.git(&["add", "wiki"]);
+    site.git(&["commit", "-q", "-m", "Rename and rewrite the notes"]);
+    site.build("out", None);
+
+    assert_eq!(site.page("wiki/expected-loss.md"), site.page("wiki/risk.md"));
+    assert_eq!(site.page("wiki/expected-loss.pack.md"), site.page("wiki/risk.pack.md"));
+    assert_eq!(site.page("cards/n/expected-loss.html"), site.page("cards/n/risk.html"));
+    assert!(!site.dir.join("out/cards/n/population-risk.html").exists());
+    assert_eq!(site.page("wiki/old-rules.md"), site.page("wiki/rules.md"));
+    for path in ["population-risk.md", "population-risk.pack.md", "old-rules.pack.md"] {
+        assert!(!site.dir.join("out/wiki").join(path).exists(), "{path}");
+    }
+}
+
+#[test]
 fn a_page_names_the_stylesheet_and_the_script_of_its_own_build() {
     let site = Site::new("stamp");
     // A browser keeps the stylesheet and the script for a while. Their addresses carry a number
