@@ -83,6 +83,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Intrinsic dimension]] — the effective dimension of data, of representations, and of the subspace in which training needs to move.
 - [[Inductive bias of architectures]] — how convolution, attention and other design choices encode assumptions about data.
 - [[Memorization and the long tail]] — for long-tailed data, memorizing rare examples is necessary for the best generalization.
+- [[Long-tailed mixture model]] — how often a learner sees each subpopulation and what it gains by memorizing rare examples.
 - [[Learning under class imbalance]] — what gradient training does to rare classes, and the adjustments of the loss that correct it.
 - [[Self-training and pseudo-labels]] — training on the model's own labels for unlabelled data, and the conditions under which this improves the model.
 
@@ -99,6 +100,7 @@ Classical learning theory explains generalization by limiting capacity: a model 
 - [[Learning with noisy labels]] — what networks learn when part of the labels are wrong, and when they memorize the wrong ones.
 - [[Extrapolation of neural networks]] — what a trained network computes outside the support of its training data.
 - [[Meta-learning theory]] — bounds for learning a learner from many related tasks.
+- [[Modular task sets]] — whether a learner can combine familiar modules in ways it never saw during training.
 - [[Out-of-distribution generalization]] — performance under shift of the test distribution.
 - [[Domain adaptation theory]] — bounds on the error under a new distribution by a divergence between the two distributions and the error of the best joint predictor.
 - [[Invariant prediction across environments]] — learning a representation on which the optimal classifier is the same in every training environment, and when that identifies the invariant features.
