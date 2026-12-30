@@ -323,6 +323,9 @@ article::after { content: ""; display: block; clear: both; }
 .body img { max-width: 100%; height: auto; }
 .body :target { background: var(--mark); }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.katex.wide-math { display: block; overflow-x: auto; padding: 0.25rem 0; pointer-events: auto; }
+.wide-math > .katex-html { pointer-events: none; }
+main :is(.katex-display, .wide-math, pre, table, .table-wrap):focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 .math-error { color: var(--bad); }
 
 .toc { display: flow-root; width: fit-content; min-width: 14rem; margin: 0.75rem 0; padding: 0.6rem 1rem; border: 1px solid var(--border); background: var(--surface); font-size: 0.9rem; }

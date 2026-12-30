@@ -229,6 +229,44 @@ const cards = (() => {
   window.addEventListener("resize", hide);
 })();
 
+// Let the arrow keys scroll a wide formula, example or table. A block that fits
+// takes no extra turn in the tab order. Recheck when a closed section opens, the
+// text column changes width or the maths fonts arrive.
+(() => {
+  const boxes = new Set(document.querySelectorAll(
+    "main .katex-display, .body pre, .bibtex pre, .body table, .table-wrap, .known-table, .known-matrix, .setting-table",
+  ));
+  for (const math of document.querySelectorAll(".body p > .katex, .body li > .katex")) {
+    boxes.add(math.parentElement);
+  }
+  if (!boxes.size) return;
+
+  const focusable = (el, wide) => {
+    if (wide) el.tabIndex = 0;
+    else el.removeAttribute("tabindex");
+  };
+  const fit = (box) => {
+    if (!box.matches("p, li")) return focusable(box, box.scrollWidth > box.clientWidth);
+    // A single inline expression can be wider than its paragraph. Only that
+    // expression should scroll, leaving the surrounding text in place.
+    for (const math of box.querySelectorAll(":scope > .katex")) {
+      const width = math.classList.contains("wide-math") ? math.scrollWidth : math.offsetWidth;
+      const wide = width > box.clientWidth;
+      math.classList.toggle("wide-math", wide);
+      focusable(math, wide);
+    }
+  };
+  const all = () => boxes.forEach(fit);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)));
+    boxes.forEach((box) => observer.observe(box));
+  } else {
+    all();
+    window.addEventListener("resize", all);
+  }
+  if (document.fonts) document.fonts.ready.then(all);
+})();
+
 // Bibliography: search, year, topic and order, applied to the list that is already on the page.
 (() => {
   const form = document.getElementById("bib-filter");
