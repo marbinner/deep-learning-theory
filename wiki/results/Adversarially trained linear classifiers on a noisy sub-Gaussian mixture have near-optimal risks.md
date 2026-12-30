@@ -6,8 +6,7 @@ kind: theorem
 provenance: published
 source: "[[chen2021benign]]"
 locator: "Theorems 4.4 and 4.8"
-assumes: ["[[Adversarial training on a sub-Gaussian mixture with label flips]]", "[[Perturbation radius below the data margin]]", "[[Dimension above the square of the sample size]]", "[[Small step sizes of gradient descent on the adversarial loss]]", "[[Linear predictor]]", "[[Exponential loss]]"]
-independent-of: [architecture, initialization]
+assumes: ["[[Adversarial training on a sub-Gaussian mixture with label flips]]", "[[Perturbation radius below the data margin]]", "[[Dimension above the square of the sample size]]", "[[Small step sizes of gradient descent on the adversarial loss]]", "[[Linear predictor]]", "[[Zero initialization]]", "[[Exponential loss]]"]
 shows: ["[[Benign overfitting]]"]
 quantity: ["[[Adversarial risk]]"]
 uses: []
