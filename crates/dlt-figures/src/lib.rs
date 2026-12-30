@@ -17,6 +17,7 @@ mod max_margin;
 mod output_distribution;
 mod random_features;
 pub mod rng;
+mod shared_filter;
 mod spectral_bias;
 mod tangent_kernel;
 
@@ -103,7 +104,7 @@ pub const VIEW: [&str; 4] = ["x0", "x1", "y0", "y1"];
 /// The width for which a figure is drawn when the site is built.
 pub const WIDTH: f64 = 720.0;
 
-static FIGURES: [&Figure; 7] = [
+static FIGURES: [&Figure; 8] = [
     &least_squares::FIGURE,
     &random_features::FIGURE,
     &tangent_kernel::FIGURE,
@@ -111,6 +112,7 @@ static FIGURES: [&Figure; 7] = [
     &max_margin::FIGURE,
     &spectral_bias::FIGURE,
     &edge_of_stability::FIGURE,
+    &shared_filter::FIGURE,
 ];
 
 /// Every figure: the modules of this crate, then the figures that blocks in notes define.
