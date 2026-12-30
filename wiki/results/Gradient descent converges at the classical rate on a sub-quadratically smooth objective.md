@@ -38,7 +38,7 @@ $\displaystyle\frac{1}{T}\sum_{t<T}\left\|\nabla f(x_{t})\right\|^{2}\leq\frac{2
 
 ## Proof
 
-In the source, Theorem 5.2 is proved in Appendix E. The proof bounds the gradients along the trajectory in two steps: Lemma 5.1 shows that a step of size at most $2/\ell(2G)$ does not raise the objective above its value at the previous step, so by induction the objective stays below its initial level; [[Sub-quadratic smoothness of the objective#Corollary|Corollary 3.6 of the source]] then bounds the gradient norm at every point of that sublevel set by $G$. With $G$ finite, the descent lemma of a smooth objective applies with the constant $U_{\mathrm{sm}}$, and summing the decrease over the steps gives the bound.
+In the source, Theorem 5.2 is proved in Appendix E. The proof bounds the gradients along the trajectory in two steps: Lemma 5.1 shows that a step of size at most $2/\ell(2G)$ does not raise the objective above its value at the previous step, so by induction the objective stays below its initial level; [Corollary 3.6 of the source](https://arxiv.org/html/2306.01264v2#S3.Thmtheorem6) then bounds the gradient norm at every point of that sublevel set by $G$. With $G$ finite, the descent lemma of a smooth objective applies with the constant $U_{\mathrm{sm}}$, and summing the decrease over the steps gives the bound.
 
 ## Remarks
 
