@@ -1507,7 +1507,13 @@ fn a_page_tells_search_engines_and_programs_what_it_is() {
         bar.contains("href=\"https://example.org/repo\"") && !bar.contains("recent/"),
         "{bar}"
     );
+    // The mobile menu opens the existing sidebar. Without the script, its links are
+    // still in the document and there is no inactive button in the tab order.
+    let menu = part(&article, "<button class=\"site-menu\"", "</button>");
+    assert!(menu.contains("popovertarget=\"site-nav\"") && menu.contains("hidden"));
+    assert_eq!(article.matches("id=\"site-nav\"").count(), 1);
     let side = part(&article, "<nav class=\"sidebar\"", "</nav>");
+    assert!(side.contains("id=\"site-nav\"") && !side.contains("popover"));
     assert!(
         side.contains("<h2>Section</h2>") && side.contains("<span class=\"hub-symbol nav-symbol\""),
         "{side}"

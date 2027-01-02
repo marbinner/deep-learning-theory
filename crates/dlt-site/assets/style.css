@@ -53,6 +53,13 @@ body {
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 a.new { color: var(--link-new); }
+/* In running text, a link needs a cue besides colour. Keep the line clear of descenders. */
+:where(main p, main dd, .body li, .body td, .references li, .listing .page-list,
+       .way-words, .tool-words, .known-words, .part-excludes, .part-numbers, .footer) a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.16em;
+}
 a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 
 .skip { position: absolute; left: -999rem; }
@@ -78,7 +85,7 @@ a.external::after { content: "\2197"; margin-left: 0.15em; font-size: 0.75em; }
 .brand:hover { text-decoration: none; }
 .brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--border); border-radius: 50%; }
 
-.search { position: relative; flex: 1; max-width: 32rem; margin: 0; }
+.search { position: relative; flex: 1; min-width: 0; max-width: 32rem; margin: 0; }
 .topnav { display: flex; align-items: center; gap: 1.25rem; margin-left: auto; font-size: 0.9rem; white-space: nowrap; }
 .topnav-text { color: var(--muted); }
 .topnav-text:hover { color: var(--link); }
@@ -194,6 +201,7 @@ body.view { display: flex; flex-direction: column; height: 100vh; height: 100dvh
 .nav-section ul { margin: 0 0 1.1rem; padding: 0; list-style: none; }
 .nav-section li { padding: 0.12rem 0; }
 .nav-section a { display: flex; align-items: baseline; }
+.nav-section a[aria-current] { color: var(--fg); font-weight: 600; }
 
 /* ---- The symbols of the hubs ------------------------------------------------------- */
 
@@ -316,6 +324,9 @@ article::after { content: ""; display: block; clear: both; }
 .body img { max-width: 100%; height: auto; }
 .body :target { background: var(--mark); }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.katex.wide-math { display: block; overflow-x: auto; padding: 0.25rem 0; pointer-events: auto; }
+.wide-math > .katex-html { pointer-events: none; }
+main :is(.katex-display, .wide-math, pre, table, .table-wrap):focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 .math-error { color: var(--bad); }
 
 .toc { display: flow-root; width: fit-content; min-width: 14rem; margin: 0.75rem 0; padding: 0.6rem 1rem; border: 1px solid var(--border); background: var(--surface); font-size: 0.9rem; }
@@ -835,6 +846,39 @@ svg.gs circle { fill: var(--c); }
 
 @media (max-width: 56rem) {
   .topnav-text { display: none; }
+  .topbar { gap: 0.75rem; padding: 0 0.75rem; }
+  .site-menu {
+    min-height: 2.5rem;
+    padding: 0 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .site-menu:hover, body:has(.sidebar:popover-open) .site-menu { background: var(--surface); border-color: var(--link); }
+  .sidebar[popover] {
+    position: fixed;
+    inset: 3.5rem 0 auto auto;
+    margin: 0;
+    width: min(100%, 32rem);
+    max-height: calc(100vh - 4rem);
+    max-height: calc(100dvh - 4rem);
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0 0 0.5rem 0.5rem;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+    overscroll-behavior: contain;
+    font-size: 1rem;
+    columns: auto;
+  }
+  .sidebar:popover-open { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); column-gap: 1.5rem; }
+  .sidebar[popover] a { min-height: 2.5rem; padding: 0.45rem 0; }
+  .sidebar[popover] a:focus-visible { outline-offset: 2px; }
   .change-pages { margin-left: 0; }
   .shell { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .sidebar { position: static; order: 2; max-height: none; padding-top: 1rem; border-top: 1px solid var(--border); columns: 2 10rem; }
@@ -849,14 +893,14 @@ svg.gs circle { fill: var(--c); }
 }
 
 @media (max-width: 40rem) {
-  .viewbar .brand-text, .view-tools a:not(:first-child) { display: none; }
+  .brand-text, .view-tools a:not(:first-child) { display: none; }
+  .topbar .search { position: static; }
+  #search-results { left: 0.5rem; right: 0.5rem; border-top: 1px solid var(--border); }
   .viewbar { gap: 0.75rem; padding: 0 0.75rem; }
   .widget-thumb { float: none; display: block; width: auto; max-width: 14rem; margin: 0 0 0.6rem; }
 }
 
 @media (max-width: 30rem) {
-  .brand-text { display: none; }
-  .topbar { gap: 0.75rem; padding: 0 0.75rem; }
   .shell { padding: 1rem 0.75rem 2rem; }
 }
 
