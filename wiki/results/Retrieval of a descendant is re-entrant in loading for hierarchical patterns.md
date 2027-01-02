@@ -4,7 +4,7 @@ summary: "Retrieval of a descendant from an imperfect initial state is absent at
 rigor: heuristic
 provenance: published
 source: "[[callegaris2026dmft]]"
-locator: "Abstract and Sections IV.1 and IV.3"
+locator: "Sections IV.1 and IV.3, Figures 3 to 5 and 10"
 assumes: ["[[Hierarchically correlated binary patterns]]", "[[Parallel nonmonotonic transfer dynamics]]", "[[Thermodynamic limit at fixed loading]]", "[[Imperfect binary initial state]]", "[[Descendant retrieval by contrast criterion]]"]
 independent-of: [objective]
 models: ["[[Hopfield network]]"]
@@ -12,21 +12,15 @@ architectures: ["[[Recurrent networks]]"]
 review: draft
 ---
 
-Consider a block-correlated associative memory storing hierarchically correlated binary patterns with block size $s$ and correlation $\rho$, updated by parallel dynamics with a nonmonotonic transfer function in the thermodynamic limit at fixed loading $\alpha$, from an imperfect binary initial state with initial target overlap $M^0$. For hierarchical patterns with nonmonotonic transfer, increasing the loading can restore retrieval of a target descendant pattern from an imperfect initial state before further loading prevents it. In the tested case $s=3$, $\rho=0.61$, and small initial overlaps such as $M^0=0.20$, target retrieval occurs only within an intermediate interval of loading rates: below its lower boundary the dynamics reaches the symmetric mixed state, increasing loading first lets the target separate from that state, and further increasing loading causes the same initial state to lose access to target retrieval. The source's dynamical mean-field theory reproduces the retrieval trajectories and basin geometry found in direct simulations, and direct simulations near the lower boundary reveal stationary saddles with one unstable direction separating the mixed and target-retrieval states.
+Consider a block-correlated associative memory storing hierarchically correlated binary patterns with block size $s$ and correlation $\rho$, updated by parallel dynamics with a nonmonotonic transfer function in the thermodynamic limit at fixed loading $\alpha$, from an imperfect binary initial state with mean initial target overlap $M^0$. For hierarchical patterns with nonmonotonic transfer, increasing the loading can restore retrieval of a target descendant pattern from an imperfect initial state before further loading prevents it. In the tested case $s=3$, $\rho=0.61$, and small initial overlaps such as $M^0=0.20$, target retrieval occurs only within an intermediate interval of loading rates: below its lower boundary the dynamics reaches the symmetric mixed state, increasing loading first lets the target separate from that state, and further increasing loading causes the same initial state to lose access to target retrieval. The source's dynamical mean-field theory reproduces the retrieval trajectories and basin geometry found in direct simulations, and direct simulations near the lower boundary reveal stationary saddles with one unstable direction separating the mixed and target-retrieval states.
 
 ```quote
-For hierarchically correlated
-patterns with nonmonotonic transfer, increasing the loading can permit
-retrieval from an imperfect initial state before further loading prevents it.
-DMFT reproduces the retrieval trajectories and basin geometry found in direct
-simulations. Near the lower boundary of this re-entrant region, direct
-networks reveal stationary saddles separating coexisting mixed and
-target-retrieval states.
+At $b=0.61$, retrieval from small initial overlaps occurs only within an intermediate range of loading rates.
 ```
 
 ## Derivation
 
-The source derives generating-functional dynamical mean-field theory for blocks of correlated patterns by diagonalizing the block covariance and keeping its eigenvalues in the temporal resolvents of the cross-talk noise covariance and self-feedback coefficients (Sections III and IV of the source). It solves the resulting DMFT equations numerically at $N=16{,}000$, $s=3$ and $\rho=0.61$, with observation time `T=100` and $1.25 \times 10^5$ effective trajectories, and compares them with direct simulations using 16 disorder realizations per initial overlap (with boundary refinements using 64 disorder realizations with eight initial states per realization) of the $N=16{,}000$ networks (Section IV). A target pattern is counted as retrieved only when its readout overlap exceeds the largest other descendant overlap by the source's contrast criterion (Eq. (41)). Edge tracking with bisection of the basin identifies stationary saddles at $\rho=0.61$ and $M^0=0.20$ in three finite networks, and perturbing along the unstable direction switches the outcome between mixed and target retrieval (Section IV.3).
+The source derives generating-functional dynamical mean-field theory for blocks of correlated patterns by diagonalizing the block covariance and keeping its eigenvalues in the temporal resolvents of the cross-talk noise covariance and self-feedback coefficients (Sections III and IV of the source). For $s=3$ and $\rho=0.61$, the authors compare the numerical DMFT map ($1.25 \times 10^5$ effective trajectories per cell) with 16 networks of $N=16{,}000$ neurons at observation time `T=1000`. They refine the boundaries with two searches using $5 \times 10^5$ trajectories per loading and compare retrieval fractions across 64 networks with four initial states each (Section IV.1, Figures 4 and 5). A target pattern is counted as retrieved only when its readout overlap exceeds the largest other descendant overlap by the source's contrast criterion (Eq. (41)). Edge tracking with bisection of the basin identifies stationary saddles at $\rho=0.61$ and $M^0=0.20$ in three finite networks, and perturbing along the unstable direction switches the outcome between mixed and target retrieval (Section IV.3).
 
 ## Remarks
 
