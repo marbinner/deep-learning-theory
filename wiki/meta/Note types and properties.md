@@ -37,7 +37,7 @@ The type of an article is not chosen by whoever writes it. The hubs plan the art
 - A hub that is a catalogue of one type says so with `lists:` in its properties. [[Phenomena]] has `lists: phenomenon`, and every page on its list is a phenomenon.
 - An entry of a list says it for itself, in brackets after the link: `- [[Transformers]] (architecture) — theory specific to attention-based sequence models.`
 - A page about which no hub says anything is a `concept`.
-- A family of the catalogue in the brackets plans a definition that is an entry of that family: `- [[GELU]] (activation) — the Gaussian error linear unit.` See [Entries of the catalogue](#Entries of the catalogue).
+- A family of the catalogue in the brackets plans a definition that is an entry of that family: `- [[GELU]] (activation) — the Gaussian error linear unit.` See [[#Entries of the catalogue]].
 
 A page has one type: two hubs cannot give it two. A note has the type that the hubs give it, and the linter reports a note that has another. `dlt wanted` shows the type of every planned page, and `dlt new "Name of the page"` creates it with that type, in the right folder, with the hubs that list it as its `home`.
 
@@ -69,7 +69,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 
 | Property | Meaning |
 |---|---|
-| `lists` | The type of the pages that the hub lists, if it is a catalogue of one type. See [What a page is](#What a page is, is decided where it is planned). |
+| `lists` | The type of the pages that the hub lists, if it is a catalogue of one type. See [[#What a page is, is decided where it is planned]]. |
 | `symbol` | A short formula that stands for the hub, as LaTeX and at most 32 characters, written in single quotes: `symbol: '\nabla\mathcal{L}'`. The site shows it beside the hub's name: in the sidebar, on the front page, on the hub's own page and wherever a page links to the hub. It is an emblem and declares no symbol; it has to render, and no two hubs have the same one. A hub without one gets a warning. |
 
 ## Properties of papers
@@ -93,7 +93,7 @@ The file name is the name of the note, and it is what wikilinks use. Write it as
 | `explains` | The phenomena it explains. |
 | `status` | How well the field understands the subject. Required for concepts, phenomena and open problems. |
 | `review` | How far the page has been checked: `stub`, `draft`, `source-checked`, `independently-checked` or `expert-reviewed`. Required. [[Contributing]] says what each means and who may set it. |
-| `image` | The figure that is the picture of the page, by the name that `dlt figures` lists. Needed only when the page shows no figure in its text. See [Figures](#Figures). |
+| `image` | The figure that is the picture of the page, by the name that `dlt figures` lists. Needed only when the page shows no figure in its text. See [[#Figures]]. |
 
 The values of `status` for articles:
 
@@ -110,11 +110,11 @@ The values of `status` for articles:
 |---|---|---|
 | `rigor` | result | How the result is known: `proved`, `heuristic` (a derivation that is not rigorous, such as a replica calculation) or `empirical`. Required. |
 | `kind` | result | What a proved result is called: `theorem` (the default), `proposition`, `lemma` or `corollary`. |
-| `kind` | definition | What the definition defines: `object`, `quantity`, `property` or `procedure`. See [What a definition defines](#What a definition defines). A definition without it is an error. |
-| `axis` | assumption, definition | The part of the setup that the note restricts: `data`, `target`, `architecture`, `initialization`, `objective`, `algorithm`, `regime` or `trajectory`. See [The setting of a statement](#The setting of a statement). An assumption has one, unless it only lists other conditions. |
+| `kind` | definition | What the definition defines: `object`, `quantity`, `property` or `procedure`. See [[#What a definition defines]]. A definition without it is an error. |
+| `axis` | assumption, definition | The part of the setup that the note restricts: `data`, `target`, `architecture`, `initialization`, `objective`, `algorithm`, `regime` or `trajectory`. See [[#The setting of a statement]]. An assumption has one, unless it only lists other conditions. |
 | `independent-of` | result, conjecture | The parts of the setup on which the statement does not depend: it holds whatever is chosen there. Not on an empirical result. |
 | `unreported` | result | The parts of the setup that the source of an empirical result does not report. |
-| `shows`, `excludes` | result, conjecture | What the statement says occurs or holds in its setting, and what it says does not: a phenomenon, or a definition with `kind: property`. See [What a statement claims](#What a statement claims). |
+| `shows`, `excludes` | result, conjecture | What the statement says occurs or holds in its setting, and what it says does not: a phenomenon, or a definition with `kind: property`. See [[#What a statement claims]]. |
 | `quantity` | result, conjecture | The quantity that the statement determines, bounds or measures: a definition with `kind: quantity`. |
 | `status` | conjecture | `open`, `proved` or `refuted`. Required. A conjecture is `proved` or `refuted` once the wiki holds the result that settled it: see "Open questions" below. |
 | `provenance` | all statements | `published` or `original`. Required for results and conjectures. A definition or assumption without it counts as published. |
@@ -125,7 +125,7 @@ The values of `status` for articles:
 | `experiment` | result, conjecture | The experiment behind the statement, by the name that `dlt experiments` lists. Required for an original empirical result. On a published statement it is a numerical check in one case, and the page says so. |
 | `review` | all statements | How far the note has been checked. Required. |
 | `checked-by` | every note with `review` | Who checked the note: a person, or a model and its version. Required when `review` is `source-checked`, `independently-checked` or `expert-reviewed`, and not allowed otherwise. It is nobody who wrote the note: for an original statement not the `author`, and for any note none of the writers that the history of the repository names. |
-| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. `models` and `architectures` name the page of the model system or the architecture that the statement holds for: see [The setting of a statement](#The setting of a statement). |
+| `frameworks`, `models`, `architectures`, `explains` | all statements | As for articles. `models` and `architectures` name the page of the model system or the architecture that the statement holds for: see [[#The setting of a statement]]. |
 
 ### The setting of a statement
 
@@ -251,7 +251,7 @@ A definition says what it defines, with `kind`:
 | `property` | Something that holds or does not hold: of a network, of a solution, of a curve. | [[Strong neural collapse]] |
 | `procedure` | A rule that yields parameters or a predictor: an estimator, an algorithm. | [[Iterative magnitude pruning]] |
 
-An object, a property or a procedure that a setup is built from also has an `axis`, and is then a condition that a statement can hold under: see [The setting of a statement](#The setting of a statement). A quantity has none: it is measured in a setup and is no part of one.
+An object, a property or a procedure that a setup is built from also has an `axis`, and is then a condition that a statement can hold under: see [[#The setting of a statement]]. A quantity has none: it is measured in a setup and is no part of one.
 
 ### Entries of the catalogue
 
@@ -397,7 +397,9 @@ Some statements have no one passage: a finding that the paper reports in a figur
 
 ## Links
 
-Link to another note with a wikilink: `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text and `[[Double descent#History]]` to link to a section.
+Link to another note with a wikilink, as in `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text.
+
+To link to a section, copy its heading into the link, as in `[[Double descent#The phenomenon]]` or `[[#Embedding a statement|how to embed one]]` for a section of this note. A Markdown link like `[the list](#Two words)` prints as text because the address has a space. Write `[[#Two words|the list]]` instead. The linter warns about these spaces and about links to headings it cannot find in the note. If the site adds the section, check the link in the preview.
 
 A paper has one note. Its `authors` are all the authors, in the paper's order, each with the name in full and written as on the author's other papers; the linter warns when one author seems to be written in two ways, and rejects a second note with the same arXiv identifier, DOI or title. The site lists all paper notes in a bibliography that can be searched and narrowed by year and topic, with an index of authors and a BibTeX file.
 

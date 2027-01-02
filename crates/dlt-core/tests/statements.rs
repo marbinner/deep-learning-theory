@@ -105,6 +105,61 @@ fn index(vault: &Vault, name: &str) -> usize {
     vault.resolve(name).unwrap_or_else(|| panic!("no note named {name}"))
 }
 
+#[test]
+fn section_links_follow_the_headings_on_the_page_they_name() {
+    let fixture = Fixture::new("sections");
+    fixture.write(
+        "meta/Guide.md",
+        "---\ntype: meta\nsummary: A guide.\naliases: [Manual]\n---\n\
+         [[#Further reading|here]], [[Main theorem#Proof]] and [the second](#further-reading-2).\n\n\
+         ## Further *reading*\n\nSee [[Main theorem#Corollary|the claim]].\n\n\
+         ## Further reading\n\nRead [the first](#Further-reading).\n",
+    );
+    fixture.write(
+        "Home.md",
+        "---\ntype: home\nsummary: Home.\n---\nSee [[Topic]], [[Manual#Further reading]], [[#Missing]] and [a paper](https://example.org/#Missing).\n",
+    );
+    let (vault, an) = fixture.analyze();
+    let messages: Vec<_> = an.diagnostics.iter().filter(|d| d.code == "missing-section").collect();
+    assert_eq!(messages.len(), 3, "{messages:?}");
+    for (path, line, id) in [
+        ("Home.md", 5, "#missing"),
+        ("Guide.md", 10, "#corollary"),
+        ("Guide.md", 14, "#Further-reading"),
+    ] {
+        assert!(
+            messages
+                .iter()
+                .any(|d| d.path.ends_with(path) && d.line == Some(line) && d.message.contains(id)),
+            "{messages:?}"
+        );
+    }
+    let guide = index(&vault, "Guide");
+    assert_eq!(an.links[guide], [index(&vault, "Main theorem")]);
+}
+
+#[test]
+fn a_markdown_section_link_with_spaces_will_be_printed_as_text() {
+    let fixture = Fixture::new("literal-section");
+    fixture.write(
+        "meta/Guide.md",
+        "---\ntype: meta\nsummary: A guide.\n---\n\
+         See [the list](#Two words).\n\n## Two words\n\n\
+         Try [[#Two words|the list]] or [the list](#two-words).\n\n\
+         Examples: `[text](#Two words)` and `[[#Missing]]`.\n\n\
+         ```markdown\n[text](#Two words)\n```\n\n    [text](#Two words)\n",
+    );
+    let (_, an) = fixture.analyze();
+    let messages: Vec<_> = an
+        .diagnostics
+        .iter()
+        .filter(|d| d.code.ends_with("section-link") || d.code == "missing-section")
+        .collect();
+    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert_eq!(messages[0].line, Some(5));
+    assert!(messages[0].message.contains("[[#Two words]]"));
+}
+
 /// Whether the typed link `from --key--> to` exists, and whether it was derived from the text.
 fn relation(vault: &Vault, an: &Analysis, from: &str, key: &str, to: &str) -> Option<bool> {
     let (from, to) = (index(vault, from), index(vault, to));
