@@ -52,6 +52,13 @@ pub struct OutLink {
     pub part: LinkPart,
 }
 
+/// An address within a written note. A link within the same note has no edge in the graph.
+pub(crate) struct SectionLink {
+    pub to: usize,
+    pub id: String,
+    pub line: usize,
+}
+
 /// A statement note shown in place with `![[Name]]`.
 pub struct Embed {
     pub to: usize,
@@ -69,6 +76,7 @@ pub struct Rendered {
     pub html: String,
     pub toc: Vec<TocEntry>,
     pub links: Vec<OutLink>,
+    pub(crate) section_links: Vec<SectionLink>,
     pub embeds: Vec<Embed>,
     /// The note's own formulas, without those of the statements it embeds.
     pub formulas: Vec<Formula>,
@@ -452,6 +460,7 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
     let mut title_open = false;
     let mut heading_ids: HashMap<String, usize> = HashMap::new();
     let mut in_comment = false;
+    let mut in_code = false;
 
     let mut i = 0;
     while i < events.len() {
@@ -619,6 +628,15 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     None => (dest_url.trim(), None),
                 };
                 let anchor = heading.map(|h| format!("#{}", slugify(h))).unwrap_or_default();
+                if let Some(id) = anchor.strip_prefix('#')
+                    && let Some(to) = if target.is_empty() { Some(idx) } else { vault.resolve(target) }
+                {
+                    r.section_links.push(SectionLink {
+                        to,
+                        id: id.to_string(),
+                        line,
+                    });
+                }
                 let (href, class, tip, display) = if target.is_empty() {
                     (anchor, "wikilink", None, heading.map(str::to_string))
                 } else {
@@ -683,7 +701,16 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                     ));
                     stack.push(Frame::Link { own_tag: true });
                 } else {
-                    if !dest_url.starts_with('#') {
+                    if let Some(id) = dest_url.strip_prefix('#') {
+                        // Markdown links use the literal fragment, including its case.
+                        if !id.is_empty() && !id.eq_ignore_ascii_case("top") && !id.contains('%') {
+                            r.section_links.push(SectionLink {
+                                to: idx,
+                                id: id.to_string(),
+                                line,
+                            });
+                        }
+                    } else {
                         r.diagnostics.push(Diagnostic::error(
                             "relative-link",
                             path,
@@ -802,10 +829,25 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
             }
 
             // ---- Text, maths, raw HTML --------------------------------------------------
-            Event::Text(text) => match swap_text.take() {
-                Some(replacement) => out.push(Event::Text(replacement.into())),
-                None => out.push(Event::Text(text)),
-            },
+            Event::Text(text) => {
+                // With spaces in the destination Markdown leaves the entire link as text.
+                // Read only the text the parser left in prose, never code examples.
+                if !in_code && text.contains("](#") {
+                    for rest in text.split("](#").skip(1) {
+                        if let Some((name, _)) = rest.split_once(')')
+                            && name.contains(' ')
+                        {
+                            r.diagnostics.push(Diagnostic::warning(
+                                "literal-section-link",
+                                path,
+                                Some(line),
+                                format!("the link to \"{name}\" prints as text because the address has spaces. Write [[#{name}]] or [[#{name}|link text]]"),
+                            ));
+                        }
+                    }
+                }
+                out.push(Event::Text(swap_text.take().map(Into::into).unwrap_or(text)));
+            }
             Event::InlineMath(tex) | Event::DisplayMath(tex) => {
                 let display = matches!(events[i].0, Event::DisplayMath(_));
                 r.formulas.push(Formula {
@@ -979,6 +1021,14 @@ fn render_source(r: &mut Rendered, env: Env, idx: usize, src: &str, first_line: 
                 }
             }
 
+            Event::Start(Tag::CodeBlock(_)) => {
+                in_code = true;
+                out.push(event);
+            }
+            Event::End(TagEnd::CodeBlock) => {
+                in_code = false;
+                out.push(event);
+            }
             other => out.push(other),
         }
         i += 1;

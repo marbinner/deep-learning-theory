@@ -397,7 +397,9 @@ Some statements have no one passage: a finding that the paper reports in a figur
 
 ## Links
 
-Link to another note with a wikilink: `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text and `[[Double descent#History]]` to link to a section.
+Link to another note with a wikilink, as in `[[Double descent]]`. Matching ignores case, so `[[double descent]]` works in the middle of a sentence. A suffix written directly after the link becomes part of it, as in `[[kernel method]]s`. Use `[[Double descent|another text]]` to show different text.
+
+To link to a section, copy its heading into the link, as in `[[Double descent#The phenomenon]]` or `[[#Embedding a statement|how to embed one]]` for a section of this note. A Markdown link like `[the list](#Two words)` prints as text because the address has a space. Write `[[#Two words|the list]]` instead. The linter warns about these spaces and about links to headings it cannot find in the note. If the site adds the section, check the link in the preview.
 
 A paper has one note. Its `authors` are all the authors, in the paper's order, each with the name in full and written as on the author's other papers; the linter warns when one author seems to be written in two ways, and rejects a second note with the same arXiv identifier, DOI or title. The site lists all paper notes in a bibliography that can be searched and narrowed by year and topic, with an index of authors and a BibTeX file.
 
