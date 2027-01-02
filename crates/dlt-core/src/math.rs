@@ -355,6 +355,75 @@ fn short(class: &str) -> &str {
     SHORT.iter().find(|(long, _)| *long == class).map_or(class, |(_, short)| short)
 }
 
+/// Complete inline styles repeated at least 5,000 times in the wiki's rendered notes.
+/// Keep the list fixed across builds so a new note cannot renumber the styles on old
+/// pages. The index is shared by the visual spans and their stylesheet. Other styles
+/// stay inline, including any new values introduced by a different version of KaTeX.
+const SHARED_STYLES: &[&str] = &[
+    "height:2.7em",
+    "margin-right:.2778em",
+    "height:.15em",
+    "height:3em",
+    "margin-right:.1667em",
+    "margin-right:.2222em",
+    "height:1em;vertical-align:-.25em",
+    "top:-2.55em;margin-left:0em;margin-right:.05em",
+    "margin-right:.03588em",
+    "top:-3.063em;margin-right:.05em",
+    "margin-right:.02778em",
+    "height:.6833em",
+    "height:.4306em",
+    "height:.3011em",
+    "height:.6444em",
+    "top:-3em",
+    "margin-right:.13889em",
+    "height:.6944em",
+    "height:.3117em",
+    "height:.1514em",
+    "height:.625em;vertical-align:-.1944em",
+    "height:.3361em",
+    "margin-right:.10903em",
+    "height:.8141em",
+    "margin-right:.03148em",
+    "height:.2861em",
+    "margin-right:.07153em",
+    "height:.8491em",
+    "top:-3.113em;margin-right:.05em",
+    "height:.8889em;vertical-align:-.1944em",
+    "border-bottom-width:.04em",
+    "top:-2.55em;margin-left:-.0359em;margin-right:.05em",
+    "top:0em",
+    "top:-3.23em",
+    "margin-right:.05724em",
+    "height:.2806em",
+    "height:.8333em;vertical-align:-.15em",
+    "margin-right:.10764em",
+    "height:2.5em",
+    "margin-right:.0037em",
+    "height:.3283em",
+    "height:.5806em;vertical-align:-.15em",
+    "margin-right:.04398em",
+    "margin-right:.01389em",
+    "top:-2.55em;margin-left:-.0278em;margin-right:.05em",
+    "height:.888em",
+    "height:.6887em",
+    "top:-3.677em",
+    "margin-right:.05556em",
+    "margin-right:.05278em",
+    "top:-2.314em",
+    "margin-right:.02691em",
+    "height:3.05em",
+    "height:.8444em;vertical-align:-.15em",
+    "margin-right:.1132em",
+    "margin-right:.07847em",
+    "margin-right:.01968em",
+    "margin-right:.03785em",
+    "height:.6644em",
+    "height:.8413em",
+    "margin-right:.00773em",
+    "top:-2.55em;margin-left:-.1389em;margin-right:.05em",
+];
+
 /// KaTeX's markup in fewer bytes: without the classes that no rule names, with short names for
 /// the frequent ones, and with its lengths and attributes as short as HTML and CSS allow. Only
 /// the part that is drawn is changed, and it looks the same with the stylesheet of [`lean_css`].
@@ -385,7 +454,14 @@ fn lean(markup: &str) -> String {
                     let kept = value.split_whitespace().filter(|class| !UNSTYLED.contains(class));
                     kept.map(short).collect::<Vec<_>>().join(" ")
                 }
-                "style" => lean_style(value),
+                "style" => {
+                    let style = lean_style(value);
+                    if let Some(i) = SHARED_STYLES.iter().position(|&known| known == style) {
+                        out.push_str(&format!(" data-k={i}"));
+                        continue;
+                    }
+                    style
+                }
                 _ => {
                     out.push_str(&format!(" {name}=\"{value}\""));
                     continue;
@@ -437,6 +513,11 @@ pub fn lean_css(css: &str) -> String {
         rest = &rest[end..];
     }
     out.push_str(rest);
+    // Keep the attributes local to the visual half of KaTeX. These rules follow its
+    // defaults so that a shared dimension wins just as the inline dimension did.
+    for (i, style) in SHARED_STYLES.iter().enumerate() {
+        out.push_str(&format!(r#".katex .katex-html span[data-k="{i}"]{{{style}}}"#));
+    }
     out
 }
 
@@ -516,10 +597,23 @@ mod tests {
 
     #[test]
     fn the_stylesheet_has_the_short_names() {
-        assert_eq!(
-            lean_css(".katex .vlist-t2{margin-right:-2px}.katex .vlist>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}"),
-            ".katex .m{margin-right:-2px}.katex .c>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}"
-        );
+        let css = lean_css(".katex .vlist-t2{margin-right:-2px}.katex .vlist>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}");
+        assert!(css.starts_with(".katex .m{margin-right:-2px}.katex .c>span{top:0.5em}@font-face{src:url(fonts/a.woff2)}"));
+    }
+
+    #[test]
+    fn shared_styles_round_trip_between_the_page_and_the_stylesheet() {
+        let css = lean_css("");
+        for (i, style) in SHARED_STYLES.iter().enumerate() {
+            let raw = format!(r#"{VISUAL}><span class="strut" style="{style};"></span></span>"#);
+            let markup = lean(&raw);
+            assert_eq!(markup, format!("{VISUAL}><span class=d data-k={i}></span></span>"));
+            assert!(css.contains(&format!(r#"span[data-k="{i}"]{{{style}}}"#)));
+            assert!(markup.len() < raw.len());
+        }
+        // A familiar prefix is not a match for a style with extra declarations.
+        let mixed = format!(r#"{VISUAL}><span style="height:2.7em;top:0.123em;"></span></span>"#);
+        assert_eq!(lean(&mixed), format!("{VISUAL}><span style=height:2.7em;top:.123em></span></span>"));
     }
 
     use super::*;
